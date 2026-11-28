@@ -18,7 +18,7 @@ function chainName(v){return v==="all"?"All networks":v==="bsc"?"BNB Chain":"Sha
 /* Chain logos, in this order: a file in logos/chains/ (if one is added), then the default (Shardeum: app/img/shm.png;
    BNB Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
 var CHAIN_LOGO={};
-function chainLogoSources(v){return v==="bsc"?["app/browser/layout/logos/chains/bnb-chain.svg",CG.BNB]:["app/browser/layout/logos/chains/shardeum.svg",SHMLOGO]}
+function chainLogoSources(v){return v==="bsc"?["app/browser/layout/logos/chains/bnb-chain.svg",CG.BNB]:["app/browser/layout/logos/chains/shardeum.png",SHMLOGO]}
 function chainLogoCheck(v){
  if(CHAIN_LOGO[v])return;CHAIN_LOGO[v]="checking";
  var list=chainLogoSources(v),i=0;
@@ -44,10 +44,10 @@ function dappChainPicker(){
 }
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":"Shardeum"}).join(" · ")}
 function dappIcon(x,kind){
- var wide=kind==="bookmark-icon"&&x.id==="shardeum-dashboard";
+ var shm=x.id==="shardeum-dashboard";
  var col=x.icon&&/^#[0-9a-f]{6}$/i.test(x.icon.color||"")?' style="background:'+x.icon.color+'"':"";
- var file=!wide&&typeof x.iconFile==="string"&&/^app\/browser\/layout\/logos\/[a-z0-9._-]+\.(?:png|svg)$/i.test(x.iconFile)?"/"+x.iconFile:"";
- return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc(wide?x.name.slice(0,1):((x.icon&&x.icon.mark)||x.name.slice(0,1)))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" loading="lazy">':"")+'</span>';
+ var file=shm?"/app/browser/layout/logos/chains/shardeum.png":typeof x.iconFile==="string"&&/^app\/browser\/layout\/logos\/[a-z0-9._-]+\.(?:png|svg)$/i.test(x.iconFile)?"/"+x.iconFile:"";
+ return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" loading="lazy">':"")+'</span>';
 }
 function dappDomainStatus(x){return x.domainVerified===true?"":'<small class="tz-domain-unverified">Domain not verified</small>'}
 function dappRow(x){
