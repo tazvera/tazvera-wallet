@@ -27,7 +27,7 @@ test("logo initials remain until load succeeds and missing images restore initia
 test("mobile and desktop dApps styles remain separately loaded and compact",()=>{
  const m=read("app/features/browser/dapps-mobile.css"),d=read("app/features/browser/dapps-desktop.css"),index=read("index.html"),sw=read("sw.js");
  assert.match(index,/dapps-mobile\.css/);assert.match(index,/dapps-desktop\.css/);assert.match(d,/@media\(min-width:900px\)/);
- assert.match(m,/padding:6px 20px 40px/);assert.match(m,/height:72px/);assert.match(m,/font:500 16px\/1.2/);assert.match(m,/font:400 12px/);assert.match(sw,/tazvera-v9-103/);
+ assert.match(m,/padding:6px 20px 40px/);assert.match(m,/height:72px/);assert.match(m,/font:500 16px\/1.2/);assert.match(m,/font:400 12px/);assert.match(sw,/tazvera-v9-105/);
 });
 test("false connected status, legacy browser toolbar and old Pancake domain stay absent",()=>{
  const browser=read("app/browser/browser.js");assert.match(browser,/pancake\.xyz/);assert.doesNotMatch(browser,/pancakeswap\.finance|brwtb|Wallet connected/);assert.match(browser,/Wallet not connected/);
@@ -96,7 +96,7 @@ test("chain icon order: local file, then the default (BNB: CoinGecko; Shardeum: 
   assert.match(r.ctx.chainIcon("bsc", 24), /tz-chain-letter/);
   assert.match(r.ctx.chainIcon("bsc", 24), />B</);
   assert.match(r.ctx.chainIcon("shardeum", 24), />S</);
-  assert.deepEqual(r.tried, ["app/browser/layout/logos/chains/bnb-chain.svg", BNB_CG, "app/browser/layout/logos/chains/shardeum.svg", "app/img/shm.png"]);
+  assert.deepEqual(r.tried, ["app/browser/layout/logos/chains/bnb-chain.svg", BNB_CG, "app/browser/layout/logos/chains/shardeum.png", "app/img/shm.png"]);
   // a local file added later wins over CoinGecko
   r = sandbox(["app/browser/layout/logos/chains/bnb-chain.svg", BNB_CG]);
   assert.match(r.ctx.chainIcon("bsc", 24), /background-image:url\(app\/browser\/layout\/logos\/chains\/bnb-chain\.svg\)/);
