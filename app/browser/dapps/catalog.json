@@ -222,17 +222,20 @@
       "popular": true,
       "bookmark": false,
       "verification": {
-        "status": "not-verified",
+        "status": "official-domain-source-found",
         "checkedAt": "2026-11-29",
-        "checkedBy": "Claude (not checked against sources)",
-        "sourceUrls": []
+        "checkedBy": "User-provided sources",
+        "sourceUrls": [
+          "https://aave.com/"
+        ]
       },
       "securityAudit": "not-verified",
       "riskNote": "Lending, borrowing and liquidation carry financial risk.",
       "walletConnectSupport": "unknown",
-      "domainVerified": false,
-      "domainVerificationSource": "",
-      "iconFile": "app/browser/layout/logos/aave.com.png"
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29",
+      "iconFile": "app/browser/layout/logos/aave.com.png",
+      "domainVerifiedAt": "2026-11-29"
     },
     {
       "id": "uniswap",
@@ -251,17 +254,20 @@
       "popular": true,
       "bookmark": false,
       "verification": {
-        "status": "not-verified",
+        "status": "official-domain-source-found",
         "checkedAt": "2026-11-29",
-        "checkedBy": "Claude (not checked against sources)",
-        "sourceUrls": []
+        "checkedBy": "User-provided sources",
+        "sourceUrls": [
+          "https://app.uniswap.org/"
+        ]
       },
       "securityAudit": "not-verified",
       "riskNote": "Review token details and every approval carefully.",
       "walletConnectSupport": "unknown",
-      "domainVerified": false,
-      "domainVerificationSource": "",
-      "iconFile": "app/browser/layout/logos/app.uniswap.org.png"
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29",
+      "iconFile": "app/browser/layout/logos/app.uniswap.org.png",
+      "domainVerifiedAt": "2026-11-29"
     },
     {
       "id": "bscscan",
@@ -280,17 +286,20 @@
       "popular": true,
       "bookmark": false,
       "verification": {
-        "status": "not-verified",
+        "status": "official-domain-source-found",
         "checkedAt": "2026-11-29",
-        "checkedBy": "Claude (not checked against sources)",
-        "sourceUrls": []
+        "checkedBy": "User-provided sources",
+        "sourceUrls": [
+          "https://bscscan.com/"
+        ]
       },
       "securityAudit": "not-verified",
       "riskNote": "Read-only explorer. Do not enter your seed phrase on any site.",
       "walletConnectSupport": "unknown",
-      "domainVerified": false,
-      "domainVerificationSource": "",
-      "iconFile": "app/browser/layout/logos/bscscan.com.png"
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29",
+      "iconFile": "app/browser/layout/logos/bscscan.com.png",
+      "domainVerifiedAt": "2026-11-29"
     }
   ]
 }

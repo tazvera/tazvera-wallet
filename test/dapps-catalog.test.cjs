@@ -47,7 +47,7 @@ test("the three named dApps are in the catalog as verified, with a domain and a 
   for (const id of ["pancake", "venus", "oneinch"]) {
     const x = data.items.find(i => i.id === id);
     assert.ok(x, id + " is listed");
-    assert.equal(x.domainVerified, ["aave","uniswap","bscscan"].includes(id) ? false : true, id + " domain verified");
+    assert.equal(x.domainVerified, true, id + " domain verified");
     assert.match(x.domain, /^[a-z0-9.-]+\.[a-z]{2,}$/i, id + " has a valid domain");
     assert.ok(x.networks.length > 0, id + " has a network");
   }

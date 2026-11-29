@@ -322,3 +322,19 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapp-tile:hover{box-shadow:0 16px 40px 
 html[data-theme="dark"] .scr.tab-brw .tz-quick-item:hover{background:rgba(76,240,122,.08)}
 @media(max-width:899px){.scr.tab-brw .tz-hero-feature .tz-dapp-mark.hero{width:92px;height:92px}.scr.tab-brw .tz-hero-feature .tz-dapp-feature{min-height:0;padding:22px 20px}.scr.tab-brw .tz-hero-feature .tz-dapp-feature-copy h3{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.scr.tab-brw .tz-quick-item{transition:none}}
+
+/* ── Orbit rings behind the FEATURED logo (slow, opposite directions; off for reduced motion) ── */
+.scr.tab-brw .tz-hero-logo{position:relative;width:136px;height:136px;flex:none;display:grid;place-items:center}
+.scr.tab-brw .tz-hero-logo .tz-dapp-mark.hero{position:relative;z-index:1}
+.scr.tab-brw .tz-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(22,160,93,.22);pointer-events:none}
+.scr.tab-brw .tz-ring-in{inset:16px;border-color:rgba(22,160,93,.16)}
+.scr.tab-brw .tz-ring::after{content:"";position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#16a05d;box-shadow:0 0 8px rgba(22,160,93,.7)}
+.scr.tab-brw .tz-ring-out{animation:tz-orbit 18s linear infinite}
+.scr.tab-brw .tz-ring-in{animation:tz-orbit-rev 12s linear infinite}
+html[data-theme="dark"] .scr.tab-brw .tz-ring{border-color:rgba(76,240,122,.28)}
+html[data-theme="dark"] .scr.tab-brw .tz-ring-in{border-color:rgba(76,240,122,.18)}
+html[data-theme="dark"] .scr.tab-brw .tz-ring::after{background:#4CF07A;box-shadow:0 0 8px rgba(76,240,122,.7)}
+@keyframes tz-orbit{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes tz-orbit-rev{from{transform:rotate(360deg)}to{transform:rotate(0)}}
+@media(max-width:899px){.scr.tab-brw .tz-hero-logo{width:112px;height:112px}}
+@media(prefers-reduced-motion:reduce){.scr.tab-brw .tz-ring{animation:none!important}}
