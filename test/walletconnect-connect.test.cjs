@@ -416,3 +416,21 @@ test("the relay is opened actively: connected when the socket opens, and the rea
   assert.equal(bad.status.attrs["data-reason"], "relay");
   assert.ok(bad.status.textContent.includes("Couldn't establish socket connection"), bad.status.textContent);
 });
+
+test("Connect while the wallet is locked asks the PIN and continues, instead of rejecting", async () => {
+  let unlocked = true, pins = [];
+  const { ctx, calls, els } = loadConnect({
+    CPW: { unlocked: () => unlocked, address: () => ADDR, unlock: async () => { unlocked = true } },
+    askPin: (title, sub, cb) => { pins.push(cb) },
+  });
+  ctx.wcOnProposal({ id: 9, params: bsc({ id: 9, requiredNamespaces: { eip155: { chains: ["eip155:56"] } } }) });
+  assert.equal(calls.sheets, 1, "the approval sheet is shown while unlocked");
+  unlocked = false; // the idle lock fired while the sheet was open
+  els.wcOk.onclick();
+  assert.equal(calls.reject.length, 0, "not rejected");
+  assert.equal(pins.length, 1, "the PIN is asked");
+  await pins[0]("246810", () => {});
+  await tick();
+  assert.equal(calls.approve.length, 1, "approved after the PIN");
+  assert.equal(calls.reject.length, 0);
+});

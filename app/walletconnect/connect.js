@@ -220,11 +220,20 @@ function wcOnProposal(ev){
     '<div class="sgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
   $("wcNo").onclick = function(){ wcReject(id); closeSheet() };
   $("wcOk").onclick = function(){
-    if(typeof CPW === "undefined" || !CPW.unlocked()){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
-    /* on failure only a message: no second reject for the same request */
-    WC_KIT.approveSession({ id: id, namespaces: ns }).then(
-      function(){ closeSheet(); toast(t("wcDone")) },
-      function(){ closeSheet(); toast(t("wcFail")) });
+    var go = function(){
+      /* on failure only a message: no second reject for the same request */
+      WC_KIT.approveSession({ id: id, namespaces: ns }).then(
+        function(){ closeSheet(); toast(t("wcDone")) },
+        function(){ closeSheet(); toast(t("wcFail")) });
+    };
+    if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
+    if(CPW.unlocked()) return go();
+    /* the wallet locked while the sheet stayed open (idle lock): ask the PIN here and continue, instead of rejecting */
+    askPin(t("wcOk"), t("wcPinS"), async function(pin, fail){
+      try { await CPW.unlock(pin) } catch(e) { return fail(t("pinBad")) }
+      try { sessionStorage.setItem("v2_unl", "1") } catch(e) {}
+      go();
+    });
   };
 }
 
