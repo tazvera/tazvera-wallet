@@ -65,7 +65,7 @@ function wbkPwAsk(o){
   if(S.addr&&S.mode==="inapp"){askPin(t("pinT"),t("samePin"),async function(pin,fail){try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}await wbkSave(ws,pin,false)})}
   else newPinFlow(function(pin){wbkSave(ws,pin,true)})}}
 async function wbkSave(ws,pin,fresh){
- var busy='<div class="wel"><img src="'+LOGO+'" alt=""><h1 style="font-size:20px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
+ var busy='<div class="wel"><h1 style="font-size:20px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
  try{try{wSyncActive()}catch(e){}var l=fresh?[]:wList(),have={},added=0,first=null;l.forEach(function(x){have[String(x.addr).toLowerCase()]=1});
   for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await ws[i].w.encrypt(pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
   if(!added){if(!fresh)closeSheet();toast(t("wbkNone"));if(fresh)render();return}
