@@ -635,3 +635,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .brwli svg{color:var(--mu);flex:0 0 16px}
 
 .brwpin2 img{width:18px;height:18px;object-fit:contain;display:block;margin-right:2px}
+
+/* wallet placeholder: first letter of the wallet name, until its own mark is in place */
+.av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#dfe7e2;color:#1c2420;font:600 16px/1 Poppins,sans-serif;flex:0 0 auto}
+html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
