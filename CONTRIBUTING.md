@@ -45,3 +45,11 @@ Merged pull requests for issues labelled **TZV reward** receive a thank-you in *
 ---
 
 **हिंदी में:** असली फ़ायदा: आपका काम GitHub प्रोफ़ाइल पर हमेशा दिखेगा, असली प्रोजेक्ट का अनुभव, Web3 सीखना, और हर PR पर समीक्षा। "good first issue" वाला काम चुनिए, fork करके बदलाव कीजिए, सिर्फ़ टेस्ट नेटवर्क पर जाँचिए, और pull request भेजिए। स्वीकार होने पर TZV इनाम (धन्यवाद का टोकन) और प्रमाणपत्र।
+
+## Cache version rule (service worker)
+
+If a PR changes any file listed in `CORE` in `sw.js` (CSS, JS, JSON, images, fonts), it must also bump the cache name:
+
+    node scripts/cache-guard.mjs --write
+
+This sets `var CACHE` in `sw.js` to the next number and updates `sw-cache.json`. Commit both. The test suite fails until this is done (`test/cache-guard.test.cjs`), so the rule is checked on every push.
