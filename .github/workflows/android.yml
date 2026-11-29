@@ -11,7 +11,11 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform and build tools
+        run: |
+          SDKMGR=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin | head -1)/sdkmanager
+          yes | "$SDKMGR" --licenses > /dev/null || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
