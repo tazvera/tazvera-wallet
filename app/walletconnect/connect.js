@@ -265,8 +265,13 @@ function wcOnRequest(ev){
   var addr = CPW.address();
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
-  if(m !== "personal_sign" && m !== "eth_sendTransaction") return bad(4200, "Unsupported method");
+  var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
+  if(m !== "personal_sign" && m !== "eth_sendTransaction" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
   if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902, "Switch the Tazvera wallet to this network first");
+  if(READ.indexOf(m) >= 0){
+    if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
+    return window.tazveraProvider.request({ method: m, params: args }).then(ok, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Request failed")) });
+  }
   if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
   return wcAskTx(topic, args, addr, ok, bad);
 }

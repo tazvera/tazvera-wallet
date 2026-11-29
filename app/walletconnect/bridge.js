@@ -8,6 +8,8 @@ Object.assign(L.en, { brAcc: "Account" });
 Object.assign(L.hi, { brAcc: "खाता" });
 (function () {
   var KEY = "tz_dapp_sites";
+  /* read-only chain queries: answered by the in-app provider, never signed */
+  var READ_RPC = ["eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas"];
 
   function approvedSites() {
     try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
@@ -76,6 +78,12 @@ Object.assign(L.hi, { brAcc: "खाता" });
 
     if (m === "personal_sign") return unlockThen(function () { wcAskSign(topic, p, CPW.address(), ok, bad); });
     if (m === "eth_sendTransaction") return unlockThen(function () { wcAskTx(topic, p, CPW.address(), ok, bad); });
+    if (READ_RPC.indexOf(m) >= 0) {
+      if (!window.tazveraProvider) return bad(4900, "Wallet is not ready");
+      return window.tazveraProvider.request({ method: m, params: p }).then(ok, function (e) {
+        bad((e && e.code) || -32603, String((e && e.message) || "Request failed"));
+      });
+    }
     return bad(4200, "Unsupported method");
   }
 
