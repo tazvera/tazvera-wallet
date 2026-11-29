@@ -65,6 +65,7 @@ var WC_STARTED = false;
 var WC_KIT = null;
 /* why it failed: "bundle" (#1), "relay" (#2, no connection in time or dropped), "init" (#3) */
 var WC_REASON = "";
+var WC_DETAIL = "";
 var WC_PHASE = "";
 
 /* default off: the flag must be set on purpose in this browser */
@@ -76,7 +77,7 @@ function wcLabel(s){
   if(s==="connected") return t("wcConnected");
   if(s!=="failed") return t("wcConnecting");
   var r = WC_REASON_KEY[WC_REASON];
-  return r ? t(r[0])+" · "+r[1] : t("wcFailed");
+  return r ? t(r[0])+" · "+r[1]+(WC_DETAIL?" · "+WC_DETAIL:"") : t("wcFailed");
 }
 
 function wcStatusHTML(){
@@ -86,11 +87,11 @@ function wcStatusHTML(){
 
 function wcSet(s){
   WC_STATE = s;
-  if(s!=="failed") WC_REASON = "";
+  if(s!=="failed"){ WC_REASON = ""; WC_DETAIL = "" }
   var el = document.getElementById("wcStatus");
   if(el){ el.textContent = wcLabel(s); el.setAttribute("data-state", s); el.setAttribute("data-reason", s==="failed"?WC_REASON:"") }
 }
-function wcFailWith(reason){ WC_REASON = reason; wcSet("failed") }
+function wcFailWith(reason, detail){ WC_REASON = reason; WC_DETAIL = detail || ""; wcSet("failed") }
 
 /* loads the bundle once, only when needed */
 function wcLoadBundle(){
@@ -113,7 +114,7 @@ function wcStart(){
   var timer = setTimeout(function(){
     if(WC_STATE==="connected") return;
     /* still loading the file: bundle; otherwise the relay did not answer in time */
-    wcFailWith(WC_PHASE==="bundle" ? "bundle" : "relay");
+    wcFailWith(WC_PHASE==="bundle" ? "bundle" : "relay", WC_PHASE==="bundle" ? "" : "timeout");
   }, WC_TIMEOUT_MS);
   wcLoadBundle().then(function(){
     WC_PHASE = "init";
@@ -121,7 +122,7 @@ function wcStart(){
     if(!W || !W.Core || !W.WalletKit) throw new Error("bundle");
     var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
-    core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay") });
+    core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
     return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){ WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest) });
   }).catch(function(){
     clearTimeout(timer);
