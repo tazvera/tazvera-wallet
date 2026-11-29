@@ -7,7 +7,7 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "sepolia":{name:"Sepolia",chainId:"0xaa36a7",dec:11155111,sym:"SepoliaETH",rpc:"https://ethereum-sepolia-rpc.publicnode.com",exp:"https://sepolia.etherscan.io",test:true},
 "bsc":{name:"BNB Chain",chainId:"0x38",dec:56,sym:"BNB",rpc:"https://bsc-rpc.publicnode.com",exp:"https://bscscan.com",test:false},
 "ethereum":{name:"Ethereum",chainId:"0x1",dec:1,sym:"ETH",rpc:"https://ethereum-rpc.publicnode.com",exp:"https://etherscan.io",test:false},
-"shardeum":{name:"Shardeum Mainnet",chainId:"0x1fb6",dec:8118,sym:"SHM",rpc:(typeof TAZVERA_SHARDEUM!=="undefined"&&TAZVERA_SHARDEUM.mainnetRpc)||"https://api.shardeum.org",exp:"https://explorer.shardeum.org",test:false,beta:true,tzv:"0x4cC2d29b65E6a2cd788a144a81e5e99bd892dE73"}};
+"shardeum":{name:"Shardeum Mainnet",chainId:"0x1fb6",dec:8118,sym:"SHM",rpc:(typeof TAZVERA_SHARDEUM!=="undefined"&&TAZVERA_SHARDEUM.mainnetRpc)||"https://api.shardeum.org",exp:"https://explorer.shardeum.org",test:false,tzv:"0x4cC2d29b65E6a2cd788a144a81e5e99bd892dE73"}};
 
 function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
@@ -22,5 +22,4 @@ function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("net
  /* two groups only: test networks (fake money) and real-money networks, each with its own heading */
  var tests="",reals="";
  Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.beta)return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
- if(beta()||S.mode==="mm")reals=opt("shardeum",NETS.shardeum)+reals;
- h+='<div class="grp">'+esc(t("testN"))+'</div>'+tests+'<div class="grp">'+esc(t("realN"))+'</div>'+reals;sheet(h)}
+ h+='<div style="max-height:62vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h)}
