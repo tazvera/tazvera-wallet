@@ -6,12 +6,12 @@
  if(typeof location==="undefined"||typeof localStorage==="undefined")return;
  var m=null;try{m=new URLSearchParams(location.search).get("wc")}catch(e){return}
  if(m!=="1"&&m!=="0")return;
- try{if(m==="1")localStorage.setItem("tz_wc_on","1");else localStorage.removeItem("tz_wc_on")}catch(e){}
+ try{if(m==="1")localStorage.removeItem("tz_wc_on");else localStorage.setItem("tz_wc_on","0")}catch(e){}
  try{var u=new URL(location.href);u.searchParams.delete("wc");location.replace(u.pathname+u.search+u.hash)}catch(e){}
 })();
 /* WalletConnect, step 2 (sessions only): a site may ask to connect; the user approves or rejects on a Tazvera screen.
    Approving shares the address and the chain list. There are still no requests, no signing and no keys.
-   Off unless this browser has the flag tz_wc_on = "1" (developer test). The bundle loads only when
+   On by default. ?wc=0 turns it off in this browser (tz_wc_on = "0"). The bundle loads only when
    the dApps screen opens. / WalletConnect, चरण 1: सिर्फ़ जुड़ाव। कोई सेशन, अनुरोध, साइनिंग या कुंजी नहीं। */
 
 Object.assign(L.en,{
@@ -68,7 +68,8 @@ var WC_REASON = "";
 var WC_PHASE = "";
 
 /* default off: the flag must be set on purpose in this browser */
-function wcOn(){ try { return localStorage.getItem("tz_wc_on")==="1" } catch(e){ return false } }
+/* on by default; ?wc=0 writes the off switch (tz_wc_on = "0") and ?wc=1 removes it */
+function wcOn(){ try { return localStorage.getItem("tz_wc_on")!=="0" } catch(e){ return true } }
 
 var WC_REASON_KEY = {bundle:["wcNoBundle","#1"], relay:["wcNoRelay","#2"], init:["wcInitFail","#3"]};
 function wcLabel(s){
