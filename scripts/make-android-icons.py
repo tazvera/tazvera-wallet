@@ -16,7 +16,7 @@ RES = "android/app/src/main/res"
 BG = (11, 16, 13, 255)  # #0B100D, the app's dark background
 LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 FOREGROUND_PX = 432     # 108dp at xxxhdpi
-SAFE = 0.66             # adaptive icons show 72 of 108 dp
+SAFE = 0.50             # the mark stays well inside the 72 of 108 dp shown, with dark margin around it
 
 mark = Image.open(SRC).convert("RGBA")
 # black background -> transparent; the green mark keeps its colour, with luminance as alpha
@@ -38,7 +38,7 @@ def glyph_on(canvas_px, fraction):
 
 def legacy(px, round_shape):
     base = Image.new("RGBA", (px, px), BG)
-    base.alpha_composite(glyph_on(px, 0.62))
+    base.alpha_composite(glyph_on(px, 0.54))
     if round_shape:
         mask = Image.new("L", (px, px), 0)
         ImageDraw.Draw(mask).ellipse((0, 0, px - 1, px - 1), fill=255)
