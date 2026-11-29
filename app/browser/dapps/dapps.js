@@ -54,16 +54,19 @@ function dappIcon(x,kind){
 }
 function dappDomainStatus(x){return x.domainVerified===true?"":'<small class="tz-domain-unverified">Domain not verified</small>'}
 function dappTile(x){
- return '<button type="button" class="tz-dapp-tile" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'"><span class="tz-dapp-tile-top">'+dappIcon(x)+'<b>'+esc(x.name)+'</b></span><small>'+esc(x.description)+'</small><code>'+esc(x.domain)+'</code>'+dappDomainStatus(x)+'</button>';
+ var cat=DAPP_CATEGORY[x.id];
+ return '<button type="button" class="tz-dapp-tile" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'"><span class="tz-tile-head">'+dappIcon(x)+'<span class="tz-tile-name"><b>'+esc(x.name)+'</b><code>'+esc(x.domain)+'</code></span></span><small class="tz-tile-desc">'+esc(x.description)+'</small><span class="tz-tile-tags"><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span>'+(DAPP_CATS.indexOf(cat)>0?'<span class="tz-tag">'+esc(cat)+'</span>':'')+'</span>'+dappDomainStatus(x)+'</button>';
+}
+function dappQuick(x){
+ return '<button type="button" class="tz-quick-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x)+'<span class="tz-quick-text"><b>'+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></span></button>';
 }
 function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
 }
 function dappFeatured(x){
- return '<article class="tz-dapp-feature" aria-label="Featured dApp">'+
-  '<div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span></div>'+
-  '<div class="tz-dapp-feature-main">'+dappIcon(x,"featured-icon")+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div>'+
-  '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></div></article>';
+ return '<article class="tz-dapp-feature" aria-label="Featured dApp"><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
+  '<div class="tz-dapp-feature-main">'+dappIcon(x,"hero")+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
+  '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></article>';
 }
 function dappIsAddress(v){var s=String(v||"").trim();return !!s&&!/\s/.test(s)&&(/^(https?:\/\/)/i.test(s)||/^[a-z0-9-]+(\.[a-z0-9-]+)+(?::\d{1,5})?(\/[^\s]*)?$/i.test(s))}
 function dappAddressUrl(v){if(!dappIsAddress(v))return "";return brwClean(v)||""}
@@ -78,16 +81,21 @@ function dappsHTML(){
  var catsAvail=["All"].concat(DAPP_CATS.slice(1).filter(function(c){return TAZVERA_DAPPS.some(function(x){return DAPP_CATEGORY[x.id]===c&&(chain==="all"||x.networks.indexOf(chain)>=0)})}));
  var cat=catsAvail.indexOf(S.dappCat)>=0?S.dappCat:"All";
  var items=TAZVERA_DAPPS.filter(function(x){return (chain==="all"||x.networks.indexOf(chain)>=0)&&(q||url||cat==="All"||DAPP_CATEGORY[x.id]===cat)&&(!q||url||[x.name,x.description,x.domain,dappNetworkLabel(x)].join(" ").toLowerCase().indexOf(q)>=0)});
- var featured=q?null:(items.find(function(x){return x.id==="pancake"})||null);
- var popular=featured?items.filter(function(x){return x.id!==featured.id}):items;
+ var showHero=!q&&!url&&cat==="All";
+ var QUICK_IDS=["venus","oneinch","sikka","shardeum-dashboard"];
+ var featured=showHero?(items.find(function(x){return x.id==="pancake"})||null):null;
+ var quick=showHero?QUICK_IDS.map(function(id){return items.find(function(x){return x.id===id})}).filter(Boolean):[];
+ var used={};if(featured)used[featured.id]=1;quick.forEach(function(x){used[x.id]=1});
+ var popular=showHero?items.filter(function(x){return !used[x.id]}):items;
+ var gridTitle=q?"RESULTS":showHero?"MORE dApps":cat==="All"?"ALL dApps":cat.toUpperCase()+" dApps";
+ var hero=(featured||quick.length)?'<div class="tz-hero">'+(featured?'<section class="tz-hero-feature" aria-label="Featured">'+dappFeatured(featured)+'</section>':'')+(quick.length?'<section class="tz-hero-quick" aria-label="Quick launch"><h2>QUICK LAUNCH</h2>'+quick.map(dappQuick).join("")+'</section>':'')+'</div>':'';
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
  return '<main class="tz-dapps-shell">'+(S.addr?'<div class="tz-dapps-strip"><span class="tz-strip-wallet">'+esc(addrShort)+'</span><button type="button" class="tz-strip-copy" data-dapp-copy="1" aria-label="Copy address">Copy</button></div>':'')+'<header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'<span aria-hidden="true" class="tz-chain-caret">▾</span></button>'+dappChainPicker()+'</div></header>'+
  '<form class="tz-dapps-search-wrap" id="tzDappSearchForm" autocomplete="off"><label class="tz-dapps-search"><span aria-hidden="true">⌕</span><input id="tzDappSearch" type="search" value="'+esc(raw)+'" placeholder="Search dApps or enter a website" autocomplete="off" spellcheck="false" aria-label="Search dApps or enter a website"></label>'+suggestion+'</form>'+
  ''+(q?'':dappCatRow(catsAvail,cat))+wcStatusHTML()+
- (q?'':'<section class="tz-dapps-section" aria-label="Quick access"><div class="tz-dapps-section-head"><h2>QUICK ACCESS</h2></div><div class="tz-bookmark-row">'+TAZVERA_DAPPS.slice(0,5).map(dappBookmark).join("")+'</div></section>'+
- (featured?'<section class="tz-dapps-section" aria-label="Featured"><div class="tz-dapps-section-head"><h2>EDITOR’S PICK</h2></div><div class="tz-featured-track">'+dappFeatured(featured)+'</div></section>':''))+
- '<section class="tz-dapps-section tz-all-section"><div class="tz-dapps-section-head"><h2>'+(q?'RESULTS':'POPULAR')+'</h2></div><div class="tz-dapp-grid">'+(popular.length?popular.map(dappTile).join(""):'<p class="tz-dapp-empty">No dApps match your search.</p>')+'</div></section>'+'</main>';
+ ''+hero+
+ '<section class="tz-dapps-section tz-all-section"><div class="tz-dapps-section-head"><h2>'+gridTitle+'</h2></div><div class="tz-dapp-grid">'+(popular.length?popular.map(dappTile).join(""):'<p class="tz-dapp-empty">No dApps match your search or filter.</p>')+'</div></section>'+'</main>';
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.dappChainPickerOpen){S.dappChainPickerOpen=false;render()}});
 document.addEventListener("click",function(e){
