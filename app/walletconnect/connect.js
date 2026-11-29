@@ -243,7 +243,7 @@ function wcReply(topic, id, result, err){ try { WC_KIT.respondSessionRequest({ t
 function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g).map(function(x){ return parseInt(x, 16) })); return new TextDecoder().decode(b) } catch(e){ return h } }
 function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
   sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
-    rows.map(function(r){ return '<div class="srow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
+    rows.map(function(r){ return r[2] ? '<div class="srow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:10px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
     (warn ? '<div class="sgwarn"><b>'+esc(warn)+'</b></div>' : '')+
     '<div class="sgb"><button class="btnw" id="wcSNo">'+esc(t("wcRejectBtn"))+'</button><button class="btn" id="wcSOk">'+esc(t("wcSignBtn"))+'</button></div>', true);
   $("wcSNo").onclick = function(){ closeSheet(); onNo() };
@@ -267,7 +267,7 @@ function wcAskSign(topic, args, addr, ok, bad){
   var msg = String(args[0] || ""), from = String(args[1] || "");
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
   var text = /^0x[0-9a-fA-F]*$/.test(msg) ? wcHexToText(msg) : msg;
-  wcConfirmSheet(t("wcSignT"), wcSiteOf(topic), [[t("wcMsgT"), text.slice(0, 600)]], t("wcSignWarn"), function(){
+  wcConfirmSheet(t("wcSignT"), wcSiteOf(topic), [[t("wcLenT"), new Intl.NumberFormat(S.lang === "hi" ? "hi-IN" : "en-US").format(text.length) + " " + t("wcCharsT")], [t("wcMsgT"), text, true]], t("wcSignWarn"), function(){
     askPin(t("wcSignT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
@@ -292,8 +292,8 @@ function wcAskTx(topic, args, addr, ok, bad){
     })
   }, function(){ bad(4001, "User rejected") });
 }
-Object.assign(L.en,{wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
-Object.assign(L.hi,{wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
+Object.assign(L.en,{wcLenT:"Length",wcCharsT:"characters",wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
+Object.assign(L.hi,{wcLenT:"लंबाई",wcCharsT:"अक्षर",wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
 
 /* ---- pairing: a wc: URI from a site (pasted, scanned, or opened as /wc?uri=) ---- */
 function wcPair(uri){
