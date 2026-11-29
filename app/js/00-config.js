@@ -14,8 +14,8 @@ function lss(k,v){try{localStorage.setItem("cp3_"+k,JSON.stringify(v))}catch(e){
 function raw(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function rawSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function beta(){return raw("cp3_mainnet_beta","0")==="1"}
-var S={lang:ls("lang","en"),net:ls("v2net","shardeum-testnet"),addr:"",mode:"",bal:null,tzt:null,inr:null,hide:ls("hide",false),tab:"home",flt:"all",
+var S={lang:ls("lang","en"),net:ls("v2net","shardeum"),addr:"",mode:"",bal:null,tzt:null,inr:null,hide:ls("hide",false),tab:"home",flt:"all",
  snd:{tok:"native",to:"",amt:"",fee:null,err:"",cur:"tok",rs:""},mk:null};
-if(!NETS[S.net]||(NETS[S.net].beta&&!beta()))S.net="shardeum-testnet";
+if(!NETS[S.net]||(NETS[S.net].beta&&!beta()))S.net="shardeum";
 
 /* WalletConnect Cloud project ID (public identifier, not a secret). Used only by the dApp connection feature. */
