@@ -8,7 +8,7 @@
 .p2{animation:spP2 .9s cubic-bezier(.2,1.1,.36,1) .4s forwards}
 .p3{animation:spP3 .9s cubic-bezier(.2,1.1,.36,1) .55s forwards}
 .sp-shine{animation:spShine .6s ease-in-out 1.5s forwards}
-.sp-ring{opacity:0;transform-origin:512px 512px;transform-box:view-box;animation:spRing .9s ease-out 1.35s forwards}
+.sp-ring{opacity:0;transform-origin:288px 288px;transform-box:view-box;animation:spRing .9s ease-out 1.35s forwards}
 .sp-word{margin-top:26px;display:flex;gap:2px;font:700 25px Poppins,system-ui,sans-serif;color:#fff;letter-spacing:6px}
 .sp-word i{font-style:normal;opacity:0;transform:translateY(10px);display:inline-block;animation:spL .42s ease-out forwards;animation-delay:calc(1.3s + var(--i) * .055s)}
 .sp-tag{margin-top:10px;font:600 13.5px Poppins,system-ui,sans-serif;color:#7FE3A0;letter-spacing:.5px;opacity:0;animation:spT .5s ease-out 1.75s forwards}
@@ -22,9 +22,9 @@
 @keyframes spT{to{opacity:1}}
 .sp-glow{background:radial-gradient(circle,rgba(76,240,122,.22),rgba(76,240,122,0) 65%)!important;width:520px!important;height:520px!important}
 .sp-logo{width:196px!important;height:196px!important;margin-top:-40px}
-.sp-tile{opacity:0;transform-origin:512px 512px;transform-box:view-box;animation:spTile .6s cubic-bezier(.2,1.2,.4,1) .9s forwards}
+.sp-tile{opacity:0;transform-origin:288px 288px;transform-box:view-box;animation:spTile .6s cubic-bezier(.2,1.2,.4,1) .9s forwards}
 .sp-svg{filter:drop-shadow(0 24px 50px rgba(0,0,0,.55))}
-.sp-ring{transform-origin:512px 512px!important}
+.sp-ring{transform-origin:288px 288px!important}
 @keyframes spTile{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .sp-word{margin-top:30px!important;font-size:30px!important;letter-spacing:8px!important}
 .sp-tag{font-size:15px!important;margin-top:12px!important}
