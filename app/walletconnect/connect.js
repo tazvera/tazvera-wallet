@@ -6,12 +6,12 @@
  if(typeof location==="undefined"||typeof localStorage==="undefined")return;
  var m=null;try{m=new URLSearchParams(location.search).get("wc")}catch(e){return}
  if(m!=="1"&&m!=="0")return;
- try{if(m==="1")localStorage.setItem("tz_wc_on","1");else localStorage.removeItem("tz_wc_on")}catch(e){}
+ try{if(m==="1")localStorage.removeItem("tz_wc_on");else localStorage.setItem("tz_wc_on","0")}catch(e){}
  try{var u=new URL(location.href);u.searchParams.delete("wc");location.replace(u.pathname+u.search+u.hash)}catch(e){}
 })();
 /* WalletConnect, step 2 (sessions only): a site may ask to connect; the user approves or rejects on a Tazvera screen.
    Approving shares the address and the chain list. There are still no requests, no signing and no keys.
-   Off unless this browser has the flag tz_wc_on = "1" (developer test). The bundle loads only when
+   On by default. ?wc=0 turns it off in this browser (tz_wc_on = "0"). The bundle loads only when
    the dApps screen opens. / WalletConnect, चरण 1: सिर्फ़ जुड़ाव। कोई सेशन, अनुरोध, साइनिंग या कुंजी नहीं। */
 
 Object.assign(L.en,{
@@ -68,7 +68,8 @@ var WC_REASON = "";
 var WC_PHASE = "";
 
 /* default off: the flag must be set on purpose in this browser */
-function wcOn(){ try { return localStorage.getItem("tz_wc_on")==="1" } catch(e){ return false } }
+/* on by default; ?wc=0 writes the off switch (tz_wc_on = "0") and ?wc=1 removes it */
+function wcOn(){ try { return localStorage.getItem("tz_wc_on")!=="0" } catch(e){ return true } }
 
 var WC_REASON_KEY = {bundle:["wcNoBundle","#1"], relay:["wcNoRelay","#2"], init:["wcInitFail","#3"]};
 function wcLabel(s){
@@ -274,3 +275,36 @@ function wcAskTx(topic, args, addr, ok, bad){
 }
 Object.assign(L.en,{wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
 Object.assign(L.hi,{wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
+
+/* ---- pairing: a wc: URI from a site (pasted, scanned, or opened as /wc?uri=) ---- */
+function wcPair(uri){
+  var u = String(uri || "").trim();
+  if(!/^wc:/i.test(u)) return false;
+  if(!wcOn()){ toast(t("wcOff")); return true }
+  if(typeof CPW === "undefined" || !CPW.unlocked()){ toast(t("wcLocked")); return true }
+  wcStart();
+  var tries = 0;
+  (function go(){
+    if(WC_KIT){ WC_KIT.pair({ uri: u }).then(function(){}, function(){ toast(t("wcPairFail")) }); return }
+    if(++tries > 60){ toast(t("wcPairFail")); return }
+    setTimeout(go, 250);
+  })();
+  toast(t("wcPairing"));
+  return true;
+}
+/* https://app.tazvera.com/wc?uri=wc:... : the URI is kept in memory only, the address is cleaned, and it pairs once the wallet is unlocked */
+(function wcDeepLink(){
+  try {
+    if(location.pathname !== "/wc") return;
+    var uri = new URL(location.href).searchParams.get("uri");
+    history.replaceState(null, "", "/");
+    if(!uri) return;
+    var tries = 0;
+    var iv = setInterval(function(){
+      if(typeof CPW !== "undefined" && CPW.unlocked()){ clearInterval(iv); wcPair(uri) }
+      else if(++tries > 240){ clearInterval(iv) }
+    }, 500);
+  } catch(e){}
+})();
+Object.assign(L.en,{wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
+Object.assign(L.hi,{wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});

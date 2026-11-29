@@ -108,7 +108,7 @@ document.addEventListener("click",function(e){
  if(t.hasAttribute("data-dapp-open")){dappOpenById(t.getAttribute("data-dapp-open"));return}
  if(t.hasAttribute("data-dapp-address"))dappOpenAddress(t.getAttribute("data-dapp-address"));
 });
-document.addEventListener("submit",function(e){if(!e.target||e.target.id!=="tzDappSearchForm")return;e.preventDefault();var input=document.getElementById("tzDappSearch");if(input&&dappIsAddress(input.value))dappOpenAddress(input.value)});
+document.addEventListener("submit",function(e){if(!e.target||e.target.id!=="tzDappSearchForm")return;e.preventDefault();var input=document.getElementById("tzDappSearch");if(input&&wcPair(input.value)){input.value="";return}if(input&&dappIsAddress(input.value))dappOpenAddress(input.value)});
 document.addEventListener("input",function(e){
  if(!e.target||e.target.id!=="tzDappSearch")return;S.dappQuery=e.target.value;var pos=e.target.selectionStart;render();
  var next=document.getElementById("tzDappSearch");if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch(ignore){}}

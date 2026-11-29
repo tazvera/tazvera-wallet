@@ -32,8 +32,8 @@ test("the service worker precaches connect.js but not the bundle", () => {
   assert.ok(!sw.includes("tazvera-walletkit.js"), "bundle must not be precached until it is needed");
 });
 
-test("the feature flag is off by default", () => {
-  assert.match(connect, /function wcOn\(\)\s*\{[^}]*tz_wc_on[^}]*===\s*"1"/, "wcOn must be true only when tz_wc_on === \"1\"");
+test("the feature flag is on by default; only an explicit off switch turns it off", () => {
+  assert.match(connect, /function wcOn\(\)\s*\{[^}]*tz_wc_on[^}]*!==\s*"0"/, "wcOn must be false only when tz_wc_on === \"0\"");
 });
 
 test("the dApps screen starts the connection and shows the status line", () => {
@@ -234,17 +234,17 @@ function loadWithUrl(search, initial) {
   vm.runInContext(connect, ctx);
   return { store, replaced };
 }
-test("?wc=1 turns the flag on in this browser and reloads without the parameter", () => {
-  const { store, replaced } = loadWithUrl("?wc=1");
-  assert.equal(store.tz_wc_on, "1");
-  assert.deepEqual(replaced, ["/"]);
-});
-test("?wc=0 removes a flag that was on, and reloads", () => {
-  const { store, replaced } = loadWithUrl("?wc=0", { tz_wc_on: "1" });
+test("?wc=1 clears the off switch (on by default) and reloads without the parameter", () => {
+  const { store, replaced } = loadWithUrl("?wc=1", { tz_wc_on: "0" });
   assert.equal("tz_wc_on" in store, false);
   assert.deepEqual(replaced, ["/"]);
 });
-test("without ?wc= nothing is stored and nothing reloads (flag stays off by default)", () => {
+test("?wc=0 writes the off switch, and reloads", () => {
+  const { store, replaced } = loadWithUrl("?wc=0", { tz_wc_on: "1" });
+  assert.equal(store.tz_wc_on, "0");
+  assert.deepEqual(replaced, ["/"]);
+});
+test("without ?wc= nothing is stored and nothing reloads (flag is on by default)", () => {
   const { store, replaced } = loadWithUrl("");
   assert.equal("tz_wc_on" in store, false);
   assert.equal(replaced.length, 0);
@@ -386,4 +386,19 @@ test("a site request: reads are answered at once; a transaction waits for confir
   await new Promise(r => setTimeout(r, 5));
   assert.equal(sent.length, 1, "the right PIN sends once");
   assert.equal(replies.at(-1).result, "0xhash");
+});
+
+test("a wc: link is paired through the wallet kit, and other text is left alone", async () => {
+  const pairs = [], toasts = [];
+  const { ctx } = loadConnect({
+    localStorage: { getItem: k => (k === "tz_wc_on" ? "1" : null), setItem() {}, removeItem() {} },
+    toast: m => toasts.push(m),
+  });
+  ctx.wcStart = () => {};
+  ctx.WC_KIT = { pair: a => { pairs.push(a.uri); return Promise.resolve() } };
+  const uri = "wc:abc123@2?relay-protocol=irn&symKey=deadbeef";
+  assert.equal(ctx.wcPair("https://pancake.xyz"), false, "a website is not paired");
+  assert.equal(ctx.wcPair(uri), true, "a wc: link is taken");
+  await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(pairs, [uri]);
 });
