@@ -387,3 +387,18 @@ test("a site request: reads are answered at once; a transaction waits for confir
   assert.equal(sent.length, 1, "the right PIN sends once");
   assert.equal(replies.at(-1).result, "0xhash");
 });
+
+test("a wc: link is paired through the wallet kit, and other text is left alone", async () => {
+  const pairs = [], toasts = [];
+  const { ctx } = loadConnect({
+    localStorage: { getItem: k => (k === "tz_wc_on" ? "1" : null), setItem() {}, removeItem() {} },
+    toast: m => toasts.push(m),
+  });
+  ctx.wcStart = () => {};
+  ctx.WC_KIT = { pair: a => { pairs.push(a.uri); return Promise.resolve() } };
+  const uri = "wc:abc123@2?relay-protocol=irn&symKey=deadbeef";
+  assert.equal(ctx.wcPair("https://pancake.xyz"), false, "a website is not paired");
+  assert.equal(ctx.wcPair(uri), true, "a wc: link is taken");
+  await new Promise(r => setTimeout(r, 5));
+  assert.deepEqual(pairs, [uri]);
+});

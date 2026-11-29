@@ -274,3 +274,36 @@ function wcAskTx(topic, args, addr, ok, bad){
 }
 Object.assign(L.en,{wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
 Object.assign(L.hi,{wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
+
+/* ---- pairing: a wc: URI from a site (pasted, scanned, or opened as /wc?uri=) ---- */
+function wcPair(uri){
+  var u = String(uri || "").trim();
+  if(!/^wc:/i.test(u)) return false;
+  if(!wcOn()){ toast(t("wcOff")); return true }
+  if(typeof CPW === "undefined" || !CPW.unlocked()){ toast(t("wcLocked")); return true }
+  wcStart();
+  var tries = 0;
+  (function go(){
+    if(WC_KIT){ WC_KIT.pair({ uri: u }).then(function(){}, function(){ toast(t("wcPairFail")) }); return }
+    if(++tries > 60){ toast(t("wcPairFail")); return }
+    setTimeout(go, 250);
+  })();
+  toast(t("wcPairing"));
+  return true;
+}
+/* https://app.tazvera.com/wc?uri=wc:... : the URI is kept in memory only, the address is cleaned, and it pairs once the wallet is unlocked */
+(function wcDeepLink(){
+  try {
+    if(location.pathname !== "/wc") return;
+    var uri = new URL(location.href).searchParams.get("uri");
+    history.replaceState(null, "", "/");
+    if(!uri) return;
+    var tries = 0;
+    var iv = setInterval(function(){
+      if(typeof CPW !== "undefined" && CPW.unlocked()){ clearInterval(iv); wcPair(uri) }
+      else if(++tries > 240){ clearInterval(iv) }
+    }, 500);
+  } catch(e){}
+})();
+Object.assign(L.en,{wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
+Object.assign(L.hi,{wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});

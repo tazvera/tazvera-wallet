@@ -63,6 +63,10 @@
     {
       "source": "/.well-known/security.txt",
       "destination": "/security.txt"
+    },
+    {
+      "source": "/wc",
+      "destination": "/index.html"
     }
   ]
 }
