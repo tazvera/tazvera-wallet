@@ -39,7 +39,7 @@ function chainIcon(v,size){
 }
 function dappChainPicker(){
  if(!S.dappChainPickerOpen)return "";var selected=dappSelectedChain();
- return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network">'+
+ return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network"><div class="tz-chain-title">'+esc(chainName(selected))+'</div>'+
   ["all","bsc","shardeum"].map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span><span class="tz-chain-count">'+dappChainCount(v)+'</span><span class="tz-chain-check" aria-hidden="true">'+(selected===v?"✓":"")+'</span></button>'}).join("")+'</div>';
 }
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":"Shardeum"}).join(" · ")}
@@ -58,9 +58,9 @@ function dappBookmark(x){
 }
 function dappFeatured(x){
  return '<article class="tz-dapp-feature" aria-label="Featured dApp">'+
-  '<div class="tz-dapp-feature-top"><span class="tz-featured-label">Featured</span><span class="tz-network-label">'+esc(dappNetworkLabel(x))+'</span></div>'+
-  '<div class="tz-dapp-feature-main">'+dappIcon(x,"featured-icon")+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
-  '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></article>';
+  '<div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span></div>'+
+  '<div class="tz-dapp-feature-main">'+dappIcon(x,"featured-icon")+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div>'+
+  '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></div></article>';
 }
 function dappIsAddress(v){var s=String(v||"").trim();return !!s&&!/\s/.test(s)&&(/^(https?:\/\/)/i.test(s)||/^[a-z0-9-]+(\.[a-z0-9-]+)+(?::\d{1,5})?(\/[^\s]*)?$/i.test(s))}
 function dappAddressUrl(v){if(!dappIsAddress(v))return "";return brwClean(v)||""}
@@ -73,15 +73,15 @@ function dappOpenById(id){
 function dappsHTML(){
  wcStart();dappsLoad();var raw=String(S.dappQuery||"").trim(),q=raw.toLowerCase(),url=dappAddressUrl(raw),chain=dappSelectedChain();
  var items=TAZVERA_DAPPS.filter(function(x){return (chain==="all"||x.networks.indexOf(chain)>=0)&&(!q||url||[x.name,x.description,x.domain,dappNetworkLabel(x)].join(" ").toLowerCase().indexOf(q)>=0)});
- var featured=q?null:(items.find(function(x){return x.id==="pancake"})||items[0]||null);
+ var featured=q?null:(items.find(function(x){return x.id==="pancake"})||null);
  var popular=featured?items.filter(function(x){return x.id!==featured.id}):items;
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
- return '<main class="tz-dapps-shell">'+(S.addr?'<div class="tz-dapps-strip"><span class="tz-strip-wallet">'+esc(addrShort)+'</span><button type="button" class="tz-strip-copy" data-dapp-copy="1" aria-label="Copy address">Copy</button><span class="tz-strip-net">'+esc(N()?N().name:"")+'</span></div>':'')+'<header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'<span aria-hidden="true" class="tz-chain-caret">▾</span></button>'+dappChainPicker()+'</div></header>'+
+ return '<main class="tz-dapps-shell">'+(S.addr?'<div class="tz-dapps-strip"><span class="tz-strip-wallet">'+esc(addrShort)+'</span><button type="button" class="tz-strip-copy" data-dapp-copy="1" aria-label="Copy address">Copy</button></div>':'')+'<header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'<span aria-hidden="true" class="tz-chain-caret">▾</span></button>'+dappChainPicker()+'</div></header>'+
  '<form class="tz-dapps-search-wrap" id="tzDappSearchForm" autocomplete="off"><label class="tz-dapps-search"><span aria-hidden="true">⌕</span><input id="tzDappSearch" type="search" value="'+esc(raw)+'" placeholder="Search dApps or enter a website" autocomplete="off" spellcheck="false" aria-label="Search dApps or enter a website"></label>'+suggestion+'</form>'+
  ''+wcStatusHTML()+
- (q?'':'<section class="tz-dapps-section" aria-label="Quick access"><div class="tz-dapps-section-head"><h2>QUICK ACCESS</h2></div><div class="tz-bookmark-row">'+items.slice(0,5).map(dappBookmark).join("")+'</div></section>'+
- (featured?'<section class="tz-dapps-section" aria-label="Featured"><div class="tz-dapps-section-head"><h2>FEATURED</h2></div><div class="tz-featured-track">'+dappFeatured(featured)+'</div></section>':''))+
+ (q?'':'<section class="tz-dapps-section" aria-label="Quick access"><div class="tz-dapps-section-head"><h2>QUICK ACCESS</h2></div><div class="tz-bookmark-row">'+TAZVERA_DAPPS.slice(0,5).map(dappBookmark).join("")+'</div></section>'+
+ (featured?'<section class="tz-dapps-section" aria-label="Featured"><div class="tz-dapps-section-head"><h2>EDITOR’S PICK</h2></div><div class="tz-featured-track">'+dappFeatured(featured)+'</div></section>':''))+
  '<section class="tz-dapps-section tz-all-section"><div class="tz-dapps-section-head"><h2>'+(q?'RESULTS':'POPULAR')+'</h2></div><div class="tz-popular-list">'+(popular.length?popular.map(dappRow).join(""):'<p class="tz-dapp-empty">No dApps match your search.</p>')+'</div></section>'+'</main>';
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.dappChainPickerOpen){S.dappChainPickerOpen=false;render()}});

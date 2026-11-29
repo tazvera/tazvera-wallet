@@ -188,3 +188,13 @@ html[data-theme="dark"] .scr.tab-brw .tz-bookmark{width:84px;min-width:84px}
 html[data-theme="dark"] .scr.tab-brw .tz-bookmark>span:last-child{max-width:84px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;text-align:center}
 html[data-theme="dark"] .scr.tab-brw .tz-dapp-feature{border-top:1px solid #26332B;border-bottom:1px solid #26332B}
 html[data-theme="dark"] .scr.tab-brw .tz-dapp-mark[style] .tz-dapp-fallback{color:#0B100D}
+
+/* ---- chain cleanup: one icon in the corner, glass Open button, card title ---- */
+.scr.tab-brw .tz-chain-title{padding:10px 14px 6px;font:600 12px "Space Grotesk",sans-serif;color:#171b1d}
+.scr.tab-brw .tz-dapp-feature-main{display:flex;align-items:center;gap:14px}
+.scr.tab-brw .tz-dapp-feature-copy{flex:1;min-width:0}
+.scr.tab-brw .tz-open-inert{align-self:center;flex:0 0 auto;border:1px solid rgba(0,0,0,0.10);border-radius:15px;background:rgba(0,128,85,0.10);color:#008055;padding:12px 22px;box-shadow:none}
+.scr.tab-brw .tz-chain-trigger{background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.10);border-radius:15px;padding:8px 10px}
+html[data-theme="dark"] .scr.tab-brw .tz-chain-title{color:#F2F5F4}
+html[data-theme="dark"] .scr.tab-brw .tz-open-inert{background:rgba(76,240,122,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:15px;color:#4CF07A;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20);align-self:center}
+html[data-theme="dark"] .scr.tab-brw .tz-chain-trigger{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:15px;padding:8px 10px}
