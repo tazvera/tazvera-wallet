@@ -50,7 +50,7 @@ function dappIcon(x,kind){
  var shm=x.id==="shardeum-dashboard";
  var col=x.icon&&/^#[0-9a-f]{6}$/i.test(x.icon.color||"")?' style="background:'+x.icon.color+'"':"";
  var file=shm?"/app/browser/layout/logos/chains/shardeum.png":typeof x.iconFile==="string"&&/^app\/browser\/layout\/logos\/[a-z0-9._-]+\.(?:png|svg)$/i.test(x.iconFile)?"/"+x.iconFile:"";
- return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" loading="lazy">':"")+'</span>';
+ return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" draggable="false" loading="lazy">':"")+'</span>';
 }
 function dappDomainStatus(x){return x.domainVerified===true?"":'<small class="tz-domain-unverified">Domain not verified</small>'}
 function dappTile(x){
@@ -64,7 +64,7 @@ function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
 }
 function dappFeatured(x){
- return '<article class="tz-dapp-feature" aria-label="Featured dApp"><span class="tz-pulse" aria-hidden="true"><i></i><i></i><i></i></span><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
+ return '<article class="tz-dapp-feature" aria-label="Featured dApp"><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
   '<div class="tz-dapp-feature-main"><span class="tz-hero-logo" aria-hidden="true"><i class="tz-ring tz-ring-out"></i><i class="tz-ring tz-ring-in"></i>'+dappIcon(x,"hero")+'</span>'+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
   '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></article>';
 }
