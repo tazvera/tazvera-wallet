@@ -91,6 +91,8 @@ function wcSet(s){
   var el = document.getElementById("wcStatus");
   if(el){ el.textContent = wcLabel(s); el.setAttribute("data-state", s); el.setAttribute("data-reason", s==="failed"?WC_REASON:"") }
 }
+/* the error text of a failed relay or init call, shortened for the status line */
+function wcErrText(e){ var m = e && (e.message || e.reason || e.code); return String(m || e || "error").slice(0, 70) }
 function wcFailWith(reason, detail){ WC_REASON = reason; WC_DETAIL = detail || ""; wcSet("failed") }
 
 /* loads the bundle once, only when needed */
@@ -123,11 +125,18 @@ function wcStart(){
     var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
     core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
-    return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){ WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest) });
-  }).catch(function(){
+    return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
+      WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest);
+      /* The relay socket is opened lazily: with no pairing yet, nothing asks for it, so relayer_connect never fires.
+         Ask for it explicitly and report "connected" only when it opens; a failure names its real error. */
+      WC_PHASE = "relay";
+      var opening = core.relayer.connected ? Promise.resolve() : core.relayer.connect();
+      return opening.then(function(){ clearTimeout(timer); wcSet("connected") }, function(e){ clearTimeout(timer); wcFailWith("relay", wcErrText(e)) });
+    });
+  }).catch(function(e){
     clearTimeout(timer);
-    /* before init starts, the file did not load (#1); after that, init failed (#3) */
-    wcFailWith(WC_PHASE==="bundle" ? "bundle" : "init");
+    /* before init starts, the file did not load (#1); after that, init failed (#3); the error text is shown */
+    wcFailWith(WC_PHASE==="bundle" ? "bundle" : "init", WC_PHASE==="bundle" ? "" : wcErrText(e));
   });
 }
 
