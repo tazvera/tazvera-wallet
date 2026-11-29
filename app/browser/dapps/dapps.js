@@ -10,11 +10,12 @@ function dappsLoad(){
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
  }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
 }
-function dappSelectedChain(){var v=ls("dappSelectedChain","all");return ["all","bsc","shardeum"].indexOf(v)>=0?v:"all"}
+function dappChainKeys(){return ["all"].concat(Object.keys(NETS).filter(function(k){return !NETS[k].test&&!NETS[k].beta}))}
+function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
 function dappChainName(v){return v==="bsc"?"BNB Chain":v==="shardeum"?"Shardeum":"All"}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
 /* network names and icons. The button shows only the icon; the list shows icon + name + count. */
-function chainName(v){return v==="all"?"All networks":v==="bsc"?"BNB Chain":"Shardeum"}
+function chainName(v){return v==="all"?"All networks":(NETS[v]&&NETS[v].name)||v}
 /* Chain logos, in this order: a file in logos/chains/ (if one is added), then the default (Shardeum: app/img/shm.png;
    BNB Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
 var CHAIN_LOGO={};
@@ -32,6 +33,7 @@ function chainLogoCheck(v){
 }
 function chainIcon(v,size){
  var px='width:'+size+'px;height:'+size+'px';
+ if(v!=="all"&&v!=="bsc"&&v!=="shardeum")return '<span class="tz-chain-ico tz-chain-letter" style="'+px+';font-size:'+Math.round(size*0.5)+'px" aria-hidden="true">'+esc(chainName(v).charAt(0))+'</span>';
  if(v==="all")return '<span class="tz-chain-ico tz-chain-pair" style="'+px+'" aria-hidden="true"><span class="tz-pair-a" style="background-image:url(/app/browser/layout/logos/chains/shardeum.png)"></span><span class="tz-pair-b">B</span></span>';
  chainLogoCheck(v);
  var u=CHAIN_LOGO[v];if(u&&u!=="checking"&&u!=="missing")return '<span class="tz-chain-ico" style="'+px+';background-image:url('+u+')" aria-hidden="true"></span>';
@@ -40,7 +42,7 @@ function chainIcon(v,size){
 function dappChainPicker(){
  if(!S.dappChainPickerOpen)return "";var selected=dappSelectedChain();
  return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network"><div class="tz-chain-title">'+esc(chainName(selected))+'</div>'+
-  ["all","bsc","shardeum"].map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span><span class="tz-chain-count">'+dappChainCount(v)+'</span><span class="tz-chain-check" aria-hidden="true">'+(selected===v?"✓":"")+'</span></button>'}).join("")+'</div>';
+  dappChainKeys().map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span></button>'}).join("")+'</div>';
 }
 var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
