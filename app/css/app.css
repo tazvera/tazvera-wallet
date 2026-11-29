@@ -46,11 +46,13 @@ to{opacity:1;transform:none}
 
 .a span{width:54px;height:54px;border-radius:18px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .a.p span{background:var(--tx);border:0;color:var(--bg);box-shadow:0 6px 16px rgba(0,0,0,.22)}
-/* action buttons: glass card, white edge (dark); light mode uses a dark hairline instead */
-.acts .a{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);border-radius:15px;color:#F2F5F4;padding:14px 6px 12px;min-width:0}
-.acts .a.p{background:rgba(76,240,122,0.16);border:1px solid rgba(255,255,255,0.28);color:#4CF07A;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20)}
-html[data-theme=light] .acts .a{background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.10);color:var(--tx)}
-html[data-theme=light] .acts .a.p{background:rgba(0,128,85,0.10);border:1px solid rgba(0,0,0,0.10);color:#008055;box-shadow:none}
+/* action buttons: the 54x54 circle is the glass box; the button itself stays as before (no padding, border or fill) */
+.acts .a{background:none;border:0;padding:0;border-radius:0;color:#F2F5F4;min-width:0}
+.acts .a span{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.16);box-shadow:none}
+.acts .a.p span{background:rgba(76,240,122,0.16);border:1px solid rgba(255,255,255,0.28);color:#4CF07A;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20)}
+html[data-theme=light] .acts .a{color:var(--tx)}
+html[data-theme=light] .acts .a span{background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.10);box-shadow:none}
+html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px solid rgba(0,0,0,0.10);color:#008055;box-shadow:none}
 
 .sec{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 8px}
 .sec b{font-size:16px;font-weight:600}
