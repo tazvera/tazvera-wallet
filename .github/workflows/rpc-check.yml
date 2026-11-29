@@ -1,0 +1,21 @@
+name: rpc-check
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/**"
+      - "app/browser/networks/networks.js"
+      - ".github/workflows/rpc-check.yml"
+jobs:
+  rpc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: RPC endpoints answer with the right chainId
+        run: node scripts/check-rpcs.mjs
+        continue-on-error: true
+      - name: Network entries match chainlist and verified RPCs
+        run: node scripts/check-networks.mjs
