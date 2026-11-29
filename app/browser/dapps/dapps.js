@@ -32,7 +32,7 @@ function chainLogoCheck(v){
 }
 function chainIcon(v,size){
  var px='width:'+size+'px;height:'+size+'px';
- if(v==="all")return '<span class="tz-chain-ico tz-chain-grid" style="'+px+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg></span>';
+ if(v==="all")return '<span class="tz-chain-ico tz-chain-pair" style="'+px+'" aria-hidden="true"><span class="tz-pair-a" style="background-image:url(/app/browser/layout/logos/chains/shardeum.png)"></span><span class="tz-pair-b">B</span></span>';
  chainLogoCheck(v);
  var u=CHAIN_LOGO[v];if(u&&u!=="checking"&&u!=="missing")return '<span class="tz-chain-ico" style="'+px+';background-image:url('+u+')" aria-hidden="true"></span>';
  return '<span class="tz-chain-ico tz-chain-letter" style="'+px+';font-size:'+Math.round(size*0.5)+'px" aria-hidden="true">'+esc(chainName(v).charAt(0))+'</span>';
@@ -42,8 +42,8 @@ function dappChainPicker(){
  return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network"><div class="tz-chain-title">'+esc(chainName(selected))+'</div>'+
   ["all","bsc","shardeum"].map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span><span class="tz-chain-count">'+dappChainCount(v)+'</span><span class="tz-chain-check" aria-hidden="true">'+(selected===v?"✓":"")+'</span></button>'}).join("")+'</div>';
 }
-var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",venus:"Lending",nfts2me:"NFT","shardeum-dashboard":"Yield",sikka:"Other"};
-var DAPP_CATS=["All","DEX","Lending","NFT","Bridge","Yield","Explorer"];
+var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
+var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
 function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":"Shardeum"}).join(" · ")}
 function dappIcon(x,kind){
@@ -64,8 +64,8 @@ function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
 }
 function dappFeatured(x){
- return '<article class="tz-dapp-feature" aria-label="Featured dApp"><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
-  '<div class="tz-dapp-feature-main">'+dappIcon(x,"hero")+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
+ return '<article class="tz-dapp-feature" aria-label="Featured dApp"><span class="tz-pulse" aria-hidden="true"><i></i><i></i><i></i></span><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
+  '<div class="tz-dapp-feature-main"><span class="tz-hero-logo" aria-hidden="true"><i class="tz-ring tz-ring-out"></i><i class="tz-ring tz-ring-in"></i>'+dappIcon(x,"hero")+'</span>'+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
   '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></article>';
 }
 function dappIsAddress(v){var s=String(v||"").trim();return !!s&&!/\s/.test(s)&&(/^(https?:\/\/)/i.test(s)||/^[a-z0-9-]+(\.[a-z0-9-]+)+(?::\d{1,5})?(\/[^\s]*)?$/i.test(s))}
@@ -91,7 +91,7 @@ function dappsHTML(){
  var hero=(featured||quick.length)?'<div class="tz-hero">'+(featured?'<section class="tz-hero-feature" aria-label="Featured">'+dappFeatured(featured)+'</section>':'')+(quick.length?'<section class="tz-hero-quick" aria-label="Quick launch"><h2>QUICK LAUNCH</h2>'+quick.map(dappQuick).join("")+'</section>':'')+'</div>':'';
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
- return '<main class="tz-dapps-shell">'+(S.addr?'<div class="tz-dapps-strip"><span class="tz-strip-wallet">'+esc(addrShort)+'</span><button type="button" class="tz-strip-copy" data-dapp-copy="1" aria-label="Copy address">Copy</button></div>':'')+'<header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'<span aria-hidden="true" class="tz-chain-caret">▾</span></button>'+dappChainPicker()+'</div></header>'+
+ return '<main class="tz-dapps-shell"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'</button>'+dappChainPicker()+'</div></header>'+
  '<form class="tz-dapps-search-wrap" id="tzDappSearchForm" autocomplete="off"><label class="tz-dapps-search"><span aria-hidden="true">⌕</span><input id="tzDappSearch" type="search" value="'+esc(raw)+'" placeholder="Search dApps or enter a website" autocomplete="off" spellcheck="false" aria-label="Search dApps or enter a website"></label>'+suggestion+'</form>'+
  ''+(q?'':dappCatRow(catsAvail,cat))+wcStatusHTML()+
  ''+hero+
