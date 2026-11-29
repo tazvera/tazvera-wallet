@@ -1,6 +1,7 @@
 package app.tazvera.shell;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -8,6 +9,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.ValueCallback;
@@ -32,7 +35,9 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -58,6 +63,9 @@ public class MainActivity extends Activity {
     private final Set<String> allowedOrigins = new HashSet<>();
     private final Set<String> walletOrigins = new HashSet<>();
     private String firstHost = "";
+    private final List<String> dappHosts = new ArrayList<>();
+    private LinearLayout column;
+    private boolean dappMode = false; // false: the wallet is the screen; true: a dApp is open
 
     private WebView dappView;
     private WebView walletView;
@@ -89,9 +97,7 @@ public class MainActivity extends Activity {
         buildUi();
         setupDapp();
         setupWallet();
-        if (!firstHost.isEmpty()) {
-            dappView.loadUrl("https://" + firstHost + "/");
-        }
+        showWallet(); // the app opens on the wallet; a dApp opens only when the user picks one
     }
 
     private void loadAllowlist() {
@@ -101,6 +107,7 @@ public class MainActivity extends Activity {
                 String h = hosts.getString(i).toLowerCase(Locale.ROOT);
                 if (firstHost.isEmpty()) firstHost = h;
                 allowedHosts.add(h);
+                dappHosts.add(h);
                 allowedOrigins.add("https://" + h);
             }
         } catch (Exception e) {
@@ -111,8 +118,9 @@ public class MainActivity extends Activity {
     }
 
     private void buildUi() {
-        LinearLayout column = new LinearLayout(this);
+        column = new LinearLayout(this);
         column.setOrientation(LinearLayout.VERTICAL);
+        column.setVisibility(android.view.View.GONE);
 
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -120,7 +128,7 @@ public class MainActivity extends Activity {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
-        addressBar.setHint("Verified dApp address");
+        addressBar.setHint(firstHost.isEmpty() ? "Verified dApp address" : "e.g. " + firstHost);
         addressBar.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
         addressBar.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         Button go = new Button(this);
@@ -136,7 +144,6 @@ public class MainActivity extends Activity {
         frame.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         walletView = new WebView(this);
-        walletView.setVisibility(android.view.View.INVISIBLE); // kept laid out so its scripts keep running
         frame.addView(walletView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(frame);
 
@@ -150,13 +157,63 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* The wallet is the first screen, the same web app as in the browser. */
+    private void showWallet() {
+        dappMode = false;
+        column.setVisibility(android.view.View.GONE);
+        walletView.setVisibility(android.view.View.VISIBLE);
+    }
+
+    /* A dApp is on screen. The wallet WebView keeps running, hidden, so it can answer requests. */
+    private void showDapp(String url) {
+        dappMode = true;
+        column.setVisibility(android.view.View.VISIBLE);
+        if (pending == null) walletView.setVisibility(android.view.View.INVISIBLE);
+        Uri u = Uri.parse(url);
+        addressBar.setText(lower(u.getHost()));
+        if (!url.equals(dappView.getUrl())) dappView.loadUrl(url);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        menu.add(0, 1, 0, "Wallet");
+        menu.add(0, 2, 1, "dApps");
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == 1) {
+            showWallet();
+            return true;
+        }
+        if (item.getItemId() == 2) {
+            chooseDapp();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    /* Lists only the verified dApps (the allowlist). */
+    private void chooseDapp() {
+        final String[] hosts = dappHosts.toArray(new String[0]);
+        if (hosts.length == 0) {
+            Toast.makeText(this, "No verified dApps are available.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Verified dApps")
+                .setItems(hosts, (dialog, which) -> showDapp("https://" + hosts[which] + "/"))
+                .show();
+    }
+
     private void openTyped() {
         String typed = addressBar.getText().toString().trim();
         if (typed.isEmpty()) return;
         if (!typed.startsWith("http")) typed = "https://" + typed;
         Uri uri = Uri.parse(typed);
         if ("https".equals(uri.getScheme()) && allowedHosts.contains(lower(uri.getHost()))) {
-            dappView.loadUrl(typed);
+            showDapp(typed);
         } else {
             Toast.makeText(this, "This site is not on the verified list. The wallet will not connect to it here.", Toast.LENGTH_LONG).show();
         }
@@ -273,7 +330,7 @@ public class MainActivity extends Activity {
         pending = null;
         handler.removeCallbacks(p.timeout);
         answerDapp(p.reply, p.id, resultJson);
-        walletView.setVisibility(android.view.View.INVISIBLE);
+        walletView.setVisibility(dappMode ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
     }
 
     private void answerDapp(JavaScriptReplyProxy reply, String id, String resultJson) {
@@ -290,8 +347,16 @@ public class MainActivity extends Activity {
             finishPending(pending, errorJson(4001, "Cancelled"));
             return;
         }
-        if (dappView.canGoBack()) {
-            dappView.goBack();
+        if (dappMode) {
+            if (dappView.canGoBack()) {
+                dappView.goBack();
+            } else {
+                showWallet();
+            }
+            return;
+        }
+        if (walletView.canGoBack()) {
+            walletView.goBack();
             return;
         }
         super.onBackPressed();

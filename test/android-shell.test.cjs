@@ -64,3 +64,21 @@ test("the provider is announced with EIP-6963, so dApps can list it by name", ()
   assert.match(src, /eip6963:requestProvider/);
   assert.match(src, /rdns: "app\.tazvera\.shell"/);
 });
+
+test("the app opens on the wallet; a dApp opens only when the user picks one", () => {
+  const src = read("android/app/src/main/java/app/tazvera/shell/MainActivity.java");
+  const onCreate = src.slice(src.indexOf("protected void onCreate"), src.indexOf("private void loadAllowlist"));
+  assert.doesNotMatch(onCreate, /dappView\.loadUrl/);
+  assert.match(onCreate, /showWallet\(\);/);
+  assert.match(src, /WALLET_URL = "https:\/\/app\.tazvera\.com\/"/);
+});
+
+test("the launcher icon is the Tazvera mark (adaptive and legacy), not the Android default", () => {
+  const manifest = read("android/app/src/main/AndroidManifest.xml");
+  assert.match(manifest, /android:icon="@mipmap\/ic_launcher"/);
+  assert.doesNotMatch(manifest, /sym_def_app_icon/);
+  const res = "android/app/src/main/res/";
+  for (const f of ["mipmap-anydpi-v26/ic_launcher.xml", "mipmap-anydpi-v26/ic_launcher_round.xml", "drawable-nodpi/ic_launcher_foreground.png", "mipmap-xxxhdpi/ic_launcher.png", "mipmap-mdpi/ic_launcher.png"]) {
+    assert.ok(fs.existsSync(path.join(root, res, f)), f);
+  }
+});
