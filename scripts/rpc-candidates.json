@@ -1,0 +1,176 @@
+[
+  {
+    "name": "BNB Chain",
+    "chainId": 56,
+    "rpc": "https://bsc-dataseed.bnbchain.org",
+    "sourceUrl": "https://chainlist.org/chain/56"
+  },
+  {
+    "name": "Ethereum",
+    "chainId": 1,
+    "rpc": "https://ethereum-rpc.publicnode.com",
+    "sourceUrl": "https://chainlist.org/chain/1"
+  },
+  {
+    "name": "Polygon",
+    "chainId": 137,
+    "rpc": "https://polygon-rpc.com",
+    "sourceUrl": "https://chainlist.org/chain/137"
+  },
+  {
+    "name": "Arbitrum One",
+    "chainId": 42161,
+    "rpc": "https://arb1.arbitrum.io/rpc",
+    "sourceUrl": "https://chainlist.org/chain/42161"
+  },
+  {
+    "name": "Optimism",
+    "chainId": 10,
+    "rpc": "https://mainnet.optimism.io",
+    "sourceUrl": "https://chainlist.org/chain/10"
+  },
+  {
+    "name": "Base",
+    "chainId": 8453,
+    "rpc": "https://mainnet.base.org",
+    "sourceUrl": "https://chainlist.org/chain/8453"
+  },
+  {
+    "name": "Avalanche C",
+    "chainId": 43114,
+    "rpc": "https://api.avax.network/ext/bc/C/rpc",
+    "sourceUrl": "https://chainlist.org/chain/43114"
+  },
+  {
+    "name": "Fantom",
+    "chainId": 250,
+    "rpc": "https://rpc.ftm.tools",
+    "sourceUrl": "https://chainlist.org/chain/250"
+  },
+  {
+    "name": "Linea",
+    "chainId": 59144,
+    "rpc": "https://rpc.linea.build",
+    "sourceUrl": "https://chainlist.org/chain/59144"
+  },
+  {
+    "name": "Scroll",
+    "chainId": 534352,
+    "rpc": "https://rpc.scroll.io",
+    "sourceUrl": "https://chainlist.org/chain/534352"
+  },
+  {
+    "name": "zkSync Era",
+    "chainId": 324,
+    "rpc": "https://mainnet.era.zksync.io",
+    "sourceUrl": "https://chainlist.org/chain/324"
+  },
+  {
+    "name": "Mantle",
+    "chainId": 5000,
+    "rpc": "https://rpc.mantle.xyz",
+    "sourceUrl": "https://chainlist.org/chain/5000"
+  },
+  {
+    "name": "Blast",
+    "chainId": 81457,
+    "rpc": "https://rpc.blast.io",
+    "sourceUrl": "https://chainlist.org/chain/81457"
+  },
+  {
+    "name": "Celo",
+    "chainId": 42220,
+    "rpc": "https://forno.celo.org",
+    "sourceUrl": "https://chainlist.org/chain/42220"
+  },
+  {
+    "name": "Gnosis",
+    "chainId": 100,
+    "rpc": "https://rpc.gnosischain.com",
+    "sourceUrl": "https://chainlist.org/chain/100"
+  },
+  {
+    "name": "Cronos",
+    "chainId": 25,
+    "rpc": "https://evm.cronos.org",
+    "sourceUrl": "https://chainlist.org/chain/25"
+  },
+  {
+    "name": "opBNB",
+    "chainId": 204,
+    "rpc": "https://opbnb-mainnet-rpc.bnbchain.org",
+    "sourceUrl": "https://chainlist.org/chain/204"
+  },
+  {
+    "name": "Polygon zkEVM",
+    "chainId": 1101,
+    "rpc": "https://zkevm-rpc.com",
+    "sourceUrl": "https://chainlist.org/chain/1101"
+  },
+  {
+    "name": "Moonbeam",
+    "chainId": 1284,
+    "rpc": "https://rpc.api.moonbeam.network",
+    "sourceUrl": "https://chainlist.org/chain/1284"
+  },
+  {
+    "name": "Aurora",
+    "chainId": 1313161554,
+    "rpc": "https://mainnet.aurora.dev",
+    "sourceUrl": "https://chainlist.org/chain/1313161554"
+  },
+  {
+    "name": "Metis",
+    "chainId": 1088,
+    "rpc": "https://andromeda.metis.io/?owner=1088",
+    "sourceUrl": "https://chainlist.org/chain/1088"
+  },
+  {
+    "name": "Kava",
+    "chainId": 2222,
+    "rpc": "https://evm.kava.io",
+    "sourceUrl": "https://chainlist.org/chain/2222"
+  },
+  {
+    "name": "Astar",
+    "chainId": 592,
+    "rpc": "https://evm.astar.network",
+    "sourceUrl": "https://chainlist.org/chain/592"
+  },
+  {
+    "name": "Rootstock",
+    "chainId": 30,
+    "rpc": "https://public-node.rsk.co",
+    "sourceUrl": "https://chainlist.org/chain/30"
+  },
+  {
+    "name": "Kaia",
+    "chainId": 8217,
+    "rpc": "https://public-en.node.kaia.io",
+    "sourceUrl": "https://chainlist.org/chain/8217"
+  },
+  {
+    "name": "IoTeX",
+    "chainId": 4689,
+    "rpc": "https://babel-api.mainnet.iotex.io",
+    "sourceUrl": "https://chainlist.org/chain/4689"
+  },
+  {
+    "name": "Fuse",
+    "chainId": 122,
+    "rpc": "https://rpc.fuse.io",
+    "sourceUrl": "https://chainlist.org/chain/122"
+  },
+  {
+    "name": "Core",
+    "chainId": 1116,
+    "rpc": "https://rpc.coredao.org",
+    "sourceUrl": "https://chainlist.org/chain/1116"
+  },
+  {
+    "name": "Sonic",
+    "chainId": 146,
+    "rpc": "https://rpc.soniclabs.com",
+    "sourceUrl": "https://chainlist.org/chain/146"
+  }
+]
