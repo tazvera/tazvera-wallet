@@ -1,5 +1,12 @@
 [
   {
+    "name": "BNB Chain (publicnode, app RPC)",
+    "chainId": 56,
+    "rpc": "https://bsc-rpc.publicnode.com",
+    "sourceUrl": "https://chainlist.org/chain/56",
+    "alternates": []
+  },
+  {
     "name": "BNB Chain",
     "chainId": 56,
     "rpc": "https://bsc-dataseed.bnbchain.org",
