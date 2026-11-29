@@ -42,6 +42,11 @@ unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin)},
 phrase:async function(pin){var w=await E.Wallet.fromEncryptedJson(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
 unlockKs:async function(js,pw,expect){var x=await E.Wallet.fromEncryptedJson(js,pw);if(expect&&x.address.toLowerCase()!==String(expect).toLowerCase())throw new Error("wrong wallet");W=x;clearSendPermit()},
 approveTransaction:function(tx,fee){if(!W)throw{code:4100,message:"Wallet is locked"};if(!tx||String(tx.from||"").toLowerCase()!==W.address.toLowerCase()||!/^0x[0-9a-fA-F]{40}$/.test(String(tx.to||""))||!/^0x[0-9a-fA-F]*$/.test(String(tx.value||"0x0"))||!/^0x[0-9a-fA-F]*$/.test(String(tx.data||"0x")))throw new Error("Invalid transaction approval details");var gp=String(fee&&fee.gasPrice||""),gl=String(fee&&fee.gasLimit||"");if(!/^[1-9]\d*$/.test(gp)||!/^[1-9]\d*$/.test(gl))throw new Error("Fee details are missing. Nothing was approved.");SEND_PERMIT={base:txKey(tx,""),key:txKey(tx,gp+"|"+gl),until:Date.now()+30000};return true},
+verifyPin:async function(pin){var x=await E.Wallet.fromEncryptedJson(ks(),pin);if(!W||x.address.toLowerCase()!==W.address.toLowerCase())throw new Error("wrong pin");return true},
+chainHex:function(){return CHAIN},
+signMessage:async function(msg){if(!W)throw{code:4100,message:"Wallet is locked"};var m=String(msg);return W.signMessage(/^0x[0-9a-fA-F]*$/.test(m)?E.getBytes(m):m)},
+/* WalletConnect transactions: the same approval rule as the in-app send (approve, then send with the gas we quoted) */
+sendApproved:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};var g=(await gasFor(tx)).split("|");window.CPW.approveTransaction(tx,{gasPrice:g[0],gasLimit:g[1]});return P.request({method:"eth_sendTransaction",params:[tx]})},
 lock:function(){W=null;clearSendPermit()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit()}};
 window.tazveraProvider=P; /* used only by the Tazvera app itself; it is not exposed as window.ethereum */
 })();

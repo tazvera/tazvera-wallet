@@ -41,16 +41,16 @@ test("the dApps screen starts the connection and shows the status line", () => {
   assert.ok(dapps.includes("wcStatusHTML()"), "dappsHTML must render wcStatusHTML()");
 });
 
-test("connection step has no signing, request or key code", () => {
-  const banned = [
-    "eth_sign", "personal_sign", "eth_sendTransaction", "sendTransaction",
-    "respondSessionRequest", "approveProposal",
-    "signTypedData", "privateKey", "fromPhrase", "mnemonic", "seed",
-  ];
-  for (const word of banned) {
-    assert.ok(!connect.includes(word), `connect.js must not contain "${word}" in step 1`);
+test("signing requests always go through a confirmation sheet and the PIN before any signature", () => {
+  assert.ok(connect.includes('kit.on("session_request", wcOnRequest)'), "session requests are handled");
+  for (const fn of ["wcAskSign", "wcAskTx"]) {
+    const body = connect.slice(connect.indexOf("function " + fn + "("), connect.indexOf("function ", connect.indexOf("function " + fn + "(") + 10));
+    assert.ok(body.includes("wcConfirmSheet("), fn + " must show a confirmation first");
+    assert.ok(body.includes("askPin("), fn + " must ask the PIN");
+    assert.ok(body.includes("verifyPin"), fn + " must verify the PIN");
+    assert.ok(body.indexOf("verifyPin") < body.indexOf("sign") || body.indexOf("verifyPin") < body.indexOf("send"), fn + " checks the PIN before signing");
   }
-  assert.ok(!/session_request/.test(connect), "connect.js must not handle session requests");
+  assert.ok(!/privateKey|mnemonic|fromPhrase/.test(connect), "connect.js never touches key material");
 });
 
 test("the status labels are the agreed three Hindi lines", () => {
@@ -131,15 +131,15 @@ test("Shardeum Mainnet is refused when mainnet is off and offered when on", () =
 
 test("a required method or event that Tazvera cannot serve refuses the proposal", () => {
   const { ctx } = loadConnect();
-  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_sendTransaction"] } } }, ADDR), null);
-  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], events: ["chainChanged"] } } }, ADDR), null);
+  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_signTypedData_v4"] } } }, ADDR), null);
+  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], events: ["someEvent"] } } }, ADDR), null);
   assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { solana: { chains: ["solana:x"] } } }, ADDR), null);
 });
 
-test("optional methods are not claimed either: the session still has none", () => {
+test("required signing methods are served; optional ones we lack are left out", () => {
   const { ctx } = loadConnect();
-  const ns = ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"] } }, optionalNamespaces: { eip155: { chains: ["eip155:56"], methods: ["personal_sign"] } } }, ADDR);
-  assert.equal(JSON.stringify(ns.eip155.methods), "[]");
+  const ns = ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_sendTransaction", "personal_sign"] } }, optionalNamespaces: { eip155: { methods: ["wallet_addEthereumChain", "eth_accounts"] } } }, ADDR);
+  assert.equal(JSON.stringify(ns.eip155.methods), JSON.stringify(["eth_sendTransaction", "personal_sign", "eth_accounts"]));
 });
 
 test("a proposal while the wallet is locked is rejected, not shown", () => {
@@ -340,4 +340,50 @@ test("connected: the status shows connected, and no reason", async () => {
   assert.equal(status.attrs["data-state"], "connected");
   assert.equal(status.attrs["data-reason"], "", "no reason when connected");
   assert.equal(status.textContent, "wcConnected");
+});
+
+test("a site request: reads are answered at once; a transaction waits for confirmation and the PIN", async () => {
+  const replies = [], sheets = [], pins = [], sent = [], els = {};
+  const { ctx } = loadConnect({
+    $: id => (els[id] = els[id] || { onclick: null }),
+    sheet: html => { sheets.push(html) },
+    askPin: (title, sub, cb) => { pins.push(cb) },
+    N: () => ({ sym: "BNB", name: "BNB Chain" }),
+    ethers: { formatEther: x => String(x) },
+    CPW: {
+      unlocked: () => true, address: () => ADDR, chainHex: () => "0x38",
+      verifyPin: async p => { if (p !== "246810") throw new Error("bad pin") },
+      sendApproved: async tx => { sent.push(tx); return "0xhash" },
+      signMessage: async () => "0xsig",
+    },
+  });
+  ctx.WC_KIT = {
+    respondSessionRequest: r => { replies.push(r.response) },
+    getActiveSessions: () => ({ topic1: { peer: { metadata: { url: "https://pancakeswap.finance" } } } }),
+  };
+  const req = (id, method, params, chainId) => ({ topic: "topic1", id, params: { chainId: chainId || "eip155:56", request: { method, params: params || [] } } });
+
+  ctx.wcOnRequest(req(1, "eth_accounts"));
+  assert.deepEqual(replies.at(-1).result, [ADDR]);
+  ctx.wcOnRequest(req(2, "eth_chainId"));
+  assert.equal(replies.at(-1).result, "0x38");
+  ctx.wcOnRequest(req(3, "personal_sign", ["0x68656c6c6f", "0x2222222222222222222222222222222222222222"]));
+  assert.equal(replies.at(-1).error.code, -32602, "a different address is refused");
+  ctx.wcOnRequest(req(4, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }], "eip155:97"));
+  assert.equal(replies.at(-1).error.code, 4902, "a request for another network is refused until the wallet switches");
+
+  const before = sheets.length;
+  ctx.wcOnRequest(req(5, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }]));
+  assert.equal(sheets.length, before + 1, "a transaction shows a confirmation sheet");
+  assert.equal(sent.length, 0, "nothing is sent before confirmation");
+  els.wcSOk.onclick();
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(pins.length, 1, "the PIN is asked after confirmation");
+  let failed = null;
+  await pins[0]("000000", m => { failed = m });
+  assert.equal(sent.length, 0, "a wrong PIN sends nothing");
+  await pins[0]("246810", () => {});
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(sent.length, 1, "the right PIN sends once");
+  assert.equal(replies.at(-1).result, "0xhash");
 });

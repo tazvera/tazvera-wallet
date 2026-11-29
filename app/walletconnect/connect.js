@@ -121,7 +121,7 @@ function wcStart(){
     var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
     core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay") });
-    return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){ WC_KIT = kit; kit.on("session_proposal", wcOnProposal) });
+    return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){ WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest) });
   }).catch(function(){
     clearTimeout(timer);
     /* before init starts, the file did not load (#1); after that, init failed (#3) */
@@ -140,18 +140,26 @@ function wcChainOk(c){ if(!WC_CHAINS[c]) return false; if(c==="eip155:8118") ret
    - optional chains we do not support are simply left out
    - the session has no methods and no events, so nothing can be signed in this step
    Returns null when the proposal must be refused. Pure function. */
+var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction"];
+var WC_EVENTS = ["accountsChanged","chainChanged"];
 function wcBuildNamespaces(params, addr){
   var rq = (params && params.requiredNamespaces) || {};
   var req = rq.eip155 || {};
   var opt = (params && params.optionalNamespaces && params.optionalNamespaces.eip155) || {};
   if(Object.keys(rq).some(function(k){ return k !== "eip155" })) return null;
-  if((req.methods || []).length || (req.events || []).length) return null;
+  /* a required method or event we do not serve refuses the whole proposal; optional ones we do not serve are left out */
+  if((req.methods || []).some(function(x){ return WC_METHODS.indexOf(x) < 0 })) return null;
+  if((req.events || []).some(function(x){ return WC_EVENTS.indexOf(x) < 0 })) return null;
   var reqChains = req.chains || [];
   if(reqChains.some(function(c){ return !wcChainOk(c) })) return null;
   var all = reqChains.concat((opt.chains || []).filter(wcChainOk));
   var chains = all.filter(function(c, i){ return all.indexOf(c) === i });
   if(!chains.length) return null;
-  return { eip155: { chains: chains, accounts: chains.map(function(c){ return c + ":" + addr }), methods: [], events: [] } };
+  var methods = (req.methods || []).concat((opt.methods || []).filter(function(x){ return WC_METHODS.indexOf(x) >= 0 }));
+  methods = methods.filter(function(x, i){ return methods.indexOf(x) === i });
+  var events = (req.events || []).concat((opt.events || []).filter(function(x){ return WC_EVENTS.indexOf(x) >= 0 }));
+  events = events.filter(function(x, i){ return events.indexOf(x) === i });
+  return { eip155: { chains: chains, accounts: chains.map(function(c){ return c + ":" + addr }), methods: methods, events: events } };
 }
 
 function wcHost(u){ try { return new URL(String(u)).hostname.toLowerCase() } catch(e){ return "" } }
@@ -208,3 +216,61 @@ function wcOnProposal(ev){
       function(){ closeSheet(); toast(t("wcFail")) });
   };
 }
+
+/* ---- requests from a connected site: reads are answered; signing needs a confirmation and the PIN ---- */
+function wcSiteOf(topic){ try { var ss = WC_KIT.getActiveSessions(); var s = ss && ss[topic]; return wcHost(s && s.peer && s.peer.metadata && s.peer.metadata.url) } catch(e){ return "" } }
+function wcReply(topic, id, result, err){ try { WC_KIT.respondSessionRequest({ topic: topic, response: err ? { id: id, jsonrpc: "2.0", error: err } : { id: id, jsonrpc: "2.0", result: result } }) } catch(e){} }
+function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g).map(function(x){ return parseInt(x, 16) })); return new TextDecoder().decode(b) } catch(e){ return h } }
+function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
+  sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
+    rows.map(function(r){ return '<div class="srow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
+    (warn ? '<div class="sgwarn"><b>'+esc(warn)+'</b></div>' : '')+
+    '<div class="sgb"><button class="btnw" id="wcSNo">'+esc(t("wcRejectBtn"))+'</button><button class="btn" id="wcSOk">'+esc(t("wcSignBtn"))+'</button></div>', true);
+  $("wcSNo").onclick = function(){ closeSheet(); onNo() };
+  $("wcSOk").onclick = function(){ closeSheet(); onOk() };
+}
+function wcOnRequest(ev){
+  var topic = ev.topic, id = ev.id, p = (ev.params && ev.params.request) || {}, m = p.method, args = p.params || [];
+  var chainNum = String((ev.params && ev.params.chainId) || "").split(":")[1] || "";
+  function ok(r){ wcReply(topic, id, r) }
+  function bad(code, msg){ wcReply(topic, id, null, { code: code, message: msg }) }
+  if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");
+  var addr = CPW.address();
+  if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
+  if(m === "eth_chainId") return ok(CPW.chainHex());
+  if(m !== "personal_sign" && m !== "eth_sendTransaction") return bad(4200, "Unsupported method");
+  if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902, "Switch the Tazvera wallet to this network first");
+  if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
+  return wcAskTx(topic, args, addr, ok, bad);
+}
+function wcAskSign(topic, args, addr, ok, bad){
+  var msg = String(args[0] || ""), from = String(args[1] || "");
+  if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  var text = /^0x[0-9a-fA-F]*$/.test(msg) ? wcHexToText(msg) : msg;
+  wcConfirmSheet(t("wcSignT"), wcSiteOf(topic), [[t("wcMsgT"), text.slice(0, 600)]], t("wcSignWarn"), function(){
+    askPin(t("wcSignT"), t("wcPinS"), async function(pin, fail){
+      try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
+      closeSheet();
+      try { ok(await CPW.signMessage(msg)) } catch(e) { bad(-32603, "Signing failed") }
+    })
+  }, function(){ bad(4001, "User rejected") });
+}
+function wcAskTx(topic, args, addr, ok, bad){
+  var raw = args[0] || {}, from = String(raw.from || ""), to = String(raw.to || "");
+  if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  if(!/^0x[0-9a-fA-F]{40}$/.test(to)) return bad(-32602, "Invalid recipient");
+  var value = (raw.value && raw.value !== "0x") ? String(raw.value) : "0x0", data = (raw.data && raw.data !== "0x") ? String(raw.data) : "0x";
+  if(!/^0x[0-9a-fA-F]+$/.test(value) || !/^0x[0-9a-fA-F]*$/.test(data)) return bad(-32602, "Invalid transaction");
+  var amt; try { amt = ethers.formatEther(BigInt(value)) } catch(e) { return bad(-32602, "Invalid amount") }
+  var tx = { from: addr, to: to, value: value, data: data };
+  var rows = [[t("wcToT"), to], [t("wcAmtT"), amt + " " + N().sym], [t("wcNetT"), N().name]];
+  wcConfirmSheet(t("wcTxT"), wcSiteOf(topic), rows, data !== "0x" ? t("wcDataWarn") : "", function(){
+    askPin(t("wcTxT"), t("wcPinS"), async function(pin, fail){
+      try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
+      closeSheet();
+      try { ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
+    })
+  }, function(){ bad(4001, "User rejected") });
+}
+Object.assign(L.en,{wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
+Object.assign(L.hi,{wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
