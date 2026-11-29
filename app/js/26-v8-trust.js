@@ -23,7 +23,7 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित
 
 /* ----- token badges ----- */
 function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv")}
-function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("ver"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub">⚠ '+esc(t("unv"))+'</span>';return ""}
+function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub">⚠ '+esc(t("unv"))+'</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
 function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .nav")&&!$("sheet").classList.contains("on")}

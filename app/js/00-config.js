@@ -1,5 +1,7 @@
 /* Tazvera wallet · 00-config.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
+/* The one version of the app. Settings, About and android/app/build.gradle all read this line. */
+var APP_VERSION="0.1.0";
 var SHMLOGO="app/img/shm.png",LOGO="/icon-192.png",TZVLOGO="brand/tzv/tzv-logo-128.png";
 var CG={BTC:"https://assets.coingecko.com/coins/images/1/small/bitcoin.png",ETH:"https://assets.coingecko.com/coins/images/279/small/ethereum.png",BNB:"https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png",USDT:"https://assets.coingecko.com/coins/images/325/small/Tether.png"};
 /* The token is called BNB; "BNB Chain" is the network. Never show the network name as a coin. */

@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+// One source: APP_VERSION in app/js/00-config.js (the web app and the APK show the same version).
+def webConfig = file("../../app/js/00-config.js").text
+def versionMatch = (webConfig =~ /APP_VERSION="(\d+)\.(\d+)\.(\d+)"/)
+if (!versionMatch.find()) { throw new GradleException("APP_VERSION not found in app/js/00-config.js") }
+def appMajor = versionMatch.group(1).toInteger()
+def appMinor = versionMatch.group(2).toInteger()
+def appPatch = versionMatch.group(3).toInteger()
+
 android {
     namespace 'app.tazvera.shell'
     compileSdk 34
@@ -10,8 +18,8 @@ android {
         applicationId 'app.tazvera.shell'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '0.1.0'
+        versionCode appMajor * 10000 + appMinor * 100 + appPatch
+        versionName "${appMajor}.${appMinor}.${appPatch}"
     }
 
     buildTypes {
