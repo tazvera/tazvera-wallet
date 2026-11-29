@@ -67,6 +67,7 @@ function brwTrust(host){
 }
 function brwHost(u){ try{ return String(u).replace(/^https?:\/\//i,"").split("/")[0] }catch(e){ return u } }
 function brwLaunch(url){
+  if(window.tazWalletNative&&typeof window.tazWalletNative.postMessage==="function"){try{window.tazWalletNative.postMessage(JSON.stringify({open:String(url)}));return}catch(e){}}
   if(window.TazveraBrowser&&typeof window.TazveraBrowser.open==="function"){try{window.TazveraBrowser.open(url);return}catch(e){}}
   try{window.open(url,"_blank","noopener")}catch(e){}
 }

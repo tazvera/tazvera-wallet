@@ -314,6 +314,10 @@ public class MainActivity extends Activity {
         }
         try {
             JSONObject o = new JSONObject(message.getData());
+            if (o.has("open")) {
+                openFromWallet(o.getString("open"));
+                return;
+            }
             String id = o.getString("id");
             String out = o.getJSONObject("out").toString();
             Pending p = pending;
@@ -322,6 +326,18 @@ public class MainActivity extends Activity {
             }
         } catch (Exception e) {
             // malformed message from the wallet: ignored
+        }
+    }
+
+    /* The wallet asked to open a site (a dApp button or the address bar). Verified hosts open in the shell,
+       where the provider is; any other https site opens in the phone's browser, as before. */
+    private void openFromWallet(String url) {
+        Uri uri = Uri.parse(url == null ? "" : url);
+        if (!"https".equals(uri.getScheme()) || uri.getHost() == null) return;
+        if (allowedHosts.contains(lower(uri.getHost()))) {
+            showDapp(url);
+        } else {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
         }
     }
 
