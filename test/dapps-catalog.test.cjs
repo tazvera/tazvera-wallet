@@ -84,7 +84,7 @@ test("chain icon order: local file, then the default (BNB: CoinGecko; Shardeum: 
   function sandbox(available) {
     const tried = [];
     const ctx = {
-      CG: { BNB: BNB_CG }, SHMLOGO: "app/img/shm.png", esc: x => String(x), render() {}, console,
+      CG: { BNB: BNB_CG }, SHMLOGO: "app/img/shm.png", esc: x => String(x), render() {}, console, NETS: { bsc: { name: "BNB Chain" }, shardeum: { name: "Shardeum" } },
       Image: function () { const im = {}; Object.defineProperty(im, "src", { set(u) { tried.push(u); if (available.indexOf(u) >= 0) { im.onload && im.onload() } else { im.onerror && im.onerror() } } }); return im },
     };
     vm.createContext(ctx);

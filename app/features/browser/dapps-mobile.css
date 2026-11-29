@@ -335,3 +335,6 @@ html[data-theme="dark"] .scr.tab-brw .tz-ring::after{background:#4CF07A;box-shad
 
 /* logos: not draggable or selectable; the tile is the button */
 .scr.tab-brw .tz-dapp-mark img,.scr.tab-brw .tz-dapp-logo{-webkit-user-drag:none;user-drag:none;-webkit-user-select:none;user-select:none;pointer-events:none}
+
+/* network list: all networks from networks.js; long list scrolls; no counts or ticks */
+.scr.tab-brw .tz-chain-pop{max-height:60vh;overflow-y:auto}
