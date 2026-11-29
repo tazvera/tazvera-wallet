@@ -282,9 +282,9 @@ function loadStart(opts) {
   els.wcStatus = { attrs: {}, textContent: "", setAttribute(k, v) { this.attrs[k] = v } };
   return { ctx, status: els.wcStatus, handlers: o.handlers || {} };
 }
-function fakeKit(initImpl, handlers) {
+function fakeKit(initImpl, handlers, relayConnect) {
   return {
-    Core: class { constructor(){ this.relayer = { on: (ev, fn) => { handlers[ev] = fn } } } },
+    Core: class { constructor(){ this.relayer = { on: (ev, fn) => { handlers[ev] = fn }, connect: relayConnect || (() => new Promise(() => {})) } } },
     WalletKit: { init: initImpl },
   };
 }
@@ -401,4 +401,18 @@ test("a wc: link is paired through the wallet kit, and other text is left alone"
   assert.equal(ctx.wcPair(uri), true, "a wc: link is taken");
   await new Promise(r => setTimeout(r, 5));
   assert.deepEqual(pairs, [uri]);
+});
+
+test("the relay is opened actively: connected when the socket opens, and the real error is shown when it does not", async () => {
+  const handlers = {};
+  const ok = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), handlers, () => Promise.resolve()) });
+  ok.ctx.wcStart();
+  await sleepMs(30);
+  assert.equal(ok.status.attrs["data-state"], "connected");
+
+  const bad = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), {}, () => Promise.reject(new Error("Couldn't establish socket connection to the relay server: wss://relay.walletconnect.com"))) });
+  bad.ctx.wcStart();
+  await sleepMs(30);
+  assert.equal(bad.status.attrs["data-reason"], "relay");
+  assert.ok(bad.status.textContent.includes("Couldn't establish socket connection"), bad.status.textContent);
 });
