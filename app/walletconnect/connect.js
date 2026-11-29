@@ -15,9 +15,9 @@
    the dApps screen opens. / WalletConnect, चरण 1: सिर्फ़ जुड़ाव। कोई सेशन, अनुरोध, साइनिंग या कुंजी नहीं। */
 
 Object.assign(L.en,{
- wcConnecting:"WalletConnect: connecting",
- wcConnected:"WalletConnect: connected",
- wcFailed:"WalletConnect: not connected",
+ wcConnecting:"Relay: connecting",
+ wcConnected:"Relay: connected",
+ wcFailed:"Relay: not connected",wcSessNone:"Session: none",wcSessOn:"Session: active",
  wcNoBundle:"WalletConnect: bundle did not load",
  wcNoRelay:"WalletConnect: relay unreachable",
  wcInitFail:"WalletConnect: init failed",
@@ -37,9 +37,9 @@ Object.assign(L.en,{
  wcClaimT:"What the site says it is"
 });
 Object.assign(L.hi,{
- wcConnecting:"WalletConnect: जुड़ रहा है",
- wcConnected:"WalletConnect: जुड़ गया",
- wcFailed:"WalletConnect: नहीं जुड़ा",
+ wcConnecting:"रिले: जुड़ रहा है",
+ wcConnected:"रिले: जुड़ गया",
+ wcFailed:"रिले: नहीं जुड़ा",wcSessNone:"सेशन: कोई नहीं",wcSessOn:"सेशन: सक्रिय",
  wcNoBundle:"WalletConnect: bundle did not load",
  wcNoRelay:"WalletConnect: relay unreachable",
  wcInitFail:"WalletConnect: init failed",
@@ -82,8 +82,15 @@ function wcLabel(s){
 
 function wcStatusHTML(){
   if(!wcOn()) return "";
-  return '<div class="tz-wc-status" id="wcStatus" role="status" aria-live="polite" data-state="'+WC_STATE+'" data-reason="'+(WC_STATE==="failed"?WC_REASON:"")+'">'+esc(wcLabel(WC_STATE))+'</div>';
+  return '<div class="tz-wc-status" id="wcStatus" role="status" aria-live="polite" data-state="'+WC_STATE+'" data-reason="'+(WC_STATE==="failed"?WC_REASON:"")+'">'+esc(wcLabel(WC_STATE))+'</div>'+
+    '<div class="tz-wc-status" id="wcSess" role="status" aria-live="polite">'+esc(wcSessLabel())+'</div>';
 }
+/* the session line: a site is connected only when a session exists, not when the relay is up */
+function wcSessLabel(){
+  var n = 0; try { n = WC_KIT ? Object.keys(WC_KIT.getActiveSessions() || {}).length : 0 } catch(e){ n = 0 }
+  return n ? t("wcSessOn")+" · "+n : t("wcSessNone");
+}
+function wcSessRefresh(){ var el = typeof document !== "undefined" && document.getElementById("wcSess"); if(el) el.textContent = wcSessLabel() }
 
 function wcSet(s){
   WC_STATE = s;
@@ -126,7 +133,7 @@ function wcStart(){
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
     core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
     return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
-      WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest);
+      WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_delete", wcSessRefresh);
       /* The relay socket is opened lazily: with no pairing yet, nothing asks for it, so relayer_connect never fires.
          Ask for it explicitly and report "connected" only when it opens; a failure names its real error. */
       WC_PHASE = "relay";
@@ -223,7 +230,7 @@ function wcOnProposal(ev){
     var go = function(){
       /* on failure only a message: no second reject for the same request */
       WC_KIT.approveSession({ id: id, namespaces: ns }).then(
-        function(){ closeSheet(); toast(t("wcDone")) },
+        function(){ closeSheet(); toast(t("wcDone")); wcSessRefresh() },
         function(){ closeSheet(); toast(t("wcFail")) });
     };
     if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
