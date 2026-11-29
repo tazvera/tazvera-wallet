@@ -238,7 +238,7 @@ function wcOnProposal(ev){
 }
 
 /* ---- requests from a connected site: reads are answered; signing needs a confirmation and the PIN ---- */
-function wcSiteOf(topic){ try { var ss = WC_KIT.getActiveSessions(); var s = ss && ss[topic]; return wcHost(s && s.peer && s.peer.metadata && s.peer.metadata.url) } catch(e){ return "" } }
+function wcSiteOf(topic){ if(String(topic).indexOf("site:")===0) return String(topic).slice(5); try { var ss = WC_KIT.getActiveSessions(); var s = ss && ss[topic]; return wcHost(s && s.peer && s.peer.metadata && s.peer.metadata.url) } catch(e){ return "" } }
 function wcReply(topic, id, result, err){ try { WC_KIT.respondSessionRequest({ topic: topic, response: err ? { id: id, jsonrpc: "2.0", error: err } : { id: id, jsonrpc: "2.0", result: result } }) } catch(e){} }
 function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g).map(function(x){ return parseInt(x, 16) })); return new TextDecoder().decode(b) } catch(e){ return h } }
 function wcConfirmSheet(title, site, rows, warn, onOk, onNo){

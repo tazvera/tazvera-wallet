@@ -19,7 +19,7 @@ var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifes
   "/app/js/23-back-button.js", "/app/js/24-explore.js", "/app/js/25-settings.js", "/app/js/26-v8-trust.js", "/app/js/features/session-and-copy.js", "/app/js/features/pin-wait.js", "/app/js/features/offline-theme-mainnet.js", "/app/js/features/qr-network-privacy.js", "/app/js/features/bottom-bar-assistant-icon.js", "/app/js/features/backup-check.js", "/app/js/features/idle-lock.js", "/app/js/features/pin-change-wallets.js", "/app/js/features/send-safety.js", "/app/js/features/currency.js", "/app/js/features/chart.js", "/app/js/features/quiz.js", "/app/js/features/strong-lock.js", "/app/js/features/device-key-consent.js", "/app/js/features/lock-screen-fingerprint.js", "/app/js/features/sounds.js",
   "/app/tokens/add-token.js",
   "/app/browser/browser.js", "/app/browser/dapps/dapps.js", "/app/browser/dapps/catalog.json",
-  "/app/walletconnect/config.js", "/app/walletconnect/connect.js",
+  "/app/walletconnect/config.js", "/app/walletconnect/connect.js", "/app/walletconnect/bridge.js",
   "/app/browser/layout/logos/axieinfinity.com.png",
   "/app/browser/layout/logos/aave.com.png",
   "/app/browser/layout/logos/blur.io.png",

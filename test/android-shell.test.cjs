@@ -1,0 +1,59 @@
+// Checks for the Android shell (android/) and its bridge in the web app.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+
+test("the shell's host allowlist equals the verified dApps in the catalogue", () => {
+  const catalog = JSON.parse(read("app/browser/dapps/catalog.json"));
+  const expected = catalog.items.filter((i) => i.domainVerified === true).map((i) => String(i.domain).toLowerCase()).sort();
+  const shell = JSON.parse(read("android/app/src/main/assets/allowlist.json")).hosts.map((h) => h.toLowerCase()).sort();
+  assert.deepEqual(shell, expected);
+});
+
+test("provider.js and bridge.js parse", () => {
+  for (const f of ["android/app/src/main/assets/provider.js", "app/walletconnect/bridge.js"]) {
+    assert.doesNotThrow(() => new vm.Script(read(f), { filename: f }), f);
+  }
+});
+
+test("the provider exposes the six EIP-1193 methods the shell must route", () => {
+  const src = read("android/app/src/main/assets/provider.js");
+  assert.match(src, /isTazvera: true/);
+  assert.match(src, /Object\.defineProperty\(window, "ethereum"/);
+  // every request is sent to the shell; the provider signs nothing itself
+  assert.match(src, /ch\.postMessage\(JSON\.stringify\(\{ id: id, method: args\.method/);
+  assert.doesNotMatch(src, /privateKey|signTransaction|signMessage/);
+});
+
+test("the shell checks the origin of every message and injects only on the list", () => {
+  const src = read("android/app/src/main/java/app/tazvera/shell/MainActivity.java");
+  assert.match(src, /WebViewCompat\.addDocumentStartJavaScript\(dappView, readAsset\("provider\.js"\), allowedOrigins\)/);
+  assert.match(src, /addWebMessageListener\(dappView, "tazAndroid", allowedOrigins/);
+  assert.match(src, /!"https"\.equals\(scheme\) \|\| !allowedHosts\.contains\(host\)/);
+  assert.match(src, /WALLET_HOST\.equals\(lower\(sourceOrigin\.getHost\(\)\)\)/);
+  // the shell never signs: it only forwards to the wallet page
+  assert.doesNotMatch(src, /privateKey|signTransaction|signMessage|mnemonic/i);
+});
+
+test("the web bridge uses the existing confirm sheet and PIN, and is attached to WalletConnect's site lookup", () => {
+  const bridge = read("app/walletconnect/bridge.js");
+  assert.match(bridge, /wcAskSign\(topic, p, CPW\.address\(\), ok, bad\)/);
+  assert.match(bridge, /wcAskTx\(topic, p, CPW\.address\(\), ok, bad\)/);
+  assert.match(bridge, /wcConfirmSheet\(/);
+  assert.match(bridge, /askPin\(/);
+  const connect = read("app/walletconnect/connect.js");
+  assert.match(connect, /function wcSiteOf\(topic\)\{ if\(String\(topic\)\.indexOf\("site:"\)===0\)/);
+  assert.match(read("index.html"), /app\/walletconnect\/bridge\.js/);
+});
+
+test("the APK workflow builds on every push and uploads the debug APK", () => {
+  const wf = read(".github/workflows/android.yml");
+  assert.match(wf, /^on:\n  push:/m);
+  assert.match(wf, /assembleDebug/);
+  assert.match(wf, /app-debug\.apk/);
+});

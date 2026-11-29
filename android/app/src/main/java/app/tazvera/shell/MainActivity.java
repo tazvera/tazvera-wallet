@@ -1,0 +1,305 @@
+package app.tazvera.shell;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.Toast;
+
+import androidx.webkit.JavaScriptReplyProxy;
+import androidx.webkit.WebMessageCompat;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/*
+ * Tazvera shell: opens a dApp and gives it a wallet (window.ethereum), but only for hosts on the verified list
+ * (assets/allowlist.json, generated from the dApp catalogue where domainVerified is true).
+ *
+ * Two WebViews:
+ *  - dappView: the dApp. The provider (assets/provider.js) is injected only into pages whose origin is on the list.
+ *  - walletView: the Tazvera wallet web app (app.tazvera.com). Hidden until a request arrives, then shown on top.
+ *    Its confirmation sheet and PIN are the same ones the web app uses. This shell does not sign anything itself.
+ *
+ * Messages use WebView message listeners, so the origin of each message is checked by the system, not by the page.
+ */
+public class MainActivity extends Activity {
+
+    static final String WALLET_URL = "https://app.tazvera.com/";
+    static final String WALLET_HOST = "app.tazvera.com";
+    static final long REQUEST_TIMEOUT_MS = 180000L; // 3 minutes to approve or reject
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Set<String> allowedHosts = new HashSet<>();
+    private final Set<String> allowedOrigins = new HashSet<>();
+    private final Set<String> walletOrigins = new HashSet<>();
+    private String firstHost = "";
+
+    private WebView dappView;
+    private WebView walletView;
+    private EditText addressBar;
+    private Pending pending;
+
+    private static class Pending {
+        final String id;
+        final JavaScriptReplyProxy reply;
+        Runnable timeout;
+
+        Pending(String id, JavaScriptReplyProxy reply) {
+            this.id = id;
+            this.reply = reply;
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        // Fail closed: without these features the provider cannot be injected safely, so no dApp is loaded.
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)
+                || !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            Toast.makeText(this, "Update Android System WebView, then open Tazvera again.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+        loadAllowlist();
+        buildUi();
+        setupDapp();
+        setupWallet();
+        if (!firstHost.isEmpty()) {
+            dappView.loadUrl("https://" + firstHost + "/");
+        }
+    }
+
+    private void loadAllowlist() {
+        try {
+            JSONArray hosts = new JSONObject(readAsset("allowlist.json")).getJSONArray("hosts");
+            for (int i = 0; i < hosts.length(); i++) {
+                String h = hosts.getString(i).toLowerCase(Locale.ROOT);
+                if (firstHost.isEmpty()) firstHost = h;
+                allowedHosts.add(h);
+                allowedOrigins.add("https://" + h);
+            }
+        } catch (Exception e) {
+            allowedHosts.clear();
+            allowedOrigins.clear();
+        }
+        walletOrigins.add("https://" + WALLET_HOST);
+    }
+
+    private void buildUi() {
+        LinearLayout column = new LinearLayout(this);
+        column.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setPadding(16, 16, 16, 16);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        addressBar = new EditText(this);
+        addressBar.setSingleLine(true);
+        addressBar.setHint("Verified dApp address");
+        addressBar.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
+        addressBar.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button go = new Button(this);
+        go.setText("Open");
+        bar.addView(addressBar);
+        bar.addView(go);
+        column.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        dappView = new WebView(this);
+        column.addView(dappView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        walletView = new WebView(this);
+        walletView.setVisibility(android.view.View.INVISIBLE); // kept laid out so its scripts keep running
+        frame.addView(walletView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        setContentView(frame);
+
+        go.setOnClickListener(v -> openTyped());
+        addressBar.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_GO) {
+                openTyped();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void openTyped() {
+        String typed = addressBar.getText().toString().trim();
+        if (typed.isEmpty()) return;
+        if (!typed.startsWith("http")) typed = "https://" + typed;
+        Uri uri = Uri.parse(typed);
+        if ("https".equals(uri.getScheme()) && allowedHosts.contains(lower(uri.getHost()))) {
+            dappView.loadUrl(typed);
+        } else {
+            Toast.makeText(this, "This site is not on the verified list. The wallet will not connect to it here.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void setupDapp() {
+        WebSettings s = dappView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        dappView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("https".equals(uri.getScheme()) && allowedHosts.contains(lower(uri.getHost()))) {
+                    return false; // stays in the shell, where the provider is
+                }
+                // any other page opens outside the shell, where no wallet is offered
+                if ("https".equals(uri.getScheme())) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                }
+                return true;
+            }
+        });
+        if (allowedOrigins.isEmpty()) return; // no verified list: no provider, no dApp
+        // The provider is injected into pages on the list only (origin rules).
+        WebViewCompat.addDocumentStartJavaScript(dappView, readAsset("provider.js"), allowedOrigins);
+        WebViewCompat.addWebMessageListener(dappView, "tazAndroid", allowedOrigins,
+                (view, message, sourceOrigin, isMainFrame, reply) -> onDappMessage(message, sourceOrigin, reply));
+    }
+
+    private void setupWallet() {
+        WebSettings s = walletView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        walletView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                return !("https".equals(uri.getScheme()) && WALLET_HOST.equals(lower(uri.getHost())));
+            }
+        });
+        WebViewCompat.addWebMessageListener(walletView, "tazWalletNative", walletOrigins,
+                (view, message, sourceOrigin, isMainFrame, reply) -> onWalletMessage(message, sourceOrigin));
+        walletView.loadUrl(WALLET_URL);
+    }
+
+    /* A request from a dApp page (never from the wallet). */
+    private void onDappMessage(WebMessageCompat message, Uri sourceOrigin, JavaScriptReplyProxy reply) {
+        String raw = message.getData();
+        String id;
+        try {
+            id = new JSONObject(raw).getString("id");
+        } catch (Exception e) {
+            return; // no id, nothing to answer
+        }
+        String scheme = sourceOrigin == null ? "" : sourceOrigin.getScheme();
+        String host = sourceOrigin == null ? "" : lower(sourceOrigin.getHost());
+        if (!"https".equals(scheme) || !allowedHosts.contains(host)) {
+            answerDapp(reply, id, errorJson(4100, "This site is not on the verified list"));
+            return;
+        }
+        if (pending != null) {
+            answerDapp(reply, id, errorJson(-32002, "Another request is waiting in the wallet"));
+            return;
+        }
+        final Pending p = new Pending(id, reply);
+        pending = p;
+        p.timeout = () -> finishPending(p, errorJson(4001, "Timed out"));
+        handler.postDelayed(p.timeout, REQUEST_TIMEOUT_MS);
+        walletView.setVisibility(android.view.View.VISIBLE);
+        String call = "(window.tazBridgeFromNative ? (window.tazBridgeFromNative("
+                + JSONObject.quote(host) + "," + JSONObject.quote(id) + "," + JSONObject.quote(raw) + "), true) : false)";
+        walletView.evaluateJavascript(call, (ValueCallback<String>) result -> {
+            if (!"true".equals(result)) {
+                finishPending(p, errorJson(4900, "The wallet is not ready. Check the internet and try again."));
+            }
+        });
+    }
+
+    /* The wallet's answer, from the Tazvera web app only. */
+    private void onWalletMessage(WebMessageCompat message, Uri sourceOrigin) {
+        if (sourceOrigin == null || !"https".equals(sourceOrigin.getScheme()) || !WALLET_HOST.equals(lower(sourceOrigin.getHost()))) {
+            return;
+        }
+        try {
+            JSONObject o = new JSONObject(message.getData());
+            String id = o.getString("id");
+            String out = o.getJSONObject("out").toString();
+            Pending p = pending;
+            if (p != null && p.id.equals(id)) {
+                finishPending(p, out);
+            }
+        } catch (Exception e) {
+            // malformed message from the wallet: ignored
+        }
+    }
+
+    private void finishPending(Pending p, String resultJson) {
+        if (p != pending) return;
+        pending = null;
+        handler.removeCallbacks(p.timeout);
+        answerDapp(p.reply, p.id, resultJson);
+        walletView.setVisibility(android.view.View.INVISIBLE);
+    }
+
+    private void answerDapp(JavaScriptReplyProxy reply, String id, String resultJson) {
+        try {
+            reply.postMessage("{\"id\":" + JSONObject.quote(id) + ",\"reply\":" + resultJson + "}");
+        } catch (Exception e) {
+            // the page has gone away; nothing to answer
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (pending != null) {
+            finishPending(pending, errorJson(4001, "Cancelled"));
+            return;
+        }
+        if (dappView.canGoBack()) {
+            dappView.goBack();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    private static String errorJson(int code, String message) {
+        return "{\"error\":{\"code\":" + code + ",\"message\":" + JSONObject.quote(message) + "}}";
+    }
+
+    private static String lower(String s) {
+        return s == null ? "" : s.toLowerCase(Locale.ROOT);
+    }
+
+    private String readAsset(String name) {
+        try (InputStream in = getAssets().open(name)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}
