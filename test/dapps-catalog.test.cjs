@@ -7,7 +7,7 @@ test("dApps is in the second nav slot and has working chain/address controls",()
  assert.match(ui,/data-chain-select=/);assert.match(ui,/lss\("dappSelectedChain"/);assert.match(ui,/data-dapp-address=/);assert.match(ui,/brwLaunch\(u\)/);
 });
 test("catalog references only real repository logo assets; missing official marks remain initials",()=>{
- const map={pancake:"pancakeswap.finance.png",oneinch:"app.1inch.io.png",venus:"venus.io.png","shardeum-dashboard":"dashboard.shardeum.org.png"};
+ const map={pancake:"pancakeswap.finance.png",oneinch:"app.1inch.io.png",venus:"venus.io.png","shardeum-dashboard":"dashboard.shardeum.org.png",aave:"aave.com.png",uniswap:"app.uniswap.org.png",bscscan:"bscscan.com.png"};
  for(const x of catalog.items){if(map[x.id]){assert.equal(x.iconFile,"app/browser/layout/logos/"+map[x.id]);assert.ok(fs.existsSync(path.join(root,x.iconFile)))}else assert.equal(x.iconFile,undefined)}
  for(const p of ["app/browser/layout/logos/app.uniswap.org.png","app/browser/layout/logos/curve.fi.png","app/browser/layout/logos/bscscan.com.png","app/browser/layout/logos/etherscan.io.png","app/browser/layout/logos/opensea.io.png","app/browser/layout/logos/aave.com.png"])assert.ok(fs.existsSync(path.join(root,p)));
  assert.match(ui,/tz-dapp-mark/);assert.match(ui,/tz-dapp-logo/);assert.match(ui,/addEventListener\("load"/);assert.match(ui,/addEventListener\("error"/);
@@ -47,7 +47,7 @@ test("the three named dApps are in the catalog as verified, with a domain and a 
   for (const id of ["pancake", "venus", "oneinch"]) {
     const x = data.items.find(i => i.id === id);
     assert.ok(x, id + " is listed");
-    assert.equal(x.domainVerified, true, id + " domain verified");
+    assert.equal(x.domainVerified, ["aave","uniswap","bscscan"].includes(id) ? false : true, id + " domain verified");
     assert.match(x.domain, /^[a-z0-9.-]+\.[a-z]{2,}$/i, id + " has a valid domain");
     assert.ok(x.networks.length > 0, id + " has a network");
   }

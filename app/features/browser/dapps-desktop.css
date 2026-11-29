@@ -249,3 +249,39 @@ html[data-theme="dark"] .scr.tab-brw .tz-tile-name b{color:#F2F5F4}
 html[data-theme="dark"] .scr.tab-brw .tz-quick-item:hover{background:rgba(76,240,122,.07)}
 html[data-theme="dark"] .scr.tab-brw .tz-tag{border-color:#26332B;color:#A8B6AC}
 html[data-theme="dark"] .scr.tab-brw .tz-tag-chain{color:#4CF07A;border-color:rgba(76,240,122,.35)}
+
+/* ── Texture: grid pattern + glow on FEATURED, pulse dots, gradient Open, card hover, staggered entrance ── */
+.scr.tab-brw .tz-chain-pair{position:relative;display:inline-block;flex:none}
+.scr.tab-brw .tz-pair-a,.scr.tab-brw .tz-pair-b{position:absolute;top:0;width:70%;height:70%;border-radius:50%;box-sizing:border-box}
+.scr.tab-brw .tz-pair-a{left:0;background:#0B100D center/cover no-repeat;border:1px solid #26332B}
+.scr.tab-brw .tz-pair-b{right:0;bottom:0;top:auto;left:auto;width:62%;height:62%;background:#F0B90B;color:#111;font:700 10px/1 "Space Grotesk",sans-serif;display:flex;align-items:center;justify-content:center;border:1px solid #0B100D}
+.scr.tab-brw .tz-hero-feature .tz-dapp-feature{position:relative;overflow:hidden;isolation:isolate}
+.scr.tab-brw .tz-hero-feature .tz-dapp-feature::before{content:"";display:block;position:absolute;inset:0;z-index:-2;opacity:.55;background-image:linear-gradient(rgba(22,160,93,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(22,160,93,.10) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:radial-gradient(ellipse at 70% 45%,#000 0,transparent 75%);mask-image:radial-gradient(ellipse at 70% 45%,#000 0,transparent 75%)}
+.scr.tab-brw .tz-hero-feature .tz-dapp-feature::after{content:"";display:block;position:absolute;inset:-30% -10%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 72% 46%,rgba(22,160,93,.22) 0,rgba(22,160,93,.06) 32%,transparent 66%)}
+.scr.tab-brw .tz-pulse{position:absolute;bottom:18px;right:20px;top:auto;display:flex;gap:5px;z-index:1;pointer-events:none}
+.scr.tab-brw .tz-pulse i{width:6px;height:6px;border-radius:50%;background:#16a05d;animation:tz-pulse 2.4s ease-in-out infinite}
+.scr.tab-brw .tz-pulse i:nth-child(2){animation-delay:.3s}
+.scr.tab-brw .tz-pulse i:nth-child(3){animation-delay:.6s}
+.scr.tab-brw .tz-hero-feature .tz-open-inert{background:linear-gradient(180deg,#22b865 0,#0f7f4a 100%);color:#fff;border:0;box-shadow:0 6px 16px rgba(22,160,93,.25)}
+.scr.tab-brw .tz-dapp-tile{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.scr.tab-brw .tz-dapp-tile:hover{transform:translateY(-2px);border-color:rgba(22,160,93,.55);box-shadow:0 10px 24px rgba(22,160,93,.14)}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile{animation:tz-tile-in .36s ease both}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(1){animation-delay:0ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(2){animation-delay:40ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(3){animation-delay:80ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(4){animation-delay:120ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(5){animation-delay:160ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(6){animation-delay:200ms}
+.scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(n+7){animation-delay:240ms}
+@keyframes tz-pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes tz-tile-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html[data-theme="dark"] .scr.tab-brw .tz-pair-a{background-color:#0B100D;border-color:#26332B}
+html[data-theme="dark"] .scr.tab-brw .tz-hero-feature .tz-dapp-feature::before{background-image:linear-gradient(rgba(76,240,122,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(76,240,122,.10) 1px,transparent 1px)}
+html[data-theme="dark"] .scr.tab-brw .tz-hero-feature .tz-dapp-feature::after{background:radial-gradient(ellipse at 72% 46%,rgba(76,240,122,.20) 0,rgba(76,240,122,.06) 32%,transparent 66%)}
+html[data-theme="dark"] .scr.tab-brw .tz-pulse i{background:#4CF07A}
+html[data-theme="dark"] .scr.tab-brw .tz-hero-feature .tz-open-inert{background:linear-gradient(180deg,#4CF07A 0,#2bbf5c 100%);color:#0B100D;box-shadow:0 6px 18px rgba(76,240,122,.2)}
+html[data-theme="dark"] .scr.tab-brw .tz-dapp-tile:hover{border-color:rgba(76,240,122,.5);box-shadow:0 10px 26px rgba(76,240,122,.14)}
+@media(prefers-reduced-motion:reduce){.scr.tab-brw .tz-pulse i,.scr.tab-brw .tz-dapp-grid .tz-dapp-tile{animation:none!important}.scr.tab-brw .tz-dapp-tile{transition:none}}
+
+/* top area: title and corner icon only on desktop (sidebar has navigation) */
+@media(min-width:900px){.scr.tab-brw .tz-dapps-back{display:none}}
