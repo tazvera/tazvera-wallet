@@ -44,7 +44,7 @@ function dappChainPicker(){
 }
 var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",venus:"Lending",nfts2me:"NFT","shardeum-dashboard":"Yield",sikka:"Other"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Bridge","Yield","Explorer"];
-function dappCatRow(){var cur=S.dappCat||"All";return '<div class="tz-cat-row" role="group" aria-label="Category">'+DAPP_CATS.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
+function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":"Shardeum"}).join(" · ")}
 function dappIcon(x,kind){
  var shm=x.id==="shardeum-dashboard";
@@ -75,7 +75,8 @@ function dappOpenById(id){
 }
 function dappsHTML(){
  wcStart();dappsLoad();var raw=String(S.dappQuery||"").trim(),q=raw.toLowerCase(),url=dappAddressUrl(raw),chain=dappSelectedChain();
- var cat=S.dappCat||"All";
+ var catsAvail=["All"].concat(DAPP_CATS.slice(1).filter(function(c){return TAZVERA_DAPPS.some(function(x){return DAPP_CATEGORY[x.id]===c&&(chain==="all"||x.networks.indexOf(chain)>=0)})}));
+ var cat=catsAvail.indexOf(S.dappCat)>=0?S.dappCat:"All";
  var items=TAZVERA_DAPPS.filter(function(x){return (chain==="all"||x.networks.indexOf(chain)>=0)&&(q||url||cat==="All"||DAPP_CATEGORY[x.id]===cat)&&(!q||url||[x.name,x.description,x.domain,dappNetworkLabel(x)].join(" ").toLowerCase().indexOf(q)>=0)});
  var featured=q?null:(items.find(function(x){return x.id==="pancake"})||null);
  var popular=featured?items.filter(function(x){return x.id!==featured.id}):items;
@@ -83,7 +84,7 @@ function dappsHTML(){
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
  return '<main class="tz-dapps-shell">'+(S.addr?'<div class="tz-dapps-strip"><span class="tz-strip-wallet">'+esc(addrShort)+'</span><button type="button" class="tz-strip-copy" data-dapp-copy="1" aria-label="Copy address">Copy</button></div>':'')+'<header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'<span aria-hidden="true" class="tz-chain-caret">▾</span></button>'+dappChainPicker()+'</div></header>'+
  '<form class="tz-dapps-search-wrap" id="tzDappSearchForm" autocomplete="off"><label class="tz-dapps-search"><span aria-hidden="true">⌕</span><input id="tzDappSearch" type="search" value="'+esc(raw)+'" placeholder="Search dApps or enter a website" autocomplete="off" spellcheck="false" aria-label="Search dApps or enter a website"></label>'+suggestion+'</form>'+
- ''+(q?'':dappCatRow())+wcStatusHTML()+
+ ''+(q?'':dappCatRow(catsAvail,cat))+wcStatusHTML()+
  (q?'':'<section class="tz-dapps-section" aria-label="Quick access"><div class="tz-dapps-section-head"><h2>QUICK ACCESS</h2></div><div class="tz-bookmark-row">'+TAZVERA_DAPPS.slice(0,5).map(dappBookmark).join("")+'</div></section>'+
  (featured?'<section class="tz-dapps-section" aria-label="Featured"><div class="tz-dapps-section-head"><h2>EDITOR’S PICK</h2></div><div class="tz-featured-track">'+dappFeatured(featured)+'</div></section>':''))+
  '<section class="tz-dapps-section tz-all-section"><div class="tz-dapps-section-head"><h2>'+(q?'RESULTS':'POPULAR')+'</h2></div><div class="tz-dapp-grid">'+(popular.length?popular.map(dappTile).join(""):'<p class="tz-dapp-empty">No dApps match your search.</p>')+'</div></section>'+'</main>';
