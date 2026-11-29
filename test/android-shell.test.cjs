@@ -57,3 +57,10 @@ test("the APK workflow builds on every push and uploads the debug APK", () => {
   assert.match(wf, /assembleDebug/);
   assert.match(wf, /app-debug\.apk/);
 });
+
+test("the provider is announced with EIP-6963, so dApps can list it by name", () => {
+  const src = read("android/app/src/main/assets/provider.js");
+  assert.match(src, /eip6963:announceProvider/);
+  assert.match(src, /eip6963:requestProvider/);
+  assert.match(src, /rdns: "app\.tazvera\.shell"/);
+});

@@ -173,11 +173,25 @@ public class MainActivity extends Activity {
                 if ("https".equals(uri.getScheme()) && allowedHosts.contains(lower(uri.getHost()))) {
                     return false; // stays in the shell, where the provider is
                 }
+                // (see onPageFinished for the check that the provider really arrived)
                 // any other page opens outside the shell, where no wallet is offered
                 if ("https".equals(uri.getScheme())) {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 }
                 return true;
+            }
+
+            /* Check that the provider arrived on a verified page. If it did not, say so on screen,
+               so the cause can be seen on the phone instead of guessed. */
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                Uri uri = Uri.parse(url == null ? "" : url);
+                if (!"https".equals(uri.getScheme()) || !allowedHosts.contains(lower(uri.getHost()))) return;
+                view.evaluateJavascript("(window.ethereum && window.ethereum.isTazvera) ? 'yes' : 'no'", (ValueCallback<String>) result -> {
+                    if (!"\"yes\"".equals(result)) {
+                        Toast.makeText(MainActivity.this, "Wallet not injected on " + lower(uri.getHost()) + ". Tell the developer.", Toast.LENGTH_LONG).show();
+                    }
+                });
             }
         });
         if (allowedOrigins.isEmpty()) return; // no verified list: no provider, no dApp

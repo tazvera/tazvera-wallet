@@ -62,4 +62,20 @@
   };
 
   Object.defineProperty(window, "ethereum", { value: eth, writable: false, configurable: false });
+
+  // EIP-6963: multi-provider discovery. Modern dApps (Pancake among them) list wallets from these
+  // announcements, so the dApp shows "Tazvera" by name and does not need to fall back to WalletConnect.
+  var info = {
+    uuid: "3f1b6a52-6e0a-4d8e-9c4f-7a1d2b9e0c11",
+    name: "Tazvera",
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234CF07A'/%3E%3C/svg%3E",
+    rdns: "app.tazvera.shell"
+  };
+  function announce() {
+    window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+      detail: Object.freeze({ info: Object.freeze(info), provider: eth })
+    }));
+  }
+  window.addEventListener("eip6963:requestProvider", announce);
+  announce();
 })();
