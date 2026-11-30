@@ -10,9 +10,26 @@ def appMajor = versionMatch.group(1).toInteger()
 def appMinor = versionMatch.group(2).toInteger()
 def appPatch = versionMatch.group(3).toInteger()
 
+/* Release signing. The key is never in the repo: CI passes it in through environment variables
+   (TAZ_KEYSTORE = path to the decoded keystore, TAZ_KEYSTORE_PASSWORD, TAZ_KEY_ALIAS, TAZ_KEY_PASSWORD).
+   Without them, release is not signed and the release build is not run (see .github/workflows/android.yml). */
+def tazKeystore = System.getenv("TAZ_KEYSTORE")
+def tazHasKey = tazKeystore != null && tazKeystore != "" && System.getenv("TAZ_KEYSTORE_PASSWORD") && System.getenv("TAZ_KEY_ALIAS") && System.getenv("TAZ_KEY_PASSWORD")
+
 android {
     namespace 'app.tazvera.shell'
     compileSdk 34
+
+    signingConfigs {
+        if (tazHasKey) {
+            release {
+                storeFile file(tazKeystore)
+                storePassword System.getenv("TAZ_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("TAZ_KEY_ALIAS")
+                keyPassword System.getenv("TAZ_KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId 'app.tazvera.shell'
@@ -25,6 +42,9 @@ android {
     buildTypes {
         release {
             minifyEnabled false
+            if (tazHasKey) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

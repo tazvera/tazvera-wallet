@@ -31,3 +31,46 @@ jobs:
           name: tazvera-shell-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Check for signing key
+        id: keycheck
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "has=true" >> "$GITHUB_OUTPUT"; else echo "has=false" >> "$GITHUB_OUTPUT"; fi
+      # The release APK is signed with the permanent key from GitHub Secrets. It is built only when the
+      # secrets exist (not on forks or unconfigured repos). The key is decoded to the runner's temp folder,
+      # never to the repo, and no step prints a secret: they only go in through env.
+      - name: Decode signing key
+        if: steps.keycheck.outputs.has == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
+          echo "TAZ_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+      - name: Build release APK (signed)
+        if: steps.keycheck.outputs.has == 'true'
+        working-directory: android
+        env:
+          TAZ_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TAZ_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TAZ_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+      - name: Verify release signature
+        if: steps.keycheck.outputs.has == 'true'
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -s "$APK"
+          "$ANDROID_HOME"/build-tools/34.0.0/apksigner verify --print-certs "$APK" | head -2
+      - name: Upload release APK
+        if: steps.keycheck.outputs.has == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tazvera-shell-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+      - name: Remove decoded key
+        if: ${{ always() && steps.keycheck.outputs.has == 'true' }}
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
