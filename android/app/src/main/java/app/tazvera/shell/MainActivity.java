@@ -1,8 +1,10 @@
 package app.tazvera.shell;
 
 import android.app.Activity;
+import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,8 +15,10 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -80,6 +84,9 @@ public class MainActivity extends Activity {
     /* a wc: pairing link waiting for the wallet page; kept in memory only */
     private String pendingWcUri = null;
     private boolean walletReady = false;
+    /* The wallet page's camera request, waiting for the phone's permission answer (scanner). */
+    static final int REQ_CAMERA = 7;
+    private PermissionRequest pendingCamera;
     static final int MAX_WC_LINK = 2048;
     /* last chain the wallet reported, as hex (for the connect event) */
     private String lastChainHex = "";
@@ -307,7 +314,38 @@ public class MainActivity extends Activity {
         });
         WebViewCompat.addWebMessageListener(walletView, "tazWalletNative", walletOrigins,
                 (view, message, sourceOrigin, isMainFrame, reply) -> onWalletMessage(message, sourceOrigin));
+        /* The scanner in the wallet page asks for the camera. Only the wallet's own https page may use it,
+           and only for video. The dApp view has no such handler, so it gets no camera. */
+        walletView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                String[] res = request.getResources();
+                Uri u = request.getOrigin();
+                boolean ours = u != null && "https".equals(u.getScheme()) && WALLET_HOST.equals(lower(u.getHost()));
+                if (!ours || res.length != 1 || !PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(res[0])) {
+                    request.deny();
+                    return;
+                }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(res);
+                    return;
+                }
+                if (pendingCamera != null) pendingCamera.deny();
+                pendingCamera = request;
+                requestPermissions(new String[] { Manifest.permission.CAMERA }, REQ_CAMERA);
+            }
+        });
         walletView.loadUrl(WALLET_URL);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_CAMERA || pendingCamera == null) return;
+        PermissionRequest r = pendingCamera;
+        pendingCamera = null;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources());
+        else r.deny();
     }
 
     /* A request from a dApp page (never from the wallet). Instant ones go straight to the wallet; the rest queue. */
