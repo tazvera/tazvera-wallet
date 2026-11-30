@@ -77,6 +77,10 @@ public class MainActivity extends Activity {
     /* Requests that need the user (sign, send, connect, switch): one at a time, in order. */
     private final ArrayDeque<Pending> waiting = new ArrayDeque<>();
     private Pending active;
+    /* a wc: pairing link waiting for the wallet page; kept in memory only */
+    private String pendingWcUri = null;
+    private boolean walletReady = false;
+    static final int MAX_WC_LINK = 2048;
     /* last chain the wallet reported, as hex (for the connect event) */
     private String lastChainHex = "";
     /* Requests that never open the wallet screen (balances, calls, chain id): answered in any order. */
@@ -120,6 +124,7 @@ public class MainActivity extends Activity {
         setupDapp();
         setupWallet();
         showWallet(); // the app opens on the wallet; a dApp opens only when the user picks one
+        handleWcIntent(getIntent());
     }
 
     private void loadAllowlist() {
@@ -290,6 +295,15 @@ public class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 return !("https".equals(uri.getScheme()) && WALLET_HOST.equals(lower(uri.getHost())));
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                Uri u = Uri.parse(url == null ? "" : url);
+                if ("https".equals(u.getScheme()) && WALLET_HOST.equals(lower(u.getHost()))) {
+                    walletReady = true;
+                    deliverWc();
+                }
+            }
         });
         WebViewCompat.addWebMessageListener(walletView, "tazWalletNative", walletOrigins,
                 (view, message, sourceOrigin, isMainFrame, reply) -> onWalletMessage(message, sourceOrigin));
@@ -375,6 +389,39 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             // malformed message from the wallet: ignored
         }
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleWcIntent(intent);
+    }
+
+    /* A wc: link from any app. Only the wc: scheme and a length limit are checked here; the wallet checks the
+       rest (the pairing sheet shows the dApp and needs Connect). The link goes into the wallet page, never a dApp. */
+    private void handleWcIntent(android.content.Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"wc".equalsIgnoreCase(data.getScheme())) return;
+        String uri = data.toString();
+        if (uri.length() > MAX_WC_LINK) {
+            Toast.makeText(this, "This connection link is too long. Ask the site for a new one.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        pendingWcUri = uri;
+        showWallet();
+        deliverWc();
+    }
+
+    /* hands the link to the wallet page; kept until the page confirms it took it */
+    private void deliverWc() {
+        if (pendingWcUri == null || !walletReady) return;
+        final String uri = pendingWcUri;
+        String call = "(window.tazWcLink ? (window.tazWcLink(" + JSONObject.quote(uri) + "), true) : false)";
+        walletView.evaluateJavascript(call, (ValueCallback<String>) result -> {
+            if ("true".equals(result) && uri.equals(pendingWcUri)) pendingWcUri = null;
+        });
     }
 
     /* The wallet asked to open a site (a dApp button or the address bar). Verified hosts open in the shell,
