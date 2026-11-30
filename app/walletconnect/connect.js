@@ -148,9 +148,32 @@ function wcStart(){
 }
 
 /* ---- sessions (step 2) ---- */
-/* Chains Tazvera can show. Mainnet only when the user has it switched on (beta()). */
-var WC_CHAINS = {"eip155:56":"BNB Smart Chain","eip155:1":"Ethereum","eip155:97":"BNB Testnet","eip155:11155111":"Sepolia","eip155:8118":"Shardeum Mainnet","eip155:8119":"Shardeum Testnet"};
-function wcChainOk(c){ if(!WC_CHAINS[c]) return false; if(c==="eip155:8118") return typeof beta==="function" && beta(); return true }
+/* ---- chain list: every real network in networks.js (NETS), by its eip155 id. Mainnet beta gate unchanged. ---- */
+var WC_CHAINS_FALLBACK = {"eip155:56":"BNB Smart Chain","eip155:1":"Ethereum","eip155:97":"BNB Testnet","eip155:11155111":"Sepolia","eip155:8118":"Shardeum Mainnet","eip155:8119":"Shardeum Testnet"};
+function wcChainMap(){
+  var out = {}, nets = (typeof NETS !== "undefined" && NETS) || {};
+  Object.keys(nets).forEach(function(k){ var n = nets[k]; if(n && n.dec) out["eip155:" + n.dec] = n.name });
+  return Object.keys(out).length ? out : WC_CHAINS_FALLBACK;
+}
+function wcChainName(c){ return wcChainMap()[c] || "" }
+function wcChainOk(c){ if(!wcChainMap()[c]) return false; if(c==="eip155:8118") return typeof beta==="function" && beta(); return true }
+/* a dApp asks to switch network: the user confirms on the same sheet as the Android bridge. No key, no signature. */
+function wcSwitchChain(topic, args, ok, bad){
+  var want = String((args[0] && args[0].chainId) || "").toLowerCase(), net = null, list = (typeof NETS !== "undefined" && NETS) || {};
+  Object.keys(list).forEach(function(k){ if(String(list[k].chainId).toLowerCase() === want) net = list[k] });
+  if(!net) return bad(4902, "This network is not in the Tazvera wallet");
+  if(typeof window === "undefined" || !window.tazveraProvider) return bad(4900, "Wallet is not ready");
+  wcConfirmSheet(t("wcNetT"), wcSiteOf(topic), [[t("wcNetT"), net.name]], "", function(){
+    window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] }).then(function(){
+      ok(null);
+      wcEmitChain(topic, net.dec);
+    }, function(){ bad(4902, "Could not switch network") });
+  }, function(){ bad(4001, "User rejected") });
+}
+/* tells the dApp that the chain changed; the session stays the same */
+function wcEmitChain(topic, dec){
+  try { WC_KIT.emitSessionEvent({ topic: topic, event: { name: "chainChanged", data: dec }, chainId: "eip155:" + dec }) } catch(e){}
+}
 
 /* The session we offer. Rules:
    - every REQUIRED chain must be one Tazvera supports; otherwise the whole proposal is refused (no silent drop)
@@ -158,7 +181,7 @@ function wcChainOk(c){ if(!WC_CHAINS[c]) return false; if(c==="eip155:8118") ret
    - optional chains we do not support are simply left out
    - the session has no methods and no events, so nothing can be signed in this step
    Returns null when the proposal must be refused. Pure function. */
-var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction"];
+var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","wallet_switchEthereumChain","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
 var WC_EVENTS = ["accountsChanged","chainChanged"];
 function wcBuildNamespaces(params, addr){
   var rq = (params && params.requiredNamespaces) || {};
@@ -208,7 +231,7 @@ function wcOnProposal(ev){
   var ns = wcBuildNamespaces(p, CPW.address());
   if(!ns){ wcReject(id, "Unsupported request"); toast(t("wcUnsup")); return }
   var vf = wcVerify(p);
-  var rows = ns.eip155.chains.map(function(c){ return '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(WC_CHAINS[c])+'</b></div>' }).join("");
+  var rows = ns.eip155.chains.map(function(c){ return '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
   var origin = '<div class="srow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>';
   var claim = '<div class="srow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
   if(vf.state === "mismatch"){
@@ -265,6 +288,7 @@ function wcOnRequest(ev){
   var addr = CPW.address();
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
+  if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
   if(m !== "personal_sign" && m !== "eth_sendTransaction" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
   if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902, "Switch the Tazvera wallet to this network first");
