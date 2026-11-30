@@ -9,6 +9,33 @@
   var seq = 0;
   var waiting = {};
   var listeners = {};
+  var connected = false;
+  /* events the shell may push; anything else is ignored */
+  var EVENTS = ["accountsChanged", "chainChanged", "connect", "disconnect"];
+
+  function emit(name, data) {
+    (listeners[name] || []).slice().forEach(function (fn) {
+      try { fn(data); } catch (e) { /* a listener must not break the others */ }
+    });
+  }
+
+  /* the shell pushes an event (its own message shape, no id) when the wallet changes account or chain */
+  function onEvent(e) {
+    if (!e || EVENTS.indexOf(e.name) < 0) return;
+    if (e.name === "accountsChanged") {
+      var accounts = Array.isArray(e.data) ? e.data : [];
+      connected = accounts.length > 0;
+      emit("accountsChanged", accounts);
+    } else if (e.name === "chainChanged") {
+      emit("chainChanged", String(e.data));
+    } else if (e.name === "connect") {
+      connected = true;
+      emit("connect", { chainId: e.data && e.data.chainId });
+    } else if (e.name === "disconnect") {
+      connected = false;
+      emit("disconnect", { code: 4900, message: "Disconnected" });
+    }
+  }
 
   function rpcError(code, message) {
     var e = new Error(message);
@@ -21,6 +48,7 @@
   function onReply(ev) {
     var msg;
     try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    if (msg.event) { onEvent(msg.event); return; }
     var p = waiting[msg.id];
     if (!p) return;
     delete waiting[msg.id];
@@ -37,7 +65,7 @@
 
   var eth = {
     isTazvera: true,
-    isConnected: function () { return true; },
+    isConnected: function () { return connected; },
     request: function (args) {
       if (!args || typeof args.method !== "string") {
         return Promise.reject(rpcError(-32600, "Invalid request"));
@@ -45,8 +73,9 @@
       var ch = channel();
       if (!ch) return Promise.reject(rpcError(4900, "Wallet is not available"));
       var id = "r" + (++seq) + "-" + Date.now();
+      var isAccountCall = args.method === "eth_accounts" || args.method === "eth_requestAccounts";
       return new Promise(function (resolve, reject) {
-        waiting[id] = { resolve: resolve, reject: reject };
+        waiting[id] = { resolve: function (r) { if (isAccountCall && Array.isArray(r) && r.length) connected = true; resolve(r) }, reject: reject };
         ch.postMessage(JSON.stringify({ id: id, method: args.method, params: args.params || [] }));
       });
     },
