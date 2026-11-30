@@ -285,6 +285,9 @@ function wcOnRequest(ev){
   var chainNum = String((ev.params && ev.params.chainId) || "").split(":")[1] || "";
   function ok(r){ wcReply(topic, id, r) }
   function bad(code, msg){ wcReply(topic, id, null, { code: code, message: msg }) }
+  /* while locked, two calls need no key: "no accounts" (a locked wallet never gives its address) and the chain number */
+  if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_accounts") return ok([]);
+  if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_chainId") return ok(CPW.chainHex());
   if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");
   var addr = CPW.address();
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
