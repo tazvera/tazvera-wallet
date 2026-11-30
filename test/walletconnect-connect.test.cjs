@@ -122,11 +122,9 @@ test("an optional chain Tazvera does not have is left out, the rest is kept", ()
   assert.equal(JSON.stringify(ns.eip155.chains), JSON.stringify(["eip155:56"]));
 });
 
-test("Shardeum Mainnet is refused when mainnet is off and offered when on", () => {
+test("Shardeum Mainnet is offered with the beta switch off (no beta gate since #109)", () => {
   const off = loadConnect({ beta: () => false }).ctx;
-  assert.equal(off.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:8118"] } } }, ADDR), null);
-  const on = loadConnect({ beta: () => true }).ctx;
-  assert.ok(on.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:8118"] } } }, ADDR));
+  assert.ok(off.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:8118"] } } }, ADDR));
 });
 
 test("a required method or event that Tazvera cannot serve refuses the proposal", () => {

@@ -156,7 +156,8 @@ function wcChainMap(){
   return Object.keys(out).length ? out : WC_CHAINS_FALLBACK;
 }
 function wcChainName(c){ return wcChainMap()[c] || "" }
-function wcChainOk(c){ if(!wcChainMap()[c]) return false; if(c==="eip155:8118") return typeof beta==="function" && beta(); return true }
+/* every chain in networks.js is offered; there is no beta gate for Shardeum Mainnet any more (removed in #109) */
+function wcChainOk(c){ return !!wcChainMap()[c] }
 /* a dApp asks to switch network: the user confirms on the same sheet as the Android bridge. No key, no signature. */
 function wcSwitchChain(topic, args, ok, bad){
   var want = String((args[0] && args[0].chainId) || "").toLowerCase(), net = null, list = (typeof NETS !== "undefined" && NETS) || {};

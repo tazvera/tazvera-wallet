@@ -42,9 +42,16 @@ test("the chain list comes from networks.js: BNB and Ethereum are offered, an un
   assert.strictEqual(c.ctx.wcChainOk("eip155:999999"), false);
 });
 
-test("Shardeum Mainnet stays behind the beta switch", () => {
-  assert.strictEqual(make({ beta: false }).ctx.wcChainOk("eip155:8118"), false);
-  assert.strictEqual(make({ beta: true }).ctx.wcChainOk("eip155:8118"), true);
+test("Shardeum Mainnet is offered with the beta switch off (no beta gate since #109)", () => {
+  assert.strictEqual(make({ beta: false }).ctx.wcChainOk("eip155:8118"), true);
+});
+
+test("a chain added to networks.js shows up in WalletConnect with no other edit", () => {
+  const c = make();
+  c.ctx.NETS["new-chain"] = { name: "New Chain", chainId: "0x7b", dec: 123, sym: "NEW" };
+  c.ctx.window.NETS = c.ctx.NETS;
+  assert.strictEqual(c.ctx.wcChainOk("eip155:123"), true);
+  assert.strictEqual(c.ctx.wcChainName("eip155:123"), "New Chain");
 });
 
 test("a switch to a known network is confirmed, then sent to the wallet, then chainChanged is emitted", async () => {
