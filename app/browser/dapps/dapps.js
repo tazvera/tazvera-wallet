@@ -5,7 +5,7 @@ function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
  fetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
   if(!data||data.schemaVersion!==1||!Array.isArray(data.items))throw Error("invalid catalogue");
-  var allowed={bsc:true,shardeum:true};
+  var allowed={bsc:true,shardeum:true,ethereum:true};
   TAZVERA_DAPPS=data.items.filter(function(x){return x&&x.domainVerified===true&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.description==="string"&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.domain||"")&&Array.isArray(x.networks)&&x.networks.length>0&&x.networks.every(function(n){return !!allowed[n]})&&x.icon&&typeof x.icon.mark==="string"&&x.icon.mark.length<=2});
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
  }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
@@ -47,7 +47,7 @@ function dappChainPicker(){
 var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
 function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
-function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":"Shardeum"}).join(" · ")}
+function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":n==="ethereum"?"Ethereum":"Shardeum"}).join(" · ")}
 function dappIcon(x,kind){
  var shm=x.id==="shardeum-dashboard";
  var col=x.icon&&/^#[0-9a-f]{6}$/i.test(x.icon.color||"")?' style="background:'+x.icon.color+'"':"";

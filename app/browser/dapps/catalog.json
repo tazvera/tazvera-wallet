@@ -7,7 +7,9 @@
       "name": "Pancake",
       "description": "Trade tokens and explore liquidity on BNB Chain.",
       "domain": "pancake.xyz",
-      "additionalDomains": ["app.pancake.xyz"],
+      "additionalDomains": [
+        "app.pancake.xyz"
+      ],
       "networks": [
         "bsc"
       ],
@@ -178,6 +180,7 @@
       "description": "Swap tokens across supported networks.",
       "domain": "1inch.com",
       "networks": [
+        "ethereum",
         "bsc"
       ],
       "icon": {
@@ -213,6 +216,7 @@
       "domain": "aave.com",
       "additionalDomains": ["app.aave.com"],
       "networks": [
+        "ethereum",
         "bsc"
       ],
       "icon": {
@@ -245,6 +249,7 @@
       "description": "A decentralised exchange for swapping tokens on BNB Chain.",
       "domain": "app.uniswap.org",
       "networks": [
+        "ethereum",
         "bsc"
       ],
       "icon": {
