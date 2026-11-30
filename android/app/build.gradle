@@ -24,6 +24,7 @@ android {
         if (tazHasKey) {
             release {
                 storeFile file(tazKeystore)
+                storeType "PKCS12"
                 storePassword System.getenv("TAZ_KEYSTORE_PASSWORD")
                 keyAlias System.getenv("TAZ_KEY_ALIAS")
                 keyPassword System.getenv("TAZ_KEY_PASSWORD")
