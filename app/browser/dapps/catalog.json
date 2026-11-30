@@ -7,6 +7,7 @@
       "name": "Pancake",
       "description": "Trade tokens and explore liquidity on BNB Chain.",
       "domain": "pancake.xyz",
+      "additionalDomains": ["app.pancake.xyz"],
       "networks": [
         "bsc"
       ],
@@ -33,7 +34,7 @@
       "walletConnectSupport": "confirmed",
       "domainVerified": true,
       "domainVerifiedAt": "2026-11-28",
-      "domainVerificationSource": "Pancake official website and rebrand announcement",
+      "domainVerificationSource": "Pancake official website and rebrand announcement; Pancake docs (docs.pancake.xyz) name app.pancake.xyz as the official app address",
       "iconFile": "app/browser/layout/logos/pancakeswap.finance.png"
     },
     {
