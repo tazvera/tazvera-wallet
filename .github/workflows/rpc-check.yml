@@ -6,6 +6,9 @@ on:
       - "scripts/**"
       - "app/browser/networks/networks.js"
       - ".github/workflows/rpc-check.yml"
+permissions:
+  contents: read
+
 jobs:
   rpc:
     runs-on: ubuntu-latest
