@@ -182,7 +182,7 @@ function wcEmitChain(topic, dec){
    - optional chains we do not support are simply left out
    - the session has no methods and no events, so nothing can be signed in this step
    Returns null when the proposal must be refused. Pure function. */
-var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","wallet_switchEthereumChain","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
+var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","eth_signTypedData_v4","wallet_switchEthereumChain","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
 var WC_EVENTS = ["accountsChanged","chainChanged"];
 function wcBuildNamespaces(params, addr){
   var rq = (params && params.requiredNamespaces) || {};
@@ -291,14 +291,34 @@ function wcOnRequest(ev){
   if(m === "eth_chainId") return ok(CPW.chainHex());
   if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
-  if(m !== "personal_sign" && m !== "eth_sendTransaction" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
+  if(m !== "personal_sign" && m !== "eth_sendTransaction" && m !== "eth_signTypedData_v4" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
   if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902, "Switch the Tazvera wallet to this network first");
   if(READ.indexOf(m) >= 0){
     if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
     return window.tazveraProvider.request({ method: m, params: args }).then(ok, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Request failed")) });
   }
   if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
+  if(m === "eth_signTypedData_v4") return wcAskTyped(topic, args, addr, ok, bad);
   return wcAskTx(topic, args, addr, ok, bad);
+}
+/* eth_signTypedData_v4: the request is read into rows first; the sheet shows every field and any warning; then the PIN; then the signature. */
+function wcAskTyped(topic, args, addr, ok, bad){
+  var from = String(args[0] || "");
+  if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  var d; try { d = typedParse(args[1]) } catch(e) { return bad(-32602, "Invalid typed data") }
+  var cid = d.domain && d.domain.chainId;
+  if(cid !== undefined && cid !== null && cid !== ""){
+    var want = parseInt(String(cid), String(cid).indexOf("0x") === 0 ? 16 : 10);
+    if(!isFinite(want) || want !== parseInt(CPW.chainHex(), 16)) return bad(4902, "Switch the Tazvera wallet to this network first");
+  }
+  var r = typedRows(d);
+  wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
+    askPin(t("wcTypedT"), t("wcPinS"), async function(pin, fail){
+      try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
+      closeSheet();
+      try { ok(await CPW.signTypedData(d.domain, typedClean(d.types), d.message, d.primaryType)) } catch(e) { bad(-32603, "Signing failed") }
+    })
+  }, function(){ bad(4001, "User rejected") });
 }
 function wcAskSign(topic, args, addr, ok, bad){
   var msg = String(args[0] || ""), from = String(args[1] || "");
