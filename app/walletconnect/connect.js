@@ -418,10 +418,17 @@ function wcPair(uri){
   if(!wcOn()){ toast(t("wcOff")); return true }
   if(typeof CPW === "undefined" || !CPW.unlocked()){ toast(t("wcLocked")); return true }
   wcStart();
-  var tries = 0;
+  /* one pairing wait, the same WC_TIMEOUT_MS the connection start uses: WalletKit gets this long, and so does waiting for it to load */
+  var deadline = Date.now() + WC_TIMEOUT_MS;
   (function go(){
-    if(WC_KIT){ WC_KIT.pair({ uri: u }).then(function(){}, function(){ toast(t("wcPairFail")) }); return }
-    if(++tries > 60){ toast(t("wcPairFail")); return }
+    if(Date.now() >= deadline){ toast(t("wcPairTimeout")); return }
+    if(WC_KIT){
+      var limit = new Promise(function(_, reject){ setTimeout(function(){ reject(new Error("timeout")) }, Math.max(0, deadline - Date.now())) });
+      Promise.race([WC_KIT.pair({ uri: u }), limit]).then(function(){}, function(e){
+        toast(e && e.message === "timeout" ? t("wcPairTimeout") : t("wcPairFail"));
+      });
+      return;
+    }
     setTimeout(go, 250);
   })();
   toast(t("wcPairing"));
@@ -457,5 +464,5 @@ function wcOpenLink(uri){
 })();
 /* the Android shell calls this with the wc: link it received; returns true once it has taken the link */
 if(typeof window !== "undefined") window.tazWcLink = function(uri){ wcOpenLink(uri); return true };
-Object.assign(L.en,{wcLinkT:"Connect to a site",wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
-Object.assign(L.hi,{wcLinkT:"साइट से जुड़ें",wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});
+Object.assign(L.en,{wcPairTimeout:"Pairing took longer than 20 seconds. Check the internet, then open the link again.",wcLinkT:"Connect to a site",wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
+Object.assign(L.hi,{wcPairTimeout:"जोड़ी 20 सेकंड से ज़्यादा लगी। इंटरनेट जाँचकर लिंक फिर से खोलें।",wcLinkT:"साइट से जुड़ें",wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});
