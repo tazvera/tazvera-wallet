@@ -77,6 +77,8 @@ public class MainActivity extends Activity {
     /* Requests that need the user (sign, send, connect, switch): one at a time, in order. */
     private final ArrayDeque<Pending> waiting = new ArrayDeque<>();
     private Pending active;
+    /* last chain the wallet reported, as hex (for the connect event) */
+    private String lastChainHex = "";
     /* Requests that never open the wallet screen (balances, calls, chain id): answered in any order. */
     private final Map<String, Pending> instantInFlight = new HashMap<>();
     static final int MAX_QUEUED = 20;
@@ -391,6 +393,7 @@ public class MainActivity extends Activity {
         if (p.done) return;
         p.done = true;
         handler.removeCallbacks(p.timeout);
+        notifyDapp(p, resultJson);
         answerDapp(p.reply, p.id, resultJson);
         if (p.instant) {
             instantInFlight.remove(p.id);
@@ -401,6 +404,54 @@ public class MainActivity extends Activity {
             walletView.setVisibility(dappMode ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
         }
         pumpQueue();
+    }
+
+    /* Pushes the events a successful answer implies, to the dApp page that asked. */
+    private void notifyDapp(Pending p, String resultJson) {
+        try {
+            JSONObject o = new JSONObject(resultJson);
+            if (o.has("error")) return;
+            Object result = o.opt("result");
+            if ("eth_chainId".equals(p.method) && result instanceof String) {
+                lastChainHex = (String) result;
+                return;
+            }
+            if (("eth_accounts".equals(p.method) || "eth_requestAccounts".equals(p.method)) && result instanceof JSONArray) {
+                JSONArray accounts = (JSONArray) result;
+                if (accounts.length() == 0) return;
+                pushEvent(p.reply, "accountsChanged", accounts);
+                if (!lastChainHex.isEmpty()) {
+                    JSONObject data = new JSONObject();
+                    data.put("chainId", lastChainHex);
+                    pushEvent(p.reply, "connect", data);
+                }
+                return;
+            }
+            if ("wallet_switchEthereumChain".equals(p.method) && result == JSONObject.NULL) {
+                JSONArray params = new JSONObject(p.raw).optJSONArray("params");
+                JSONObject first = params == null ? null : params.optJSONObject(0);
+                String chainId = first == null ? "" : first.optString("chainId", "");
+                if (!chainId.isEmpty()) {
+                    lastChainHex = chainId;
+                    pushEvent(p.reply, "chainChanged", chainId);
+                }
+            }
+        } catch (Exception e) {
+            // a malformed answer pushes nothing
+        }
+    }
+
+    private void pushEvent(JavaScriptReplyProxy reply, String name, Object data) {
+        try {
+            JSONObject event = new JSONObject();
+            event.put("name", name);
+            event.put("data", data);
+            JSONObject msg = new JSONObject();
+            msg.put("event", event);
+            reply.postMessage(msg.toString());
+        } catch (Exception e) {
+            // the page has gone away; nothing to push to
+        }
     }
 
     private void answerDapp(JavaScriptReplyProxy reply, String id, String resultJson) {
