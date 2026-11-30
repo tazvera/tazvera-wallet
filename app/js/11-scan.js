@@ -13,11 +13,11 @@ function stopCam(){if(camStream){camStream.getTracks().forEach(function(tr){tr.s
 function qrWei(v){v=String(v||"").trim();var m=v.match(/^(\d+)(?:\.(\d+))?(?:e(\d+))?$/i);if(!m)return null;var frac=m[2]||"",exp=+(m[3]||0),digits=(m[1]+frac).replace(/^0+(?=\d)/,""),shift=exp-frac.length;
  if(shift<0){if(!/^0+$/.test(digits.slice(digits.length+shift)))return null;digits=digits.slice(0,digits.length+shift)||"0";shift=0}
  try{return BigInt(digits)*(10n**BigInt(shift))}catch(e){return null}}
-function qrAmt(v,dec){var w=qrWei(v);if(w==null||w<=0n)return "";var s=ethers.formatUnits(w,dec||18);return s.replace(/\.0$/,"")}
+function qrAmt(v,dec){var w=qrWei(v);if(w==null||w<=0n)return "";try{var s=ethers.formatUnits(w,dec||18);return s.replace(/\.0$/,"")}catch(e){return null}}
 function parseQR(s){s=String(s||"").trim();var m;
  if((m=s.match(/^ethereum:(0x[0-9a-fA-F]{40})(?:@(\d+))?\/transfer\?(.*)$/i))){var q=new URLSearchParams(m[3]);var to=q.get("address");if(!/^0x[0-9a-fA-F]{40}$/.test(to||""))return null;var n=N(),tok=(n.tzt&&m[1].toLowerCase()===n.tzt.toLowerCase())?"tzt":(n.tzv&&m[1].toLowerCase()===n.tzv.toLowerCase())?"tzv":null;
-  var chain=m[2]?+m[2]:null;if(!tok&&chain==null)return null;return{to:to,tok:tok||"",token:m[1],amt:qrAmt(q.get("uint256"),18),chain:chain}}
- if((m=s.match(/^ethereum:(0x[0-9a-fA-F]{40})(?:@(\d+))?(?:\?(.*))?$/i))){var q2=new URLSearchParams(m[3]||"");return{to:m[1],tok:"native",amt:qrAmt(q2.get("value"),18),chain:m[2]?+m[2]:null}}
+  var chain=m[2]?+m[2]:null;if(!tok&&chain==null)return null;var amt1=qrAmt(q.get("uint256"),18);if(amt1===null)return null;return{to:to,tok:tok||"",token:m[1],amt:amt1,chain:chain}}
+ if((m=s.match(/^ethereum:(0x[0-9a-fA-F]{40})(?:@(\d+))?(?:\?(.*))?$/i))){var q2=new URLSearchParams(m[3]||"");var amt2=qrAmt(q2.get("value"),18);if(amt2===null)return null;return{to:m[1],tok:"native",amt:amt2,chain:m[2]?+m[2]:null}}
  if((m=s.match(/^0x[0-9a-fA-F]{40}$/)))return{to:m[0],tok:"",amt:"",chain:null};return null}
 
 function useQR(pr){if(pr.token&&!pr.tok){var nq=N(),kq=pr.token.toLowerCase();if(!((nq.tzt&&kq===nq.tzt.toLowerCase())||(nq.tzv&&kq===nq.tzv.toLowerCase()))){toast("यह token QR समर्थित नहीं है। QR रद्द किया गया।");return}}S.snd.to=pr.to;S.snd.amt=pr.amt||"";if(pr.tok)S.snd.tok=pr.tok;else{var n=N(),k=String(pr.token||"").toLowerCase();S.snd.tok=(k&&n.tzt&&k===n.tzt.toLowerCase())?"tzt":(k&&n.tzv&&k===n.tzv.toLowerCase())?"tzv":"native"}S.tab="send";render();estFee()}
