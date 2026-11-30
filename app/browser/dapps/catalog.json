@@ -211,6 +211,7 @@
       "name": "Aave",
       "description": "A lending and borrowing protocol on BNB Chain.",
       "domain": "aave.com",
+      "additionalDomains": ["app.aave.com"],
       "networks": [
         "bsc"
       ],
@@ -234,7 +235,7 @@
       "riskNote": "Lending, borrowing and liquidation carry financial risk.",
       "walletConnectSupport": "unknown",
       "domainVerified": true,
-      "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29",
+      "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29; Aave official site (aave.com) links its web app as app.aave.com",
       "iconFile": "app/browser/layout/logos/aave.com.png",
       "domainVerifiedAt": "2026-11-29"
     },
