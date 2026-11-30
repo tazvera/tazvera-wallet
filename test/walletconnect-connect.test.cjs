@@ -129,7 +129,7 @@ test("Shardeum Mainnet is offered with the beta switch off (no beta gate since #
 
 test("a required method or event that Tazvera cannot serve refuses the proposal", () => {
   const { ctx } = loadConnect();
-  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_signTypedData_v4"] } } }, ADDR), null);
+  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_sign"] } } }, ADDR), null);
   assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], events: ["someEvent"] } } }, ADDR), null);
   assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { solana: { chains: ["solana:x"] } } }, ADDR), null);
 });

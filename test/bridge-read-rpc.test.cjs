@@ -58,7 +58,7 @@ test("a site that is not approved cannot read through the bridge", async () => {
 
 test("an unsupported method is still refused, with 4200", async () => {
   const s = setup(true);
-  s.bridge(SITE, "3", JSON.stringify({ method: "eth_signTypedData_v4", params: [] }));
+  s.bridge(SITE, "3", JSON.stringify({ method: "eth_sign", params: [] }));
   await tick();
   assert.strictEqual(s.calls.out[0].out.error.code, 4200);
   assert.strictEqual(s.calls.provider.length, 0);

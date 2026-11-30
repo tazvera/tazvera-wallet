@@ -77,6 +77,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
     }
 
     if (m === "personal_sign") return unlockThen(function () { wcAskSign(topic, p, CPW.address(), ok, bad); });
+    if (m === "eth_signTypedData_v4") return unlockThen(function () { wcAskTyped(topic, p, CPW.address(), ok, bad); });
     if (m === "eth_sendTransaction") return unlockThen(function () { wcAskTx(topic, p, CPW.address(), ok, bad); });
     if (READ_RPC.indexOf(m) >= 0) {
       if (!window.tazveraProvider) return bad(4900, "Wallet is not ready");
