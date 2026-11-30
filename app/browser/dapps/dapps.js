@@ -66,7 +66,7 @@ function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
 }
 function dappFeatured(x){
- return '<article class="tz-dapp-feature" aria-label="Featured dApp"><div class="tz-dapp-feature-top"><span class="tz-featured-label">Editor’s pick</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
+ return '<article class="tz-dapp-feature" aria-label="Featured dApp"><div class="tz-dapp-feature-top"><span class="tz-featured-label">Featured</span><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span></div>'+
   '<div class="tz-dapp-feature-main"><span class="tz-hero-logo" aria-hidden="true"><i class="tz-ring tz-ring-out"></i><i class="tz-ring tz-ring-in"></i>'+dappIcon(x,"hero")+'</span>'+'<div class="tz-dapp-feature-copy"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description)+'</p><code>'+esc(x.domain)+'</code></div></div>'+
   '<button type="button" class="tz-open-inert" data-dapp-open="'+esc(x.id)+'">Open</button></article>';
 }
