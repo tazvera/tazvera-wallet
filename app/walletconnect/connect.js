@@ -326,6 +326,8 @@ function wcAskTyped(topic, args, addr, ok, bad){
 function wcAskSign(topic, args, addr, ok, bad){
   var msg = String(args[0] || ""), from = String(args[1] || "");
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  /* all-hex but an odd number of digits: it is not valid bytes, so refuse it before the sheet shows a wrong text */
+  if(/^0x[0-9a-fA-F]*$/.test(msg) && msg.length % 2 === 1) return bad(-32602, "Invalid message");
   var text = /^0x[0-9a-fA-F]*$/.test(msg) ? wcHexToText(msg) : msg;
   wcConfirmSheet(t("wcSignT"), wcSiteOf(topic), [[t("wcLenT"), new Intl.NumberFormat(S.lang === "hi" ? "hi-IN" : "en-US").format(text.length) + " " + t("wcCharsT")], [t("wcMsgT"), text, true]], t("wcSignWarn"), function(){
     askPin(t("wcSignT"), t("wcPinS"), async function(pin, fail){
