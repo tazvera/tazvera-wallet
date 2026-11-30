@@ -427,19 +427,35 @@ function wcPair(uri){
   toast(t("wcPairing"));
   return true;
 }
-/* https://app.tazvera.com/wc?uri=wc:... : the URI is kept in memory only, the address is cleaned, and it pairs once the wallet is unlocked */
+/* A wc: link is checked before anything else: only a WalletConnect pairing URI, not too long, with its relay and key.
+   It cannot be matched to the allowlist (it names no website); the pairing proposal sheet shows the dApp and needs Connect. */
+function wcLinkOk(u){
+  return typeof u === "string" && u.length <= 2048 && /^wc:[^\s]+@2\?/.test(u) && /(^|[?&])relay-protocol=/.test(u) && /(^|[&])symKey=/.test(u);
+}
+/* opens a pairing from a link (the browser path /wc?uri=, or the Android shell). Locked: asks the PIN, then pairs. */
+function wcOpenLink(uri){
+  var u = String(uri || "").trim();
+  if(!wcLinkOk(u)){ toast(t("wcPairFail")); return false }
+  if(!wcOn()){ toast(t("wcOff")); return false }
+  if(typeof CPW !== "undefined" && CPW.unlocked()) return wcPair(u);
+  if(typeof CPW === "undefined" || !CPW.has()){ toast(t("wcLocked")); return false }
+  askPin(t("wcLinkT"), t("wcPinS"), async function(pin, fail){
+    try { await CPW.unlock(pin) } catch(e){ return fail(t("pinBad")) }
+    closeSheet();
+    wcPair(u);
+  });
+  return true;
+}
+/* https://app.tazvera.com/wc?uri=wc:... : the address is cleaned and the URI is kept in memory only */
 (function wcDeepLink(){
   try {
     if(location.pathname !== "/wc") return;
     var uri = new URL(location.href).searchParams.get("uri");
     history.replaceState(null, "", "/");
-    if(!uri) return;
-    var tries = 0;
-    var iv = setInterval(function(){
-      if(typeof CPW !== "undefined" && CPW.unlocked()){ clearInterval(iv); wcPair(uri) }
-      else if(++tries > 240){ clearInterval(iv) }
-    }, 500);
+    if(uri) setTimeout(function(){ wcOpenLink(uri) }, 0);
   } catch(e){}
 })();
-Object.assign(L.en,{wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
-Object.assign(L.hi,{wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});
+/* the Android shell calls this with the wc: link it received; returns true once it has taken the link */
+if(typeof window !== "undefined") window.tazWcLink = function(uri){ wcOpenLink(uri); return true };
+Object.assign(L.en,{wcLinkT:"Connect to a site",wcOff:"Turn on WalletConnect first: open the app link with ?wc=1 (developer switch).",wcPairing:"Connecting…",wcPairFail:"Could not read this connection link. Ask the site for a new one."});
+Object.assign(L.hi,{wcLinkT:"साइट से जुड़ें",wcOff:"पहले WalletConnect चालू करें: ऐप का लिंक ?wc=1 के साथ खोलें (डेवलपर स्विच)।",wcPairing:"जुड़ रहा है…",wcPairFail:"यह जुड़ाव-लिंक नहीं पढ़ा जा सका। साइट से नया लिंक माँगिए।"});
