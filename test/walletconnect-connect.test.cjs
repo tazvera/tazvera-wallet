@@ -317,6 +317,7 @@ test("ready once WalletKit init resolves; the app never calls relayer.connect() 
   await sleepMs(60);
   assert.equal(status.attrs["data-state"], "connected");
   assert.equal(called, 0, "relayer.connect must not be called by the app");
+  assert.match(require("fs").readFileSync(require("path").join(__dirname, "..", "app/walletconnect/connect.js"), "utf8"), /new W\.Core\(\{[^}]*logger: wcLogLevel\(\)/);
 });
 test("#3 init fails before the relay connects: init failed, code #3", async () => {
   const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.reject(new Error("x")), {}) });

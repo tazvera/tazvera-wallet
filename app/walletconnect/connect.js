@@ -136,10 +136,10 @@ function wcStart(){
     WC_PHASE = "init";
     var W = window.TAZVERA_WC;
     if(!W || !W.Core || !W.WalletKit) throw new Error("bundle");
-    var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY });
+    var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY, logger: wcLogLevel() });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
     core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
-    return W.WalletKit.init({ core: core, metadata: WC_META, logger: wcLogLevel() }).then(function(kit){
+    return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
       WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_delete", wcSessRefresh);
       /* WalletKit opens the relay itself when a pairing needs it. We do not call core.relayer.connect(): it is internal,
          and a second socket closes the first one. Ready once init resolves; an unpaired wallet may show a disconnect, which is normal. */
