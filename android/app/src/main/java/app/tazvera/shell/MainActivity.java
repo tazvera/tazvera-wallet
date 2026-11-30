@@ -35,7 +35,11 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -70,15 +74,31 @@ public class MainActivity extends Activity {
     private WebView dappView;
     private WebView walletView;
     private EditText addressBar;
-    private Pending pending;
+    /* Requests that need the user (sign, send, connect, switch): one at a time, in order. */
+    private final ArrayDeque<Pending> waiting = new ArrayDeque<>();
+    private Pending active;
+    /* Requests that never open the wallet screen (balances, calls, chain id): answered in any order. */
+    private final Map<String, Pending> instantInFlight = new HashMap<>();
+    static final int MAX_QUEUED = 20;
+    static final Set<String> INSTANT = new HashSet<>(Arrays.asList(
+            "eth_chainId", "eth_accounts", "eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas"));
 
     private static class Pending {
         final String id;
+        final String site;
+        final String method;
+        final String raw;
+        final boolean instant;
         final JavaScriptReplyProxy reply;
         Runnable timeout;
+        boolean done;
 
-        Pending(String id, JavaScriptReplyProxy reply) {
+        Pending(String id, String site, String method, String raw, boolean instant, JavaScriptReplyProxy reply) {
             this.id = id;
+            this.site = site;
+            this.method = method;
+            this.raw = raw;
+            this.instant = instant;
             this.reply = reply;
         }
     }
@@ -168,7 +188,7 @@ public class MainActivity extends Activity {
     private void showDapp(String url) {
         dappMode = true;
         column.setVisibility(android.view.View.VISIBLE);
-        if (pending == null) walletView.setVisibility(android.view.View.INVISIBLE);
+        if (active == null) walletView.setVisibility(android.view.View.INVISIBLE);
         Uri u = Uri.parse(url);
         addressBar.setText(lower(u.getHost()));
         if (!url.equals(dappView.getUrl())) dappView.loadUrl(url);
@@ -274,12 +294,15 @@ public class MainActivity extends Activity {
         walletView.loadUrl(WALLET_URL);
     }
 
-    /* A request from a dApp page (never from the wallet). */
+    /* A request from a dApp page (never from the wallet). Instant ones go straight to the wallet; the rest queue. */
     private void onDappMessage(WebMessageCompat message, Uri sourceOrigin, JavaScriptReplyProxy reply) {
         String raw = message.getData();
         String id;
+        String method;
         try {
-            id = new JSONObject(raw).getString("id");
+            JSONObject o = new JSONObject(raw);
+            id = o.getString("id");
+            method = o.optString("method", "");
         } catch (Exception e) {
             return; // no id, nothing to answer
         }
@@ -289,17 +312,41 @@ public class MainActivity extends Activity {
             answerDapp(reply, id, errorJson(4100, "This site is not on the verified list"));
             return;
         }
-        if (pending != null) {
-            answerDapp(reply, id, errorJson(-32002, "Another request is waiting in the wallet"));
+        if (waiting.size() + instantInFlight.size() + (active == null ? 0 : 1) >= MAX_QUEUED) {
+            answerDapp(reply, id, errorJson(-32002, "Too many requests at once. Try again in a moment."));
             return;
         }
-        final Pending p = new Pending(id, reply);
-        pending = p;
+        boolean instant = INSTANT.contains(method);
+        Pending p = new Pending(id, host, method, raw, instant, reply);
+        if (instant) {
+            instantInFlight.put(id, p);
+            startTimeout(p);
+            sendToWallet(p);
+        } else {
+            waiting.add(p);
+            pumpQueue();
+        }
+    }
+
+    private void startTimeout(Pending p) {
         p.timeout = () -> finishPending(p, errorJson(4001, "Timed out"));
         handler.postDelayed(p.timeout, REQUEST_TIMEOUT_MS);
+    }
+
+    /* Starts the next request that needs the user, if none is on screen. */
+    private void pumpQueue() {
+        if (active != null) return;
+        Pending next = waiting.poll();
+        if (next == null) return;
+        active = next;
         walletView.setVisibility(android.view.View.VISIBLE);
+        startTimeout(next);
+        sendToWallet(next);
+    }
+
+    private void sendToWallet(Pending p) {
         String call = "(window.tazBridgeFromNative ? (window.tazBridgeFromNative("
-                + JSONObject.quote(host) + "," + JSONObject.quote(id) + "," + JSONObject.quote(raw) + "), true) : false)";
+                + JSONObject.quote(p.site) + "," + JSONObject.quote(p.id) + "," + JSONObject.quote(p.raw) + "), true) : false)";
         walletView.evaluateJavascript(call, (ValueCallback<String>) result -> {
             if (!"true".equals(result)) {
                 finishPending(p, errorJson(4900, "The wallet is not ready. Check the internet and try again."));
@@ -320,10 +367,9 @@ public class MainActivity extends Activity {
             }
             String id = o.getString("id");
             String out = o.getJSONObject("out").toString();
-            Pending p = pending;
-            if (p != null && p.id.equals(id)) {
-                finishPending(p, out);
-            }
+            Pending p = instantInFlight.get(id);
+            if (p == null && active != null && active.id.equals(id)) p = active;
+            if (p != null) finishPending(p, out);
         } catch (Exception e) {
             // malformed message from the wallet: ignored
         }
@@ -342,11 +388,19 @@ public class MainActivity extends Activity {
     }
 
     private void finishPending(Pending p, String resultJson) {
-        if (p != pending) return;
-        pending = null;
+        if (p.done) return;
+        p.done = true;
         handler.removeCallbacks(p.timeout);
         answerDapp(p.reply, p.id, resultJson);
-        walletView.setVisibility(dappMode ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        if (p.instant) {
+            instantInFlight.remove(p.id);
+            return;
+        }
+        if (active == p) active = null;
+        if (active == null && waiting.isEmpty()) {
+            walletView.setVisibility(dappMode ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        }
+        pumpQueue();
     }
 
     private void answerDapp(JavaScriptReplyProxy reply, String id, String resultJson) {
@@ -359,8 +413,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (pending != null) {
-            finishPending(pending, errorJson(4001, "Cancelled"));
+        if (active != null) {
+            finishPending(active, errorJson(4001, "Cancelled"));
             return;
         }
         if (dappMode) {
