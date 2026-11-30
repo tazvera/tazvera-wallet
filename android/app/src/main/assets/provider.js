@@ -97,7 +97,7 @@
   var info = {
     uuid: "3f1b6a52-6e0a-4d8e-9c4f-7a1d2b9e0c11",
     name: "Tazvera",
-    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234CF07A'/%3E%3C/svg%3E",
+    icon: "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 576 576%22 width=%22576%22 height=%22576%22 role=%22img%22 aria-label=%22Tazvera%22%3E%3Cdefs%3E%3ClinearGradient id=%22logoGreen%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%25%22 stop-color=%22%2332E060%22/%3E%3Cstop offset=%22100%25%22 stop-color=%22%2320B64B%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill=%22url(%23logoGreen)%22 d=%22M 163 114 H 390 C 394 114 396 116 399 119 L 450 171 C 454 175 454 179 451 183 L 443 191 C 437 197 431 200 422 200 H 320 C 302 200 289 209 283 226 L 276 250 L 269 226 C 263 209 250 200 234 200 H 131 C 122 200 116 197 110 191 L 103 184 C 99 180 99 176 103 172 L 157 118 C 159 115 161 114 163 114 Z%22/%3E%3Cpath fill=%22url(%23logoGreen)%22 d=%22M 100 196 L 159 252 H 237 V 446 C 237 451 234 454 229 454 H 210 C 205 454 202 452 198 449 L 105 356 C 101 352 100 348 100 344 Z%22/%3E%3Cpath fill=%22url(%23logoGreen)%22 d=%22M 452 196 L 392 252 H 315 V 446 C 315 451 318 454 323 454 H 342 C 347 454 350 452 354 449 L 447 356 C 451 352 452 348 452 344 Z%22/%3E%3C/svg%3E",
     rdns: "app.tazvera.shell"
   };
   function announce() {
