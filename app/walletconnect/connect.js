@@ -28,6 +28,7 @@ Object.assign(L.en,{
  wcLocked:"Unlock the wallet first, then ask the site to connect again.",
  wcUnsup:"None of the networks requested is available in Tazvera.",
  wcDone:"Connected.",
+ wcWait:"Connecting… keep this open",
  wcFail:"Could not connect. Nothing was shared.",
  wcVerOk:"Checked with WalletConnect: this address is verified.",
  wcVerNo:"This site is not verified. Only connect if you trust it.",
@@ -50,6 +51,7 @@ Object.assign(L.hi,{
  wcLocked:"पहले वॉलेट अनलॉक करें, फिर साइट से दोबारा जुड़ने को कहें।",
  wcUnsup:"माँगे गए नेटवर्कों में से कोई भी Tazvera में उपलब्ध नहीं है।",
  wcDone:"जुड़ गया।",
+ wcWait:"जुड़ रहा है… इसे खुला रखें",
  wcFail:"जुड़ नहीं सका। कुछ भी साझा नहीं हुआ।",
  wcVerOk:"WalletConnect से जाँचा गया: यह पता सत्यापित है।",
  wcVerNo:"यह साइट सत्यापित नहीं है। जुड़ें तभी जब आप इस पर भरोसा करते हों।",
@@ -114,7 +116,12 @@ function wcLoadBundle(){
   });
 }
 
-/* starts once per page. Says "connected" only when the relay confirms it. A failure names its reason. */
+/* Debug switch, off by default. To turn it on in this browser's console: localStorage.setItem("tz_wc_debug","1"), then reload. */
+function wcDebugOn(){ try { return localStorage.getItem("tz_wc_debug")==="1" } catch(e){ return false } }
+function wcLogLevel(){ return wcDebugOn() ? "debug" : "silent" }
+function wcLog(){ if(wcDebugOn() && typeof console !== "undefined") console.log.apply(console, ["[tz-wc]"].concat([].slice.call(arguments))) }
+
+/* starts once per page. Says "connected" once WalletKit is ready. A failure names its reason. */
 function wcStart(){
   if(!wcOn() || WC_STARTED) return;
   WC_STARTED = true;
@@ -129,16 +136,14 @@ function wcStart(){
     WC_PHASE = "init";
     var W = window.TAZVERA_WC;
     if(!W || !W.Core || !W.WalletKit) throw new Error("bundle");
-    var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY });
+    var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY, logger: wcLogLevel() });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
     core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
     return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
       WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_delete", wcSessRefresh);
-      /* The relay socket is opened lazily: with no pairing yet, nothing asks for it, so relayer_connect never fires.
-         Ask for it explicitly and report "connected" only when it opens; a failure names its real error. */
-      WC_PHASE = "relay";
-      var opening = core.relayer.connected ? Promise.resolve() : core.relayer.connect();
-      return opening.then(function(){ clearTimeout(timer); wcSet("connected") }, function(e){ clearTimeout(timer); wcFailWith("relay", wcErrText(e)) });
+      /* WalletKit opens the relay itself when a pairing needs it. We do not call core.relayer.connect(): it is internal,
+         and a second socket closes the first one. Ready once init resolves; an unpaired wallet may show a disconnect, which is normal. */
+      clearTimeout(timer); wcSet("connected");
     });
   }).catch(function(e){
     clearTimeout(timer);
@@ -251,11 +256,17 @@ function wcOnProposal(ev){
     '<div class="sgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
   $("wcNo").onclick = function(){ wcReject(id); closeSheet() };
   $("wcOk").onclick = function(){
+    var btn = $("wcOk");
+    if(btn.disabled) return;
     var go = function(){
+      /* the sheet stays open until the approval settles; a second tap does nothing meanwhile */
+      btn.disabled = true; btn.textContent = t("wcWait");
+      var p;
+      try { p = WC_KIT.approveSession({ id: id, namespaces: ns }) } catch(e) { p = Promise.reject(e) }
       /* on failure only a message: no second reject for the same request */
-      WC_KIT.approveSession({ id: id, namespaces: ns }).then(
-        function(){ closeSheet(); toast(t("wcDone")); wcSessRefresh() },
-        function(){ closeSheet(); toast(t("wcFail")) });
+      p.then(
+        function(session){ wcLog("approved", "id", id, "topic", session && session.topic); closeSheet(); toast(t("wcDone")); wcSessRefresh() },
+        function(e){ console.error("[tz-wc] approve failed, id " + id + ": " + wcErrText(e)); closeSheet(); toast(t("wcFail")) });
     };
     if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
     if(CPW.unlocked()) return go();

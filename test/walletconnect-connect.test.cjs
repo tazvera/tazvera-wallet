@@ -207,6 +207,16 @@ test("Reject sends the right id and creates no session", () => {
   assert.equal(calls.approve.length, 0);
 });
 
+test("a second tap while approval is pending sends no second request; the button shows it is waiting", async () => {
+  const { ctx, calls, els } = loadConnect({});
+  ctx.__approveResult = new Promise(() => {});
+  ctx.wcOnProposal({ id: 14, params: bsc({ id: 14 }) });
+  els.wcOk.onclick();
+  els.wcOk.onclick();
+  assert.equal(calls.approve.length, 1);
+  assert.equal(els.wcOk.disabled, true);
+});
+
 test("approveSession fails: only a message, and no second reject", async () => {
   const { ctx, calls, els } = loadConnect({});
   ctx.__approveResult = Promise.reject(new Error("relay"));
@@ -299,13 +309,15 @@ test("#1 a bundle that never finishes loading is also reported as bundle, not re
   await sleepMs(60);
   assert.equal(status.attrs["data-reason"], "bundle");
 });
-test("#2 the bundle loaded but the relay never connects: relay unreachable, code #2", async () => {
+test("ready once WalletKit init resolves; the app never calls relayer.connect() itself", async () => {
   const handlers = {};
-  const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), handlers), timeout: 20 });
+  let called = 0;
+  const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), handlers, () => { called++; return new Promise(() => {}) }), timeout: 20 });
   ctx.wcStart();
   await sleepMs(60);
-  assert.equal(status.attrs["data-reason"], "relay");
-  assert.ok(status.textContent.includes("wcNoRelay") && status.textContent.includes("#2"), status.textContent);
+  assert.equal(status.attrs["data-state"], "connected");
+  assert.equal(called, 0, "relayer.connect must not be called by the app");
+  assert.match(require("fs").readFileSync(require("path").join(__dirname, "..", "app/walletconnect/connect.js"), "utf8"), /new W\.Core\(\{[^}]*logger: wcLogLevel\(\)/);
 });
 test("#3 init fails before the relay connects: init failed, code #3", async () => {
   const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.reject(new Error("x")), {}) });
@@ -399,20 +411,6 @@ test("a wc: link is paired through the wallet kit, and other text is left alone"
   assert.equal(ctx.wcPair(uri), true, "a wc: link is taken");
   await new Promise(r => setTimeout(r, 5));
   assert.deepEqual(pairs, [uri]);
-});
-
-test("the relay is opened actively: connected when the socket opens, and the real error is shown when it does not", async () => {
-  const handlers = {};
-  const ok = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), handlers, () => Promise.resolve()) });
-  ok.ctx.wcStart();
-  await sleepMs(30);
-  assert.equal(ok.status.attrs["data-state"], "connected");
-
-  const bad = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), {}, () => Promise.reject(new Error("Couldn't establish socket connection to the relay server: wss://relay.walletconnect.com"))) });
-  bad.ctx.wcStart();
-  await sleepMs(30);
-  assert.equal(bad.status.attrs["data-reason"], "relay");
-  assert.ok(bad.status.textContent.includes("Couldn't establish socket connection"), bad.status.textContent);
 });
 
 test("Connect while the wallet is locked asks the PIN and continues, instead of rejecting", async () => {
