@@ -10,7 +10,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
 test("the shell's host allowlist equals the verified dApps in the catalogue", () => {
   const catalog = JSON.parse(read("app/browser/dapps/catalog.json"));
-  const expected = catalog.items.filter((i) => i.domainVerified === true).map((i) => String(i.domain).toLowerCase()).sort();
+  const expected = catalog.items.filter((i) => i.domainVerified === true)
+    .flatMap((i) => [i.domain, ...(i.additionalDomains || [])]).map((d) => String(d).toLowerCase()).sort();
   const shell = JSON.parse(read("android/app/src/main/assets/allowlist.json")).hosts.map((h) => h.toLowerCase()).sort();
   assert.deepEqual(shell, expected);
 });

@@ -2,6 +2,7 @@
   "note": "Generated from app/browser/dapps/catalog.json (domainVerified: true). test/android-shell.test.cjs keeps it equal.",
   "hosts": [
     "pancake.xyz",
+    "app.pancake.xyz",
     "sikka.fun",
     "app.venus.io",
     "nfts2me.com",
