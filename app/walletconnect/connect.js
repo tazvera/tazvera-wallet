@@ -17,6 +17,7 @@
 Object.assign(L.en,{
  wcConnecting:"Relay: connecting",
  wcIdle:"Relay: idle",
+ wcSiteOn:"Connected",wcDiagH:"Diagnostics",
  wcConnected:"Relay: connected",
  wcFailed:"Relay: not connected",wcSessNone:"Session: none",wcSessOn:"Session: active",
  wcNoBundle:"WalletConnect: bundle did not load",
@@ -43,6 +44,7 @@ Object.assign(L.en,{
 Object.assign(L.hi,{
  wcConnecting:"रिले: जुड़ रहा है",
  wcIdle:"रिले: खाली (पेयर होने पर जुड़ेगा)",
+ wcSiteOn:"कनेक्टेड",wcDiagH:"जाँच (तकनीकी)",
  wcConnected:"रिले: जुड़ गया",
  wcFailed:"रिले: नहीं जुड़ा",wcSessNone:"सेशन: कोई नहीं",wcSessOn:"सेशन: सक्रिय",
  wcNoBundle:"WalletConnect: bundle did not load",
@@ -89,23 +91,45 @@ function wcLabel(s){
   return r ? t(r[0])+" · "+r[1]+(WC_DETAIL?" · "+WC_DETAIL:"") : t("wcFailed");
 }
 
+/* dApps screen: only the sites that are connected, and a red line for a real error. Nothing when no site is connected. */
 function wcStatusHTML(){
   if(!wcOn()) return "";
-  return '<div class="tz-wc-status" id="wcStatus" role="status" aria-live="polite" data-state="'+WC_STATE+'" data-reason="'+(WC_STATE==="failed"?WC_REASON:"")+'">'+esc(wcLabel(WC_STATE))+'</div>'+
-    '<div class="tz-wc-status" id="wcSess" role="status" aria-live="polite">'+esc(wcSessLabel())+'</div>';
+  return '<div id="wcBlock">'+wcBlockInner()+'</div>';
+}
+function wcBlockInner(){
+  var out = wcSiteLines();
+  if(WC_STATE==="failed") out += '<div class="tz-wc-status" data-state="failed" data-reason="'+esc(WC_REASON)+'" role="status">'+esc(wcLabel("failed"))+'</div>';
+  return out;
+}
+function wcSiteLines(){
+  var sess = {}; try { sess = WC_KIT ? (WC_KIT.getActiveSessions() || {}) : {} } catch(e){ sess = {} }
+  return Object.keys(sess).map(function(k){
+    var m = (sess[k] && sess[k].peer && sess[k].peer.metadata) || {};
+    var host = String(m.url || m.name || "").replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+    return '<div class="tz-wc-status" data-state="connected" role="status">'+esc((host || "dApp")+" · "+t("wcSiteOn"))+'</div>';
+  }).join("");
+}
+function wcRepaint(){ var el = typeof document !== "undefined" && document.getElementById("wcBlock"); if(el) el.innerHTML = wcBlockInner() }
+/* Settings → Diagnostics: the technical lines (relay and session), moved here, not deleted */
+function wcDiagHTML(){
+  if(!wcOn()) return "";
+  return '<div class="day">'+esc(t("wcDiagH"))+'</div><div class="card" style="padding:12px 16px">'+
+    '<div class="tz-wc-status" id="wcStatus" role="status" aria-live="polite" data-state="'+WC_STATE+'" data-reason="'+(WC_STATE==="failed"?WC_REASON:"")+'">'+esc(wcLabel(WC_STATE))+'</div>'+
+    '<div class="tz-wc-status" id="wcSess" role="status" aria-live="polite">'+esc(wcSessLabel())+'</div></div>';
 }
 /* the session line: a site is connected only when a session exists, not when the relay is up */
 function wcSessLabel(){
   var n = 0; try { n = WC_KIT ? Object.keys(WC_KIT.getActiveSessions() || {}).length : 0 } catch(e){ n = 0 }
   return n ? t("wcSessOn")+" · "+n : t("wcSessNone");
 }
-function wcSessRefresh(){ var el = typeof document !== "undefined" && document.getElementById("wcSess"); if(el) el.textContent = wcSessLabel() }
+function wcSessRefresh(){ var el = typeof document !== "undefined" && document.getElementById("wcSess"); if(el) el.textContent = wcSessLabel(); wcRepaint() }
 
 function wcSet(s){
   WC_STATE = s;
   if(s!=="failed"){ WC_REASON = ""; WC_DETAIL = "" }
   var el = document.getElementById("wcStatus");
   if(el){ el.textContent = wcLabel(s); el.setAttribute("data-state", s); el.setAttribute("data-reason", s==="failed"?WC_REASON:"") }
+  wcRepaint();
 }
 /* the error text of a failed relay or init call, shortened for the status line */
 function wcErrText(e){ var m = e && (e.message || e.reason || e.code); return String(m || e || "error").slice(0, 70) }
