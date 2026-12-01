@@ -27,6 +27,8 @@ Object.assign(L.en,{
  wcNo:"Reject",
  wcLocked:"Unlock the wallet first, then ask the site to connect again.",
  wcUnsup:"None of the networks requested is available in Tazvera.",
+ wcUnsupMethod:"This dApp needs %m, which Tazvera does not support. Nothing was shared.",
+ wcUnsupNs:"This dApp asks for a kind of network that Tazvera does not support. Nothing was shared.",
  wcDone:"Connected.",
  wcWait:"Connecting… keep this open",
  wcFail:"Could not connect. Nothing was shared.",
@@ -50,6 +52,8 @@ Object.assign(L.hi,{
  wcNo:"अस्वीकार",
  wcLocked:"पहले वॉलेट अनलॉक करें, फिर साइट से दोबारा जुड़ने को कहें।",
  wcUnsup:"माँगे गए नेटवर्कों में से कोई भी Tazvera में उपलब्ध नहीं है।",
+ wcUnsupMethod:"यह dApp %m माँगता है, जिसे Tazvera सपोर्ट नहीं करता। कुछ भी साझा नहीं हुआ।",
+ wcUnsupNs:"यह dApp ऐसे नेटवर्क का प्रकार माँगता है जिसे Tazvera सपोर्ट नहीं करता। कुछ भी साझा नहीं हुआ।",
  wcDone:"जुड़ गया।",
  wcWait:"जुड़ रहा है… इसे खुला रखें",
  wcFail:"जुड़ नहीं सका। कुछ भी साझा नहीं हुआ।",
@@ -189,24 +193,37 @@ function wcEmitChain(topic, dec){
    Returns null when the proposal must be refused. Pure function. */
 var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","eth_signTypedData_v4","wallet_switchEthereumChain","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
 var WC_EVENTS = ["accountsChanged","chainChanged"];
+/* why the last proposal was refused, so the message can name the cause: {kind: "ns" | "method" | "event" | "net", name} */
+var WC_REFUSE = null;
 function wcBuildNamespaces(params, addr){
+  WC_REFUSE = null;
   var rq = (params && params.requiredNamespaces) || {};
   var req = rq.eip155 || {};
   var opt = (params && params.optionalNamespaces && params.optionalNamespaces.eip155) || {};
-  if(Object.keys(rq).some(function(k){ return k !== "eip155" })) return null;
+  if(Object.keys(rq).some(function(k){ return k !== "eip155" })){ WC_REFUSE = {kind:"ns"}; return null }
   /* a required method or event we do not serve refuses the whole proposal; optional ones we do not serve are left out */
-  if((req.methods || []).some(function(x){ return WC_METHODS.indexOf(x) < 0 })) return null;
-  if((req.events || []).some(function(x){ return WC_EVENTS.indexOf(x) < 0 })) return null;
+  var badM = (req.methods || []).filter(function(x){ return WC_METHODS.indexOf(x) < 0 });
+  if(badM.length){ WC_REFUSE = {kind:"method", name:badM[0]}; return null }
+  var badE = (req.events || []).filter(function(x){ return WC_EVENTS.indexOf(x) < 0 });
+  if(badE.length){ WC_REFUSE = {kind:"event", name:badE[0]}; return null }
   var reqChains = req.chains || [];
-  if(reqChains.some(function(c){ return !wcChainOk(c) })) return null;
+  if(reqChains.some(function(c){ return !wcChainOk(c) })){ WC_REFUSE = {kind:"net"}; return null }
   var all = reqChains.concat((opt.chains || []).filter(wcChainOk));
   var chains = all.filter(function(c, i){ return all.indexOf(c) === i });
-  if(!chains.length) return null;
+  if(!chains.length){ WC_REFUSE = {kind:"net"}; return null }
   var methods = (req.methods || []).concat((opt.methods || []).filter(function(x){ return WC_METHODS.indexOf(x) >= 0 }));
   methods = methods.filter(function(x, i){ return methods.indexOf(x) === i });
   var events = (req.events || []).concat((opt.events || []).filter(function(x){ return WC_EVENTS.indexOf(x) >= 0 }));
   events = events.filter(function(x, i){ return events.indexOf(x) === i });
   return { eip155: { chains: chains, accounts: chains.map(function(c){ return c + ":" + addr }), methods: methods, events: events } };
+}
+
+/* the message for a refused proposal: names the method or event that caused it */
+function wcRefuseMsg(){
+  var r = WC_REFUSE || {};
+  if(r.kind === "method" || r.kind === "event") return t("wcUnsupMethod").replace("%m", String(r.name));
+  if(r.kind === "ns") return t("wcUnsupNs");
+  return t("wcUnsup");
 }
 
 function wcHost(u){ try { return new URL(String(u)).hostname.toLowerCase() } catch(e){ return "" } }
@@ -235,7 +252,7 @@ function wcOnProposal(ev){
   if(id == null) return;
   if(typeof CPW === "undefined" || !CPW.unlocked()){ wcReject(id, "Wallet is locked"); toast(t("wcLocked")); return }
   var ns = wcBuildNamespaces(p, CPW.address());
-  if(!ns){ wcReject(id, "Unsupported request"); toast(t("wcUnsup")); return }
+  if(!ns){ wcReject(id, "Unsupported request"); toast(wcRefuseMsg()); return }
   var vf = wcVerify(p);
   var rows = ns.eip155.chains.map(function(c){ return '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
   var origin = '<div class="srow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>';
