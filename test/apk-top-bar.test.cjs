@@ -17,11 +17,11 @@ assert.match(css, /html\.tz-app \.hd\{display:none !important\}/);
 assert.ok(html.indexOf("apk-top-bar.js") > html.indexOf("top-menu.js"), "loaded after top-menu.js");
 
 // native side: the bar, the three buttons press the web buttons, the name comes from the page
-for (const needle of ["buildTopBar()", "R.drawable.ic_scan", "R.drawable.ic_bell", "R.drawable.ic_menu",
-  '"[data-scan]"', '"[data-bell]"', '"[data-menu]"', "public void setTitle(String name)", "topBar.setVisibility"]) {
+for (const needle of ["buildTopBar()", "R.drawable.ic_scan", "R.drawable.ic_menu",
+  '"[data-scan]"', '"[data-menu]"', "public void setTitle(String name)", "public void setBadge(boolean on)", "topBar.setVisibility"]) {
   assert.ok(java.includes(needle), "MainActivity has " + needle);
 }
-for (const icon of ["ic_scan", "ic_bell", "ic_menu"]) {
+for (const icon of ["ic_scan", "ic_menu"]) {
   assert.ok(fs.existsSync("android/app/src/main/res/drawable/" + icon + ".xml"), icon + " drawable");
 }
 console.log("APK top bar: one bar, three buttons press the web buttons, name from the page");

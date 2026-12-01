@@ -14,7 +14,9 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.TypedValue;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.View;
 import android.view.Menu;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -80,6 +82,7 @@ public class MainActivity extends Activity {
     private LinearLayout column;
     private LinearLayout topBar;
     private TextView walletTitle;
+    private View menuDot;
     private boolean dappMode = false; // false: the wallet is the screen; true: a dApp is open
 
     private WebView dappView;
@@ -220,8 +223,18 @@ public class MainActivity extends Activity {
         walletTitle.setOnClickListener(v -> pressWeb("[data-wsheet]"));
         bar.addView(walletTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         bar.addView(iconButton(R.drawable.ic_scan, "Scan", "[data-scan]"));
-        bar.addView(iconButton(R.drawable.ic_bell, "Notifications", "[data-bell]"));
-        bar.addView(iconButton(R.drawable.ic_menu, "Menu", "[data-menu]"));
+        FrameLayout menuHolder = new FrameLayout(this);
+        menuHolder.addView(iconButton(R.drawable.ic_menu, "Menu", "[data-menu]"));
+        menuDot = new View(this);
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(0xFFE5484D);
+        menuDot.setBackground(dot);
+        menuDot.setVisibility(android.view.View.GONE);
+        FrameLayout.LayoutParams dotLp = new FrameLayout.LayoutParams(dp(9), dp(9), Gravity.TOP | Gravity.END);
+        dotLp.setMargins(0, dp(8), dp(8), 0);
+        menuHolder.addView(menuDot, dotLp);
+        bar.addView(menuHolder, new LinearLayout.LayoutParams(dp(44), dp(44)));
         return bar;
     }
 
@@ -275,6 +288,12 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
+        }
+
+        /* The page reports whether news is waiting; the red dot on ☰ shows it. */
+        @android.webkit.JavascriptInterface
+        public void setBadge(boolean on) {
+            runOnUiThread(() -> menuDot.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE));
         }
 
         /* The page reports the wallet name; it is shown only, never used for anything else. */

@@ -4,7 +4,7 @@
 (function(){
  if(!window.TazveraApp) return;
  document.documentElement.classList.add("tz-app");
- function push(){ try{ TazveraApp.setTitle(String(wName())) }catch(e){} }
+ function push(){ try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){} }
  var orig=window.render;
  if(typeof orig==="function"){ window.render=function(){ var r=orig.apply(this,arguments); push(); return r }; }
  push();
