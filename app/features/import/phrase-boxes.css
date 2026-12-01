@@ -1,0 +1,11 @@
+/* 12 word boxes for the recovery phrase */
+.pb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 20px 0}
+.pb-cell{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 8px 4px}
+.pb-cell.bad{border-color:#d64545}
+.pb-n{position:absolute;top:6px;left:9px;font:500 11px Poppins,system-ui,sans-serif;color:var(--mu);pointer-events:none}
+.pb-in{width:100%;border:0;background:transparent;color:var(--tx);padding:14px 0 2px 16px;font:500 15px Poppins,system-ui,sans-serif;outline:0;min-width:0}
+.pb-err{color:#d64545;font:500 12px Poppins,system-ui,sans-serif;padding:0 2px 4px}
+.pb-sug{display:flex;flex-wrap:wrap;gap:6px;margin:10px 20px 0}
+.pb-sug[hidden]{display:none}
+.pb-opt{border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:999px;padding:8px 12px;font:500 14px Poppins,system-ui,sans-serif;cursor:pointer;min-height:36px}
+.pb-msg{color:#d64545;font:600 14px Poppins,system-ui,sans-serif;margin:10px 20px 0;min-height:0}
