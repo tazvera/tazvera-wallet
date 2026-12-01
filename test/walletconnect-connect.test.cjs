@@ -17,6 +17,20 @@ const index = read("index.html");
 const sw = read("sw.js");
 const dapps = read("app/browser/dapps/dapps.js");
 
+test("a refused proposal says why: the unsupported method is named", () => {
+  const { ctx } = loadConnect({});
+  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_signFoo"] } } }, ADDR), null);
+  assert.equal(ctx.WC_REFUSE.kind, "method");
+  assert.equal(ctx.WC_REFUSE.name, "eth_signFoo");
+  assert.equal(ctx.wcRefuseMsg(), "wcUnsupMethod");
+});
+test("a refused proposal for an unknown chain is still the network message", () => {
+  const { ctx } = loadConnect({});
+  assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:999"] } } }, ADDR), null);
+  assert.equal(ctx.WC_REFUSE.kind, "net");
+  assert.equal(ctx.wcRefuseMsg(), "wcUnsup");
+});
+
 test("the WalletKit bundle is not in index.html (loads only from the dApps screen)", () => {
   assert.ok(!index.includes("tazvera-walletkit.js"), "bundle must not be a script tag in index.html");
 });
