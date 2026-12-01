@@ -18,7 +18,7 @@ assert.ok(html.indexOf("apk-top-bar.js") > html.indexOf("top-menu.js"), "loaded 
 
 // native side: the bar, the three buttons press the web buttons, the name comes from the page
 for (const needle of ["buildTopBar()", "R.drawable.ic_scan", "R.drawable.ic_menu",
-  '"[data-scan]"', '"[data-menu]"', "public void setTitle(String name)", "public void setBadge(boolean on)", "topBar.setVisibility"]) {
+  '"[data-scan]"', '"[data-menu]"', "public void setTitle(String name)", "public void setBadge(boolean on)", "public void setAvatar(String b64)", "topBar.setVisibility"]) {
   assert.ok(java.includes(needle), "MainActivity has " + needle);
 }
 for (const icon of ["ic_scan", "ic_menu"]) {
