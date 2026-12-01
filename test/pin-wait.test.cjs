@@ -27,7 +27,8 @@ const ctx = {
   S: { lang: "en" }, L: messages, window: {},
   CPW: {
     unlock: async pin => { unlockCalls++; if (pin !== "correct") throw new Error("invalid password"); return true; },
-    phrase: async pin => { if (pin !== "correct") throw new Error("invalid password"); return "test phrase"; }
+    phrase: async pin => { if (pin !== "correct") throw new Error("invalid password"); return "test phrase"; },
+    verifyPin: async pin => { if (pin !== "correct") throw new Error("wrong pin"); return true; }
   }
 };
 ctx.window = ctx;
@@ -82,6 +83,17 @@ vm.runInContext(fs.readFileSync("app/js/features/pin-wait.js", "utf8"), ctx);
   const callsBeforeStorageLock = unlockCalls;
   await assert.rejects(ctx.CPW.unlock("correct"), /pin-wait/);
   assert.equal(unlockCalls, callsBeforeStorageLock, "storage failure must not bypass the active session lock");
+
+  /* Signing sheets (WalletConnect approve, sign, send) use verifyPin: the same 5-try wait applies there too. */
+  now += 3_600_000; store.delete("tz_pinfail"); session.delete("tz_pinfail"); ctx.PINMEM = { n: 0, u: 0 };
+  for (let i = 0; i < 4; i++) { await assert.rejects(ctx.CPW.verifyPin("wrong")); }
+  assert.equal(ctx.pinWait(), 0, "four wrong signing PINs do not lock");
+  await assert.rejects(ctx.CPW.verifyPin("wrong"));
+  assert.equal(ctx.pinWait(), 30_000, "fifth wrong signing PIN starts the 30-second wait");
+  await assert.rejects(ctx.CPW.verifyPin("correct"), /pin-wait/, "a signing sheet cannot be tried during the wait");
+  now += 30_001;
+  assert.equal(await ctx.CPW.verifyPin("correct"), true, "the right PIN after the wait signs");
+  assert.equal(ctx.pinWait(), 0, "a right PIN clears the count");
 
   console.log("PIN throttle tests: escalation, local/session mirror, storage fallback and bounds passed");
 })().catch(err => {
