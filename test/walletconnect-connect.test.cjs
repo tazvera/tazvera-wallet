@@ -444,3 +444,28 @@ test("Connect while the wallet is locked asks the PIN and continues, instead of 
   assert.equal(calls.approve.length, 1, "approved after the PIN");
   assert.equal(calls.reject.length, 0);
 });
+test("the relay closing on its own (no pairing yet) is idle, not a failure; it connects again on pairing", async () => {
+  const handlers = {};
+  const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => Promise.resolve({ on() {} }), handlers), timeout: 20 });
+  ctx.wcStart();
+  await sleepMs(5);
+  handlers.relayer_disconnect();
+  await sleepMs(60);
+  assert.equal(status.attrs["data-state"], "idle", "a closed socket is idle");
+  assert.equal(status.attrs["data-reason"], "", "no failure reason for a normal close");
+  assert.equal(status.textContent, "wcIdle");
+  handlers.relayer_connect();
+  assert.equal(status.attrs["data-state"], "connected");
+});
+test("the relay closing does not hide a real init failure", async () => {
+  const handlers = {};
+  let rejectInit;
+  const init = new Promise((_, rej) => { rejectInit = rej });
+  const { ctx, status } = loadStart({ bundle: () => Promise.resolve(), kit: fakeKit(() => init, handlers), timeout: 200 });
+  ctx.wcStart();
+  await sleepMs(5);
+  handlers.relayer_disconnect();
+  rejectInit(new Error("boom"));
+  await sleepMs(5);
+  assert.equal(status.attrs["data-reason"], "init");
+});
