@@ -21,3 +21,6 @@
  #menuScr{left:50%;transform:translateX(-50%);max-width:520px;inset:0 auto 0 50%;width:520px;box-shadow:0 0 0 1px var(--line)}
 }
 @media (prefers-reduced-motion:reduce){ #menuScr{transition:none} }
+
+/* Android shell: the native top bar replaces the web header row */
+html.tz-app .hd{display:none !important}
