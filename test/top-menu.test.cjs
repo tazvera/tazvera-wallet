@@ -11,7 +11,7 @@ const i18n = fs.readFileSync("app/js/01-i18n.js", "utf8");
 // header: the three-line menu button, and no gear that jumps straight to Settings
 assert.match(core, /data-menu="1" aria-label="menu" style="position:relative">'\+ic\("menu",20\)/);
 assert.doesNotMatch(core, /data-tab="set" aria-label="settings">'\+ic\("cog",20\)/);
-assert.match(core, /var P=\{menu:'<path d="M4 7h16M4 12h16M4 17h16"\/>'/);
+assert.match(core, /var P=\{dots:.*menu:'<path d="M4 7h16M4 12h16M4 17h16"\/>'/);
 
 // the menu reaches every existing screen through the same attributes the page already handles
 for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-net="1"', 'data-about="1"', 'data-tab="helpc"', 'data-lock="1"', 'data-apps="1"', 'data-bell="1"']) {
