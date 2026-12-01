@@ -25,9 +25,11 @@ function ffee(f){if(f==null)return"…";if(f>=1)return fmt(f,2);if(f>=0.0001)ret
 function rsOK(){var n=N();return !n.test&&S.inr>0&&S.snd.tok==="native"&&curC()==="inr"}
 function amtInr(){var n=N(),a=parseFloat(S.snd.amt);var px=npx();if(n.test||!px||!a||S.snd.tok!=="native")return"";return (S.snd.cur==="inr"&&rsOK())?"= "+fmt(a,4)+" "+n.sym:"≈ "+money(a*px)}
 function feeTxt(){var n=N();if(S.snd.fee==null)return"…";var f=S.snd.fee;if(!n.test&&npx())return"≈ "+money(f*npx())+" ("+ffee(f)+" "+n.sym+")";return"≈ "+ffee(f)+" "+n.sym}
-async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null;try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[]));var gas=BigInt(k.id==="native"?21000:65000);
+async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null;try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[]));var gas=null;
  try{var to=/^0x[0-9a-fA-F]{40}$/.test(S.snd.to)?S.snd.to:S.addr;var wei=amtWei(S.snd.amt,tokDec(k.dec))||0n;var tx=k.id==="native"?{from:S.addr,to:to,value:"0x"+wei.toString(16)}:{from:S.addr,to:k.addr,data:"0xa9059cbb"+to.slice(2).toLowerCase().padStart(64,"0")+wei.toString(16).padStart(64,"0")};var g=BigInt(await rpc(n.rpc,"eth_estimateGas",[tx]));if(g>0n)gas=g*12n/10n}catch(e){}
  if(fq!==S.snd.feeSeq)return; /* a newer estimate replaced this one */
+ /* no estimate: no fee and no send. A guessed limit (21,000 or 65,000) can run out of gas and still cost the fee. */
+ if(gas==null)throw new Error("fee estimate failed");
  S.snd.feeW=gp*gas;S.snd.fee=Number(gp*gas)/1e18;S.snd.gasP=gp.toString();S.snd.gasL=gas.toString()}catch(e){if(fq!==S.snd.feeSeq)return;S.snd.fee=null;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null}var el=$("sFee");if(el)el.textContent=feeTxt();var w=$("sWarn");if(w)w.innerHTML=feeWarn();var cb=document.querySelector("[data-cont]");if(cb)cb.disabled=lowFee()}
 function readSend(){var a=$("sTo"),b=$("sAmt");if(a)S.snd.to=a.value.trim();if(b){var v=b.value.replace(/,/g,"").trim();if(S.snd.cur==="inr"&&rsOK()){S.snd.rs=v;var r=parseFloat(v);S.snd.amt=r>0?String(Math.round(r/S.inr*1e8)/1e8):""}else S.snd.amt=v.charAt(0)==="."?"0"+v:v}}
 function feeHigh(){var a=parseFloat(S.snd.amt);return S.snd.tok==="native"&&S.snd.fee>0&&a>0&&S.snd.fee>a}
