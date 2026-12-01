@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Builds the Android launcher icons from icon-512.png (the Tazvera shield mark, transparent background).
+"""Builds the Android launcher icons from icon-512.png (the Tazvera shield mark on black).
 
-  android/app/src/main/res/mipmap-*/ic_launcher.png          legacy square icon, transparent background
-  android/app/src/main/res/mipmap-*/ic_launcher_round.png    legacy round icon, transparent background
+  android/app/src/main/res/mipmap-*/ic_launcher.png          legacy square icon, dark background
+  android/app/src/main/res/mipmap-*/ic_launcher_round.png    legacy round icon, dark background
   android/app/src/main/res/drawable-nodpi/ic_launcher_foreground.png
       adaptive foreground: the mark alone on transparent, inside the 66% safe zone
 
@@ -13,12 +13,13 @@ from PIL import Image, ImageDraw
 
 SRC = "icon-512.png"
 RES = "android/app/src/main/res"
+BG = (11, 16, 13, 255)  # #0B100D, the app's dark background
 LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 FOREGROUND_PX = 432     # 108dp at xxxhdpi
 SAFE = 0.50             # the mark stays well inside the 72 of 108 dp shown, with dark margin around it
 
 mark = Image.open(SRC).convert("RGBA")
-# the mark keeps its colour; luminance becomes alpha, so the transparent background stays transparent
+# black background -> transparent; the green mark keeps its colour, with luminance as alpha
 r, g, b, _ = mark.split()
 alpha = Image.eval(Image.merge("RGB", (r, g, b)).convert("L"), lambda v: min(255, v * 3))
 mark = Image.merge("RGBA", (r, g, b, alpha))
@@ -36,7 +37,7 @@ def glyph_on(canvas_px, fraction):
 
 
 def legacy(px, round_shape):
-    base = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    base = Image.new("RGBA", (px, px), BG)
     base.alpha_composite(glyph_on(px, 0.54))
     if round_shape:
         mask = Image.new("L", (px, px), 0)
