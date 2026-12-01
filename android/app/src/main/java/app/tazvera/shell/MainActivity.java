@@ -12,7 +12,6 @@ import android.os.Looper;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.Menu;
-import android.view.MenuItem;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.webkit.PermissionRequest;
@@ -213,24 +212,18 @@ public class MainActivity extends Activity {
         if (!url.equals(dappView.getUrl())) dappView.loadUrl(url);
     }
 
+    /* No overflow menu: the web ☰ menu has the dApps row, and Back returns from a dApp to the wallet. */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        menu.add(0, 1, 0, "Wallet");
-        menu.add(0, 2, 1, "dApps");
-        return true;
+        return false;
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == 1) {
-            showWallet();
-            return true;
+    /* Only the wallet page (the wallet host) can reach this; it opens the same native dialog as before. */
+    private final class AppBridge {
+        @android.webkit.JavascriptInterface
+        public void chooseDapp() {
+            runOnUiThread(MainActivity.this::chooseDapp);
         }
-        if (item.getItemId() == 2) {
-            chooseDapp();
-            return true;
-        }
-        return super.onOptionsItemSelected(item);
     }
 
     /* Lists only the verified dApps (the allowlist). */
@@ -301,6 +294,7 @@ public class MainActivity extends Activity {
         WebSettings s = walletView.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        walletView.addJavascriptInterface(new AppBridge(), "TazveraApp");
         walletView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

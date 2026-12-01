@@ -14,6 +14,7 @@ var TM=(function(){
    '<div class="mday">'+esc(t("menuManage"))+'</div><div class="mcard">'+
      row("cog",t("set"),'data-tab="set"')+
      row("globe",t("network"),'data-net="1"','<em>'+esc(N().name)+'</em>')+
+     (window.TazveraApp?row("globe",t("menuDapps"),'data-apps="1"'):'')+
    '</div>'+
    '<div class="mday">'+esc(t("menuRes"))+'</div><div class="mcard">'+
      row("info",t("aboutT"),'data-about="1"')+
@@ -28,6 +29,8 @@ var TM=(function(){
   document.body.appendChild(root);
   /* a tap on any row closes the menu; the row's own action still runs from the page's handler */
   root.addEventListener("click",function(e){
+   /* the Android shell's verified-dApp list (a native dialog) */
+   if(e.target.closest("[data-apps]")&&window.TazveraApp){try{TazveraApp.chooseDapp()}catch(x){}}
    if(e.target.closest("[data-menu-close]")||e.target.closest("button.mrow,button.mtile")) close();
   });
   return root;

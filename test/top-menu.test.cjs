@@ -14,14 +14,14 @@ assert.doesNotMatch(core, /data-tab="set" aria-label="settings">'\+ic\("cog",20\
 assert.match(core, /var P=\{menu:'<path d="M4 7h16M4 12h16M4 17h16"\/>'/);
 
 // the menu reaches every existing screen through the same attributes the page already handles
-for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-net="1"', 'data-about="1"', 'data-tab="helpc"', 'data-lock="1"']) {
+for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-net="1"', 'data-about="1"', 'data-tab="helpc"', 'data-lock="1"', 'data-apps="1"']) {
   assert.ok(menu.includes(attr), "menu has " + attr);
 }
 // Contacts and Connected sites are not built here: their screens do not exist yet
 assert.doesNotMatch(menu, /contacts|Contacts|sites/);
 
 // labels exist in English and Hindi
-for (const key of ["menuT", "menuManage", "menuRes", "menuLock", "menuScan", "menuClose"]) {
+for (const key of ["menuT", "menuDapps", "menuManage", "menuRes", "menuLock", "menuScan", "menuClose"]) {
   const n = (i18n.match(new RegExp(key + ':"', "g")) || []).length;
   assert.equal(n, 2, key + " in en and hi");
 }
