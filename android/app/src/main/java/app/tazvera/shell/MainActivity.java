@@ -126,6 +126,11 @@ public class MainActivity extends Activity {
             finish();
             return;
         }
+        // The web top bar carries the brand, so the native title and app icon are hidden.
+        if (getActionBar() != null) {
+            getActionBar().setDisplayShowTitleEnabled(false);
+            getActionBar().setDisplayShowHomeEnabled(false);
+        }
         loadAllowlist();
         buildUi();
         setupDapp();
