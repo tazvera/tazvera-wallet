@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the Android launcher icons from icon-512.png (the Tazvera shield mark on black).
+"""Builds the Android launcher icons from icon-512.png (the Tazvera T mark on black).
 
   android/app/src/main/res/mipmap-*/ic_launcher.png          legacy square icon, dark background
   android/app/src/main/res/mipmap-*/ic_launcher_round.png    legacy round icon, dark background

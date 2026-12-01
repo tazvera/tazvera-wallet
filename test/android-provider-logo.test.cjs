@@ -26,11 +26,12 @@ test("the provider announces the Tazvera name and a data-URI SVG icon", () => {
   assert.strictEqual(info.rdns, "app.tazvera.shell");
 });
 
-test("the icon is the Tazvera shield mark (logo.svg): one green path, not the old placeholder", () => {
+test("the icon is the Tazvera mark: the three green paths and the gradient, not the old placeholder", () => {
   const svg = decodeURIComponent(iconOf().icon.slice("data:image/svg+xml,".length));
-  assert.match(svg, /viewBox="0 0 550 550"/);
-  assert.strictEqual((svg.match(/<path /g) || []).length, 1, "one path: the shield with its cut-outs");
-  assert.match(svg, /fill="#007F6F"/);
+  assert.match(svg, /viewBox="0 0 576 576"/);
+  assert.strictEqual((svg.match(/<path /g) || []).length, 3, "three paths: top, left, right");
+  assert.match(svg, /id="logoGreen"/);
+  assert.match(svg, /#32E060/);
   assert.ok(!/<rect /.test(svg), "the old placeholder was a rect");
 });
 
