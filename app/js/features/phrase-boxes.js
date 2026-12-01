@@ -48,7 +48,7 @@ var PB=(function(){
    for(var j=0;j<cur;j++){
     (function(j){
      var c=el("button","pb-chip ok"); c.type="button";
-     c.appendChild(el("span","pb-cn",String(j+1))); c.appendChild(el("span","pb-cw",words[j])); c.appendChild(el("span","pb-tick","✓"));
+     c.appendChild(el("span","pb-cn",String(j+1))); c.appendChild(el("span","pb-cw",words[j]));
      c.addEventListener("click",function(){ editAt(j) });
      track.appendChild(c);
     })(j);
@@ -59,6 +59,8 @@ var PB=(function(){
     act.appendChild(input);
     track.appendChild(act);
    }
+   /* one green tick only when all twelve words are in and the phrase is valid (the checksum), nothing before */
+   if(cur===12){ var fin=check(words.slice(0,12)); if(fin.ok){ var ok=el("span","pb-final","✓"); track.appendChild(ok) } }
    counter.textContent=(cur)+" / 12";
    errEl.hidden=true; errEl.textContent="";
    fit();

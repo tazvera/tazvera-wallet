@@ -5,7 +5,7 @@
 .pb-chip.ok{border-color:#2fb36b;background:rgba(47,179,107,.10)}
 .pb-chip.act{cursor:text;min-width:150px;border-color:var(--tx)}
 .pb-cn{font:500 11px Poppins,system-ui,sans-serif;color:var(--mu)}
-.pb-tick{color:#2fb36b;font-weight:700}
+.pb-final{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#2fb36b;color:#fff;font:700 20px Poppins,system-ui,sans-serif}
 .pb-in{width:110px;border:0;background:transparent;color:var(--tx);font:500 16px Poppins,system-ui,sans-serif;outline:0;min-width:0;padding:0}
 .pb-count{font:500 12px Poppins,system-ui,sans-serif;color:var(--mu);margin:6px 20px 0}
 .pb-err{color:#d64545;font:500 13px Poppins,system-ui,sans-serif;margin:8px 20px 0}
