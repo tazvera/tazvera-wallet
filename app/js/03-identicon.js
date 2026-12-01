@@ -2,7 +2,7 @@
 "use strict";
 /* A small picture unique to each address: the colours, the pattern and the background shape all come from
    the address, so one address always gives the same picture. No library: a hash (FNV-1a) seeds a small
-   generator (mulberry32). A 5 x 5 pattern is mirrored so it looks like a face of a coin. */
+   generator (mulberry32).  */
 function idHash(s){
   var h = 0x811c9dc5;
   for(var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0 }
@@ -17,27 +17,27 @@ function idRand(seed){
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+/* Ten colour pairs: each pair is a light background and a family of three shades (dark, middle, light).
+   The address picks one pair; each of the four cells picks one shade, so 10 x 3^4 = 810 looks in all.
+   The picture is a rounded square with a 2 x 2 grid of rounded cells. */
+var ID_HUES=[145,215,275,25,178,330,245,42,85,0];
 /* the picture as SVG markup; "" when the address is not a valid 20-byte address */
 function identicon(addr, size){
   var a = String(addr || "").toLowerCase().replace(/^0x/, "");
   if(!/^[0-9a-f]{40}$/.test(a)) return "";
   var rnd = idRand(idHash(a));
-  var hue = Math.floor(rnd() * 360);
-  var hue2 = (hue + 120 + Math.floor(rnd() * 120)) % 360;
-  var round = rnd() < 0.5 ? 0 : 1.2;
-  var on = [];
-  for(var y = 0; y < 5; y++){
-    for(var x = 0; x < 3; x++){
-      if(rnd() < 0.5){
-        on.push('<rect x="' + x + '" y="' + y + '" width="1" height="1"/>');
-        if(x !== 2) on.push('<rect x="' + (4 - x) + '" y="' + y + '" width="1" height="1"/>');
-      }
-    }
+  var hue = ID_HUES[Math.floor(rnd() * ID_HUES.length)];
+  var bg = "hsl(" + hue + ",70%,93%)";
+  var shades = ["hsl(" + hue + ",60%,34%)", "hsl(" + hue + ",58%,52%)", "hsl(" + hue + ",55%,72%)"];
+  var cells = [[8, 8], [54, 8], [8, 54], [54, 54]];
+  var out = [];
+  for(var i = 0; i < 4; i++){
+    var k = Math.floor(rnd() * 3);
+    out.push('<rect x="' + cells[i][0] + '" y="' + cells[i][1] + '" width="38" height="38" rx="10.6" fill="' + shades[k] + '"/>');
   }
   var px = String(size);
-  return '<svg viewBox="0 0 5 5" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
-    '<rect width="5" height="5" rx="' + round + '" fill="hsl(' + hue + ',45%,88%)"/>' +
-    '<g fill="hsl(' + hue2 + ',62%,40%)">' + on.join("") + '</g></svg>';
+  return '<svg viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
+    '<rect width="100" height="100" rx="25" fill="' + bg + '"/>' + out.join("") + '</svg>';
 }
 /* the avatar inside a .av circle: the picture when the address is valid, otherwise the old first letter */
 function avatarHTML(addr, letter){
