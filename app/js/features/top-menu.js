@@ -17,6 +17,7 @@ var TM=(function(){
      (window.TazveraApp?row("globe",t("menuDapps"),'data-apps="1"'):'')+
    '</div>'+
    '<div class="mday">'+esc(t("menuRes"))+'</div><div class="mcard">'+
+     row("bell",t("notif"),'data-bell="1"',annUnread()?'<span class="mdot"></span>':'')+
      row("info",t("aboutT"),'data-about="1"')+
      row("help",t("helpC"),'data-tab="helpc"')+
    '</div>'+

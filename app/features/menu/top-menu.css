@@ -22,5 +22,8 @@
 }
 @media (prefers-reduced-motion:reduce){ #menuScr{transition:none} }
 
+/* red dot: news is waiting (the bell now lives in the ☰ menu) */
+.rdot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E5484D;box-shadow:0 0 0 2px var(--soft,#fff)}
+.mrow .mdot{width:9px;height:9px;border-radius:50%;background:#E5484D;margin-left:auto;flex:0 0 9px}
 /* Android shell: the native top bar replaces the web header row */
 html.tz-app .hd{display:none !important}
