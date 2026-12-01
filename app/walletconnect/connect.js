@@ -16,6 +16,7 @@
 
 Object.assign(L.en,{
  wcConnecting:"Relay: connecting",
+ wcIdle:"Relay: idle",
  wcConnected:"Relay: connected",
  wcFailed:"Relay: not connected",wcSessNone:"Session: none",wcSessOn:"Session: active",
  wcNoBundle:"WalletConnect: bundle did not load",
@@ -41,6 +42,7 @@ Object.assign(L.en,{
 });
 Object.assign(L.hi,{
  wcConnecting:"रिले: जुड़ रहा है",
+ wcIdle:"रिले: खाली (पेयर होने पर जुड़ेगा)",
  wcConnected:"रिले: जुड़ गया",
  wcFailed:"रिले: नहीं जुड़ा",wcSessNone:"सेशन: कोई नहीं",wcSessOn:"सेशन: सक्रिय",
  wcNoBundle:"WalletConnect: bundle did not load",
@@ -69,7 +71,7 @@ var WC_TIMEOUT_MS = 20000;
 var WC_STATE = "connecting";
 var WC_STARTED = false;
 var WC_KIT = null;
-/* why it failed: "bundle" (#1), "relay" (#2, no connection in time or dropped), "init" (#3) */
+/* why it failed: "bundle" (#1), "relay" (#2, no connection in time), "init" (#3). A closed socket alone is "idle". */
 var WC_REASON = "";
 var WC_DETAIL = "";
 var WC_PHASE = "";
@@ -81,6 +83,7 @@ function wcOn(){ try { return localStorage.getItem("tz_wc_on")!=="0" } catch(e){
 var WC_REASON_KEY = {bundle:["wcNoBundle","#1"], relay:["wcNoRelay","#2"], init:["wcInitFail","#3"]};
 function wcLabel(s){
   if(s==="connected") return t("wcConnected");
+  if(s==="idle") return t("wcIdle");
   if(s!=="failed") return t("wcConnecting");
   var r = WC_REASON_KEY[WC_REASON];
   return r ? t(r[0])+" · "+r[1]+(WC_DETAIL?" · "+WC_DETAIL:"") : t("wcFailed");
@@ -142,7 +145,8 @@ function wcStart(){
     if(!W || !W.Core || !W.WalletKit) throw new Error("bundle");
     var core = new W.Core({ projectId: WC_PROJECT_ID, relayUrl: WC_RELAY, logger: wcLogLevel() });
     core.relayer.on("relayer_connect", function(){ clearTimeout(timer); wcSet("connected") });
-    core.relayer.on("relayer_disconnect", function(){ wcFailWith("relay", "disconnected") });
+    /* Reown: the relay socket closes on its own until a pairing needs it. That is normal, so it is idle, not a failure. */
+    core.relayer.on("relayer_disconnect", function(){ if(WC_STATE!=="failed") wcSet("idle") });
     return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
       WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_delete", wcSessRefresh);
       /* WalletKit opens the relay itself when a pairing needs it. We do not call core.relayer.connect(): it is internal,
