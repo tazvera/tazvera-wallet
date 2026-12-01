@@ -1,10 +1,14 @@
-/* 12 word boxes for the recovery phrase */
-.pb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 20px 0}
-.pb-cell{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:6px 8px 4px}
-.pb-cell.bad{border-color:#d64545}
-.pb-n{position:absolute;top:6px;left:9px;font:500 11px Poppins,system-ui,sans-serif;color:var(--mu);pointer-events:none}
-.pb-in{width:100%;border:0;background:transparent;color:var(--tx);padding:14px 0 2px 16px;font:500 15px Poppins,system-ui,sans-serif;outline:0;min-width:0}
-.pb-err{color:#d64545;font:500 12px Poppins,system-ui,sans-serif;padding:0 2px 4px}
+/* 12 words in one line: ticked words, then the word being typed. The row scrolls along as words are added. */
+.pb-track{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scroll-behavior:smooth;margin:10px 20px 0;padding:4px 2px 6px;scrollbar-width:none}
+.pb-track::-webkit-scrollbar{display:none}
+.pb-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:500 15px Poppins,system-ui,sans-serif;color:var(--tx);cursor:pointer}
+.pb-chip.ok{border-color:#2fb36b;background:rgba(47,179,107,.10)}
+.pb-chip.act{cursor:text;min-width:150px;border-color:var(--tx)}
+.pb-cn{font:500 11px Poppins,system-ui,sans-serif;color:var(--mu)}
+.pb-final{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#2fb36b;color:#fff;font:700 20px Poppins,system-ui,sans-serif}
+.pb-in{width:110px;border:0;background:transparent;color:var(--tx);font:500 16px Poppins,system-ui,sans-serif;outline:0;min-width:0;padding:0}
+.pb-count{font:500 12px Poppins,system-ui,sans-serif;color:var(--mu);margin:6px 20px 0}
+.pb-err{color:#d64545;font:500 13px Poppins,system-ui,sans-serif;margin:8px 20px 0}
 .pb-sug{display:flex;flex-wrap:wrap;gap:6px;margin:10px 20px 0}
 .pb-sug[hidden]{display:none}
 .pb-opt{border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:999px;padding:8px 12px;font:500 14px Poppins,system-ui,sans-serif;cursor:pointer;min-height:36px}

@@ -4,7 +4,19 @@
 (function(){
  if(!window.TazveraApp) return;
  document.documentElement.classList.add("tz-app");
- function push(){ try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){} }
+ /* the wallet picture as a small PNG (the shell cannot draw SVG); sent once per address */
+ var lastAv=null;
+ function avatarPng(addr,cb){
+  var svg=identicon(addr,72); if(!svg){ cb(""); return }
+  var img=new Image();
+  img.onload=function(){ try{ var c=document.createElement("canvas"); c.width=72; c.height=72; c.getContext("2d").drawImage(img,0,0,72,72); cb((c.toDataURL("image/png").split(",")[1])||"") }catch(e){ cb("") } };
+  img.onerror=function(){ cb("") };
+  img.src="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(svg)));
+ }
+ function push(){
+  try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){}
+  if(S.addr!==lastAv){ lastAv=S.addr; avatarPng(S.addr,function(b){ try{ TazveraApp.setAvatar(b) }catch(e){} }) }
+ }
  var orig=window.render;
  if(typeof orig==="function"){ window.render=function(){ var r=orig.apply(this,arguments); push(); return r }; }
  push();

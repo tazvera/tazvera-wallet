@@ -10,10 +10,14 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.TextUtils;
+import android.util.Base64;
 import android.util.TypedValue;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -288,6 +292,32 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
+        }
+
+        /* The wallet picture (a small PNG from the page) shown before the wallet name. Empty = no picture. */
+        @android.webkit.JavascriptInterface
+        public void setAvatar(String b64) {
+            Bitmap bm = null;
+            try {
+                if (b64 != null && !b64.isEmpty()) {
+                    byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                    bm = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                }
+            } catch (Exception e) {
+                bm = null;
+            }
+            final Bitmap picture = bm;
+            runOnUiThread(() -> {
+                if (picture == null) {
+                    walletTitle.setCompoundDrawables(null, null, null, null);
+                    return;
+                }
+                BitmapDrawable d = new BitmapDrawable(getResources(), picture);
+                int side = dp(26);
+                d.setBounds(0, 0, side, side);
+                walletTitle.setCompoundDrawables(d, null, null, null);
+                walletTitle.setCompoundDrawablePadding(dp(8));
+            });
         }
 
         /* The page reports whether news is waiting; the red dot on ☰ shows it. */
