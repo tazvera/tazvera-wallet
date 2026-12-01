@@ -10,6 +10,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.ViewGroup;
@@ -22,6 +26,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.TextView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -72,6 +78,8 @@ public class MainActivity extends Activity {
     private String firstHost = "";
     private final List<String> dappHosts = new ArrayList<>();
     private LinearLayout column;
+    private LinearLayout topBar;
+    private TextView walletTitle;
     private boolean dappMode = false; // false: the wallet is the screen; true: a dApp is open
 
     private WebView dappView;
@@ -178,7 +186,12 @@ public class MainActivity extends Activity {
 
         walletView = new WebView(this);
         frame.addView(walletView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        setContentView(frame);
+        topBar = buildTopBar();
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.addView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
 
         go.setOnClickListener(v -> openTyped());
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
@@ -190,16 +203,60 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* The native top bar: wallet name, then scan, notifications and menu. Each button presses the web button. */
+    private LinearLayout buildTopBar() {
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(16), dp(6), dp(6), dp(6));
+        bar.setBackgroundColor(0xFFF4F6F5);
+        walletTitle = new TextView(this);
+        walletTitle.setText("Wallet");
+        walletTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        walletTitle.setTextColor(0xFF0B100D);
+        walletTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        walletTitle.setSingleLine(true);
+        walletTitle.setEllipsize(TextUtils.TruncateAt.END);
+        walletTitle.setOnClickListener(v -> pressWeb("[data-wsheet]"));
+        bar.addView(walletTitle, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        bar.addView(iconButton(R.drawable.ic_scan, "Scan", "[data-scan]"));
+        bar.addView(iconButton(R.drawable.ic_bell, "Notifications", "[data-bell]"));
+        bar.addView(iconButton(R.drawable.ic_menu, "Menu", "[data-menu]"));
+        return bar;
+    }
+
+    private ImageButton iconButton(int icon, String description, String selector) {
+        ImageButton b = new ImageButton(this);
+        b.setImageResource(icon);
+        b.setBackgroundColor(Color.TRANSPARENT);
+        b.setPadding(dp(8), dp(8), dp(8), dp(8));
+        b.setContentDescription(description);
+        b.setOnClickListener(v -> pressWeb(selector));
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+        return b;
+    }
+
+    /* The selector is one of the fixed strings above, never user input. */
+    private void pressWeb(String selector) {
+        walletView.evaluateJavascript("(function(){var e=document.querySelector('" + selector + "');if(e)e.click();})()", null);
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+
     /* The wallet is the first screen, the same web app as in the browser. */
     private void showWallet() {
         dappMode = false;
         column.setVisibility(android.view.View.GONE);
+        topBar.setVisibility(android.view.View.VISIBLE);
         walletView.setVisibility(android.view.View.VISIBLE);
     }
 
     /* A dApp is on screen. The wallet WebView keeps running, hidden, so it can answer requests. */
     private void showDapp(String url) {
         dappMode = true;
+        topBar.setVisibility(android.view.View.GONE);
         column.setVisibility(android.view.View.VISIBLE);
         if (active == null) walletView.setVisibility(android.view.View.INVISIBLE);
         Uri u = Uri.parse(url);
@@ -218,6 +275,13 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
+        }
+
+        /* The page reports the wallet name; it is shown only, never used for anything else. */
+        @android.webkit.JavascriptInterface
+        public void setTitle(String name) {
+            final String shown = name == null ? "" : name;
+            runOnUiThread(() -> walletTitle.setText(shown));
         }
     }
 
