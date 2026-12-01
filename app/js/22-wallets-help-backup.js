@@ -1,3 +1,4 @@
+function ksAddr(js){try{return String(JSON.parse(js).address||"").replace(/^0x/i,"").toLowerCase()}catch(e){return""}}
 /* Tazvera wallet · 22-wallets-help-backup.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
 /* ---------- PART 3: wallets, settings groups, checkup, help center, backup, tx status, notifications ---------- */
@@ -65,7 +66,7 @@ function bkSheet(){sheet('<div class="grab"></div><div class="sht">'+esc(t("bkup
   function apply(){safe.forEach(function(k){rawSet(k,o.data[k])});S.lang=ls("lang","en");theme();closeSheet();render();load();toast(t("restored"))}
   if(S.mode==="inapp")askPin(t("pinT"),t("bkupI"),async function(p,fail){try{await CPW.unlock(p)}catch(e){return fail(t("pinBad"))}apply()});else apply()};r.readAsText(f)};
  var rb=$("bR");if(rb)rb.onclick=function(){askPin(t("pinT"),t("rmW"),async function(p,fail){try{await CPW.unlock(p)}catch(e){return fail(t("pinBad"))}closeSheet();var cur0=wActive(),addr0=(cur0&&cur0.addr)||S.addr,nm0=(cur0&&cur0.name)||t("wallet");
-  function doRm(){closeSheet();var l=wList(),cur=wActive();var rest=l.filter(function(x){return !cur||x.id!==cur.id});if(rest.length){wSave(rest);rawSet("cp3_inapp_keystore",rest[0].ks);rawSet("cp3_v2_active",rest[0].id);try{CPW.lock()}catch(e){}S.addr=CPW.address()}else{try{CPW.remove()}catch(e){rawSet("cp3_inapp_keystore",null)}rawSet("cp3_v2_wallets",null);rawSet("cp3_v2_active",null);BIO.off();S.addr="";S.mode=""}netReset();render();if(S.addr)load()}
+  function doRm(){closeSheet();var l=wList(),cur=wActive();var rest=l.filter(function(x){return !cur||x.id!==cur.id});if(rest.length){wSave(rest);if(cur&&ksAddr(raw("cp3_bio_ks",""))===ksAddr(cur.ks))BIO.off();rawSet("cp3_inapp_keystore",rest[0].ks);rawSet("cp3_v2_active",rest[0].id);try{CPW.lock()}catch(e){}S.addr=CPW.address()}else{try{CPW.remove()}catch(e){rawSet("cp3_inapp_keystore",null)}rawSet("cp3_v2_wallets",null);rawSet("cp3_v2_active",null);BIO.off();S.addr="";S.mode=""}netReset();render();if(S.addr)load()}
   if(bkDone(addr0)){if(confirm(t("rmQ")))doRm();return}
   setTimeout(function(){var ok=false;sheet('<div class="grab"></div><div class="sht">'+esc(t("rmNoBkT"))+'</div><div class="sc bad">'+ic("warn",22)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("rmNoBkS").replace("%w",nm0))+'</small></div></div><label class="tick" style="color:var(--tx)"><input type="checkbox" id="rmOk">'+esc(t("rmNoBkTick"))+'</label><div class="tda"><button class="btnw" data-sx="1">'+esc(t("cancel2"))+'</button><button class="btn" id="rmGo" disabled style="background:var(--red);color:#fff">'+esc(t("rmW"))+'</button></div>');
    $("rmOk").onchange=function(){ok=this.checked;$("rmGo").disabled=!ok};$("rmGo").onclick=function(){if(ok)doRm()}},250)})}}
