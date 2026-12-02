@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+"use strict";
+/* Three families: Poppins (English), Mukta (Hindi), IBM Plex Mono (addresses, hashes). Space Grotesk is gone.
+   No text is smaller than 12px except one 9px token badge inside a 40px circle. */
+const fs = require("node:fs");
+const path = require("node:path");
+const assert = require("node:assert/strict");
+const css = fs.readFileSync("app/css/app.css", "utf8");
+const fonts = fs.readFileSync("app/fonts/fonts.css", "utf8");
+
+assert.match(css, /html,body\{[^}]*font-family:Poppins,system-ui,sans-serif\}/, "English: Poppins first");
+assert.match(css, /html\[lang="hi"\],html\[lang="hi"\] body\{font-family:Mukta,Poppins,system-ui,sans-serif\}/, "Hindi: Mukta first");
+assert.match(css, /--mu:#4A515C/, "muted grey is the deeper value");
+assert.match(css, /\.addr\{[^}]*font-family:"IBM Plex Mono"/, "addresses use IBM Plex Mono");
+assert.match(css, /\.ad\{[^}]*font-family:"IBM Plex Mono"/, "hash lines use IBM Plex Mono");
+assert.ok(!/Space Grotesk|SpaceGrotesk/.test(fonts), "no Space Grotesk face in fonts.css");
+assert.ok(!fs.existsSync("app/fonts/SpaceGrotesk-Medium.woff2") && !fs.existsSync("app/fonts/SpaceGrotesk-Bold.woff2"), "Space Grotesk files removed");
+assert.ok(!fs.readFileSync("sw.js", "utf8").includes("SpaceGrotesk"), "no Space Grotesk in the precache list");
+
+function walk(dir, out) { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (p.endsWith(".css") && !p.startsWith("app/fonts")) out.push(p); } return out; }
+const small = [];
+for (const f of walk("app", [])) {
+  const s = fs.readFileSync(f, "utf8");
+  for (const m of s.matchAll(/font-size\s*:\s*([\d.]+)px|font:\s*\d{3}\s+([\d.]+)px/g)) {
+    const v = Number(m[1] || m[2]);
+    if (v < 12) small.push(f + ": " + v + "px");
+  }
+}
+assert.deepEqual(small, ["app/features/browser/dapps-mobile.css: 9px"], "only the 9px token badge stays below 12px");
+console.log("three font families; no text below 12px except the 9px badge");
