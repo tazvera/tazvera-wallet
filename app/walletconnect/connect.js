@@ -77,6 +77,7 @@ var WC_KIT = null;
 var WC_REASON = "";
 var WC_DETAIL = "";
 var WC_PHASE = "";
+var WC_T0 = 0;
 
 /* default off: the flag must be set on purpose in this browser */
 /* on by default; ?wc=0 writes the off switch (tz_wc_on = "0") and ?wc=1 removes it */
@@ -124,8 +125,10 @@ function wcSessLabel(){
 }
 function wcSessRefresh(){ var el = typeof document !== "undefined" && document.getElementById("wcSess"); if(el) el.textContent = wcSessLabel(); wcRepaint() }
 
+function wcTrace(msg){ if(typeof tzLog === "function") tzLog(msg) }
 function wcSet(s){
   WC_STATE = s;
+  wcTrace("wc: " + s + (s === "failed" ? " (" + WC_REASON + ")" : "") + " at " + Math.round((Date.now() - WC_T0) / 100) / 10 + "s");
   if(s!=="failed"){ WC_REASON = ""; WC_DETAIL = "" }
   var el = document.getElementById("wcStatus");
   if(el){ el.textContent = wcLabel(s); el.setAttribute("data-state", s); el.setAttribute("data-reason", s==="failed"?WC_REASON:"") }
@@ -154,8 +157,10 @@ function wcLog(){ if(wcDebugOn() && typeof console !== "undefined") console.log.
 
 /* starts once per page. Says "connected" once WalletKit is ready. A failure names its reason. */
 function wcStart(){
-  if(!wcOn() || WC_STARTED) return;
+  if(!wcOn() || WC_STARTED){ wcTrace("wc: start skipped (" + (wcOn() ? "already started" : "off") + ")"); return }
   WC_STARTED = true;
+  WC_T0 = Date.now();
+  wcTrace("wc: start");
   WC_PHASE = "bundle";
   wcSet("connecting");
   var timer = setTimeout(function(){
@@ -299,6 +304,7 @@ function wcOnProposal(ev){
   var id = p.id != null ? p.id : (ev && ev.id);
   if(id == null) return;
   if(typeof CPW === "undefined" || !CPW.unlocked()){ wcReject(id, "Wallet is locked"); toast(t("wcLocked")); return }
+  wcTrace("proposal: connect sheet");
   var ns = wcBuildNamespaces(p, CPW.address());
   if(!ns){ wcReject(id, "Unsupported request"); toast(wcRefuseMsg()); return }
   var vf = wcVerify(p);
@@ -346,9 +352,10 @@ function wcOnProposal(ev){
 
 /* ---- requests from a connected site: reads are answered; signing needs a confirmation and the PIN ---- */
 function wcSiteOf(topic){ if(String(topic).indexOf("site:")===0) return String(topic).slice(5); try { var ss = WC_KIT.getActiveSessions(); var s = ss && ss[topic]; return wcHost(s && s.peer && s.peer.metadata && s.peer.metadata.url) } catch(e){ return "" } }
-function wcReply(topic, id, result, err){ try { WC_KIT.respondSessionRequest({ topic: topic, response: err ? { id: id, jsonrpc: "2.0", error: err } : { id: id, jsonrpc: "2.0", result: result } }) } catch(e){} }
+function wcReply(topic, id, result, err){ wcTrace("reply: " + (err ? "error " + (err.code || "") + " " + String(err.message || "").slice(0, 60) : "ok")); try { WC_KIT.respondSessionRequest({ topic: topic, response: err ? { id: id, jsonrpc: "2.0", error: err } : { id: id, jsonrpc: "2.0", result: result } }) } catch(e){} }
 function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g).map(function(x){ return parseInt(x, 16) })); return new TextDecoder().decode(b) } catch(e){ return h } }
 function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
+  wcTrace("sheet: " + String(title || "").slice(0, 40) + " shown");
   sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
     rows.map(function(r){ return r[2] ? '<div class="srow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:10px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
     (warn ? '<div class="sgwarn"><b>'+esc(warn)+'</b></div>' : '')+
@@ -358,6 +365,7 @@ function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
 }
 function wcOnRequest(ev){
   var topic = ev.topic, id = ev.id, p = (ev.params && ev.params.request) || {}, m = p.method, args = p.params || [];
+  wcTrace("request: " + m + " on " + String(topic || "").slice(0, 6) + " chain " + String((ev.params && ev.params.chainId) || ""));
   var chainNum = String((ev.params && ev.params.chainId) || "").split(":")[1] || "";
   function ok(r){ wcReply(topic, id, r) }
   function bad(code, msg){ wcReply(topic, id, null, { code: code, message: msg }) }

@@ -10,7 +10,7 @@
   var svg=identicon(addr,72); if(!svg){ cb(""); return }
   var img=new Image();
   img.onload=function(){ try{ var c=document.createElement("canvas"); c.width=72; c.height=72; c.getContext("2d").drawImage(img,0,0,72,72); cb((c.toDataURL("image/png").split(",")[1])||"") }catch(e){ cb("") } };
-  img.onerror=function(){ cb("") };
+  img.onerror=function(){ if(window.tzLog)tzLog("avatar: picture failed"); cb("") };
   img.src="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(svg)));
  }
  function push(){

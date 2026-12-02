@@ -44,7 +44,7 @@ assert.match(run({ c: { peer: {} } }), />dApp · Connected</);
 assert.match(src, /function wcBlockInner\(\)\{[\s\S]*?WC_STATE==="failed"[\s\S]*?data-state="failed"/);
 // the technical lines are rendered only by the Diagnostics block, in Settings
 assert.match(src, /function wcDiagHTML\(\)[\s\S]*?id="wcStatus"[\s\S]*?id="wcSess"/);
-assert.match(settings, /wcDiagHTML\(\)\+'<div class="ver">/);
+assert.match(settings, /wcDiagHTML\(\)\+diagLogHTML\(\)\+'<div class="ver">/);
 // Hindi and English labels exist
 assert.match(src, /wcSiteOn:"Connected",wcDiagH:"Diagnostics"/);
 assert.match(src, /wcSiteOn:"कनेक्टेड",wcDiagH:"जाँच \(तकनीकी\)"/);
