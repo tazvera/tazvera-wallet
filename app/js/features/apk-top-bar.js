@@ -17,7 +17,8 @@
   try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){}
   if(S.addr!==lastAv){ lastAv=S.addr; avatarPng(S.addr,function(b){ try{ TazveraApp.setAvatar(b) }catch(e){} }) }
  }
- var orig=window.render;
- if(typeof orig==="function"){ window.render=function(){ var r=orig.apply(this,arguments); push(); return r }; }
+ /* render() is defined later (30-render-boot.js), so it is not wrapped here: that file wraps it after
+    render exists and calls this after every render. Title and picture follow every change of wallet or name. */
+ window.tzTopBarPush=push;
  push();
 })();

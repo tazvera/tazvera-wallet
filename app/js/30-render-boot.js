@@ -93,5 +93,7 @@ async function boot(){theme();var eth=window.ethereum;
  if(S.mode==="inapp"&&!unl){lockScreen();setInterval(function(){if(CPW.unlocked())load()},30000);return}
  render();load();setInterval(load,30000);setInterval(function(){if(alarms().length){S.mkt=0;loadMk().then(function(){fetch("/api/price").then(function(r){return r.json()}).then(function(pj){if(pj&&pj.inr>0)S.inr=pj.inr;if(pj&&pj.usd>0)S.usd=pj.usd;checkAlarms()}).catch(checkAlarms)})}},60000)}
 window.addEventListener("pageshow",function(){theme()});
+/* Android top bar: after every render, push the title, badge and picture (the bar script loads before render exists, so it cannot wrap it itself) */
+(function(){var r=window.render;if(typeof r==="function")window.render=function(){var x=r.apply(this,arguments);try{if(window.tzTopBarPush)window.tzTopBarPush()}catch(e){}return x}})();
 boot();
 
