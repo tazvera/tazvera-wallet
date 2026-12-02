@@ -17,4 +17,5 @@ assert.match(settings, /r\("life",t\("helpC"\)/, "Help uses the lifebuoy");
 assert.match(settings, /r\("info",t\("aboutT"\)/, "About keeps the info icon");
 assert.match(settings, /r\("words",t\("slT"\),'<em>'\+esc\(t\("pinNeedW"\)\)/, "the 12-word row uses the words icon");
 assert.match(settings, /r\("key",t\("slT"\),'<em>'\+esc\(passOn\(\)/, "Strong lock keeps the key");
+assert.match(settings, /r\("words",t\("words12"\),chev,'data-words="1"'\)/, "the 12 secret words row uses the words icon");
 console.log("the look-alike rows have their own icons");
