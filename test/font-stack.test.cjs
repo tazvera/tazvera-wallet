@@ -28,3 +28,12 @@ for (const f of walk("app", [])) {
 }
 assert.deepEqual(small, ["app/features/browser/dapps-mobile.css: 9px"], "only the 9px token badge stays below 12px");
 console.log("three font families; no text below 12px except the 9px badge");
+
+/* html[lang="hi"] is set by theme() (start-up in boot(), and after a language change in the language picker).
+   These checks fail if either path stops calling it. */
+const core = fs.readFileSync("app/js/02-core.js", "utf8");
+const boot = fs.readFileSync("app/js/30-render-boot.js", "utf8");
+assert.ok(/document\.documentElement\.lang=S\.lang==="hi"\?"hi":"en"/.test(core), "theme() sets the page language from S.lang");
+assert.ok(/async function boot\(\)\{theme\(\);/.test(boot), "boot() calls theme() at start-up");
+assert.ok(/S\.lang=v;lss\("lang",v\);theme\(\)/.test(boot), "the language picker calls theme() after saving");
+console.log("page language is set at start-up and on change");
