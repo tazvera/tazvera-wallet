@@ -18,7 +18,7 @@ for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-n
   assert.ok(menu.includes(attr), "menu has " + attr);
 }
 // Contacts and Connected sites are not built here: their screens do not exist yet
-assert.doesNotMatch(menu, /contacts|Contacts|sites/);
+assert.doesNotMatch(menu, /contacts|Contacts/);
 
 // labels exist in English and Hindi
 for (const key of ["menuT", "menuDapps", "menuManage", "menuRes", "menuLock", "menuScan", "menuClose"]) {

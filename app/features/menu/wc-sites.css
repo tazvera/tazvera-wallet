@@ -1,0 +1,15 @@
+/* Connected sites: one card per site, the two actions under it */
+.wcs-card{margin:0 0 12px;border:1px solid var(--line,#dfe4e1);border-radius:18px;padding:14px;background:var(--bg,#fff)}
+.wcs-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wcs-dot{width:10px;height:10px;border-radius:50%;background:#2fb36b;box-shadow:0 0 0 4px rgba(47,179,107,.16);flex:0 0 10px}
+.wcs-host{display:flex;flex-direction:column;min-width:0}
+.wcs-host b{font:600 16px Poppins,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcs-host small{font:500 12px Poppins,system-ui,sans-serif;color:#2fb36b}
+.wcs-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line,#eef1ef);font:500 13px Poppins,system-ui,sans-serif}
+.wcs-line span{color:var(--mu,#6b7570)}
+.wcs-line b{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.wcs-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.wcs-del{color:#d64545}
+.wcs-pick{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:0 0 8px;padding:12px 14px;border:1px solid var(--line,#dfe4e1);border-radius:14px;background:var(--bg,#fff);color:var(--tx,#0b100d);text-align:left;cursor:pointer}
+.wcs-pick b{font:600 15px Poppins,system-ui,sans-serif}
+.wcs-pick small{font:500 12px Poppins,system-ui,sans-serif;color:var(--mu,#6b7570)}

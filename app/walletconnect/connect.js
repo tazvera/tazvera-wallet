@@ -299,6 +299,12 @@ function wcReject(id, msg){
 }
 
 /* A site asks to connect. Refused when the wallet is locked, the chains or methods cannot be served, or the site's identity does not match. */
+/* the wallet label for the approval sheet: name and short address */
+function wcWalletLabel(addr){
+  var a = String(addr || "");
+  var w = (typeof wList === "function" ? wList() : []).filter(function(x){ return String(x.addr).toLowerCase() === a.toLowerCase() })[0];
+  return (w ? w.name + " · " : "") + (a ? a.slice(0, 6) + "…" + a.slice(-4) : "");
+}
 function wcOnProposal(ev){
   var p = (ev && ev.params) || ev || {};
   var id = p.id != null ? p.id : (ev && ev.id);
@@ -309,7 +315,8 @@ function wcOnProposal(ev){
   if(!ns){ wcReject(id, "Unsupported request"); toast(wcRefuseMsg()); return }
   var vf = wcVerify(p);
   var rows = ns.eip155.chains.map(function(c){ return '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
-  var origin = '<div class="srow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>';
+  var origin = '<div class="srow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
+    '<div class="srow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
   var claim = '<div class="srow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
   if(vf.state === "mismatch"){
     wcReject(id, "Site identity mismatch");
