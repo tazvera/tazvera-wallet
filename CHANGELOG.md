@@ -1,7 +1,15 @@
 # Changelog
 
 All notable changes to the Tazvera wallet. Newest first.
-Tazvera is a test version on test networks. Test coins have no value.
+Version numbers follow the app (APP_VERSION in app/js/00-config.js). Chain numbers are not wallet versions.
+Test networks use test coins that have no value. Mainnet coins are real.
+
+## Version 0.1.0 · December 2026
+
+- The wallet version is now 0.1.0, from APP_VERSION. The Android version name is read from the same line. Chain numbers are no longer used as wallet versions.
+- Earlier entries below used a different numbering (9.x, 6.x). They are kept as they were, for history.
+
+## Earlier numbering (kept for history)
 
 ## Version 9.5 · November 2026
 
