@@ -4,7 +4,7 @@
 .pb-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:500 15px Poppins,system-ui,sans-serif;color:var(--tx);cursor:pointer}
 .pb-chip.ok{border-color:#2fb36b;background:rgba(47,179,107,.10)}
 .pb-chip.act{cursor:text;min-width:150px;border-color:var(--tx)}
-.pb-cn{font:500 11px Poppins,system-ui,sans-serif;color:var(--mu)}
+.pb-cn{font:500 12px Poppins,system-ui,sans-serif;color:var(--mu)}
 .pb-final{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#2fb36b;color:#fff;font:700 20px Poppins,system-ui,sans-serif}
 .pb-in{width:110px;border:0;background:transparent;color:var(--tx);font:500 16px Poppins,system-ui,sans-serif;outline:0;min-width:0;padding:0}
 .pb-count{font:500 12px Poppins,system-ui,sans-serif;color:var(--mu);margin:6px 20px 0}

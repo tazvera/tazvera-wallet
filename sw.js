@@ -3,7 +3,7 @@
    (and saved for next time); only when offline does it fall back to the saved copy.
    Never stores /api/ answers or anything from other websites. Keys and wallet data are not touched here. */
 "use strict";
-var CACHE = "tazvera-v9-168";
+var CACHE = "tazvera-v9-169";
 var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/logo.svg", "/ethers.min.js", "/wallet.js", "/qrcode.min.js", "/jsqr.js",
   "/app/fonts/fonts.css", "/app/css/app.css", "/app/features/settings/settings-shared.css",
   "/app/layout/mobile.css", "/app/features/shell/shell-desktop.css", "/app/features/nav/nav-desktop.css", "/app/features/nav/nav-polish.css", "/app/features/home/home-desktop.css", "/app/features/home/home-mobile.css", "/app/features/send/send-desktop.css", "/app/features/receive/receive-desktop.css", "/app/features/request/request-desktop.css", "/app/features/activity/activity-desktop.css", "/app/features/explore/explore-desktop.css", "/app/features/learn/learn-desktop.css", "/app/features/security/security-desktop.css", "/app/features/browser/browser-desktop.css", "/app/features/browser/browser-mobile.css", "/app/browser/layout/logos/chains/shardeum.png", "/app/features/browser/dapps-mobile.css", "/app/features/browser/dapps-desktop.css", "/app/features/import/phrase-boxes.css",
@@ -12,7 +12,6 @@ var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifes
   "/app/fonts/poppins-400-latin.woff2", "/app/fonts/poppins-500-latin.woff2",
   "/app/fonts/poppins-600-latin.woff2", "/app/fonts/poppins-700-latin.woff2",
   "/app/fonts/poppins-400-deva.woff2", "/app/fonts/poppins-600-deva.woff2",
-  "/app/fonts/SpaceGrotesk-Medium.woff2", "/app/fonts/SpaceGrotesk-Bold.woff2",
   "/app/fonts/Mukta-Regular.woff2", "/app/fonts/Mukta-Bold.woff2", "/app/fonts/IBMPlexMono-Regular.woff2",
   "/app/splash/splash.css", "/app/splash/splash.js", "/app/browser/networks/networks.js",
   "/app/js/00-config.js", "/app/js/01-i18n.js", "/app/js/02-core.js", "/app/js/03-identicon.js", "/app/js/10-send.js", "/app/js/11-scan.js", "/app/js/12-request.js",

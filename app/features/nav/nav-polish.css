@@ -1,6 +1,6 @@
 /* Bottom bar, phone: a little more presence. Colours come from the theme tokens, so light and dark both work. */
 .nav{box-shadow:0 10px 28px rgba(0,0,0,.10),0 1px 0 rgba(0,0,0,.04)}
-.nav .nv{font-size:11.5px;font-weight:600;color:var(--mu)}
+.nav .nv{font-size:12px;font-weight:600;color:var(--mu)}
 .nav .nv svg{width:24px;height:24px;stroke-width:1.9}
 .nav .nv:not(.on) svg{opacity:.9}
 .nav .nv.on{color:var(--green)}
