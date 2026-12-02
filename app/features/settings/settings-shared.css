@@ -4,3 +4,5 @@
 .scr.tab-set .srow{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 16px;text-align:left}
 .scr.tab-set .srow b{flex:1;min-width:0;text-align:left;word-break:normal}
 .scr.tab-set .srow em{margin-left:auto;flex-shrink:0;white-space:nowrap;text-align:right}
+/* the long Security key status wraps in its own space; this must outrank the nowrap rule above */
+.scr.tab-set .srow em.wrap{white-space:normal;max-width:58%;line-height:1.3}
