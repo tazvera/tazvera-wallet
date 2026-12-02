@@ -36,7 +36,7 @@ function identicon(addr, size){
     out.push('<rect x="' + cells[i][0] + '" y="' + cells[i][1] + '" width="38" height="38" rx="10.6" fill="' + shades[k] + '"/>');
   }
   var px = String(size);
-  return '<svg viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + px + '" height="' + px + '" aria-hidden="true" focusable="false">' +
     '<rect width="100" height="100" rx="25" fill="' + bg + '"/>' + out.join("") + '</svg>';
 }
 /* the avatar inside a .av circle: the picture when the address is valid, otherwise the old first letter */

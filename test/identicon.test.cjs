@@ -16,7 +16,9 @@ assert.equal(identicon(A, 26), identicon(A, 26), "same address, same picture");
 assert.equal(identicon(A, 26), identicon(A.toUpperCase().replace("0X", "0x"), 26), "case does not change it");
 assert.equal(identicon("nope", 26), "", "bad address gives empty");
 assert.equal(avatarHTML("nope", "M"), "M", "bad address shows the letter");
-assert.ok(identicon(A, 30).startsWith('<svg viewBox="0 0 100 100" width="30" height="30"'), "size is used");
+assert.ok(identicon(A, 30).startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="30" height="30"'), "size is used");
+/* the picture is also loaded as an image (the Android top bar), and that needs the namespace */
+assert.ok(identicon(A, 72).includes('xmlns="http://www.w3.org/2000/svg"'), "svg has xmlns so it loads as an image");
 // 2 x 2 cells, rounded outside
 const svg = identicon(A, 26);
 assert.equal((svg.match(/<rect x=/g) || []).length, 4, "four cells");
