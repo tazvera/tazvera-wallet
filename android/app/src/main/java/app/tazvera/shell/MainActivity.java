@@ -253,6 +253,11 @@ public class MainActivity extends Activity {
         return b;
     }
 
+    /* Writes one line into the page's diagnostics log. The text is a fixed string written here, never user input. */
+    private void logWeb(String msg) {
+        walletView.evaluateJavascript("if(window.tzLog)tzLog('" + msg + "')", null);
+    }
+
     /* The selector is one of the fixed strings above, never user input. */
     private void pressWeb(String selector) {
         walletView.evaluateJavascript("(function(){var e=document.querySelector('" + selector + "');if(e)e.click();})()", null);
@@ -309,9 +314,11 @@ public class MainActivity extends Activity {
             final Bitmap picture = bm;
             runOnUiThread(() -> {
                 if (picture == null) {
+                    logWeb("avatar: none");
                     walletTitle.setCompoundDrawables(null, null, null, null);
                     return;
                 }
+                logWeb("avatar: shown");
                 BitmapDrawable d = new BitmapDrawable(getResources(), picture);
                 int side = dp(26);
                 d.setBounds(0, 0, side, side);
@@ -415,7 +422,15 @@ public class MainActivity extends Activity {
                 Uri u = Uri.parse(url == null ? "" : url);
                 if ("https".equals(u.getScheme()) && WALLET_HOST.equals(lower(u.getHost()))) {
                     walletReady = true;
+                    logWeb("page: loaded");
                     deliverWc();
+                }
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (request.isForMainFrame()) {
+                    logWeb("page: load error " + error.getErrorCode());
                 }
             }
         });

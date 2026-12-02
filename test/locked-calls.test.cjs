@@ -22,6 +22,7 @@ function wcLoad(locked){
   const ctx = vm.createContext({
     CPW: { unlocked: () => !locked, has: () => true, address: () => ADDR, chainHex: () => "0x38" },
     wcReply: (topic, id, result, err) => replies.push({ id, result, err }),
+    wcTrace: () => {},
     wcAskSign: () => calls.push("sign"), wcAskTx: () => calls.push("tx"),
     wcAskTyped: () => calls.push("typed"), wcSwitchChain: () => calls.push("switch"),
     window: { tazveraProvider: { request: async () => { calls.push("provider"); return "0x1" } } },

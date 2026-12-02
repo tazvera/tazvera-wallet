@@ -10,7 +10,7 @@ const at = boot.indexOf("setTimeout(function(){try{wcStart()}catch(e){}},1500);"
 assert.ok(at > 0, "boot schedules wcStart");
 assert.ok(at < boot.indexOf('if(S.mode==="inapp"&&!unl){lockScreen();'), "before the lock branch");
 // the start is still guarded: off switch and single start
-assert.match(wc, /function wcStart\(\)\{\s*if\(!wcOn\(\) \|\| WC_STARTED\) return;/);
+assert.match(wc, /function wcStart\(\)\{\s*if\(!wcOn\(\) \|\| WC_STARTED\)\{[^}]*\}\s*WC_STARTED = true;/);
 // session requests are listened to on init
 assert.match(wc, /kit\.on\("session_request", wcOnRequest\)/);
 console.log("WalletConnect: starts with the app, after the first screen");
