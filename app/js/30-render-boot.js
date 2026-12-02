@@ -87,6 +87,9 @@ async function boot(){theme();var eth=window.ethereum;
  try{if(S.addr){var cb=ls("v2_bal_"+S.net+"_"+S.addr.toLowerCase(),null);if(cb&&cb.bal!=null)S.bal=cb.bal}}catch(e){}
  try{if(S.mode==="inapp")wList()}catch(e){}
  var unl=false;try{unl=CPW.unlocked()===true}catch(e){}if(!unl){try{sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}}
+ /* WalletConnect starts with the app, a moment after the first screen, so that a dApp request can reach the wallet
+    without opening the dApps screen first. It loads in the background; the app does not wait for it. */
+ setTimeout(function(){try{wcStart()}catch(e){}},1500);
  if(S.mode==="inapp"&&!unl){lockScreen();setInterval(function(){if(CPW.unlocked())load()},30000);return}
  render();load();setInterval(load,30000);setInterval(function(){if(alarms().length){S.mkt=0;loadMk().then(function(){fetch("/api/price").then(function(r){return r.json()}).then(function(pj){if(pj&&pj.inr>0)S.inr=pj.inr;if(pj&&pj.usd>0)S.usd=pj.usd;checkAlarms()}).catch(checkAlarms)})}},60000)}
 window.addEventListener("pageshow",function(){theme()});
