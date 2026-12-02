@@ -212,6 +212,26 @@ function wcSwitchChain(topic, args, ok, bad){
 function wcEmitChain(topic, dec){
   try { WC_KIT.emitSessionEvent({ topic: topic, event: { name: "chainChanged", data: dec }, chainId: "eip155:" + dec }) } catch(e){}
 }
+/* Changing the account of a connected site. Reown: the new account must be in the session first (updateSession),
+   and only then is accountsChanged sent. Order matters: updateSession, then emitSessionEvent. Only the
+   user's own "change wallet" action calls this; nothing changes on its own. Returns a promise. */
+function wcSetAccount(topic, addr){
+  var a = String(addr || "");
+  if(!/^0x[0-9a-fA-F]{40}$/.test(a) || !WC_KIT) return Promise.reject(new Error("no account"));
+  var ss = WC_KIT.getActiveSessions() || {}, s = ss[topic];
+  if(!s || !s.namespaces || !s.namespaces.eip155) return Promise.reject(new Error("no session"));
+  var eip = s.namespaces.eip155, chains = (eip.chains || []).slice();
+  /* the new account goes first on every chain, the old ones are kept after it */
+  var accounts = chains.map(function(c){
+    var rest = (eip.accounts || []).filter(function(x){ return String(x).indexOf(c + ":") === 0 && String(x).split(":")[2].toLowerCase() !== a.toLowerCase() });
+    return [c + ":" + a].concat(rest);
+  }).reduce(function(all, list){ return all.concat(list) }, []);
+  var ns = { eip155: { chains: chains, methods: eip.methods || [], events: eip.events || [], accounts: accounts } };
+  return WC_KIT.updateSession({ topic: topic, namespaces: ns }).then(function(){
+    var chain = chains[0] || "eip155:1";
+    return WC_KIT.emitSessionEvent({ topic: topic, event: { name: "accountsChanged", data: [a] }, chainId: chain });
+  });
+}
 
 /* The session we offer. Rules:
    - every REQUIRED chain must be one Tazvera supports; otherwise the whole proposal is refused (no silent drop)
