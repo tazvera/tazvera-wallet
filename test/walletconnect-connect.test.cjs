@@ -373,6 +373,7 @@ test("a site request: reads are answered at once; a transaction waits for confir
     sheet: html => { sheets.push(html) },
     askPin: (title, sub, cb) => { pins.push(cb) },
     N: () => ({ sym: "BNB", name: "BNB Chain" }),
+    NETS: { bsc: { name: "BNB Chain", chainId: "0x38", dec: 56 }, "bsc-testnet": { name: "BNB Testnet", chainId: "0x61", dec: 97 } },
     ethers: { formatEther: x => String(x) },
     CPW: {
       unlocked: () => true, address: () => ADDR, chainHex: () => "0x38",
@@ -393,8 +394,11 @@ test("a site request: reads are answered at once; a transaction waits for confir
   assert.equal(replies.at(-1).result, "0x38");
   ctx.wcOnRequest(req(3, "personal_sign", ["0x68656c6c6f", "0x2222222222222222222222222222222222222222"]));
   assert.equal(replies.at(-1).error.code, -32602, "a different address is refused");
+  const sheetsBeforeNet = sheets.length;
   ctx.wcOnRequest(req(4, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }], "eip155:97"));
-  assert.equal(replies.at(-1).error.code, 4902, "a request for another network is refused until the wallet switches");
+  assert.equal(sheets.length, sheetsBeforeNet + 1, "another network is asked about, not refused at once");
+  els.wcSNo.onclick();
+  assert.equal(replies.at(-1).error.code, 4001, "saying no to the network switch refuses the request");
 
   const before = sheets.length;
   ctx.wcOnRequest(req(5, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }]));

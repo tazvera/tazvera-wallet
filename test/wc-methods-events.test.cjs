@@ -86,7 +86,7 @@ test("a rejected switch changes nothing and answers 4001", () => {
 
 test("static: the lock check and the chain check are unchanged and stay before signing", () => {
   const lock = 'if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");';
-  const chain = 'if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902';
+  const chain = 'if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(';
   assert.strictEqual(connect.split(lock).length, 2, "lock check must appear exactly once");
   assert.strictEqual(connect.split(chain).length, 2, "chain check must appear exactly once");
   assert.ok(connect.indexOf(lock) < connect.indexOf("wallet_switchEthereumChain\") return wcSwitchChain"), "switch is after the lock check");

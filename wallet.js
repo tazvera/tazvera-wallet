@@ -2,7 +2,7 @@
 (function(){
 var E=window.ethers;if(!E)return;
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
-function txKey(t,g){return [CHAIN,W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
+function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
 /* The gas the wallet would send with now: price and limit (estimate + 20%). An approval stores this; a send with other numbers needs a new approval. */
 async function gasFor(tx){var pv=prov(),gp=BigInt(await pv.send("eth_gasPrice",[])),est=BigInt(await pv.estimateGas({from:W.address,to:tx.to,data:tx.data,value:tx.value}));return gp.toString()+"|"+(est*12n/10n).toString()}
@@ -10,14 +10,20 @@ async function gasFor(tx){var pv=prov(),gp=BigInt(await pv.send("eth_gasPrice",[
 var NETS={"0x38":{id:56,r:["https://bsc-rpc.publicnode.com"]},"0x1":{id:1,r:["https://ethereum-rpc.publicnode.com"]},"0x1fb7":{id:8119,r:["https://api-mezame.shardeum.org"]},"0x61":{id:97,r:["https://data-seed-prebsc-1-s1.bnbchain.org:8545","https://bsc-testnet-rpc.publicnode.com"]},"0xaa36a7":{id:11155111,r:["https://ethereum-sepolia-rpc.publicnode.com","https://sepolia.drpc.org"]}};
 /* Real and test networks come from networks.js (window.NETS), so one list serves the picker and the wallet. Shardeum Mainnet is on unless the user switched it off in About (cp3_mainnet_beta = "0"). The local table above is only the fallback used before networks.js has loaded. */
 function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[k0];return n}for(var k in src){var c=src[k];if(!c||!c.chainId)continue;if(k=="shardeum"){try{if(localStorage.getItem("cp3_mainnet_beta")==="0")continue}catch(e){}}n[String(c.chainId).toLowerCase()]={id:c.dec,r:[c.rpc].concat(c.alt||[])}}return n}
-var CHAIN="0x1fb7";try{var sc=localStorage.getItem("cp3_inapp_chain");if(sc&&nets()[sc])CHAIN=sc}catch(e){}
+/* ONE source for the chain: the network the screen shows (S.net, set by the picker or by a dApp switch). No second copy. */
+function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
 var RI=0;
-function prov(){var n=nets()[CHAIN]||NETS["0x1fb7"];return new E.JsonRpcProvider(n.r[RI%n.r.length],n.id,{staticNetwork:true})}
-async function tryP(f){try{return await f(prov())}catch(e){if((nets()[CHAIN]||NETS["0x1fb7"]).r.length>1){RI++;return await f(prov())}throw e}}
-function setChain(c){c=String(c||"").toLowerCase();if(!nets()[c])throw{code:4902,message:"This network is not available in the Tazvera wallet."};if(c!==CHAIN){CHAIN=c;RI=0;clearSendPermit();try{localStorage.setItem("cp3_inapp_chain",c)}catch(e){}}return null}
+function prov(){var n=nets()[curChain()]||NETS["0x1fb7"];return new E.JsonRpcProvider(n.r[RI%n.r.length],n.id,{staticNetwork:true})}
+async function tryP(f){try{return await f(prov())}catch(e){if((nets()[curChain()]||NETS["0x1fb7"]).r.length>1){RI++;return await f(prov())}throw e}}
+function setChain(c){c=String(c||"").toLowerCase();var list=window.NETS||{},key="";for(var k in list){if(list[k]&&String(list[k].chainId).toLowerCase()===c)key=k}
+if(!key||!nets()[c])throw{code:4902,message:"This network is not available in the Tazvera wallet."};
+/* Shardeum Mainnet keeps its one-time real-money check; a dApp cannot skip it */
+if(key==="shardeum"){var ok=false;try{ok=localStorage.getItem("tz_mn_ok")==="1"}catch(e){}if(!ok)throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check in the app first."}}
+if(c!==curChain()){RI=0;clearSendPermit();if(typeof lss==="function")lss("v2net",key);S.net=key;if(typeof netReset==="function")netReset();setTimeout(function(){try{if(typeof load==="function")load();if(typeof window.render==="function")window.render()}catch(e){}},0)}
+return null}
 var P={isCpWallet:true,
 request:async function(a){var m=a.method,p=a.params||[];
-if(m==="eth_chainId")return CHAIN;
+if(m==="eth_chainId")return curChain();
 if(m==="wallet_switchEthereumChain"||m==="wallet_addEthereumChain")return setChain(p[0]&&p[0].chainId);
 switch(m){
 case"eth_getBalance":return"0x"+(await tryP(function(v){return v.getBalance(p[0])})).toString(16);
@@ -34,7 +40,7 @@ case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!pm||p
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
-function mnGate(){if(CHAIN!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
+function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
 address:function(){if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;return w.mnemonic.phrase},
@@ -44,7 +50,7 @@ phrase:async function(pin){var w=await E.Wallet.fromEncryptedJson(ks(),pin);retu
 unlockKs:async function(js,pw,expect){var x=await E.Wallet.fromEncryptedJson(js,pw);if(expect&&x.address.toLowerCase()!==String(expect).toLowerCase())throw new Error("wrong wallet");W=x;clearSendPermit()},
 approveTransaction:function(tx,fee){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first. Nothing was sent."};if(!tx||String(tx.from||"").toLowerCase()!==W.address.toLowerCase()||!/^0x[0-9a-fA-F]{40}$/.test(String(tx.to||""))||!/^0x[0-9a-fA-F]*$/.test(String(tx.value||"0x0"))||!/^0x[0-9a-fA-F]*$/.test(String(tx.data||"0x")))throw new Error("Invalid transaction approval details");var gp=String(fee&&fee.gasPrice||""),gl=String(fee&&fee.gasLimit||"");if(!/^[1-9]\d*$/.test(gp)||!/^[1-9]\d*$/.test(gl))throw new Error("Fee details are missing. Nothing was approved.");SEND_PERMIT={base:txKey(tx,""),key:txKey(tx,gp+"|"+gl),until:Date.now()+30000};return true},
 verifyPin:async function(pin){var x=await E.Wallet.fromEncryptedJson(ks(),pin);if(!W||x.address.toLowerCase()!==W.address.toLowerCase())throw new Error("wrong pin");return true},
-chainHex:function(){return CHAIN},
+chainHex:function(){return curChain()},
 signTypedData:async function(domain,types,value,primaryType){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};var enc=E.TypedDataEncoder.from(types);if(primaryType&&enc.primaryType!==primaryType)throw{code:4200,message:"Typed data does not match its primary type"};return W.signTypedData(domain,types,value)},
 signMessage:async function(msg){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};var m=String(msg);return W.signMessage(/^0x[0-9a-fA-F]*$/.test(m)?E.getBytes(m):m)},
 /* WalletConnect transactions: the same approval rule as the in-app send (approve, then send with the gas we quoted) */

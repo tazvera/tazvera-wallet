@@ -14,6 +14,9 @@ const ctx={console,Date,Promise,Math,JSON,String,Object,Array,RegExp,Error,BigIn
  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]},
  ethers:{JsonRpcProvider:FakeProvider,Wallet:{fromEncryptedJson:async()=>fakeWallet},getAddress:x=>x}};
 ctx.window=ctx;vm.createContext(ctx);
+// the screen's network is the one source for the chain; these tests use a testnet (no real-money check)
+ctx.S={net:"shardeum-testnet"};ctx.window.NETS=undefined;
+vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"..","app","browser","networks","networks.js"),"utf8"),ctx);
 vm.runInContext(fs.readFileSync(require("node:path").join(__dirname,"..","wallet.js"),"utf8"),ctx);
 const tx={from:address,to:recipient,value:"0x01",data:"0x"};
 // The fee the confirmation screen showed: gas price 1, limit 21000 + 20% (what the fake RPC quotes below).

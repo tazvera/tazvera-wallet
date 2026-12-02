@@ -74,7 +74,7 @@ test("signing still goes through the confirmation path, never straight to the pr
 
 test("WalletConnect: the lock check and the chain check stay before the read path", () => {
   const lock = 'if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");';
-  const chain = 'if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902';
+  const chain = 'if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(';
   const read = "if(READ.indexOf(m) >= 0){";
   assert.ok(connectSrc.includes(lock), "the locked-wallet check must be unchanged");
   assert.ok(connectSrc.indexOf(lock) < connectSrc.indexOf(read), "lock check comes before reads");

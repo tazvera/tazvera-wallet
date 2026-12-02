@@ -363,6 +363,25 @@ function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
   $("wcSNo").onclick = function(){ closeSheet(); onNo() };
   $("wcSOk").onclick = function(){ closeSheet(); onOk() };
 }
+/* A dApp asks for a signature or a transaction on a network the screen is not showing. The request is not refused:
+   the user is asked once; "yes" switches the wallet (the same switch the screen uses) and then the same request goes on.
+   "no", an unknown network, or a failed switch refuses it. Returns nothing; calls retry or bad. */
+function wcChainFix(topic, want, retry, bad){
+  var hex = "0x" + Number(want).toString(16), key = "", list = (typeof NETS !== "undefined" && NETS) || {};
+  Object.keys(list).forEach(function(k){ if(list[k] && parseInt(list[k].chainId, 16) === Number(want)) key = k });
+  if(!key) return bad(4902, "Switch the Tazvera wallet to this network first");
+  var net = list[key];
+  wcConfirmSheet(t("wcNeedNetT"), wcSiteOf(topic), [[t("wcNeedNetWhy"), net.name]], "", function(){
+    if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
+    window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] }).then(function(){
+      if(String(CPW.chainHex()).toLowerCase() !== hex.toLowerCase()) return bad(4902, "Switch the Tazvera wallet to this network first");
+      wcEmitChain(topic, Number(want));
+      retry();
+    }, function(e){ bad((e && e.code) || 4902, String((e && e.message) || "Could not switch network")) });
+  }, function(){ bad(4001, "User rejected") });
+}
+Object.assign(L.en, { wcNeedNetT: "Switch network?", wcNeedNetWhy: "This site wants to work on" });
+Object.assign(L.hi, { wcNeedNetT: "नेटवर्क बदलें?", wcNeedNetWhy: "यह साइट इस नेटवर्क पर काम करना चाहती है" });
 function wcOnRequest(ev){
   var topic = ev.topic, id = ev.id, p = (ev.params && ev.params.request) || {}, m = p.method, args = p.params || [];
   wcTrace("request: " + m + " on " + String(topic || "").slice(0, 6) + " chain " + String((ev.params && ev.params.chainId) || ""));
@@ -379,7 +398,7 @@ function wcOnRequest(ev){
   if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
   if(m !== "personal_sign" && m !== "eth_sendTransaction" && m !== "eth_signTypedData_v4" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
-  if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return bad(4902, "Switch the Tazvera wallet to this network first");
+  if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(topic, chainNum, function(){ wcOnRequest(ev) }, bad);
   if(READ.indexOf(m) >= 0){
     if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
     return window.tazveraProvider.request({ method: m, params: args }).then(ok, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Request failed")) });
@@ -396,7 +415,8 @@ function wcAskTyped(topic, args, addr, ok, bad){
   var cid = d.domain && d.domain.chainId;
   if(cid !== undefined && cid !== null && cid !== ""){
     var want = parseInt(String(cid), String(cid).indexOf("0x") === 0 ? 16 : 10);
-    if(!isFinite(want) || want !== parseInt(CPW.chainHex(), 16)) return bad(4902, "Switch the Tazvera wallet to this network first");
+    if(!isFinite(want)) return bad(4902, "Switch the Tazvera wallet to this network first");
+    if(want !== parseInt(CPW.chainHex(), 16)) return wcChainFix(topic, want, function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
   }
   var r = typedRows(d);
   wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
