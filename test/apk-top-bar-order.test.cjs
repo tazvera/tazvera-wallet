@@ -18,8 +18,11 @@ assert.ok(bar.includes("window.tzTopBarPush=push"), "the bar script exposes its 
 const marker = "/* Android top bar: after every render";
 const at = boot.indexOf(marker);
 assert.ok(at > 0, "the render wrap is in 30-render-boot.js");
+assert.ok(boot.includes('tzLog("top bar: render hook on")'), "the log says when the hook is on, so the phone log shows which code runs");
+assert.ok(boot.includes('"cache: "'), "the log shows the offline cache name");
 assert.ok(boot.indexOf("function render(") < at && at < boot.lastIndexOf("\nboot();"), "wrap comes after render is defined and before boot() runs");
-const wrap = boot.slice(at).split("\n")[1];
+const wrapStart = boot.indexOf("(function(){var r=window.render", at);
+const wrap = boot.slice(wrapStart, boot.indexOf("\nboot();", wrapStart));
 
 const calls = [];
 const ctx = { document: { documentElement: { classList: { add() {} } } }, TazveraApp: { setTitle: (t) => calls.push(["title", t]), setBadge: () => {}, setAvatar: () => calls.push(["avatar"]) },
