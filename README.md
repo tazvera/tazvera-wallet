@@ -29,7 +29,7 @@ Your keys stay on your phone, locked by your PIN. No MetaMask needed. Built in t
 
 ## Project structure
 
-The app (Version 9) is plain HTML, CSS and JavaScript. No framework and no build step.
+The app (Version 0.1.0) is plain HTML, CSS and JavaScript. No framework and no build step.
 
 - Bundled ethers.js: **6.17.0** (`ethers.min.js`).
 
