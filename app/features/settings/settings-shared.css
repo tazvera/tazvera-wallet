@@ -4,5 +4,9 @@
 .scr.tab-set .srow{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:11px 16px;text-align:left}
 .scr.tab-set .srow b{flex:1;min-width:0;text-align:left;word-break:normal}
 .scr.tab-set .srow em{margin-left:auto;flex-shrink:0;white-space:nowrap;text-align:right}
+/* PIN & fingerprint sheet: no icons; names start at the left edge; the control or value sits 20px in from the right; the value has its own colour */
+.pinrows .srow{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:14px 20px;text-align:left;width:100%}
+.pinrows .srow b{flex:1 1 auto;min-width:0;text-align:left;font-size:15px;font-weight:500;color:var(--tx)}
+.pinrows .srow em{margin-left:auto;flex-shrink:0;font-size:15px;font-weight:600;color:var(--green);font-style:normal}
 /* the long Security key status wraps in its own space; this must outrank the nowrap rule above */
 .scr.tab-set .srow em.wrap{white-space:normal;max-width:58%;line-height:1.3}
