@@ -192,6 +192,7 @@ public class MainActivity extends Activity {
         frame.addView(column, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         walletView = new WebView(this);
+        walletView.setBackgroundColor(0xFF0B100D); // dark green until the page paints (was white)
         frame.addView(walletView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         topBar = buildTopBar();
         LinearLayout root = new LinearLayout(this);
