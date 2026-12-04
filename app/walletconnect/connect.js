@@ -516,14 +516,29 @@ function wcAskTx(topic, args, addr, ok, bad){
   var rows = [[t("wcToT"), to], [t("wcAmtT"), amt + " " + N().sym], [t("wcNetT"), N().name]];
   var warn = "";
   if(data !== "0x"){ var call = wcDecodeCall(data); rows = rows.concat(call.rows); warn = call.warn }
-  wcConfirmSheet(t("wcTxT"), wcSiteOf(topic), rows, warn, function(){
-    askPin(t("wcTxT"), t("wcPinS"), async function(pin, fail){
-      try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
-      closeSheet();
-      try { var fee = await CPW.quoteFee(tx); CPW.approveTransaction(tx, fee); ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
-    })
-  }, function(){ bad(4001, "User rejected") });
+  /* the network fee is quoted before the sheet opens, so the user sees what they pay before the PIN */
+  wcFeeRow(tx).then(function(feeRow){
+    rows.push(feeRow);
+    wcConfirmSheet(t("wcTxT"), wcSiteOf(topic), rows, warn, function(){
+      askPin(t("wcTxT"), t("wcPinS"), async function(pin, fail){
+        try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
+        closeSheet();
+        try { var fee = await CPW.quoteFee(tx); CPW.approveTransaction(tx, fee); ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
+      })
+    }, function(){ bad(4001, "User rejected") });
+  });
 }
+/* the row for the network fee on the confirmation sheet: gas price x gas limit, in the network's coin */
+function wcFeeRow(tx){
+  return Promise.resolve().then(function(){ return CPW.quoteFee(tx) }).then(function(f){
+    var wei = BigInt(f.gasPrice) * BigInt(f.gasLimit);
+    return [t("nfee"), ethers.formatEther(wei) + " " + N().sym];
+  }, function(){
+    return [t("nfee"), t("wcFeeNA")];
+  });
+}
+Object.assign(L.en,{wcFeeNA:"Could not work out the fee right now. The network may reject this transaction."});
+Object.assign(L.hi,{wcFeeNA:"फ़ीस अभी नहीं निकल पाई। नेटवर्क यह लेन-देन ठुकरा सकता है।"});
 Object.assign(L.en,{wcSelT:"Function code",wcFnT:"Action",wcUnknownFn:"UNKNOWN function",wcSpenderT:"Spender (can use your tokens)",wcAllowT:"Amount allowed",wcUnlimT:"UNLIMITED",wcRawT:"(smallest units)",wcRecvT:"Recipient",wcFromT:"From",wcOpT:"Operator",wcApprovedT:"Approved",wcYesT:"Yes",wcNoT:"No",wcUnknownWarn:"WARNING: We cannot tell what this contract call does. It may take your tokens or give away access. Do NOT approve unless you know this exact contract and fully trust this site.",wcApproveWarn:"This lets the spender above use this token from your wallet, up to the amount shown, without asking you again.",wcUnlimWarn:"UNLIMITED: the spender above can take ALL of this token from your wallet at any time. Approve only if you fully trust it.",wcApprAllWarn:"This lets the operator above move ALL your tokens of this collection. Approve only if you trust it.",wcSwapWarn:"This is a swap or router call. Check the site, the amounts it shows, and that the recipient is you.",wcMalformedWarn:"This call data looks malformed. Do not approve it.",wcLenT:"Length",wcCharsT:"characters",wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
 Object.assign(L.hi,{wcSelT:"फ़ंक्शन कोड",wcFnT:"कार्रवाई",wcUnknownFn:"अज्ञात फ़ंक्शन",wcSpenderT:"खर्च करने वाला पता (आपके टोकन इस्तेमाल कर सकता है)",wcAllowT:"अनुमत रकम",wcUnlimT:"असीमित",wcRawT:"(सबसे छोटी इकाई में)",wcRecvT:"पाने वाला",wcFromT:"किससे",wcOpT:"ऑपरेटर",wcApprovedT:"अनुमति",wcYesT:"हाँ",wcNoT:"नहीं",wcUnknownWarn:"चेतावनी: हम नहीं बता सकते कि यह कॉन्ट्रैक्ट कॉल क्या करती है। यह आपके टोकन ले सकती है या पहुँच दे सकती है। मंज़ूरी तभी दें जब यह कॉन्ट्रैक्ट और साइट आप पूरी तरह जानते हों।",wcApproveWarn:"इससे ऊपर दिया खर्च करने वाला पता आपके वॉलेट से यह टोकन, दिखाई गई रकम तक, आपसे दोबारा पूछे बिना इस्तेमाल कर सकता है।",wcUnlimWarn:"असीमित: ऊपर दिया खर्च करने वाला पता कभी भी आपके वॉलेट से यह पूरा टोकन ले सकता है। तभी मंज़ूर करें जब पूरा भरोसा हो।",wcApprAllWarn:"इससे ऊपर दिया ऑपरेटर इस संग्रह के आपके सभी टोकन ले जा सकता है। तभी दें जब भरोसा हो।",wcSwapWarn:"यह स्वैप या राउटर कॉल है। साइट, दिखाई गई रकम और पाने वाला पता अपना है या नहीं, जाँच लें।",wcMalformedWarn:"यह कॉल डेटा ठीक नहीं लगता। इसे मंज़ूर न करें।",wcLenT:"लंबाई",wcCharsT:"अक्षर",wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
 
