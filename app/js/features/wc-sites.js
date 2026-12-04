@@ -4,6 +4,10 @@
    that is connected, the chains, and two actions: Change wallet and Disconnect. Both change something only after
    the user confirms on a second sheet. Sessions are read from WalletConnect; nothing is stored here. */
 
+/* the empty state says how a site gets here, and gives a way to start */
+Object.assign(L.en,{wcsHow:"To connect a site, scan its QR code or open it from the dApps page. It shows up here after you approve.",wcsOpenD:"Open dApps"});
+Object.assign(L.hi,{wcsHow:"किसी साइट को जोड़ने के लिए उसका QR कोड स्कैन करें, या dApps पेज से साइट खोलें। मंज़ूरी देने के बाद वह यहाँ दिखेगी।",wcsOpenD:"dApps खोलें"});
+
 /* pure: one row per session, with the wallet found from the session's first account */
 function wcSiteRows(sessions, wallets){
   return Object.keys(sessions || {}).map(function(topic){
@@ -30,7 +34,9 @@ function wcSitesSheet(){
       '<div class="wcs-line"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainList(r.chains) || "-")+'</b></div>'+
       '<div class="wcs-acts"><button class="btnw" data-wcchg="'+esc(r.topic)+'">'+esc(t("wcsChange"))+'</button>'+
       '<button class="btnw wcs-del" data-wcdis="'+esc(r.topic)+'">'+esc(t("wcsDisc"))+'</button></div></div>';
-  }).join("") : '<div class="snone">'+esc(t("wcsNone"))+'</div>';
+  }).join("") : '<div class="snone">'+esc(t("wcsNone"))+'</div>'+
+    '<div class="snote">'+esc(t("wcsHow"))+'</div>'+
+    '<div class="sgb"><button class="btn" data-tab="dapps">'+esc(t("wcsOpenD"))+'</button></div>';
   sheet('<div class="grab"></div><div class="sht">'+esc(t("wcsT"))+'</div>'+
     '<div class="snote">'+esc(t("wcsNote"))+'</div>'+body, false);
 }
