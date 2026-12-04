@@ -42,7 +42,7 @@ function netLogo(k){return (k==="bsc"||k==="bsc-testnet")?CG.BNB:(k==="ethereum"
 
 /* the network picker */
 function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("netT"))+'</div><input id="nSearch" class="inp" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(t("searchNet"))+'" style="margin:0 0 8px">';
- function opt(k,n){return '<button class="opt" data-pick="'+k+'" data-q="'+esc((n.name+" "+n.sym+" "+n.chainId+" "+k).toLowerCase())+'"><span class="ci">'+(netLogo(k)?'<img src="'+netLogo(k)+'" alt="">':'<b>'+esc(String(n.sym||"").slice(0,2))+'</b>')+'</span><div class="m"><b>'+esc(n.name)+(n.test?' <span class="ttag">'+esc(t("testTag"))+'</span>':'')+'</b><small>'+esc(n.sym)+'</small></div>'+(S.net===k?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}
+ function opt(k,n){return '<button class="opt" data-pick="'+k+'" data-q="'+esc((n.name+" "+n.sym+" "+n.chainId+" "+k).toLowerCase())+'"><span class="ci">'+(netLogo(k)?'<img src="'+netLogo(k)+'" alt="">':'<b>'+esc(String(n.sym||"").slice(0,2))+'</b>')+'</span><div class="m"><b>'+esc(n.name)+'</b><small>'+esc(n.sym)+'</small></div>'+(S.net===k?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}
  /* two groups only: test networks (fake money) and real-money networks, each with its own heading */
  var tests="",reals="";
  Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.beta)return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});

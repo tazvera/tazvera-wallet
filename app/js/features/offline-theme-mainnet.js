@@ -4,10 +4,10 @@
 /* ----- Version 8.1: no-internet messages, phone colours, PIN countdown, Mainnet first-time check ----- */
 Object.assign(L.en,{balErr:"⟳ Could not load balance · Try again",eOffline:"No internet. Connect and try again.",eNoBal:"Balance not loaded yet. Please wait a moment.",
  backOn:"Internet is back",pinNow:"You can try your PIN again now.",
- mnT:"Real money network",mn1:"Shardeum Mainnet uses real money. A payment cannot be undone, not even by Tazvera.",mn2:"Check the address twice before every send.",mn3:"Start with a small amount.",mnTick:"I understand this is real money",mnGo:"Switch to Mainnet",realTag:"Real money"});
+ mnT:"Mainnet",mn1:"Shardeum Mainnet uses real money. A payment cannot be undone, not even by Tazvera.",mn2:"Check the address twice before every send.",mn3:"Start with a small amount.",mnTick:"I understand this is real money",mnGo:"Switch to Mainnet",realTag:"Real money"});
 Object.assign(L.hi,{balErr:"⟳ बैलेंस नहीं मिला · फिर कोशिश करें",eOffline:"इंटरनेट नहीं है। जुड़कर फिर कोशिश कीजिए।",eNoBal:"बैलेंस अभी लोड नहीं हुआ। एक पल रुकिए।",
  backOn:"इंटरनेट वापस आ गया",pinNow:"अब आप फिर PIN डाल सकते हैं।",
- mnT:"असली पैसे वाला नेटवर्क",mn1:"Shardeum Mainnet पर असली पैसा होता है। भेजा हुआ पैसा वापस नहीं होता, Tazvera भी नहीं लौटा सकता।",mn2:"हर बार भेजने से पहले पता दो बार जाँचिए।",mn3:"शुरुआत छोटी रकम से कीजिए।",mnTick:"मैं समझता/समझती हूँ कि यह असली पैसा है",mnGo:"Mainnet चालू करें",realTag:"असली पैसा"});
+ mnT:"मेननेट",mn1:"Shardeum Mainnet पर असली पैसा होता है। भेजा हुआ पैसा वापस नहीं होता, Tazvera भी नहीं लौटा सकता।",mn2:"हर बार भेजने से पहले पता दो बार जाँचिए।",mn3:"शुरुआत छोटी रकम से कीजिए।",mnTick:"मैं समझता/समझती हूँ कि यह असली पैसा है",mnGo:"Mainnet चालू करें",realTag:"असली पैसा"});
 /* balance: try again, and refresh by itself when the internet comes back */
 document.addEventListener("click",function(e){var el=e.target.closest("[data-reload]");if(!el)return;S.balErr=false;render();load();checkNet()});
 window.addEventListener("online",function(){if(!S.addr)return;toast(t("backOn"));S.balErr=false;load();checkNet()});

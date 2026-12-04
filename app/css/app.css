@@ -343,7 +343,6 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .cpbox{width:100%;min-height:90px;border:1px solid var(--line);border-radius:14px;padding:12px;font:600 15px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);color:var(--tx);word-break:break-all;resize:none}
 
 .retry{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600}
-.ttag{display:inline-flex;margin-left:6px;padding:2px 8px;border-radius:9px;background:rgba(245,158,11,.16);color:#D97706;font-size:12px;font-weight:600;vertical-align:1px}
 
 html[data-theme=dark] .secc .sf{color:#4CF07A}
 
