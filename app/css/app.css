@@ -321,11 +321,8 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .ci.unv img{filter:grayscale(1);opacity:.55}
 .hero{position:relative}
 .nh{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:16px;font-size:12px;font-weight:600}
+.tz-chain-ico{background-size:contain;background-position:center;background-repeat:no-repeat}
 .nh .tz-chain-ico{width:22px;height:22px;border-radius:50%;flex:0 0 auto}
-.nh i{width:8px;height:8px;border-radius:50%}
-.nh.ok{background:rgba(55,222,100,.16);color:#86F0A8}.nh.ok i{background:#37DE64;box-shadow:0 0 0 3px rgba(55,222,100,.25)}
-.nh.slow{background:rgba(252,211,77,.16);color:#4CF07A}.nh.slow i{background:#4CF07A}
-.nh.down{background:rgba(255,138,138,.16);color:#86F0A8}.nh.down i{background:#4CF07A}
 .bdot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#000000;box-shadow:0 0 0 2px var(--card)}
 .secc{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:16px 20px 0;padding:12px 14px;border-radius:16px;text-align:left;color:var(--tx)}
 .secc.ok{background:var(--pill)}.secc.warn{background:rgba(76,240,122,.14)}
