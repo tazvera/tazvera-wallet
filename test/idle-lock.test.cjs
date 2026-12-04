@@ -55,6 +55,6 @@ test("a PIN sheet only locks; nothing is rejected",()=>{
  assert.equal(locks,l0+2);
 });
 
-test("non-wallet sessions are not relocked",()=>{
- ctx.SLOCK=false;ctx.S.mode="mm";const l0=locks;now+=10*60_000;intervalFn();assert.equal(locks,l0);
+test("sessions without a wallet are not relocked",()=>{
+ ctx.SLOCK=false;ctx.S.addr="";const l0=locks;now+=10*60_000;intervalFn();assert.equal(locks,l0);
 });
