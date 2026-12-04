@@ -1,5 +1,10 @@
 {
+<<<<<<< HEAD
   "version": "tazvera-v9-190",
   "hash": "c60997e5384c3f32d7611f485a832a03a6f0fe991d8d32061ec470b2efe1ae02",
+=======
+  "version": "tazvera-v9-191",
+  "hash": "61301409ad8e447aecf616e79cce60aead2cc10af4e6d4e73cd588bd493cb924",
+>>>>>>> 8add063 (Wallet list: no balance, no box, larger dots)
   "files": 117
 }
