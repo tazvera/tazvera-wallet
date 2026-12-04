@@ -16,7 +16,7 @@ function closeSheet(){SLOCK=false;stopCam();if(typeof aiStop==="function")aiStop
 
 function tokSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("coin"))+'</div>'+tokens().map(function(k){return '<button class="opt" data-tok="'+k.id+'"><span class="ci">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div class="m"><b>'+esc(k.name)+'</b><small>'+esc(fmt(k.bal,4)+" "+k.sym)+'</small></div>'+(S.snd.tok===k.id?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}).join("");sheet(h)}
 function choose(title,opts,cur,cb){sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div>'+opts.map(function(o){return '<button class="opt" data-ch="'+o[0]+'"><div class="m"><b>'+esc(o[1])+'</b></div>'+(cur===o[0]?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}).join(""));[].forEach.call(document.querySelectorAll("#sheet [data-ch]"),function(b){b.onclick=function(){cb(b.getAttribute("data-ch"));closeSheet();render()}})}
-document.addEventListener("click",function(e){var el=e.target.closest("[data-wsheet],[data-wsw],[data-wren],[data-wnew2],[data-wimp2],[data-pinsheet],[data-pinsw2],[data-words],[data-fix],[data-rdismiss],[data-brwback],[data-brwgo],[data-brwopen],[data-brwtab],[data-brwhome],[data-brwconn],[data-brwsites],[data-brwpin],[data-pintoggle],[data-siteoff],[data-hc],[data-hq],[data-bk],[data-notif],[data-tool],[data-csv],[data-addtok],[data-fourth],[data-tx],[data-s12],[data-chpin],[data-fp],[data-alock],[data-about],[data-help],[data-cur],[data-rtok],[data-rcvtok],[data-ai],[data-sx],[data-rshare],[data-wnew],[data-wimp],[data-wmm],[data-tab],[data-go],[data-net],[data-pick],[data-copy],[data-share],[data-hide],[data-flt],[data-scan],[data-paste],[data-pickc],[data-max],[data-cont],[data-tokpick],[data-tok],[data-pinsw],[data-t12],[data-lock],[data-lang],[data-thm],#sbg");if(!el)return;var d=el.dataset;
+document.addEventListener("click",function(e){var el=e.target.closest("[data-wsheet],[data-wsw],[data-wren],[data-wnew2],[data-wimp2],[data-pinsheet],[data-pinsw2],[data-words],[data-fix],[data-rdismiss],[data-brwback],[data-brwgo],[data-brwopen],[data-brwtab],[data-brwhome],[data-brwconn],[data-brwsites],[data-brwpin],[data-pintoggle],[data-siteoff],[data-hc],[data-hq],[data-bk],[data-notif],[data-tool],[data-csv],[data-addtok],[data-fourth],[data-tx],[data-s12],[data-chpin],[data-fp],[data-alock],[data-about],[data-help],[data-cur],[data-rtok],[data-rcvtok],[data-ai],[data-sx],[data-rshare],[data-wnew],[data-wimp],[data-tab],[data-go],[data-net],[data-pick],[data-copy],[data-share],[data-hide],[data-flt],[data-scan],[data-paste],[data-pickc],[data-max],[data-cont],[data-tokpick],[data-tok],[data-pinsw],[data-t12],[data-lock],[data-lang],[data-thm],#sbg");if(!el)return;var d=el.dataset;
  if(el.id==="sbg"){if(SLOCK)return;return closeSheet()}
  if(d.help){helpSheet();return}
  if(d.ai){if(typeof aiOpen==="function")aiOpen();else helpSheet();return}
@@ -58,7 +58,6 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.rshare){var k=tokens().find(function(x){return x.id===REQ.tok})||tokens()[0];var msg=t("reqMsg").replace("%a",(REQ.amt?REQ.amt+" ":"")+k.sym+" ("+N().name+")")+" "+S.addr+(REQ.amt?"\n"+reqURI():"");if(navigator.share)navigator.share({text:msg}).catch(function(){});else{copyText(msg)}return}
  if(d.wnew){createFlow();return}
  if(d.wimp){importFlow();return}
- if(d.wmm){window.ethereum.request({method:"eth_requestAccounts"}).then(function(a){if(a&&a[0]){S.addr=a[0];S.mode="mm";render();load()}}).catch(function(){});return}
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;render();window.scrollTo(0,0);return}
  if(d.go){S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
@@ -80,10 +79,8 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.lock){try{CPW.lock()}catch(_){}toast(t("locked"));return}
  if(d.lang){choose(t("lang"),[["en","English"],["hi","हिंदी"]],S.lang,function(v){S.lang=v;lss("lang",v);theme()});return}
  if(d.thm){choose(t("theme"),[["auto",t("auto")],["light",t("light")],["dark",t("dark")]],raw("tz_theme","")||"auto",function(v){rawSet("tz_theme",v==="auto"?null:v);theme()});return}});
-async function boot(){theme();var eth=window.ethereum;
+async function boot(){theme();
  try{if(window.CPW&&CPW.has()){S.addr=CPW.address();S.mode="inapp"}}catch(e){}
- if(!S.addr&&eth&&!eth.isCpWallet){try{var a=await eth.request({method:"eth_accounts"});if(a&&a[0]){S.addr=a[0];S.mode="mm"}}catch(e){}}
- if(S.mode==="mm"&&NETS[ls("v2net","")]){S.net=ls("v2net","shardeum-testnet")}
  try{if(S.addr){var cb=ls("v2_bal_"+S.net+"_"+S.addr.toLowerCase(),null);if(cb&&cb.bal!=null)S.bal=cb.bal}}catch(e){}
  try{if(S.mode==="inapp")wList()}catch(e){}
  var unl=false;try{unl=CPW.unlocked()===true}catch(e){}if(!unl){try{sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}}
