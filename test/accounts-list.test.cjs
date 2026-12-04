@@ -9,7 +9,7 @@ const core = fs.readFileSync("app/js/02-core.js", "utf8");
 assert.match(src, /id="wSrch"/, "search box");
 assert.match(src, /id="wList"/, "rows inside the list the filter reads");
 assert.match(src, /data-addr="'\+esc\(String\(w\.addr\)\.toLowerCase\(\)\)\+'"/, "each row has its address");
-assert.match(src, /data-wren="'\+w\.id\+'" aria-label="'\+esc\(t\("renameW"\)\)\+'">'\+ic\("dots",14\)/, "three-dot button opens rename/remove");
+assert.match(src, /data-wren="'\+w\.id\+'" aria-label="'\+esc\(t\("renameW"\)\)\+'">'\+ic\("dots",22\)/, "three-dot button opens rename/remove");
 assert.match(core, /var P=\{dots:/, "dots icon exists");
 // the filter only shows or hides rows; it does not store or send anything
 const f = src.slice(src.indexOf('sb.oninput'), src.indexOf('function wRename'));
