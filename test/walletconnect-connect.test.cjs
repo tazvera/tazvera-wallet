@@ -404,6 +404,7 @@ test("a site request: reads are answered at once; a transaction waits for confir
 
   const before = sheets.length;
   ctx.wcOnRequest(req(5, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }]));
+  await sleepMs(5);
   assert.equal(sheets.length, before + 1, "a transaction shows a confirmation sheet");
   assert.equal(sent.length, 0, "nothing is sent before confirmation");
   els.wcSOk.onclick();
