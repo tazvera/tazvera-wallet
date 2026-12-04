@@ -38,7 +38,7 @@ function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="bnb"||y==="tbnb")return "BNB";
   if(y==="eth"||y==="sepoliaeth")return "Ethereum";
   return (n&&n.sym)||""}
-function netLogo(k){return (k==="bsc"||k==="bsc-testnet")?CG.BNB:(k==="ethereum"||k==="sepolia")?CG.ETH:(k==="shardeum"||k==="shardeum-testnet")?SHMLOGO:""}
+function netLogo(k){return (k==="bsc"||k==="bsc-testnet")?"app/browser/layout/logos/chains/bnb-chain.png":(k==="shardeum"||k==="shardeum-testnet")?SHMLOGO:""}
 
 /* the network picker */
 function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("netT"))+'</div><input id="nSearch" class="inp" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(t("searchNet"))+'" style="margin:0 0 8px">';
