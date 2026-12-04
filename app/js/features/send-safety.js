@@ -130,8 +130,7 @@ Object.assign(L.hi,{mmUse:"MetaMask खाता",mmUseS:"MetaMask में ज
   var _ws=wSheet,_sw=wSwitch;
   wSheet=function(){
     _ws();
-    var h='<button class="opt" data-mmuse="1" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left"><span class="av" style="width:42px;height:42px;border-radius:12px;font-size:18px">🦊</span><div class="m"><b>'+esc(t("mmUse"))+'</b><small>'+esc(window.ethereum?t("mmUseS"):t("mmNone"))+'</small></div></button>';
-    $("sheet").insertAdjacentHTML("beforeend",h);
+    /* MetaMask card removed from the wallet list (the account switch stays in code) */
   };
   wSwitch=async function(id){
     await _sw(id);
