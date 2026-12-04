@@ -54,7 +54,10 @@ chainHex:function(){return curChain()},
 signTypedData:async function(domain,types,value,primaryType){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};var enc=E.TypedDataEncoder.from(types);if(primaryType&&enc.primaryType!==primaryType)throw{code:4200,message:"Typed data does not match its primary type"};return W.signTypedData(domain,types,value)},
 signMessage:async function(msg){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};var m=String(msg);return W.signMessage(/^0x[0-9a-fA-F]*$/.test(m)?E.getBytes(m):m)},
 /* WalletConnect transactions: the same approval rule as the in-app send (approve, then send with the gas we quoted) */
-sendApproved:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};var g=(await gasFor(tx)).split("|");window.CPW.approveTransaction(tx,{gasPrice:g[0],gasLimit:g[1]});return P.request({method:"eth_sendTransaction",params:[tx]})},
+/* the fee the confirmation screen shows; approval is a separate step that the caller makes after the user confirms */
+quoteFee:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};var g=(await gasFor(tx)).split("|");return{gasPrice:g[0],gasLimit:g[1]}},
+/* only sends a transaction that was approved just before (approveTransaction); it never approves on its own */
+sendApproved:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};return P.request({method:"eth_sendTransaction",params:[tx]})},
 lock:function(){W=null;clearSendPermit()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit()}};
 window.tazveraProvider=P; /* used only by the Tazvera app itself; it is not exposed as window.ethereum */
 })();
