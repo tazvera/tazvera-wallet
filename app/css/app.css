@@ -657,4 +657,4 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .wrow .wmain .m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrow .wmain .m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wbal{font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.wdots{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);border-radius:8px;flex-shrink:0;background:none}
+.wdots{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-radius:12px;flex-shrink:0;background:none}
