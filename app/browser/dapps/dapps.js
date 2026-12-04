@@ -18,13 +18,15 @@ function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="a
 function chainName(v){return v==="all"?"All networks":(NETS[v]&&NETS[v].name)||v}
 /* Chain logos, in this order: a file in logos/chains/ (if one is added), then the default (Shardeum: app/img/shm.png;
    BNB Smart Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
-var CHAIN_LOGO={};
-function chainLogoSources(v){return v==="bsc"?["app/browser/layout/logos/chains/bnb-chain.svg",CG.BNB]:["app/browser/layout/logos/chains/shardeum.png",SHMLOGO]}
+var CHAIN_LOGO={},CHAIN_TRY={};
+function chainLogoSources(v){return v==="bsc"?["app/browser/layout/logos/chains/bnb-chain.png"]:["app/browser/layout/logos/chains/shardeum.png",SHMLOGO]}
 function chainLogoCheck(v){
  if(CHAIN_LOGO[v])return;CHAIN_LOGO[v]="checking";
  var list=chainLogoSources(v),i=0;
  (function next(){
-  if(i>=list.length){CHAIN_LOGO[v]="missing";return}
+  if(i>=list.length){CHAIN_LOGO[v]="missing";
+   /* try again later (at most 3 times): a first failed load should not hide the logo for the whole session */
+   CHAIN_TRY[v]=(CHAIN_TRY[v]||0)+1;if(CHAIN_TRY[v]<=3)setTimeout(function(){if(CHAIN_LOGO[v]==="missing")CHAIN_LOGO[v]=undefined;if(typeof render==="function")render()},2000*CHAIN_TRY[v]);return}
   var u=list[i++],im=new Image();
   im.onload=function(){CHAIN_LOGO[v]=u;if(typeof render==="function")render()};
   im.onerror=next;
