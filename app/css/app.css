@@ -320,7 +320,8 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .ub{display:inline-flex;padding:2px 7px;border-radius:10px;background:#E7F6EE;color:#0E2A17;font-size:12px;font-weight:700;vertical-align:1px;margin-left:2px;white-space:nowrap}
 .ci.unv img{filter:grayscale(1);opacity:.55}
 .hero{position:relative}
-.nh{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:14px;font-size:12px;font-weight:600}
+.nh{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:16px;font-size:12px;font-weight:600}
+.nh .tz-chain-ico{width:22px;height:22px;border-radius:50%;flex:0 0 auto}
 .nh i{width:8px;height:8px;border-radius:50%}
 .nh.ok{background:rgba(55,222,100,.16);color:#86F0A8}.nh.ok i{background:#37DE64;box-shadow:0 0 0 3px rgba(55,222,100,.25)}
 .nh.slow{background:rgba(252,211,77,.16);color:#4CF07A}.nh.slow i{background:#4CF07A}
