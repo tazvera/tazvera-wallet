@@ -5,7 +5,7 @@
     {
       "id": "pancake",
       "name": "Pancake",
-      "description": "Trade tokens and explore liquidity on BNB Chain.",
+      "description": "Trade tokens and explore liquidity on BNB Smart Chain.",
       "domain": "pancake.xyz",
       "additionalDomains": [
         "app.pancake.xyz"
@@ -75,7 +75,7 @@
     {
       "id": "venus",
       "name": "Venus",
-      "description": "A lending and borrowing protocol on BNB Chain.",
+      "description": "A lending and borrowing protocol on BNB Smart Chain.",
       "domain": "app.venus.io",
       "networks": [
         "bsc"
@@ -212,7 +212,7 @@
     {
       "id": "aave",
       "name": "Aave",
-      "description": "A lending and borrowing protocol on BNB Chain.",
+      "description": "A lending and borrowing protocol on BNB Smart Chain.",
       "domain": "aave.com",
       "additionalDomains": ["app.aave.com"],
       "networks": [
@@ -246,7 +246,7 @@
     {
       "id": "uniswap",
       "name": "Uniswap",
-      "description": "A decentralised exchange for swapping tokens on BNB Chain.",
+      "description": "A decentralised exchange for swapping tokens on BNB Smart Chain.",
       "domain": "app.uniswap.org",
       "networks": [
         "ethereum",
@@ -279,7 +279,7 @@
     {
       "id": "bscscan",
       "name": "BscScan",
-      "description": "Block explorer for BNB Chain: transactions, tokens and addresses.",
+      "description": "Block explorer for BNB Smart Chain: transactions, tokens and addresses.",
       "domain": "bscscan.com",
       "networks": [
         "bsc"

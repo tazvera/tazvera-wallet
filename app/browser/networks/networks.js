@@ -5,7 +5,7 @@
 var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,sym:"SHM",rpc:(typeof TAZVERA_SHARDEUM!=="undefined"&&TAZVERA_SHARDEUM.testnetRpc)||"https://api-mezame.shardeum.org",exp:"https://explorer-mezame.shardeum.org",test:true,tzt:"0xc75149e5C95a41b0a4c9E3378D5fc6aAAc2CC5F0"},
 "bsc-testnet":{name:"BNB Testnet",chainId:"0x61",dec:97,sym:"tBNB",rpc:"https://data-seed-prebsc-1-s1.bnbchain.org:8545",alt:["https://bsc-testnet-rpc.publicnode.com"],exp:"https://testnet.bscscan.com",test:true},
 "sepolia":{name:"Sepolia",chainId:"0xaa36a7",dec:11155111,sym:"SepoliaETH",rpc:"https://ethereum-sepolia-rpc.publicnode.com",alt:["https://sepolia.drpc.org"],exp:"https://sepolia.etherscan.io",test:true},
-"bsc":{name:"BNB Chain",chainId:"0x38",dec:56,sym:"BNB",rpc:"https://bsc-rpc.publicnode.com",exp:"https://bscscan.com",test:false,src:"https://chainlist.org/chain/56"},
+"bsc":{name:"BNB Smart Chain",chainId:"0x38",dec:56,sym:"BNB",rpc:"https://bsc-rpc.publicnode.com",exp:"https://bscscan.com",test:false,src:"https://chainlist.org/chain/56"},
 "ethereum":{name:"Ethereum",chainId:"0x1",dec:1,sym:"ETH",rpc:"https://ethereum-rpc.publicnode.com",exp:"https://etherscan.io",test:false,src:"https://chainlist.org/chain/1"},
 "shardeum":{name:"Shardeum Mainnet",chainId:"0x1fb6",dec:8118,sym:"SHM",rpc:(typeof TAZVERA_SHARDEUM!=="undefined"&&TAZVERA_SHARDEUM.mainnetRpc)||"https://api.shardeum.org",exp:"https://explorer.shardeum.org",test:false,tzv:"0x4cC2d29b65E6a2cd788a144a81e5e99bd892dE73"},
 "polygon":{name:"Polygon",chainId:"0x89",dec:137,sym:"POL",rpc:"https://polygon-bor-rpc.publicnode.com",exp:"https://polygonscan.com",test:false,src:"https://chainlist.org/chain/137"},

@@ -12,12 +12,12 @@ function dappsLoad(){
 }
 function dappChainKeys(){return ["all"].concat(Object.keys(NETS).filter(function(k){return !NETS[k].test&&!NETS[k].beta}))}
 function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
-function dappChainName(v){return v==="bsc"?"BNB Chain":v==="shardeum"?"Shardeum":"All"}
+function dappChainName(v){return v==="bsc"?"BNB Smart Chain":v==="shardeum"?"Shardeum":"All"}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
 /* network names and icons. The button shows only the icon; the list shows icon + name + count. */
 function chainName(v){return v==="all"?"All networks":(NETS[v]&&NETS[v].name)||v}
 /* Chain logos, in this order: a file in logos/chains/ (if one is added), then the default (Shardeum: app/img/shm.png;
-   BNB Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
+   BNB Smart Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
 var CHAIN_LOGO={};
 function chainLogoSources(v){return v==="bsc"?["app/browser/layout/logos/chains/bnb-chain.svg",CG.BNB]:["app/browser/layout/logos/chains/shardeum.png",SHMLOGO]}
 function chainLogoCheck(v){
@@ -47,7 +47,7 @@ function dappChainPicker(){
 var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
 function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
-function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Chain":n==="ethereum"?"Ethereum":"Shardeum"}).join(" · ")}
+function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Smart Chain":n==="ethereum"?"Ethereum":"Shardeum"}).join(" · ")}
 function dappIcon(x,kind){
  var shm=x.id==="shardeum-dashboard";
  var col=x.icon&&/^#[0-9a-f]{6}$/i.test(x.icon.color||"")?' style="background:'+x.icon.color+'"':"";
