@@ -520,7 +520,7 @@ function wcAskTx(topic, args, addr, ok, bad){
     askPin(t("wcTxT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
-      try { ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
+      try { var fee = await CPW.quoteFee(tx); CPW.approveTransaction(tx, fee); ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
     })
   }, function(){ bad(4001, "User rejected") });
 }

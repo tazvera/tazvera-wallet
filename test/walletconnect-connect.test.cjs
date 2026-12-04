@@ -378,6 +378,8 @@ test("a site request: reads are answered at once; a transaction waits for confir
     CPW: {
       unlocked: () => true, address: () => ADDR, chainHex: () => "0x38",
       verifyPin: async p => { if (p !== "246810") throw new Error("bad pin") },
+      quoteFee: async () => ({ gasPrice: "1", gasLimit: "21000" }),
+      approveTransaction: () => true,
       sendApproved: async tx => { sent.push(tx); return "0xhash" },
       signMessage: async () => "0xsig",
     },
