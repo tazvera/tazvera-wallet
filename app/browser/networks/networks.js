@@ -21,24 +21,16 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "celo":{name:"Celo",chainId:"0xa4ec",dec:42220,sym:"CELO",rpc:"https://forno.celo.org",exp:"https://celoscan.io",test:false,src:"https://chainlist.org/chain/42220"},
 "gnosis":{name:"Gnosis",chainId:"0x64",dec:100,sym:"XDAI",rpc:"https://rpc.gnosischain.com",exp:"https://gnosisscan.io",test:false,src:"https://chainlist.org/chain/100"},
 "cronos":{name:"Cronos",chainId:"0x19",dec:25,sym:"CRO",rpc:"https://evm.cronos.org",exp:"https://explorer.cronos.com",test:false,src:"https://chainlist.org/chain/25"},
-"opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"},
-"aurora":{name:"Aurora",chainId:"0x4e454152",dec:1313161554,sym:"ETH",rpc:"https://mainnet.aurora.dev",exp:"https://explorer.aurora.dev",test:false,src:"https://chainlist.org/chain/1313161554"},
-"metis":{name:"Metis",chainId:"0x440",dec:1088,sym:"METIS",rpc:"https://andromeda.metis.io/?owner=1088",exp:"https://andromeda-explorer.metis.io",test:false,src:"https://chainlist.org/chain/1088"},
-"kava":{name:"Kava EVM",chainId:"0x8ae",dec:2222,sym:"KAVA",rpc:"https://evm.kava.io",exp:"https://kavascan.com",test:false,src:"https://chainlist.org/chain/2222"},
-"astar":{name:"Astar",chainId:"0x250",dec:592,sym:"ASTR",rpc:"https://evm.astar.network",exp:"https://astar.subscan.io",test:false,src:"https://chainlist.org/chain/592"},
-"rootstock":{name:"Rootstock",chainId:"0x1e",dec:30,sym:"RBTC",rpc:"https://public-node.rsk.co",exp:"https://rootstock.blockscout.com",test:false,src:"https://chainlist.org/chain/30"},
-"kaia":{name:"Kaia",chainId:"0x2019",dec:8217,sym:"KAIA",rpc:"https://public-en.node.kaia.io",exp:"https://kaiascan.io",test:false,src:"https://chainlist.org/chain/8217"},
-"iotex":{name:"IoTeX",chainId:"0x1251",dec:4689,sym:"IOTX",rpc:"https://babel-api.mainnet.iotex.io",exp:"https://iotexscan.io",test:false,src:"https://chainlist.org/chain/4689"},
-"fuse":{name:"Fuse",chainId:"0x7a",dec:122,sym:"FUSE",rpc:"https://rpc.fuse.io",exp:"https://explorer.fuse.io",test:false,src:"https://chainlist.org/chain/122"},
-"core":{name:"Core",chainId:"0x45c",dec:1116,sym:"CORE",rpc:"https://rpc.coredao.org",exp:"https://scan.coredao.org",test:false,src:"https://chainlist.org/chain/1116"},
-"sonic":{name:"Sonic",chainId:"0x92",dec:146,sym:"S",rpc:"https://rpc.soniclabs.com",exp:"https://sonicscan.org",test:false,src:"https://chainlist.org/chain/146"}};
+"opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"}};
 
 function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
   if(y==="bnb"||y==="tbnb")return "BNB";
   if(y==="eth"||y==="sepoliaeth")return "Ethereum";
   return (n&&n.sym)||""}
-function netLogo(k){return (k==="bsc"||k==="bsc-testnet")?"app/browser/layout/logos/chains/bnb-chain.png":(k==="shardeum"||k==="shardeum-testnet")?SHMLOGO:""}
+/* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
+var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","fantom","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
+function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}
 
 /* the network picker */
 function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("netT"))+'</div><input id="nSearch" class="inp" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(t("searchNet"))+'" style="margin:0 0 8px">';
