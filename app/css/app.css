@@ -648,3 +648,13 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .ndd.ok{background:#37DE64;box-shadow:0 0 0 3px rgba(55,222,100,.25)}
 .ndd.slow{background:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.25)}
 .ndd.down{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
+
+/* wallet list: name and address on the left, balance on the right, a small dots button */
+/* selected wallet is shown by its green border only; no tick */
+.wrow{align-items:center;gap:6px;padding:12px 8px 12px 14px}
+.wrow .wmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.wrow .wmain .m{display:flex;flex-direction:column;min-width:0;flex:1}
+.wrow .wmain .m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow .wmain .m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbal{font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0}
+.wdots{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);border-radius:8px;flex-shrink:0;background:none}
