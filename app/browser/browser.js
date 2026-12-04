@@ -8,11 +8,11 @@
    Trust Wallet's public assets collection (the same source Trust Wallet itself uses). */
 var BRW_LOGOS = "app/browser/layout/logos/";
 var BRW_SHORTCUTS = [
-  { name: "PancakeSwap", url: "https://pancake.xyz", tag: "BNB Chain", cat: "swap", logo: "" },
+  { name: "PancakeSwap", url: "https://pancake.xyz", tag: "BNB Smart Chain", cat: "swap", logo: "" },
   { name: "Uniswap", url: "https://app.uniswap.org", tag: "Ethereum", cat: "swap", logo: BRW_LOGOS + "app.uniswap.org.png" },
   { name: "1inch", url: "https://app.1inch.io", tag: "Both chains", cat: "swap", logo: BRW_LOGOS + "app.1inch.io.png" },
   { name: "Curve", url: "https://curve.fi", tag: "Ethereum", cat: "swap", logo: BRW_LOGOS + "curve.fi.png" },
-  { name: "BscScan", url: "https://bscscan.com", tag: "BNB Chain", cat: "exp", logo: BRW_LOGOS + "bscscan.com.png" },
+  { name: "BscScan", url: "https://bscscan.com", tag: "BNB Smart Chain", cat: "exp", logo: BRW_LOGOS + "bscscan.com.png" },
   { name: "Etherscan", url: "https://etherscan.io", tag: "Ethereum", cat: "exp", logo: BRW_LOGOS + "etherscan.io.png" },
   { name: "Shardeum explorer", url: "https://explorer.shardeum.org", tag: "Shardeum", cat: "exp", logo: "app/img/shm.png" },
   { name: "OpenSea", url: "https://opensea.io", tag: "NFT", cat: "nft", logo: BRW_LOGOS + "opensea.io.png" },
