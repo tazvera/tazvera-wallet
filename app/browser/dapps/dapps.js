@@ -35,10 +35,9 @@ function chainLogoCheck(v){
 }
 function chainIcon(v,size){
  var px='width:'+size+'px;height:'+size+'px';
- if(v!=="all"&&v!=="bsc"&&v!=="shardeum")return '<span class="tz-chain-ico tz-chain-letter" style="'+px+';font-size:'+Math.round(size*0.5)+'px" aria-hidden="true">'+esc(chainName(v).charAt(0))+'</span>';
  if(v==="all")return '<span class="tz-chain-ico tz-chain-pair" style="'+px+'" aria-hidden="true"><span class="tz-pair-a" style="background-image:url(/app/browser/layout/logos/chains/shardeum.png)"></span><span class="tz-pair-b">B</span></span>';
- chainLogoCheck(v);
- var u=CHAIN_LOGO[v];if(u&&u!=="checking"&&u!=="missing")return '<span class="tz-chain-ico" style="'+px+';background-image:url('+u+')" aria-hidden="true"></span>';
+ var u=netLogo(v);
+ if(u)return '<span class="tz-chain-ico" style="'+px+';background-image:url('+u+')" aria-hidden="true"></span>';
  return '<span class="tz-chain-ico tz-chain-letter" style="'+px+';font-size:'+Math.round(size*0.5)+'px" aria-hidden="true">'+esc(chainName(v).charAt(0))+'</span>';
 }
 function dappChainPicker(){
