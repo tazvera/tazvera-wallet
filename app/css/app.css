@@ -644,3 +644,10 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 /* wallet placeholder: first letter of the wallet name, until its own mark is in place */
 .av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#dfe7e2;color:#1c2420;font:600 16px/1 Poppins,sans-serif;flex:0 0 auto}
 html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
+
+/* node status sheet: one colour dot per endpoint (same colours as the network chip) */
+.ndd{display:block;width:10px;height:10px;border-radius:50%;background:var(--mu)}
+.ndd.pend{opacity:.5}
+.ndd.ok{background:#37DE64;box-shadow:0 0 0 3px rgba(55,222,100,.25)}
+.ndd.slow{background:#FCD34D;box-shadow:0 0 0 3px rgba(252,211,77,.25)}
+.ndd.down{background:#F87171;box-shadow:0 0 0 3px rgba(248,113,113,.25)}
