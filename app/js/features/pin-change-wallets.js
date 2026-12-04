@@ -4,8 +4,8 @@
 /* Re-encrypt every wallet as one transaction: never save a partial PIN migration. */
 async function pinRelockAll(oldPin,newPin,previousActiveKeystore){
  var l=wList(),cur=raw("cp3_inapp_keystore",""),act=wActive(),next=l.map(function(x){return Object.assign({},x)});
- if(!act||!cur)throw new Error("Active wallet is missing; no wallet PINs were changed.");
  try{
+  if(!act||!cur)throw new Error("Active wallet is missing.");
   var activeNext=await ethers.Wallet.fromEncryptedJson(cur,newPin);
   if(act.addr&&activeNext.address.toLowerCase()!==String(act.addr).toLowerCase())throw new Error("Active wallet address mismatch.");
   var found=false;
