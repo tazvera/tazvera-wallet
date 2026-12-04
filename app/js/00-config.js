@@ -5,7 +5,8 @@ var APP_VERSION="0.1.0";
 /* The build number: go up by 1 on every release that is sent to users. Shown next to the version on the About page. */
 var APP_BUILD="1";
 var SHMLOGO="app/img/shm.png",LOGO="/icon-192.png",TZVLOGO="brand/tzv/tzv-logo-128.png";
-var CG={BTC:"https://assets.coingecko.com/coins/images/1/small/bitcoin.png",ETH:"https://assets.coingecko.com/coins/images/279/small/ethereum.png",BNB:"https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png",USDT:"https://assets.coingecko.com/coins/images/325/small/Tether.png"};
+/* coin logos: only our own files. BTC and USDT have no logo file yet, so their rows show a letter (same as the chain fallback). */
+var CG={BTC:"",ETH:"app/browser/layout/logos/chains/ethereum.svg",BNB:"app/browser/layout/logos/chains/bnb-chain.png",USDT:""};
 /* The token is called BNB; "BNB Chain" is the network. Never show the network name as a coin. */
 
 
