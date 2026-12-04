@@ -651,10 +651,10 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 
 /* wallet list: name and address on the left, balance on the right, a small dots button */
 /* selected wallet is shown by its green border only; no tick */
-.wrow{align-items:center;gap:6px;padding:12px 8px 12px 14px}
+.wrow{display:flex;align-items:center;gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:none}
 .wrow .wmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
 .wrow .wmain .m{display:flex;flex-direction:column;min-width:0;flex:1}
 .wrow .wmain .m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrow .wmain .m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wbal{font-size:14px;font-weight:600;white-space:nowrap;flex-shrink:0}
-.wdots{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--mu);border-radius:8px;flex-shrink:0;background:none}
+.wdots{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-radius:12px;flex-shrink:0;background:none}
