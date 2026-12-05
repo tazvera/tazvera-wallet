@@ -10,7 +10,7 @@ Object.assign(L.en,{ver:"Verified",unv:"Not verified",nhOk:"Network OK",nhSlow:"
  bigT:"Big amount",bigS:"You are sending %a. Check the address once more.",bigTick:"I checked. Send this big amount.",
  annT:"News & alerts",annNone:"No news yet",
  riskT:"Before you start",risk1:"Your keys stay only on this phone. Tazvera cannot see or recover them.",risk2:"Your 12 secret words are the only backup. Never share them with anyone, not even Tazvera.",risk3:"Crypto sent to a wrong address can be lost. Always check before sending.",riskTick:"I understand",riskGo:"Continue",
- tdBal:"Balance",tdContract:"Contract",tdHist:"History",tdNoHist:"No transactions with this coin yet.",tdVerS:"Official coin, checked by Tazvera",tdListS:"In the Trust Wallet token list (matched by address)",tdUnvW:"You added this token yourself. Tazvera has not checked it. Fake airdrop tokens are a common scam: never 'claim' them on a website.",tdExp:"Explorer",
+ tdBal:"Balance",tdContract:"Contract",tdHist:"History",tdNoHist:"No transactions with this coin yet.",tdUnvW:"You added this token yourself. Tazvera has not checked it. Fake airdrop tokens are a common scam: never 'claim' them on a website.",
  exitT:"Leave Tazvera?",exitS:"Your wallet stays safe on this phone.",exitY:"Yes, leave",exitN:"Stay"});
 Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित नहीं",nhOk:"नेटवर्क ठीक",nhSlow:"नेटवर्क धीमा",nhDown:"कनेक्शन नहीं",nhTry:"जुड़ रहे हैं…",safeN:"आपका पैसा सुरक्षित है। कुछ भी नहीं भेजा गया।",lastSeen:"अंतिम बार देखा",
  secOk:"आपका वॉलेट सुरक्षित है",secLeft:"%n सुरक्षा कदम बाक़ी",secLeft1:"1 सुरक्षा कदम बाक़ी है।",secFix:"ठीक करें",secAll:"बैकअप पूरा · PIN चालू",
@@ -18,7 +18,7 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित
  bigT:"बड़ी रकम",bigS:"आप %a भेज रहे हैं। पता एक बार फिर जाँच लीजिए।",bigTick:"मैंने जाँच लिया। यह बड़ी रकम भेजें।",
  annT:"ख़बरें और चेतावनियाँ",annNone:"अभी कोई ख़बर नहीं",
  riskT:"शुरू करने से पहले",risk1:"आपकी चाबी सिर्फ़ इसी फ़ोन में रहती है। Tazvera उसे न देख सकता है, न वापस ला सकता है।",risk2:"आपके 12 गुप्त शब्द ही एकमात्र बैकअप हैं। इन्हें कभी किसी को न दें, Tazvera को भी नहीं।",risk3:"ग़लत पते पर भेजा crypto खो सकता है। भेजने से पहले हमेशा जाँचिए।",riskTick:"मैं समझता/समझती हूँ",riskGo:"आगे बढ़ें",
- tdBal:"बैलेंस",tdContract:"कॉन्ट्रैक्ट",tdHist:"इतिहास",tdNoHist:"इस सिक्के का अभी कोई लेन-देन नहीं।",tdVerS:"आधिकारिक सिक्का, Tazvera द्वारा जाँचा हुआ",tdListS:"Trust Wallet की टोकन सूची में है (पते से मिलान)",tdUnvW:"यह टोकन आपने ख़ुद जोड़ा है। Tazvera ने इसे जाँचा नहीं है। नक़ली airdrop टोकन आम ठगी है: किसी वेबसाइट पर इन्हें 'claim' कभी न करें।",tdExp:"Explorer",
+ tdBal:"बैलेंस",tdContract:"कॉन्ट्रैक्ट",tdHist:"इतिहास",tdNoHist:"इस सिक्के का अभी कोई लेन-देन नहीं।",tdUnvW:"यह टोकन आपने ख़ुद जोड़ा है। Tazvera ने इसे जाँचा नहीं है। नक़ली airdrop टोकन आम ठगी है: किसी वेबसाइट पर इन्हें 'claim' कभी न करें।",
  exitT:"Tazvera से बाहर जाएँ?",exitS:"आपका वॉलेट इसी फ़ोन में सुरक्षित रहेगा।",exitY:"हाँ, बाहर जाएँ",exitN:"रुकें"});
 
 /* ----- token badges ----- */
@@ -77,10 +77,10 @@ function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)
  var val=(k.id==="native"&&dpx()&&!n.test&&k.bal!=null)?money(k.bal*dpx()):"";
  var hist=txs().filter(function(x){return String(x.symbol||n.sym).toUpperCase()===String(k.sym).toUpperCase()}).slice(0,8);
  var extra=k.id==="tzt"?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("getTzt"))+'</button>':(k.id==="native"&&S.net==="shardeum")?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("add",18)+esc(t("addShm"))+'</button>':(k.id==="native"&&n.test&&!n.tzt)?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("testCoins"))+'</button>':'';
- sheet('<div class="grab"></div><div class="tdh"><span class="ci big'+(k.custom&&!k.listed?' unv':'')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><b>'+esc(k.name)+tokBadge(k)+'</b><small>'+esc(k.sym+" · "+n.name)+'</small></div></div>'+
+ sheet('<div class="grab"></div><div class="tdh"><span class="ci big'+(isVer(k)?'':' unv')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b>'+tokBadge(k)+'</div><small>'+esc(k.sym+" · "+n.name)+'</small></div></div>'+
  '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":esc(money(k.bal,k.sym)))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':'')+'</div>'+
- (isVer(k)?'<div class="note2" style="color:var(--green);font-weight:600;margin:8px 0 0">✓ '+esc(t(k.listed?"tdListS":"tdVerS"))+'</div>':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
- (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button><a href="'+n.exp+'/address/'+k.addr+'" target="_blank" rel="noopener" style="color:var(--green);font-size:13px">'+esc(t("tdExp"))+' ↗</a></b></div></div>':'')+
+ (isVer(k)?'':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
+ (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button></b></div></div>':'')+
  (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda"><button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button><button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
  (k.id==="tzv"&&typeof lockBox==="function"?lockBox():'')+
  '<div class="day" style="margin:18px 0 6px">'+esc(t("tdHist"))+'</div>'+(hist.length?'<div class="card" style="margin:0">'+hist.map(rowTx).join("")+'</div>':'<div class="empty">'+esc(t("tdNoHist"))+'</div>'))}

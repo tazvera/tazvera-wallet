@@ -40,7 +40,6 @@ to{opacity:1;transform:none}
 
 .net{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 12px 6px 10px;border-radius:20px;background:rgba(255,255,255,.12);font-size:12.5px;font-weight:600;color:#fff}
 .net i{width:7px;height:7px;border-radius:50%;background:#4CF07A}
-.net.real i{background:#4CF07A}
 
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 20px 0}
 .a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500}
@@ -633,7 +632,14 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .hero .tbn{font-size:12px;font-weight:500;opacity:.75;margin-left:2px}
 .hero .net{margin-top:14px;padding:7px 14px 7px 7px;min-height:40px;font-size:14px}
 .hero .net .tz-chain-ico{width:24px;height:24px;border-radius:50%;flex:0 0 auto}
-.hero .net .nhd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:2px}
-.hero .net .nhd.slow{background:#F5B942}
-.hero .net .nhd.trying{background:#9AA0A6}
-.hero .net .nhd.down{background:#E5484D}
+
+/* Action buttons: Send and Receive look the same (size, shape, colour, label). */
+.acts .a,.acts .a.p{font-size:13px;font-weight:600;color:#F2F5F4;background:none;border:0;padding:0;min-width:0}
+.acts .a span,.acts .a.p span{width:54px;height:54px;border-radius:18px;border:0;box-shadow:none;background:#4CF07A;color:#0B1F12;display:flex;align-items:center;justify-content:center}
+html[data-theme=light] .acts .a,html[data-theme=light] .acts .a.p{color:var(--tx)}
+html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#008055;color:#FFFFFF}
+
+/* Token rows and the token sheet: name, badge and symbol line start at the same left edge. */
+.m .nm,.tdh .nm{display:flex;align-items:center;gap:6px;min-width:0}
+.m .nm b,.tdh .nm b{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .nm>.vb,.m .nm>.ub,.tdh .nm>.vb,.tdh .nm>.ub{margin-left:0;flex:0 0 auto}
