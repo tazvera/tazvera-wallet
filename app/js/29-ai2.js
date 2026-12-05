@@ -43,6 +43,8 @@ Object.assign(AI_TX.hi,{online:"मदद के लिए तैयार",hist
  notAdv:"सिर्फ़ जानकारी, सलाह नहीं।",
  aSend:"भेजें",aRecv:"पाएँ",aChart:"भाव का ग्राफ़",aQuiz:"Crypto Quiz",aAct:"गतिविधि",aFee:"नेटवर्क फ़ीस",aBk:"बैकअप",aWords:"12 शब्द",aHelp:"मदद केंद्र"});
 
+Object.assign(AI_TX.en,{futNo:"I can't tell future prices. I only have today's price. Ask for today's price if you want it."});
+Object.assign(AI_TX.hi,{futNo:"मैं भविष्य का भाव नहीं बता सकता। मेरे पास सिर्फ़ आज का भाव है। चाहें तो आज का भाव पूछिए।"});
 /* ---- saved chats (this phone only) ---- */
 var AIH="tz_ai_chats";
 function aiChats(){try{var l=JSON.parse(localStorage.getItem(AIH)||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}}
@@ -77,27 +79,33 @@ function aiActsFor(q){q=String(q||"").toLowerCase();var a=[];
 var AICOIN=[["BTC",/(\bbtc\b|bitcoin|बिटकॉइन|बिटकॉईन)/],["ETH",/(\beth\b|ethereum|ईथर|एथेरियम)/],["BNB",/(\bbnb\b|binance coin|बीएनबी)/],["USDT",/(usdt|tether|टेथर)/],["SHM",/(\bshm\b|shardeum|शार्डियम|शारडियम)/],["TZV",/(\btzv\b|tazvera token|टीज़ेडवी)/]];
 function aiCoinPrice(sym){var C=curC(),mk=S.mk||{},id={BTC:"bitcoin",ETH:"ethereum",BNB:"binancecoin",USDT:"tether"}[sym];
  if(sym==="SHM")return{p:dpx(),h:S.chg};if(id&&mk[id])return{p:mk[id][C],h:mk[id][C+"_24h_change"]};return null}
-async function aiLocal2(text){var q=String(text||"").toLowerCase(),n=N(),k,lines;
+/* the reply follows the question: Devanagari, or Hinglish words in Latin letters -> Hindi; other Latin -> English; no words -> app language */
+function aiTFor(text){var x=String(text||"");if(/[\u0900-\u097F]/.test(x))return AI_TX.hi;if(/\b(kya|kitna|kitne|kitni|mera|meri|mere|hai|hain|bhav|bhej|bhejo|kal|dikhao|batao|kaise|kaun|kyun|kab|paisa|paise)\b/i.test(x))return AI_TX.hi;if(/[a-z]/i.test(x))return AI_TX.en;return AI_TX[S.lang==="hi"?"hi":"en"]}
+async function aiLocal2(text){var q=String(text||"").toLowerCase(),n=N(),k,lines,T=aiTFor(text);
  var isQ=/(\?|kya|क्या|kitn|कितन|how much|what|show|दिखा|बता|check|my |मेरा|मेरे|मुझे)/.test(q);
  /* balance */
  if(/(balance|बैलेंस|बैलन्स|शेष राशि|kitna paisa|कितना पैसा|मेरे पास कितन|portfolio|पोर्टफोलियो|my coins|मेरे सिक्के)/.test(q)){
-  if(!S.addr)return{text:AI_T.noWal,acts:[]};var tk=tokens();if(S.bal==null)return{text:AI_T.balLoad,acts:[]};
-  lines=[AI_T.bal.replace("%n",n.name)];tk.forEach(function(x){if(x.bal==null)return;var v=(x.id==="native"&&!n.test&&dpx())?" ≈ "+money(x.bal*dpx()):"";lines.push("• "+fmt(x.bal,4)+" "+x.sym+v)});
+  if(!S.addr)return{text:T.noWal,acts:[]};var tk=tokens();if(S.bal==null)return{text:T.balLoad,acts:[]};
+  lines=[T.bal.replace("%n",n.name)];tk.forEach(function(x){if(x.bal==null)return;var v=(x.id==="native"&&!n.test&&dpx())?" ≈ "+money(x.bal*dpx()):"";lines.push("• "+fmt(x.bal,4)+" "+x.sym+v)});
   if(n.test)lines.push(t("testc"));return{text:lines.join("\n"),acts:["send","recv","chart:SHM"]}}
  /* recent activity */
  if(/(transaction|लेन.?देन|history|हिस्ट्री|pichl|पिछल|recent|activity|गतिविधि|last payment|आख़िरी भुगतान)/.test(q)&&isQ){
-  if(!S.addr)return{text:AI_T.noWal,acts:[]};var l=(typeof txs==="function"?txs():[]).slice(0,5);if(!l.length)return{text:AI_T.noAct.replace("%n",n.name),acts:["recv"]};
-  lines=[AI_T.act.replace("%c",l.length).replace("%n",n.name)];l.forEach(function(x){var d=new Date(x.time||0);lines.push("• "+(isIn(x)?AI_T.inW+" +":AI_T.outW+" −")+(isNaN(parseFloat(x.amt))?x.amt:fmt(parseFloat(x.amt),4))+" "+x.symbol+" · "+d.toLocaleDateString(S.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}))});
+  if(!S.addr)return{text:T.noWal,acts:[]};var l=(typeof txs==="function"?txs():[]).slice(0,5);if(!l.length)return{text:T.noAct.replace("%n",n.name),acts:["recv"]};
+  lines=[T.act.replace("%c",l.length).replace("%n",n.name)];l.forEach(function(x){var d=new Date(x.time||0);lines.push("• "+(isIn(x)?T.inW+" +":T.outW+" −")+(isNaN(parseFloat(x.amt))?x.amt:fmt(parseFloat(x.amt),4))+" "+x.symbol+" · "+d.toLocaleDateString(S.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}))});
   return{text:lines.join("\n"),acts:["act"]}}
  /* fee right now */
  if(/(fee|फ़ीस|फीस|gas|गैस)/.test(q)&&/(kitn|कितन|how much|now|abhi|अभी|current|today|आज)/.test(q)){
-  try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[])),f=Number(gp*21000n)/1e18;var fs=ffee(f)+" "+n.sym+((!n.test&&dpx())?" (≈ "+money(f*dpx())+")":"");return{text:AI_T.fee.replace("%n",n.name).replace("%f",fs),acts:["fee","send"]}}catch(e){return{text:AI_T.feeNo,acts:["fee"]}}}
+  try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[])),f=Number(gp*21000n)/1e18;var fs=ffee(f)+" "+n.sym+((!n.test&&dpx())?" (≈ "+money(f*dpx())+")":"");return{text:T.fee.replace("%n",n.name).replace("%f",fs),acts:["fee","send"]}}catch(e){return{text:T.feeNo,acts:["fee"]}}}
+ /* a question about a future or tomorrow price: no number, no prediction. Only today's price, and only if asked. */
+ if(/(कल|tomorrow|kal\b|होगा|होगी|होंगे|भविष्य|आगे|future|next week|next month|predict|forecast|अनुमान|\bwill\b|going to|agle|अगले|kab tak|कब तक)/.test(q)&&/(price|भाव|bhav|rate|रेट|कीमत|क़ीमत|value|मूल्य|kitne ka|कितने का|\bcoin\b|btc|bitcoin|बिटकॉइन|eth|bnb|usdt|shm|tzv)/.test(q)){
+  var fc=AICOIN.filter(function(c){return c[1].test(q)})[0];
+  return{text:T.futNo,acts:fc?["chart:"+fc[0]]:[]}}
  /* price of a coin */
  if(/(price|भाव|rate|रेट|kitne ka|कितने का|कीमत|क़ीमत|value|मूल्य)/.test(q)){
-  for(var i=0;i<AICOIN.length;i++){if(!AICOIN[i][1].test(q))continue;var sym=AICOIN[i][0];if(sym==="TZV")return{text:AI_T.tzvP,acts:[]};
+  for(var i=0;i<AICOIN.length;i++){if(!AICOIN[i][1].test(q))continue;var sym=AICOIN[i][0];if(sym==="TZV")return{text:T.tzvP,acts:[]};
    if(typeof loadMk==="function"){try{await loadMk()}catch(e){}}var pr=aiCoinPrice(sym);
-   if(!pr||!(pr.p>0))return{text:AI_T.priceNo.replace("%c",sym),acts:["chart:"+sym]};
-   var h=pr.h==null?"—":((pr.h>=0?"+":"")+fmt(pr.h,2)+"%");return{text:AI_T.price.replace("%c",sym).replace("%p",money(pr.p)).replace("%h",h)+"\n"+AI_T.notAdv,acts:["chart:"+sym]}}}
+   if(!pr||!(pr.p>0))return{text:T.priceNo.replace("%c",sym),acts:["chart:"+sym]};
+   var h=pr.h==null?"—":((pr.h>=0?"+":"")+fmt(pr.h,2)+"%");return{text:T.price.replace("%c",sym).replace("%p",money(pr.p)).replace("%h",h)+"\n"+T.notAdv,acts:["chart:"+sym]}}}
  return null}
 
 /* ---- chat window ---- */
