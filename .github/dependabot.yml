@@ -4,6 +4,13 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+  # Solana bundle: its version is pinned by hash and checked in CI. Version updates are off here;
+  # security updates still come through. A version change is made as its own PR, with a new hash.
+  - package-ecosystem: npm
+    directory: "/solana-build"
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
