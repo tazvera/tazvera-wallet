@@ -1,3 +1,4 @@
+Object.assign(L.en,{menuBack:"Back"});Object.assign(L.hi,{menuBack:"वापस"});
 /* ☰ menu: a full-screen list from the wallet header. Each row reuses the action that already exists
    (tabs, scan, networks, about, lock), so nothing new runs. Nothing is stored or sent. */
 var TM=(function(){
@@ -9,7 +10,7 @@ var TM=(function(){
   return '<button class="mtile" '+attr+'>'+ic(icn,22)+'<span>'+esc(label)+'</span></button>';
  }
  function html(){
-  return '<div class="mtb"><b>'+esc(t("menuT"))+'</b><button class="ib" data-menu-close="1" aria-label="'+esc(t("menuClose"))+'">'+ic("x",18)+'</button></div>'+
+  return '<div class="mtb"><button class="ib" data-menu-close="1" aria-label="'+esc(t("menuBack"))+'">'+ic("back",20)+'</button><b>'+esc(t("menuT"))+'</b><span style="width:40px" aria-hidden="true"></span></div>'+
    '<div class="mtiles">'+tile("act",t("act"),'data-tab="act"')+tile("scan",t("menuScan"),'data-scan="1"')+'</div>'+
    '<div class="mday">'+esc(t("menuManage"))+'</div><div class="mcard">'+
      row("cog",t("set"),'data-tab="set"')+

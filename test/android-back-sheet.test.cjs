@@ -49,3 +49,10 @@ test("the top menu (a full-screen overlay, not a sheet) is part of Back too", ()
   assert.match(menu, /function open\(\)\{[^}]*tzSheetFlag\(true\)/);
   assert.match(menu, /function close\(\)\{[^}]*tzSheetFlag\(false\)/);
 });
+
+test("the menu header shows a back arrow on the left, not a close cross", () => {
+  const menu = read("app/js/features/top-menu.js");
+  assert.ok(menu.includes("ic(\"back\",20)"), "back arrow in the header");
+  assert.ok(!menu.includes("ic(\"x\",18)+'</button></div>'"), "no close cross left in the header");
+  assert.match(menu, /menuBack:"Back"/);
+});
