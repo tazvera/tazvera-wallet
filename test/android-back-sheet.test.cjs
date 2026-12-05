@@ -30,7 +30,7 @@ test("in dApp mode: dApp Back first, then the sheet, then the wallet", () => {
 });
 
 test("the page closes the sheet through tzBack and reports the result", () => {
-  assert.match(back, /window\.tzBack=function\(\)\{var el=document\.getElementById\("sheet"\);if\(!el\|\|!el\.classList\.contains\("on"\)\)return false;/);
+  assert.match(back, /window\.tzBack=function\(\)\{(?:var m=[^\n]*?)?var el=document\.getElementById\("sheet"\);if\(!el\|\|!el\.classList\.contains\("on"\)\)return false;/);
   assert.match(back, /function tzSheetFlag\(open\)\{try\{if\(window\.TazveraApp&&TazveraApp\.sheetState\)TazveraApp\.sheetState\(!!open\)\}catch\(e\)\{\}\}/);
 });
 
@@ -41,4 +41,18 @@ test("opening and closing a sheet keeps the flag up to date", () => {
 
 test("a signing sheet is refused through its Reject button, as the idle lock does", () => {
   assert.match(back, /document\.getElementById\("sgNo"\)/);
+});
+
+test("the top menu (a full-screen overlay, not a sheet) is part of Back too", () => {
+  const menu = read("app/js/features/top-menu.js");
+  assert.match(back, /var m=document\.getElementById\("menuScr"\);if\(m&&m\.classList\.contains\("on"\)&&typeof TM==="object"\)\{TM\.close\(\);return true\}/);
+  assert.match(menu, /function open\(\)\{[^}]*tzSheetFlag\(true\)/);
+  assert.match(menu, /function close\(\)\{[^}]*tzSheetFlag\(false\)/);
+});
+
+test("the menu header shows a back arrow on the left, not a close cross", () => {
+  const menu = read("app/js/features/top-menu.js");
+  assert.ok(menu.includes("ic(\"back\",20)"), "back arrow in the header");
+  assert.ok(!menu.includes("ic(\"x\",18)+'</button></div>'"), "no close cross left in the header");
+  assert.match(menu, /menuBack:"Back"/);
 });
