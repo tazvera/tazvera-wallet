@@ -9,8 +9,6 @@ Object.assign(L.hi,{lockSP:"खोलने के लिए पासवर्�
  slInfo:"लंबा पासवर्ड 6 अंकों के PIN से कहीं ज़्यादा मुश्किल से टूटता है। Tazvera में असली पैसा रखते हों, तो यही अच्छा। यह हर जगह PIN की जगह लेगा।",
  slNew:"नया पासवर्ड (कम से कम 10 अक्षर)",slNew2:"पासवर्ड दोबारा लिखिए",slSet:"यही पासवर्ड रखें",slDone:"मज़बूत ताला चालू",slBack:"वापस 6 अंकों का PIN",slBackDone:"फिर से 6 अंकों का PIN",slCur:"अपना अभी का PIN डालिए",slCurP:"अपना अभी का पासवर्ड डालिए",slTick:"मैंने यह पासवर्ड काग़ज़ पर लिख लिया"});
 function passOn(){return raw("tz_lockmode","")==="pass"}
-Object.assign(L.en,{slReset:"The new wallet uses a 6-digit PIN, so strong lock is off. Turn it on again in Settings."});
-Object.assign(L.hi,{slReset:"नए वॉलेट में 6 अंकों का PIN है, इसलिए मज़बूत ताला बंद है। Settings में जाकर फिर चालू करें।"});
 Object.assign(L.en,{pwNudge:"For safety, set a long password: Settings, then Strong lock."});
 Object.assign(L.hi,{pwNudge:"सुरक्षा के लिए Settings में जाकर मज़बूत ताला में लंबा पासवर्ड सेट करें।"});
 /* After a PIN unlock, remind a PIN-only user once per browser session. Changes no key or lock behaviour. */
@@ -20,7 +18,16 @@ function passBind(id,cb){var i=$(id),g=$(id+"Go");if(!i||!g)return;setTimeout(fu
 (function(){var _ps=pinScreen,_ap=askPin,_pp=pinPad2,_np=newPinFlow;window.askPin6=_ap;
  /* A new wallet is encrypted with the PIN typed here, so a password lock cannot open it: the lock goes back to the PIN,
     but only once the wallet is really saved (not when the person cancels), and the person is told (M60). */
- newPinFlow=function(done){_np(function(){if(passOn()){rawSet("tz_lockmode",null);try{toast(t("slReset"))}catch(e){}}return done.apply(null,arguments)})};
+/* In strong-lock mode a new wallet is protected by the strong password, not a 6-digit PIN, so strong lock stays on (M60). */
+function passNewFlow(done){
+ sheet('<div class="grab"></div><div class="sht">'+esc(t("slT"))+'</div><div class="lbl2" style="margin:14px 2px 6px">'+esc(t("slNew"))+'</div><div class="box inp" style="margin:0"><input id="npP1" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div><div class="wbbar"><i id="npBar"></i></div><div class="wbmsg" id="npMsg"></div>'+
+ '<div class="lbl2" style="margin:10px 2px 6px">'+esc(t("slNew2"))+'</div><div class="box inp" style="margin:0"><input id="npP2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div><label class="tick" style="color:var(--tx)"><input type="checkbox" id="npTk">'+esc(t("slTick"))+'</label><div style="margin-top:14px"><button class="btn" id="npGo" disabled>'+esc(t("slSet"))+'</button></div>',true);
+ var p1=$("npP1"),p2=$("npP2"),go=$("npGo");
+ function upd(){var lv=wbkLevel(p1.value,"");var why=wbkWhy(p1.value,p2.value,"");$("npBar").className="l"+lv;$("npMsg").textContent=p1.value?(lv<2?why:(p2.value&&p2.value!==p1.value?t("wbkSame"):(lv===3?t("wbkStrong"):t("wbkOk")))):"";$("npMsg").className="wbmsg l"+lv;go.disabled=!!why||!$("npTk").checked}
+ p1.oninput=p2.oninput=$("npTk").onchange=upd;
+ go.onclick=function(){if(go.disabled)return;var v=p1.value;p1.value=p2.value="";closeSheet();done(v)};
+}
+ newPinFlow=function(done){if(!passOn())return _np(done);return passNewFlow(done)};
  pinScreen=function(title,sub,onDone,opts){if(!passOn())return _ps(title,sub,onDone,opts);opts=opts||{};var tt=(title===t("lockT"))?title:t("passT");if(sub===t("lockS"))sub=t("lockSP");
   function draw(msg,bad){$("app").innerHTML='<div class="scr on" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12vh 24px 30px;text-align:center;box-sizing:border-box">'+(opts.back?'<button class="ib" id="pBack" style="position:absolute;left:20px;top:16px">'+ic("back",20)+'</button>':'')+'<div class="pinw" style="margin-top:16px;width:100%;max-width:360px"><div class="pt" style="font-size:22px;font-weight:700">'+esc(tt)+'</div><div class="ps'+(bad?" e":"")+'">'+esc(msg||sub||t("passT"))+'</div>'+passForm("lp",t("passGo"))+'</div></div>';
    var bk=$("pBack");if(bk)bk.onclick=opts.back;passBind("lp",function(v){onDone(v,function(m){draw(m,true)})})}
