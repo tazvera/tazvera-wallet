@@ -83,7 +83,7 @@ async function boot(){theme();
  try{if(window.CPW&&CPW.has()){S.addr=CPW.address();S.mode="inapp"}}catch(e){}
  try{if(S.addr){var cb=ls("v2_bal_"+S.net+"_"+S.addr.toLowerCase(),null);if(cb&&cb.bal!=null)S.bal=cb.bal}}catch(e){}
  try{if(S.mode==="inapp")wList()}catch(e){}
- var unl=false;try{unl=CPW.unlocked()===true}catch(e){}if(!unl){try{sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}}
+ restoreSession();var unl=false;try{unl=CPW.unlocked()===true}catch(e){}if(!unl){try{sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}}
  /* WalletConnect starts with the app, a moment after the first screen, so that a dApp request can reach the wallet
     without opening the dApps screen first. It loads in the background; the app does not wait for it. */
  setTimeout(function(){try{wcStart()}catch(e){}},1500);
