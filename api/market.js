@@ -35,6 +35,16 @@ const COINS = [
   { id: "tron" },
   { id: "hyperliquid" },
   { id: "zcash" },
+  { id: "leo-token" },
+  { id: "dogecoin" },
+  { id: "chainlink" },
+  { id: "monero" },
+  { id: "ethena-usde" },
+  { id: "cardano" },
+  { id: "dai" },
+  { id: "stellar" },
+  { id: "near" },
+  { id: "bitcoin-cash" },
 ];
 const CG_URL = "https://api.coingecko.com/api/v3/simple/price?ids=" + COINS.map(c => c.id).join(",") + "&vs_currencies=inr,usd&include_24hr_change=true";
 
