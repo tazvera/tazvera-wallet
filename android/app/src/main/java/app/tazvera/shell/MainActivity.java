@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
     private TextView walletTitle;
     private View menuDot;
     private boolean dappMode = false; // false: the wallet is the screen; true: a dApp is open
+    /* the wallet page says whether one of its sheets is open (AppBridge.sheetState); read at once by Back */
+    private volatile boolean sheetOpen = false;
 
     private WebView dappView;
     private WebView walletView;
@@ -295,6 +297,12 @@ public class MainActivity extends Activity {
 
     /* Only the wallet page (the wallet host) can reach this; it opens the same native dialog as before. */
     private final class AppBridge {
+        /* called by the wallet page whenever a sheet opens or closes */
+        @android.webkit.JavascriptInterface
+        public void sheetState(boolean open) {
+            sheetOpen = open;
+        }
+
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
@@ -679,16 +687,29 @@ public class MainActivity extends Activity {
         if (dappMode) {
             if (dappView.canGoBack()) {
                 dappView.goBack();
-            } else {
-                showWallet();
+                return;
             }
+            if (closeSheetFirst()) return;
+            showWallet();
             return;
         }
+        if (closeSheetFirst()) return;
         if (walletView.canGoBack()) {
             walletView.goBack();
             return;
         }
         super.onBackPressed();
+    }
+
+    /* The wallet page shows its sheets (menus, Network, Settings, Send, approvals) on the same page, so Back
+       closes the sheet first. The answer comes from the flag the page keeps up to date, so it is immediate;
+       the page is then asked to close the sheet. If the page finds no sheet, the flag is cleared. */
+    private boolean closeSheetFirst() {
+        if (!sheetOpen) return false;
+        walletView.evaluateJavascript("(window.tzBack&&window.tzBack())?1:0", value -> {
+            if ("\"0\"".equals(value)) sheetOpen = false;
+        });
+        return true;
     }
 
     private static String errorJson(int code, String message) {
