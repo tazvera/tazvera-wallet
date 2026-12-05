@@ -4,6 +4,9 @@ var E=window.ethers;if(!E)return;
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
+/* The unlocked key is kept for this tab only (sessionStorage), so a refresh inside the auto-lock time does not ask for the PIN again. Cleared on lock, remove and tab close. */
+function keepS(){try{if(W){sessionStorage.setItem("tz_sess",W.privateKey);sessionStorage.setItem("v2_act",String(Date.now()))}}catch(e){}}
+function clearS(){try{sessionStorage.removeItem("tz_sess")}catch(e){}}
 /* The gas the wallet would send with now: price and limit (estimate + 20%). An approval stores this; a send with other numbers needs a new approval. */
 async function gasFor(tx){var pv=prov(),gp=BigInt(await pv.send("eth_gasPrice",[])),est=BigInt(await pv.estimateGas({from:W.address,to:tx.to,data:tx.data,value:tx.value}));return gp.toString()+"|"+(est*12n/10n).toString()}
 /* Test networks; Shardeum Mainnet is added in nets() unless switched off */
@@ -43,11 +46,13 @@ function ks(){return localStorage.getItem(KS)}
 function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
 address:function(){if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
-create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;return w.mnemonic.phrase},
-imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w},
-unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin)},
+create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();return w.mnemonic.phrase},
+imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS()},
+unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin);keepS()},
+/* returns true when the wallet is open again from this tab’s session (used by restoreSession) */
+restore:function(){try{if(W)return true;var pk=sessionStorage.getItem("tz_sess");if(!pk)return false;W=new E.Wallet(pk);return true}catch(e){clearS();W=null;return false}},
 phrase:async function(pin){var w=await E.Wallet.fromEncryptedJson(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
-unlockKs:async function(js,pw,expect){var x=await E.Wallet.fromEncryptedJson(js,pw);if(expect&&x.address.toLowerCase()!==String(expect).toLowerCase())throw new Error("wrong wallet");W=x;clearSendPermit()},
+unlockKs:async function(js,pw,expect){var x=await E.Wallet.fromEncryptedJson(js,pw);if(expect&&x.address.toLowerCase()!==String(expect).toLowerCase())throw new Error("wrong wallet");W=x;clearSendPermit();keepS()},
 approveTransaction:function(tx,fee){if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first. Nothing was sent."};if(!tx||String(tx.from||"").toLowerCase()!==W.address.toLowerCase()||!/^0x[0-9a-fA-F]{40}$/.test(String(tx.to||""))||!/^0x[0-9a-fA-F]*$/.test(String(tx.value||"0x0"))||!/^0x[0-9a-fA-F]*$/.test(String(tx.data||"0x")))throw new Error("Invalid transaction approval details");var gp=String(fee&&fee.gasPrice||""),gl=String(fee&&fee.gasLimit||"");if(!/^[1-9]\d*$/.test(gp)||!/^[1-9]\d*$/.test(gl))throw new Error("Fee details are missing. Nothing was approved.");SEND_PERMIT={base:txKey(tx,""),key:txKey(tx,gp+"|"+gl),until:Date.now()+30000};return true},
 verifyPin:async function(pin){var x=await E.Wallet.fromEncryptedJson(ks(),pin);if(!W||x.address.toLowerCase()!==W.address.toLowerCase())throw new Error("wrong pin");return true},
 chainHex:function(){return curChain()},
@@ -58,6 +63,6 @@ signMessage:async function(msg){if(!W)throw{code:4100,message:"Wallet is locked"
 quoteFee:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};var g=(await gasFor(tx)).split("|");return{gasPrice:g[0],gasLimit:g[1]}},
 /* only sends a transaction that was approved just before (approveTransaction); it never approves on its own */
 sendApproved:async function(tx){if(!W)throw{code:4100,message:"Wallet is locked"};return P.request({method:"eth_sendTransaction",params:[tx]})},
-lock:function(){W=null;clearSendPermit()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit()}};
+lock:function(){W=null;clearSendPermit();clearS()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit();clearS()}};
 window.tazveraProvider=P; /* used only by the Tazvera app itself; it is not exposed as window.ethereum */
 })();

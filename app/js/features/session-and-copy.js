@@ -1,5 +1,14 @@
 /* Tazvera wallet · app/js/features/session-and-copy.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
+/* Stay unlocked on refresh, but only inside the auto-lock time. / रीफ़्रेश पर PIN नहीं, auto-lock के समय के अंदर। */
+/* v2_act is the last time the person touched the unlocked app. It is read at start (restoreSession). */
+function markAct(){try{if(sessionStorage.getItem("v2_unl")==="1")sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
+setInterval(function(){if(!document.hidden)markAct()},15000);window.addEventListener("pagehide",markAct);document.addEventListener("click",markAct,true);
+/* At start: if the wallet was unlocked and the last touch is inside the auto-lock time, the keys come back from this tab’s session; otherwise the PIN is asked. */
+function restoreSession(){var fresh=false;try{var last=+sessionStorage.getItem("v2_act")||0;fresh=last>0&&Date.now()-last<amin()*60000&&sessionStorage.getItem("v2_unl")==="1"}catch(e){}
+ try{if(fresh&&CPW.restore())return true}catch(e){}
+ try{sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}try{CPW.lock()}catch(e){}return false}
+
 /* Honest copying. / सही कॉपी। */
 
 /* ----- copying that tells the truth: real copy, a second way, or "copy it yourself" ----- */
