@@ -65,6 +65,7 @@ function openConfirm(){readSend();var e=validate();S.snd.err=e;var el=$("sErr");
  sheet(h);var tk=$("cTick"),bt=$("cBig");function upd(){$("cGo").disabled=(tk&&!tk.checked)||(bt&&!bt.checked)}if(tk)tk.onchange=upd;if(bt)bt.onchange=upd;
  $("cGo").onclick=function(){if(this.disabled)return;go(amtTxt)}}
 async function go(amtTxt){if(S.mode==="inapp"){var need=raw("tz_pinsend","1")!=="0"||!CPW.unlocked();if(need){pinPad(amtTxt,function(){doSend(amtTxt)})}else doSend(amtTxt)}else doSend(amtTxt)}
+var SEND_WATCH=null; /* the send whose result sheet may still be redrawn (M43) */
 function pinPad(amtTxt,ok){if(BIO.full()){BIO.unlock().then(ok).catch(function(){pinPad2(amtTxt,ok)});return}pinPad2(amtTxt,ok)}
 function pinPad2(amtTxt,ok){var pin="";function dots(){return '<div class="dots">'+[0,1,2,3,4,5].map(function(i){return '<i class="'+(i<pin.length?'f':(i===pin.length?'cur':''))+'"></i>'}).join("")+'</div>'}
  function draw(msg,bad){sheet('<div class="grab"></div><button class="ib" id="pX" style="position:absolute;right:16px;top:14px" aria-label="close">'+ic("x",18)+'</button><div class="pinw"><div class="pt">'+esc(t("pinT"))+'</div><div class="ps'+(bad?" e":"")+'">'+esc(msg||t("pinS").replace("%a",amtTxt))+'</div>'+dots()+'</div><div class="kp">'+"123456789".split("").map(function(d){return '<button class="k" data-k="'+d+'">'+d+'</button>'}).join("")+'<span class="k t"></span><button class="k" data-k="0">0</button><button class="k t" data-k="del" aria-label="delete">'+ic("del",34)+'</button></div>',true);var px=$("pX");if(px)px.onclick=closeSheet;
@@ -81,6 +82,8 @@ async function doSend(amtTxt){var n=N(),k=curTok(),to=S.snd.to,prov=window.tazve
   var sl=sentList();if(sl.indexOf(to.toLowerCase())<0){sl.unshift(to.toLowerCase());rawSet("tz_sent_to",JSON.stringify(sl.slice(0,500)))}
   if(raw("tz_pinsend","1")!=="0"&&S.mode==="inapp"){try{CPW.lock()}catch(e){}}
   var toN=nameOf(to)||sh(to),net0=S.net;function bindOk(){var b=$("dOk");if(b)b.onclick=function(){closeSheet();S.snd={tok:"native",to:"",amt:"",fee:null,err:"",cur:"tok",rs:""};S.tab="home";render();load()}}
-  sheet(stepsHTML("wait",amtTxt,toN,hash),true);if(hash){trackTx(hash,net0,function(st){sheet(stepsHTML(st,amtTxt,toN,hash),true);bindOk();load()})}else{sheet(stepsHTML("slow",amtTxt,toN,hash),true);bindOk()}}
+  sheet(stepsHTML("wait",amtTxt,toN,hash),true);var watch={};SEND_WATCH=watch;
+  /* the result sheet is redrawn only while it is still open and this is still the latest send; a closed sheet stays closed (M43) */
+  if(hash){trackTx(hash,net0,function(st){if(SEND_WATCH===watch&&$("sheet").classList.contains("on")){sheet(stepsHTML(st,amtTxt,toN,hash),true);bindOk()}load()})}else{sheet(stepsHTML("slow",amtTxt,toN,hash),true);bindOk()}}
  catch(e){if(raw("tz_pinsend","1")!=="0"&&S.mode==="inapp"){try{CPW.lock()}catch(_){}}var m=(e&&(e.shortMessage||e.message))||String(e);if(/insufficient funds/i.test(m))m=t("eFee").replace("%s",n.sym).replace("%f","?").replace("%s",n.sym);if(/user (rejected|denied)/i.test(m))m=t("cancelled");
   sheet('<div class="grab"></div><div class="done"><div class="ok2" style="background:var(--redSoft);color:var(--red)">'+ic("x",34,2.4)+'</div><h3>'+esc(t("failT"))+'</h3><p>'+esc(m).slice(0,180)+'</p><div style="margin-top:18px"><button class="btnw" id="dOk">'+esc(t("doneB"))+'</button></div></div>',true);$("dOk").onclick=closeSheet}}
