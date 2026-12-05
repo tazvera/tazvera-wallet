@@ -8,7 +8,7 @@ var APP_VERSION="0.1.0";
 var APP_BUILD="1";
 var SHMLOGO="app/img/shm.png",LOGO="/icon-192.png",TZVLOGO="brand/tzv/tzv-logo-128.png";
 /* coin logos: only our own files. BTC and USDT have no logo file yet, so their rows show a letter (same as the chain fallback). */
-var CG={BTC:"",ETH:"app/browser/layout/logos/chains/ethereum.svg",BNB:"app/browser/layout/logos/chains/bnb-chain.png",USDT:""};
+var CG={BTC:"app/browser/layout/logos/coins/bitcoin.png",ETH:"app/browser/layout/logos/chains/ethereum.svg",BNB:"app/browser/layout/logos/chains/bnb-chain.png",USDT:"app/browser/layout/logos/coins/tether.png",USDC:"app/browser/layout/logos/coins/usdc.png",XRP:"app/browser/layout/logos/coins/xrp.png",SOL:"app/browser/layout/logos/coins/solana.png",TRX:"app/browser/layout/logos/coins/tron.png",ZEC:"app/browser/layout/logos/coins/zcash.png"};
 /* The token is called BNB; "BNB Chain" is the network. Never show the network name as a coin. */
 
 
