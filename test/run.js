@@ -99,7 +99,7 @@ for (const f of FILES) {
 }
 
 /* ------------------------------------------------------------------ 1. amounts */
-const amtWei = ctx.amtWei, exactAmt = ctx.exactAmt;
+const amtWei = ctx.amtWei;
 ok("amtWei exists", typeof amtWei === "function");
 if (typeof amtWei === "function") {
   eq("1 SHM in wei", amtWei("1", 18).toString(), "1000000000000000000");
@@ -116,10 +116,7 @@ if (typeof amtWei === "function") {
   eq("7 decimals on a 6-decimal token refused", amtWei("1.1234567", 6), null);
 }
 
-if (typeof exactAmt === "function") {
-  eq("exactAmt keeps the number", exactAmt("1234.5").replace(/\u200f|\u200e/g, "").includes("1,234"), true, exactAmt("1234.5"));
-  eq("exactAmt drops trailing zeros", exactAmt("1.500").includes("1.5"), true, exactAmt("1.500"));
-}
+eq("money shows two decimals", ctx.money(1234.5, "TZV"), "1,234.50 TZV", ctx.money(1234.5, "TZV"));
 
 /* ------------------------------------------------------------------ 2. Shield */
 const shield = ctx.shield;
