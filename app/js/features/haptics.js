@@ -1,0 +1,23 @@
+/* Tazvera wallet · app/js/features/haptics.js · MIT License · https://github.com/tazvera/tazvera-wallet */
+"use strict";
+/* Short vibration. In the APK it goes through the TazveraApp bridge, which obeys the phone's touch-vibration setting.
+   In a browser it uses navigator.vibrate where that exists. Anywhere else it does nothing. Length: 10 to 60 ms. */
+function tzBuzz(ms){
+  var d=Math.max(10,Math.min(60,Number(ms)||12));
+  try{ if(window.TazveraApp){ if(typeof TazveraApp.buzz==="function")TazveraApp.buzz(d); return } }catch(e){ return }
+  try{ if(navigator.vibrate)navigator.vibrate(d) }catch(e){}
+}
+/* Wrong PIN: every PIN screen shows its error as an element with class "ps e". A new one means a wrong PIN: one longer buzz. */
+(function(){
+  function isErr(n){ return n.nodeType===1 && ((n.matches&&n.matches(".ps.e"))||(n.querySelector&&n.querySelector(".ps.e"))) }
+  new MutationObserver(function(list){
+    for(var i=0;i<list.length;i++){ var a=list[i].addedNodes; for(var j=0;j<a.length;j++){ if(isErr(a[j])){ tzBuzz(60); return } } }
+  }).observe(document.documentElement,{childList:true,subtree:true});
+})();
+/* Every button that does something gives a light buzz (12 ms). A button counts as doing something when it has a data-
+   attribute, an id, or an onclick. A correct PIN gives no buzz; its success tone is separate. */
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("button,[role=button]"):null;
+  if(!b||b.disabled)return;
+  for(var i=0;i<b.attributes.length;i++){ var n=b.attributes[i].name; if(n.indexOf("data-")===0||n==="id"||n==="onclick"){ tzBuzz(12); return } }
+},true);
