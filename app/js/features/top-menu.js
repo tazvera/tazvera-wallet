@@ -38,10 +38,10 @@ var TM=(function(){
   return root;
  }
  function open(){
-  var r=ensure(); r.innerHTML=html(); r.classList.add("on"); document.body.classList.add("noscroll");
+  var r=ensure(); r.innerHTML=html(); r.classList.add("on"); document.body.classList.add("noscroll"); tzSheetFlag(true);
  }
  function close(){
-  if(root){ root.classList.remove("on"); document.body.classList.remove("noscroll") }
+  if(root){ root.classList.remove("on"); document.body.classList.remove("noscroll"); tzSheetFlag(false) }
  }
  return {open:open,close:close,html:html};
 })();
