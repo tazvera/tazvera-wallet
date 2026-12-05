@@ -630,6 +630,7 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .wdots{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-radius:12px;flex-shrink:0;background:none}
 /* Home balance card: total, priced-token note, one network pill */
 .hero .tbn{font-size:12px;font-weight:500;opacity:.75;margin-left:2px}
+.net.real i{background:#4CF07A}
 .hero .net{margin-top:14px;padding:7px 14px 7px 7px;min-height:40px;font-size:14px}
 .hero .net .tz-chain-ico{width:24px;height:24px;border-radius:50%;flex:0 0 auto}
 
@@ -643,3 +644,7 @@ html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{back
 .m .nm,.tdh .nm{display:flex;align-items:center;gap:6px;min-width:0}
 .m .nm b,.tdh .nm b{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m .nm>.vb,.m .nm>.ub,.tdh .nm>.vb,.tdh .nm>.ub{margin-left:0;flex:0 0 auto}
+.hero .net .nhd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:2px}
+.hero .net .nhd.slow{background:#F5B942}
+.hero .net .nhd.trying{background:#9AA0A6}
+.hero .net .nhd.down{background:#E5484D}
