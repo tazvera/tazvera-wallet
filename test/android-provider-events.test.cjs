@@ -16,7 +16,7 @@ function load(){
   const sent = [];
   const win = { tazAndroid: { postMessage: (s) => sent.push(JSON.parse(s)) }, addEventListener(){}, dispatchEvent(){} };
   win.window = win;
-  const ctx = vm.createContext({ window: win, CustomEvent: function(){ }, console });
+  const ctx = vm.createContext({ window: win, CustomEvent: function(){ }, console, setTimeout: () => 0, clearTimeout: () => {} }); // no real timers: these tests only check events (M94 timers are covered in provider-timeout.test.cjs)
   vm.runInContext(providerSrc, ctx);
   return { eth: win.ethereum, win, sent };
 }

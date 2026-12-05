@@ -8,6 +8,8 @@
 
   var seq = 0;
   var waiting = {};
+  /* read-only calls give up after 15 s; a signing or send request waits for the person (sheet and PIN), so it has no timer (M94) */
+  var READ_ONLY = { eth_call: 1, eth_getBalance: 1, eth_blockNumber: 1, eth_chainId: 1, eth_gasPrice: 1, eth_estimateGas: 1, eth_getTransactionReceipt: 1, eth_getTransactionByHash: 1, net_version: 1 };
   var listeners = {};
   var connected = false;
   /* events the shell may push; anything else is ignored */
@@ -51,6 +53,7 @@
     if (msg.event) { onEvent(msg.event); return; }
     var p = waiting[msg.id];
     if (!p) return;
+    if (p.timer) clearTimeout(p.timer);
     delete waiting[msg.id];
     var r = msg.reply || {};
     if (r.error) p.reject(rpcError(r.error.code || -32603, r.error.message || "Request failed"));
@@ -75,7 +78,9 @@
       var id = "r" + (++seq) + "-" + Date.now();
       var isAccountCall = args.method === "eth_accounts" || args.method === "eth_requestAccounts";
       return new Promise(function (resolve, reject) {
-        waiting[id] = { resolve: function (r) { if (isAccountCall && Array.isArray(r) && r.length) connected = true; resolve(r) }, reject: reject };
+        var entry = { resolve: function (r) { if (isAccountCall && Array.isArray(r) && r.length) connected = true; resolve(r) }, reject: reject };
+        if (READ_ONLY[args.method]) entry.timer = setTimeout(function () { if (waiting[id] === entry) { delete waiting[id]; reject(rpcError(-32603, "Request timed out")) } }, 15000);
+        waiting[id] = entry;
         ch.postMessage(JSON.stringify({ id: id, method: args.method, params: args.params || [] }));
       });
     },
