@@ -16,9 +16,11 @@ function sendHTML(){var k=curTok(),n=N(),cs=contacts().slice(0,4);var inrMode=S.
  '<div class="fee"><span>'+esc(t("fee"))+'</span><b id="sFee">'+feeTxt()+'</b></div><div id="sWarn">'+feeWarn()+'</div><div class="err" id="sErr" aria-live="polite">'+esc(S.snd.err)+'</div>'+
  '<div class="bar"><button class="btn" data-cont="1"'+(lowFee()?' disabled':'')+'>'+esc(t("cont"))+'</button></div>'}
 function lowFee(){if(S.bal==null||S.balW==null||S.snd.feeW==null)return false;return S.snd.feeW>S.balW}
-var FEE_WARN_SHM=5; // सीमा: इससे ज़्यादा fee पर चेतावनी (placeholder, बदली जा सकती है)
-function highFee(){return S.snd.fee!=null&&S.snd.fee>FEE_WARN_SHM}
-function feeWarn(){var lo=feeWarnLow();if(!highFee())return lo;return lo+'<div class="err" style="color:#4CF07A">'+esc(t("feeHi"))+'</div>'}
+/* Warn when the network fee is worth more than this, in the Settings currency. The limit is money, so it means the
+   same on every chain: 5 SHM, 5 ETH or 5 AVAX are very different amounts. No price, no warning (we cannot judge it). */
+var FEE_WARN={inr:50,usd:1};
+function highFee(){var f=S.snd.fee,p=npx();if(f==null||!p)return false;return f*p>FEE_WARN[curC()]}
+function feeWarn(){var lo=feeWarnLow();if(!highFee())return lo;return lo+'<div class="err" style="color:#4CF07A">'+esc(t("feeBig").replace("%l",money(FEE_WARN[curC()])))+'</div>'}
 function feeWarnLow(){if(!lowFee())return"";var n=N(),f=S.snd.fee;var link=S.net==="shardeum-testnet"?'<a href="https://docs.shardeum.org" target="_blank" rel="noopener">'+esc(t("getTestShm"))+' ›</a>':S.net==="shardeum"?'<a href="#" data-fourth="1">'+esc(t("addShm"))+' ›</a>':'<a href="#" data-fourth="1">'+esc(t("testCoins"))+' ›</a>';
  return '<div class="warn3">'+ic("info",18)+'<span>'+esc(t("needFee").replace("%f",ffee(f)).replace("%s",n.sym).replace("%b",money(S.bal,"")).replace("%s",n.sym))+' '+link+'</span></div>'}
 function ffee(f){if(f==null)return"…";return money(f,"")}
