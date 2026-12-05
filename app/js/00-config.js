@@ -1,5 +1,7 @@
 /* Tazvera wallet · 00-config.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
+/* every app request gives up after 15 s (30 s for the assistant and voice); a hung network used to leave the screen waiting (M19) */
+function tzFetch(url,opts,ms){var ac=new AbortController(),lim=ms||(/\/api\/(ai|tts)/.test(String(url))?30000:15000),tm=setTimeout(function(){ac.abort()},lim);var o=Object.assign({},opts||{},{signal:ac.signal});return fetch(url,o).finally(function(){clearTimeout(tm)})}
 /* The one version of the app. Settings, About and android/app/build.gradle all read this line. */
 var APP_VERSION="0.1.0";
 /* The build number: go up by 1 on every release that is sent to users. Shown next to the version on the About page. */

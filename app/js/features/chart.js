@@ -7,7 +7,7 @@ Object.assign(L.hi,{chT:"भाव का ग्राफ़",ch1:"24 घंट�
 var CHID={SHM:1,BTC:1,ETH:1,BNB:1,USDT:1},CHC={};
 /* price history comes from our own small server (exchange candles, cached 5 minutes), so many users never hit a rate limit */
 async function chData(sym,days){if(!CHID[sym])return null;var key=sym+"|"+days+"|"+curC(),c=CHC[key];if(c&&Date.now()-c.t<300000)return c.d;
- var r=await fetch("/api/chart?sym="+encodeURIComponent(sym)+"&days="+days+"&cur="+curC());if(!r.ok)throw 0;var j=await r.json();
+ var r=await tzFetch("/api/chart?sym="+encodeURIComponent(sym)+"&days="+days+"&cur="+curC());if(!r.ok)throw 0;var j=await r.json();
  var p=(j&&Array.isArray(j.prices)?j.prices:[]).filter(function(x){return Array.isArray(x)&&x[1]>0});if(p.length<2)throw 0;
  var k=(j&&Array.isArray(j.candles)?j.candles:[]).filter(function(x){return Array.isArray(x)&&x.length===5&&x[1]>0&&x[2]>0&&x[3]>0&&x[4]>0});
  var d={p:p,k:k.length>=2?k:null};CHC[key]={t:Date.now(),d:d};return d}
