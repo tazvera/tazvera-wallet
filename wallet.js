@@ -1,6 +1,8 @@
 /* Tazvera in-app wallet: Shardeum Mainnet + test networks (Shardeum Testnet, BNB Testnet, Sepolia). Keys are encrypted with your PIN and never leave this device. */
 (function(){
-var E=window.ethers;if(!E)return;
+var E=window.ethers;
+/* If the ethers library did not load, the app still runs: the wallet says it is empty and locked, and any real action fails with a clear message (M2). */
+if(!E){var NOENG="The wallet engine did not load. Reload the app and try again.";var fail=function(){return Promise.reject({code:-32603,message:NOENG})};window.CPW={has:function(){return false},unlocked:function(){return false},address:function(){return""},lock:function(){},remove:function(){},chainHex:function(){return"0x1fb6"},create:fail,imp:fail,unlock:fail,phrase:fail,unlockKs:fail,verifyPin:fail,approveTransaction:function(){throw{code:-32603,message:NOENG}},quoteFee:fail,sendApproved:fail,signTypedData:fail,signMessage:fail};window.tazveraProvider={isCpWallet:true,request:fail,on:function(){},removeListener:function(){}};return}
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
