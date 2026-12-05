@@ -1,0 +1,63 @@
+name: solana-build
+# Builds the Solana address bundle from npm in CI and reports its SHA-256 and size.
+# The bundle is NOT committed here. A later PR commits it only when the hash matches.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "solana-build/**"
+      - ".github/workflows/solana-build.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPECTED_SHA256: "none-yet"
+      EXPECTED_BYTES: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Install exact versions from npm
+        working-directory: solana-build
+        run: npm install --no-audit --no-fund
+      - name: Show the resolved dependency tree
+        working-directory: solana-build
+        run: npm ls --all > tree.txt || true; head -c 20000 tree.txt
+      - name: Build the IIFE bundle (same flags as the local build)
+        working-directory: solana-build
+        run: |
+          npx esbuild entry.js --bundle --format=iife --minify --platform=browser \
+            --alias:events=events --alias:stream=stream-browserify \
+            --target=es2020 --outfile=tazvera-solana.js
+      - name: Compare with the expected hash and size
+        working-directory: solana-build
+        run: |
+          sha=$(sha256sum tazvera-solana.js | cut -d' ' -f1)
+          bytes=$(stat -c %s tazvera-solana.js)
+          echo "built sha256: $sha"
+          echo "built bytes:  $bytes"
+          echo "expected sha256: $EXPECTED_SHA256"
+          echo "expected bytes:  $EXPECTED_BYTES"
+          if [ "$sha" = "$EXPECTED_SHA256" ] && [ "$bytes" = "$EXPECTED_BYTES" ]; then r="MATCH"; else r="NO MATCH"; fi
+          echo "result: $r"
+          {
+            echo "### WalletKit build"
+            echo "- built sha256: \`$sha\`"
+            echo "- built bytes: $bytes"
+            echo "- expected sha256: \`$EXPECTED_SHA256\`"
+            echo "- expected bytes: $EXPECTED_BYTES"
+            echo "- **result: $r**"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the lockfile and tree for review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: solana-build
+          path: |
+            solana-build/package-lock.json
+            solana-build/tree.txt
+            solana-build/tazvera-solana.js
+          if-no-files-found: warn
