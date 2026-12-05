@@ -30,7 +30,7 @@ jobs:
         working-directory: solana-build
         run: |
           npx esbuild entry.js --bundle --format=iife --minify --platform=browser \
-            --alias:events=events --alias:stream=stream-browserify \
+            --alias:events=events --alias:stream=stream-browserify --inject:./shim.js \
             --target=es2020 --outfile=tazvera-solana.js
       - name: Compare with the expected hash and size
         working-directory: solana-build
@@ -61,3 +61,6 @@ jobs:
             solana-build/tree.txt
             solana-build/tazvera-solana.js
           if-no-files-found: warn
+      - name: Run the test vector like the browser (no Node globals)
+        working-directory: solana-build
+        run: node test-vector.cjs
