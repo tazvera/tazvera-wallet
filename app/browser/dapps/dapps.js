@@ -3,7 +3,7 @@
 var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false;
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
- fetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
+ tzFetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
   if(!data||data.schemaVersion!==1||!Array.isArray(data.items))throw Error("invalid catalogue");
   var allowed={bsc:true,shardeum:true,ethereum:true};
   TAZVERA_DAPPS=data.items.filter(function(x){return x&&x.domainVerified===true&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.description==="string"&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.domain||"")&&Array.isArray(x.networks)&&x.networks.length>0&&x.networks.every(function(n){return !!allowed[n]})&&x.icon&&typeof x.icon.mark==="string"&&x.icon.mark.length<=2});
