@@ -86,6 +86,7 @@ test("an unknown network is still refused, without asking", () => {
 
 test("Shardeum Mainnet cannot be switched to by a dApp before the one-time real-money check", async () => {
   const h = make("bsc");
+  h.ctx.localStorage.setItem("cp3_mainnet_beta", "1"); // Mainnet is listed only when the beta is on (M14); this test is about the real-money check
   await assert.rejects(h.ctx.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: "0x1fb6" }] }), (e) => e.code === 4001);
   assert.equal(h.real.chainHex(), "0x38", "the network did not change");
 });
