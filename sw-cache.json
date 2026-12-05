@@ -1,9 +1,5 @@
 {
-  "version": "tazvera-v9-229",
-<<<<<<< HEAD
-  "hash": "50ce35f425ced410f7a276510a0e2981c7674dfa558c514ac84dcb43ec0dd839",
-=======
-  "hash": "547e5753b651e8829bb4f3a8ea659d0ee1e1d1eeaf989764c90d6920ecd1347f",
->>>>>>> origin/main
+  "version": "tazvera-v9-230",
+  "hash": "dc82caa2555321c5ff2595bfd0fa45884d2dd1746f5d9d9076da49f751861837",
   "files": 117
 }
