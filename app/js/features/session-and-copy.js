@@ -1,9 +1,6 @@
 /* Tazvera wallet · app/js/features/session-and-copy.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
-/* Stay unlocked on refresh (only inside the auto-lock time) and honest copying. / रीफ़्रेश पर दोबारा PIN नहीं (auto-lock समय के अंदर) और सही कॉपी। */
-/* ----- refresh without the PIN, but only inside the auto-lock time ----- */
-function markAct(){try{if(sessionStorage.getItem("v2_unl")==="1")sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
-setInterval(function(){if(!document.hidden)markAct()},15000);window.addEventListener("pagehide",markAct);document.addEventListener("click",markAct,true);
+/* Honest copying. / सही कॉपी। */
 
 /* ----- copying that tells the truth: real copy, a second way, or "copy it yourself" ----- */
 Object.assign(L.en,{cpManT:"Copy it yourself",cpManS:"This browser did not allow copying. Press and hold the text below, then choose Copy."});
