@@ -26,6 +26,7 @@ var BKS="cp3_bio_ks",BID="cp3_bio_id",BMD="cp3_bio_mode",SALT=new TextEncoder().
 function b64u(b){var s="";new Uint8Array(b).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function unb64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
 function hexb(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+Object.assign(L.en,{bioNeedPin:"Use your PIN to open the wallet this time."});Object.assign(L.hi,{bioNeedPin:"इस बार वॉलेट खोलने के लिए PIN डालें।"});
 var BIO={on:function(){return!!raw(BID,"")&&(!!raw(BKS,"")||raw(BMD,"")==="gate")},full:function(){return!!(raw(BID,"")&&raw(BKS,""))},
  ok:async function(){try{return!!(window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}},
  prf:async function(id){var a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64u(id)}],userVerification:"required",timeout:60000,extensions:{prf:{eval:{first:SALT}}}}});var r=a&&a.getClientExtensionResults&&a.getClientExtensionResults().prf;if(!r||!r.results||!r.results.first)throw new Error("prf unsupported");return hexb(r.results.first)},
@@ -34,7 +35,8 @@ var BIO={on:function(){return!!raw(BID,"")&&(!!raw(BKS,"")||raw(BMD,"")==="gate"
   if(ext.prf&&ext.prf.enabled){try{var sec=await BIO.prf(id),w=ethers.Wallet.fromPhrase(mn),js=await ethers.encryptKeystoreJson({address:w.address,privateKey:w.privateKey},sec,{scrypt:{N:16384}});rawSet(BID,id);rawSet(BKS,js);rawSet(BMD,null);return"full"}catch(e){}}
   rawSet(BID,id);rawSet(BKS,null);rawSet(BMD,"gate");return"gate"},
  unlock:async function(){var id=raw(BID,"");if(!id)throw new Error("off");if(BIO.full()){var sec=await BIO.prf(id);await CPW.unlockKs(raw(BKS,""),sec,CPW.address());return}
-  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64u(id)}],userVerification:"required",timeout:60000}})},
+  /* gate mode: the fingerprint checks the person but holds no keys, so it never counts as an unlock; the PIN opens the wallet (M37) */
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rpId:location.hostname,allowCredentials:[{type:"public-key",id:unb64u(id)}],userVerification:"required",timeout:60000}});throw new Error("pin")},
  off:function(){[BKS,BID,BMD].forEach(function(k){rawSet(k,null)})}};
 async function toggleFp(){if(BIO.on()){BIO.off();toast(t("fpOff"));render();return}if(!(await BIO.ok())){toast(t("fpNo"));return}
  askPin(t("pinT"),t("fp"),async function(p,fail){var ph;try{ph=await CPW.phrase(p)}catch(e){return fail(t("pinBad"))}closeSheet();try{await BIO.enable(ph);toast(t("fpOn"))}catch(e){toast(t("fpNo"))}ph=null;render()})}
