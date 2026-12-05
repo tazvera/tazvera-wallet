@@ -30,6 +30,7 @@ jobs:
         working-directory: solana-build
         run: |
           npx esbuild entry.js --bundle --format=iife --minify --platform=browser \
+            --alias:events=events --alias:stream=stream-browserify \
             --target=es2020 --outfile=tazvera-solana.js
       - name: Compare with the expected hash and size
         working-directory: solana-build
