@@ -29,7 +29,7 @@ async function chartSheet(sym,days){days=days||1;var name={SHM:"Shardeum",BTC:"B
  try{var d=await chData(sym,days);if(!$("sheet").classList.contains("on")||!document.querySelector('[data-chs="'+sym+'"]'))return;
   var p=d.p,ys=p.map(function(x){return x[1]}),f=d.k?d.k[0][1]:ys[0],l=ys[ys.length-1],ch=(l-f)/f*100,up=ch>=0,cand=chMode()==="candle"&&!!d.k,
    hiV=d.k?Math.max.apply(null,d.k.map(function(x){return x[2]})):Math.max.apply(null,ys),loV=d.k?Math.min.apply(null,d.k.map(function(x){return x[3]})):Math.min.apply(null,ys);
-  head('<div class="chnow"><b>'+esc(money(l))+'</b><span class="'+(up?"up2":"dn2")+'">'+(up?"+":"")+fmt(ch,2)+'%</span></div><div class="chbox">'+(cand?chCandleSVG(d.k):chLineSVG(p))+'</div><div class="chhl"><span>'+esc(t("chHi"))+' <b>'+esc(money(hiV))+'</b></span><span>'+esc(t("chLo"))+' <b>'+esc(money(loV))+'</b></span></div>',!!d.k)}
+  head('<div class="chnow"><b>'+esc(money(l))+'</b><span class="'+(up?"up2":"dn2")+'">'+(up?"+":"")+money(ch,"%")+'</span></div><div class="chbox">'+(cand?chCandleSVG(d.k):chLineSVG(p))+'</div><div class="chhl"><span>'+esc(t("chHi"))+' <b>'+esc(money(hiV))+'</b></span><span>'+esc(t("chLo"))+' <b>'+esc(money(loV))+'</b></span></div>',!!d.k)}
  catch(e){if(document.querySelector('[data-chs="'+sym+'"]'))head('<div class="chbox"><div class="empty">'+esc(t("chNo"))+'</div></div>',false)}}
 document.addEventListener("click",function(e){var el=e.target.closest("[data-mkc],[data-chd],[data-chm]");if(!el)return;
  if(el.dataset.chm){rawSet("tz_chmode",el.dataset.chm==="candle"?"candle":null);chartSheet(el.dataset.chs,+el.dataset.chdd);return}

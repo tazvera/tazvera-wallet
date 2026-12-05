@@ -13,7 +13,7 @@ function signCleanDomain(d){
 function signGives(r){
   if(r.action==="connect")return t("sgGivesConnect");
   if(r.unlimited)return t("sgGivesAll")+" "+String(r.sym||"").trim();
-  return fmt(r.amount,6)+" "+String(r.sym||"").trim();
+  return money(r.amount,String(r.sym||"").trim());
 }
 function signSheet(req,cb){
   var r=req||{},domain=signCleanDomain(r.domain);

@@ -86,12 +86,12 @@ async function aiLocal2(text){var q=String(text||"").toLowerCase(),n=N(),k,lines
  /* balance */
  if(/(balance|बैलेंस|बैलन्स|शेष राशि|kitna paisa|कितना पैसा|मेरे पास कितन|portfolio|पोर्टफोलियो|my coins|मेरे सिक्के)/.test(q)){
   if(!S.addr)return{text:T.noWal,acts:[]};var tk=tokens();if(S.bal==null)return{text:T.balLoad,acts:[]};
-  lines=[T.bal.replace("%n",n.name)];tk.forEach(function(x){if(x.bal==null)return;var v=(x.id==="native"&&!n.test&&dpx())?" ≈ "+money(x.bal*dpx()):"";lines.push("• "+fmt(x.bal,4)+" "+x.sym+v)});
+  lines=[T.bal.replace("%n",n.name)];tk.forEach(function(x){if(x.bal==null)return;var v=(x.id==="native"&&!n.test&&dpx())?" ≈ "+money(x.bal*dpx()):"";lines.push("• "+money(x.bal,x.sym)+v)});
   if(n.test)lines.push(t("testc"));return{text:lines.join("\n"),acts:["send","recv","chart:SHM"]}}
  /* recent activity */
  if(/(transaction|लेन.?देन|history|हिस्ट्री|pichl|पिछल|recent|activity|गतिविधि|last payment|आख़िरी भुगतान)/.test(q)&&isQ){
   if(!S.addr)return{text:T.noWal,acts:[]};var l=(typeof txs==="function"?txs():[]).slice(0,5);if(!l.length)return{text:T.noAct.replace("%n",n.name),acts:["recv"]};
-  lines=[T.act.replace("%c",l.length).replace("%n",n.name)];l.forEach(function(x){var d=new Date(x.time||0);lines.push("• "+(isIn(x)?T.inW+" +":T.outW+" −")+(isNaN(parseFloat(x.amt))?x.amt:fmt(parseFloat(x.amt),4))+" "+x.symbol+" · "+d.toLocaleDateString(S.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}))});
+  lines=[T.act.replace("%c",l.length).replace("%n",n.name)];l.forEach(function(x){var d=new Date(x.time||0);lines.push("• "+(isIn(x)?T.inW+" +":T.outW+" −")+(isNaN(parseFloat(x.amt))?x.amt:money(parseFloat(x.amt),""))+" "+x.symbol+" · "+d.toLocaleDateString(S.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}))});
   return{text:lines.join("\n"),acts:["act"]}}
  /* fee right now */
  if(/(fee|फ़ीस|फीस|gas|गैस)/.test(q)&&/(kitn|कितन|how much|now|abhi|अभी|current|today|आज)/.test(q)){
@@ -105,7 +105,7 @@ async function aiLocal2(text){var q=String(text||"").toLowerCase(),n=N(),k,lines
   for(var i=0;i<AICOIN.length;i++){if(!AICOIN[i][1].test(q))continue;var sym=AICOIN[i][0];if(sym==="TZV")return{text:T.tzvP,acts:[]};
    if(typeof loadMk==="function"){try{await loadMk()}catch(e){}}var pr=aiCoinPrice(sym);
    if(!pr||!(pr.p>0))return{text:T.priceNo.replace("%c",sym),acts:["chart:"+sym]};
-   var h=pr.h==null?"—":((pr.h>=0?"+":"")+fmt(pr.h,2)+"%");return{text:T.price.replace("%c",sym).replace("%p",money(pr.p)).replace("%h",h)+"\n"+T.notAdv,acts:["chart:"+sym]}}}
+   var h=pr.h==null?"—":((pr.h>=0?"+":"")+money(pr.h,"%"));return{text:T.price.replace("%c",sym).replace("%p",money(pr.p)).replace("%h",h)+"\n"+T.notAdv,acts:["chart:"+sym]}}}
  return null}
 
 /* ---- chat window ---- */
