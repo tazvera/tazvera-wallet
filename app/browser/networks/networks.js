@@ -13,7 +13,6 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "optimism":{name:"Optimism",chainId:"0xa",dec:10,sym:"ETH",rpc:"https://mainnet.optimism.io",exp:"https://optimistic.etherscan.io",test:false,src:"https://chainlist.org/chain/10"},
 "base":{name:"Base",chainId:"0x2105",dec:8453,sym:"ETH",rpc:"https://mainnet.base.org",exp:"https://basescan.org",test:false,src:"https://chainlist.org/chain/8453"},
 "avalanche":{name:"Avalanche C-Chain",chainId:"0xa86a",dec:43114,sym:"AVAX",rpc:"https://api.avax.network/ext/bc/C/rpc",exp:"https://snowtrace.io",test:false,src:"https://chainlist.org/chain/43114"},
-"fantom":{name:"Fantom",chainId:"0xfa",dec:250,sym:"FTM",rpc:"https://rpcapi.fantom.network",exp:"https://ftmscan.com",test:false,src:"https://chainlist.org/chain/250"},
 "linea":{name:"Linea",chainId:"0xe708",dec:59144,sym:"ETH",rpc:"https://rpc.linea.build",exp:"https://lineascan.build",test:false,src:"https://chainlist.org/chain/59144"},
 "scroll":{name:"Scroll",chainId:"0x82750",dec:534352,sym:"ETH",rpc:"https://rpc.scroll.io",exp:"https://scrollscan.com",test:false,src:"https://chainlist.org/chain/534352"},
 "zksync":{name:"zkSync Era",chainId:"0x144",dec:324,sym:"ETH",rpc:"https://mainnet.era.zksync.io",exp:"https://explorer.zksync.io",test:false,src:"https://chainlist.org/chain/324"},
@@ -29,7 +28,7 @@ function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="eth"||y==="sepoliaeth")return "Ethereum";
   return (n&&n.sym)||""}
 /* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
-var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","fantom","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
+var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
 function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}
 
 /* the network picker */

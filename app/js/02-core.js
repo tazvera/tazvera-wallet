@@ -14,8 +14,7 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
                     (0.000300 ETH), so a small fee never reads as "0.00".
    money(n, "%")  → percentage, two decimals.
    Missing value (null, NaN, "") → "—". Nothing else in the app formats a number. */
-/* Market id of each network's native coin, as in api/market.js COINS. Every main network is here except
-   Fantom: FTM was rebranded to Sonic (S) and its id has not been confirmed. SHM has its own feed (api/price.js).
+/* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
 var NATIVE_PRICE_ID={ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
 function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
