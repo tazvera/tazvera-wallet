@@ -9,6 +9,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
+import android.os.Vibrator;
+import android.os.VibrationEffect;
+import android.provider.Settings;
 import android.text.InputType;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -301,6 +305,20 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void sheetState(boolean open) {
             sheetOpen = open;
+        }
+
+        /* A short vibration, 10 to 60 ms. Does nothing when the phone's touch vibration is off. */
+        @android.webkit.JavascriptInterface
+        public void buzz(int ms) {
+            try {
+                if (Settings.System.getInt(getContentResolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                long d = Math.max(10, Math.min(60, ms));
+                v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception e) {
+                /* no vibration is fine */
+            }
         }
 
         @android.webkit.JavascriptInterface
