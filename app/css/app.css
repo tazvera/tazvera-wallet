@@ -629,3 +629,11 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .wrow .wmain .m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrow .wmain .m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wdots{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-radius:12px;flex-shrink:0;background:none}
+/* Home balance card: total, priced-token note, one network pill */
+.hero .tbn{font-size:12px;font-weight:500;opacity:.75;margin-left:2px}
+.hero .net{margin-top:14px;padding:7px 14px 7px 7px;min-height:40px;font-size:14px}
+.hero .net .tz-chain-ico{width:24px;height:24px;border-radius:50%;flex:0 0 auto}
+.hero .net .nhd{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:2px}
+.hero .net .nhd.slow{background:#F5B942}
+.hero .net .nhd.trying{background:#9AA0A6}
+.hero .net .nhd.down{background:#E5484D}
