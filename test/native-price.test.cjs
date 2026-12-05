@@ -1,6 +1,4 @@
-/* Every main network's native coin needs a market id, so its balance card shows an amount.
-   The one known gap is Fantom: its id is not confirmed (FTM was rebranded to S). Fix that and
-   remove it from KNOWN_GAP in the same change. */
+/* Every main network's native coin needs a market id, so its balance card shows an amount. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -28,19 +26,13 @@ vm.createContext(netCtx);
 vm.runInContext(netsSrc + ";this.NETS=NETS;", netCtx);
 const NETS = netCtx.NETS;
 
-const KNOWN_GAP = new Set(["FTM"]);
-
 test("every main network's native coin has a market id (except the known gap)", () => {
   const missing = [];
   for (const [key, n] of Object.entries(NETS)) {
     if (n.test || n.sym === "SHM") continue;
-    if (!MAP[n.sym] && !KNOWN_GAP.has(n.sym)) missing.push(key + " (" + n.sym + ")");
+    if (!MAP[n.sym]) missing.push(key + " (" + n.sym + ")");
   }
   assert.deepEqual(missing, []);
-});
-
-test("the known gap is still a gap (remove it from KNOWN_GAP once priced)", () => {
-  for (const sym of KNOWN_GAP) assert.equal(MAP[sym], undefined, sym + " now has an id: update KNOWN_GAP");
 });
 
 test("every id in NATIVE_PRICE_ID is listed in api/market.js COINS", () => {

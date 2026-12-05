@@ -16,7 +16,7 @@ function locked() {
   ctx.window = ctx;
   ctx.ethers = { JsonRpcProvider: function () {}, Wallet: {}, getAddress: () => "0x0" };
   vm.runInContext(read("app/browser/networks/networks.js"), ctx);
-  ctx.S = { net: "fantom", addr: "0x0", lang: "en" };
+  ctx.S = { net: "bsc", addr: "0x0", lang: "en" };
   ctx.lss = () => {}; ctx.netReset = () => {};
   vm.runInContext(read("wallet.js"), ctx);
   return ctx;

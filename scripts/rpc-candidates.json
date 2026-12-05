@@ -58,16 +58,6 @@
     "alternates": []
   },
   {
-    "name": "Fantom",
-    "chainId": 250,
-    "rpc": "https://rpc.ftm.tools",
-    "sourceUrl": "https://chainlist.org/chain/250",
-    "alternates": [
-      "https://fantom-rpc.publicnode.com",
-      "https://rpcapi.fantom.network"
-    ]
-  },
-  {
     "name": "Linea",
     "chainId": 59144,
     "rpc": "https://rpc.linea.build",
