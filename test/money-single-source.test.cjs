@@ -17,7 +17,8 @@ function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
     e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
 }
-const files = walk(path.join(ROOT, "app")).filter(f => f.endsWith(".js"))
+/* app/solana/tazvera-solana.js is a built third-party library bundle (checked by its hash in CI), not app code */
+const files = walk(path.join(ROOT, "app")).filter(f => f.endsWith(".js") && !f.endsWith(path.join("app", "solana", "tazvera-solana.js")))
   .concat([path.join(ROOT, "wallet.js")])
   .map(f => ({ rel: path.relative(ROOT, f).split(path.sep).join("/"), src: fs.readFileSync(f, "utf8") }));
 
