@@ -646,3 +646,10 @@ html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{back
 /* Token sheet: Send and Receive look like the green home buttons, same size and aligned */
 .tkacts .btn,.tkacts .btnw{margin:0;height:52px;background:#4CF07A;color:#0B1F12;border:0;box-shadow:none}
 html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#008055;color:#FFFFFF}
+/* Chart sheet: title on the left, the two chart-style icons pinned to the top right */
+.chsh{display:flex;align-items:center;gap:8px;padding-left:48px;min-height:34px}
+.chsh .sht{flex:1;min-width:0;margin:0;padding:0 4px}
+.chsh .chmode{display:flex;gap:2px;margin:0;padding:3px;border-radius:12px;background:var(--soft);flex-shrink:0}
+.chsh .chmode button{flex:none;width:34px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:9px;background:none;color:var(--mu)}
+.chsh .chmode button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
