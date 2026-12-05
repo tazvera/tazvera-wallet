@@ -7,7 +7,7 @@ var P={dots:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',about:'<circle cx="12" c
 function ic(n,s,w){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
-function fmt(n,d){if(n==null||isNaN(n))return"—";return Number(n).toLocaleString("en-IN",{maximumFractionDigits:d==null?2:d})}
+function fmt(n,d){if(n==null||isNaN(n))return"—";var m=d==null?2:d;return Number(n).toLocaleString("en-IN",{minimumFractionDigits:Math.min(2,m),maximumFractionDigits:m})}
 function inr(n){if(n==null||isNaN(n))return"—";var d=n<0.01?6:(n<1?4:2);return"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:d})}
 function ago(ts){if(!ts)return"";var s=Math.round((Date.now()-ts)/1000);if(s<20)return t("justNow");if(s<60)return s+"s "+t("ago");return Math.round(s/60)+" min "+t("ago")}
 function chgTxt(c){if(c==null||isNaN(c))return"";return (c>=0?"▲ ":"▼ ")+Math.abs(c).toFixed(2)+"%"}
@@ -72,8 +72,10 @@ async function loadCustoms(){var n=N(),out=[];for(var c of customs()){try{var d=
 function homeHTML(){var n=N(),px=dpx(),tot=(S.bal!=null&&px!=null&&!n.test)?S.bal*px:null;
  /* if we cannot reach the node, show the last balance we saw instead of a bare dash */
  var lastB=null;try{var pv=ls("v2_bal_"+S.net+"_"+String(S.addr).toLowerCase(),null);if(pv&&pv.bal!=null)lastB=pv}catch(e){}
- var big=S.hide?"••••••":(tot!=null?money(tot):(S.bal==null?(S.balErr?(lastB?fmt(lastB.bal,4)+" "+n.sym:"—"):"…"):fmt(S.bal,4)+" "+n.sym));
- var sub=S.hide?"":(S.bal==null&&S.balErr?"":(n.test?t("testc"):(S.bal==null?t("loading"):(tot!=null?fmt(S.bal,4)+" "+n.sym:""))));
+ /* big line is always money; the coin quantity goes on the line below */
+ var big=S.hide?"••••••":(tot!=null?money(tot):(S.bal==null&&!S.balErr?"…":"—"));
+ var qty=S.bal!=null?fmt(S.bal,4)+" "+n.sym:(S.balErr&&lastB?fmt(lastB.bal,4)+" "+n.sym:(S.balErr?"":t("loading")));
+ var sub=S.hide?"":(n.test?(qty?qty+" · "+t("testc"):t("testc")):qty);
  var list=txs().slice(0,2);
  var tok=tokens().map(function(k){var v=k.id==="native"&&tot!=null?money(tot):(n.test?t("noVal"):"");return '<div class="it" data-tokd="'+esc(k.id)+'" style="cursor:pointer"><span class="ci'+(k.custom?' unv':'')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b style="font-size:13px">'+esc(k.sym.slice(0,1))+'</b>')+'</span><div class="m"><b>'+esc(k.name)+(k.id==="native"?"":tokBadge(k))+'</b><small>'+(k.id==="native"&&px&&!n.test?esc(money(px))+" · ":"")+esc(k.id==="tzt"?t("tzSub"):k.id==="tzv"?"TZV · Mainnet":k.sym)+'</small></div><div class="r"><b>'+(S.hide?"••••":esc(fmt(k.bal,4)))+'</b><small>'+esc(S.hide?"":(k.id==="tzt"?"TZT":v))+'</small></div></div>'}).join("");
  return '<div class="hd"><div class="who"><span class="av" style="width:26px;height:26px">'+avatarHTML(S.addr, String(wName()).charAt(0))+'</span><div><b>'+(S.mode==="inapp"?'<button data-wsheet="1" style="display:flex;align-items:center;gap:4px;font-weight:600;font-size:16px">'+esc(wName())+ic("chev",15)+'</button>':esc(t("wallet")))+'</b><small>'+esc(sh(S.addr))+' <button data-copy="1" aria-label="copy">'+ic("copy",13)+'</button></small></div></div><div style="display:flex;gap:8px"><button class="ib" data-scan="1" aria-label="scan">'+ic("scan",20)+'</button><button class="ib" data-menu="1" aria-label="menu" style="position:relative">'+ic("menu",20)+(annUnread()?'<i class="rdot"></i>':'')+'</button></div></div>'+
