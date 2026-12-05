@@ -100,9 +100,11 @@ test("approval without fee details is refused",async()=>{
 
 test("a locked wallet does not reveal its address",async()=>{
  ctx.CPW.lock();
- for (const method of ["eth_accounts","eth_requestAccounts"]) {
-   await assert.rejects(ctx.tazveraProvider.request({method}),e=>e&&e.code===4100,method+" must fail while locked");
- }
+ /* EIP-1193: eth_accounts never fails; a locked wallet has no accounts to show, so it answers []. */
+ const none = await ctx.tazveraProvider.request({method:"eth_accounts"});
+ assert.equal(Array.isArray(none) && none.length===0, true, "eth_accounts must answer [] while locked");
+ /* eth_requestAccounts asks the user for access, so a locked wallet refuses it. */
+ await assert.rejects(ctx.tazveraProvider.request({method:"eth_requestAccounts"}),e=>e&&e.code===4100,"eth_requestAccounts must fail while locked");
  await ctx.CPW.unlockKs("{}", "pw",address);
  assert.equal(JSON.stringify(await ctx.tazveraProvider.request({method:"eth_accounts"})),JSON.stringify([address]));
 });
