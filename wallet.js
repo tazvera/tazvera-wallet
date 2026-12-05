@@ -1,6 +1,8 @@
 /* Tazvera in-app wallet: Shardeum Mainnet + test networks (Shardeum Testnet, BNB Testnet, Sepolia). Keys are encrypted with your PIN and never leave this device. */
 (function(){
-var E=window.ethers;if(!E)return;
+var E=window.ethers;
+/* If the ethers library did not load, the app still runs: the wallet says it is empty and locked, and any real action fails with a clear message (M2). */
+if(!E){var NOENG="The wallet engine did not load. Reload the app and try again.";var fail=function(){return Promise.reject({code:-32603,message:NOENG})};window.CPW={has:function(){return false},unlocked:function(){return false},address:function(){return""},lock:function(){},remove:function(){},chainHex:function(){return"0x1fb6"},create:fail,imp:fail,unlock:fail,phrase:fail,unlockKs:fail,verifyPin:fail,approveTransaction:function(){throw{code:-32603,message:NOENG}},quoteFee:fail,sendApproved:fail,signTypedData:fail,signMessage:fail};window.tazveraProvider={isCpWallet:true,request:fail,on:function(){},removeListener:function(){}};return}
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
@@ -8,8 +10,8 @@ function clearSendPermit(){SEND_PERMIT=null}
 async function gasFor(tx){var pv=prov(),gp=BigInt(await pv.send("eth_gasPrice",[])),est=BigInt(await pv.estimateGas({from:W.address,to:tx.to,data:tx.data,value:tx.value}));return gp.toString()+"|"+(est*12n/10n).toString()}
 /* Test networks; Shardeum Mainnet is added in nets() unless switched off */
 var NETS={"0x38":{id:56,r:["https://bsc-rpc.publicnode.com"]},"0x1":{id:1,r:["https://ethereum-rpc.publicnode.com"]},"0x1fb7":{id:8119,r:["https://api-mezame.shardeum.org"]},"0x61":{id:97,r:["https://data-seed-prebsc-1-s1.bnbchain.org:8545","https://bsc-testnet-rpc.publicnode.com"]},"0xaa36a7":{id:11155111,r:["https://ethereum-sepolia-rpc.publicnode.com","https://sepolia.drpc.org"]}};
-/* Real and test networks come from networks.js (window.NETS), so one list serves the picker and the wallet. Shardeum Mainnet is on unless the user switched it off in About (cp3_mainnet_beta = "0"). The local table above is only the fallback used before networks.js has loaded. */
-function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[k0];return n}for(var k in src){var c=src[k];if(!c||!c.chainId)continue;if(k=="shardeum"){try{if(localStorage.getItem("cp3_mainnet_beta")==="0")continue}catch(e){}}n[String(c.chainId).toLowerCase()]={id:c.dec,r:[c.rpc].concat(c.alt||[])}}return n}
+/* Real and test networks come from networks.js (window.NETS), so one list serves the picker and the wallet. Shardeum Mainnet is off unless the user turned the mainnet beta on in About (cp3_mainnet_beta = "1"). The same default as the app (beta() in 00-config.js), so a dApp cannot reach a network the app hides (M14). The local table above is only the fallback used before networks.js has loaded. */
+function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[k0];return n}for(var k in src){var c=src[k];if(!c||!c.chainId)continue;if(k=="shardeum"){try{if(localStorage.getItem("cp3_mainnet_beta")!=="1")continue}catch(e){continue}}n[String(c.chainId).toLowerCase()]={id:c.dec,r:[c.rpc].concat(c.alt||[])}}return n}
 /* ONE source for the chain: the network the screen shows (S.net, set by the picker or by a dApp switch). No second copy. */
 function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
 var RI=0;
@@ -37,7 +39,7 @@ if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 /* the address is shown only while the wallet is unlocked; a locked wallet says nothing about which address it holds */
 case"eth_requestAccounts":case"eth_accounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var g=await gasFor(t);if(pm.key!==txKey(t,g))throw{code:4001,message:"Gas price or limit changed since approval. Approve the transaction again."};var gs=g.split("|"),r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:BigInt(gs[0]),gasLimit:BigInt(gs[1])});return r.hash}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var g=await gasFor(t);if(pm.key!==txKey(t,g))throw{code:4001,message:"Gas price or limit changed since approval. Approve the transaction again."};var gs=g.split("|"),r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:BigInt(gs[0]),gasLimit:BigInt(gs[1])});return r.hash}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
