@@ -643,3 +643,6 @@ html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{back
 .m .nm,.tdh .nm{display:flex;align-items:center;gap:6px;min-width:0}
 .m .nm b,.tdh .nm b{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m .nm>.vb,.m .nm>.ub,.tdh .nm>.vb,.tdh .nm>.ub{margin-left:0;flex:0 0 auto}
+/* Token sheet: Send and Receive look like the green home buttons, same size and aligned */
+.tkacts .btn,.tkacts .btnw{margin:0;height:52px;background:#4CF07A;color:#0B1F12;border:0;box-shadow:none}
+html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#008055;color:#FFFFFF}
