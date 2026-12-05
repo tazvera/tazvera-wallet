@@ -15,7 +15,8 @@ function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[
 /* ONE source for the chain: the network the screen shows (S.net, set by the picker or by a dApp switch). No second copy. */
 function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
 var RI=0;
-function prov(){var n=nets()[curChain()]||NETS["0x1fb7"];return new E.JsonRpcProvider(n.r[RI%n.r.length],n.id,{staticNetwork:true})}
+/* every RPC call gives up after 15 s; ethers waits 5 minutes by default, so a hung node blocked a send (M10) */
+function prov(){var n=nets()[curChain()]||NETS["0x1fb7"];var rq=new E.FetchRequest(n.r[RI%n.r.length]);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
 async function tryP(f){try{return await f(prov())}catch(e){if((nets()[curChain()]||NETS["0x1fb7"]).r.length>1){RI++;return await f(prov())}throw e}}
 function setChain(c){c=String(c||"").toLowerCase();var list=window.NETS||{},key="";for(var k in list){if(list[k]&&String(list[k].chainId).toLowerCase()===c)key=k}
 if(!key||!nets()[c])throw{code:4902,message:"This network is not available in the Tazvera wallet."};

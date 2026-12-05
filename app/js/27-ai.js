@@ -58,7 +58,7 @@ function aiStop(){if(AI.aud){try{AI.aud.pause()}catch(e){}AI.aud=null}try{if(win
 function aiSpeak(btn,text){if(btn.getAttribute("data-on")==="1"){aiStop();return}aiStop();
  if(!AI.tts||!aiServerLang(aiLangOf(aiSay(text)))){aiLocal(btn,text);return}
  btn.textContent="…";
- fetch("/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:aiSay(text),gender:aiGender()})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){
+ tzFetch("/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:aiSay(text),gender:aiGender()})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){
   if(x.s!==200||!x.j||typeof x.j.audio!=="string"){aiLocal(btn,text);return}
   var a=new Audio("data:audio/mpeg;base64,"+x.j.audio);AI.aud=a;btn.setAttribute("data-on","1");btn.textContent=AI_T.stopb;
   a.onended=function(){if(AI.aud===a)AI.aud=null;btn.setAttribute("data-on","0");btn.textContent=AI_T.listen};a.ontimeupdate=function(){if(!document.getElementById("aiLog")){a.pause();AI.aud=null}};
@@ -91,7 +91,7 @@ function aiBtn(d,text){if(!d)return;
  [].forEach.call(document.querySelectorAll("#aiLog [data-airf]"),function(o){if(o!==rf&&o.parentNode)o.parentNode.removeChild(o)});
  d.appendChild(row)}
 try{if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){}}}catch(e){}
-function aiCheck(cb){if(AI.on!==null)return cb(AI.on);fetch("/api/ai",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){AI.on=!!(j&&j.enabled);cb(AI.on)}).catch(function(){cb(false)})}
+function aiCheck(cb){if(AI.on!==null)return cb(AI.on);tzFetch("/api/ai",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){AI.on=!!(j&&j.enabled);cb(AI.on)}).catch(function(){cb(false)})}
 var AI_FLOAT=false; /* the bot opens from the Helper button in the Home header; set true to also show a floating button */
 function aiOpen(){if(AI.on===false)helpSheet();else aiSheet()}
 /* The floating assistant button is the .aifab in 02-core.js. This older one stays off (AI_FLOAT is false). */
@@ -102,7 +102,7 @@ function aiAdd(role,text,err){var log=document.getElementById("aiLog");if(!log)r
 function aiAsk(text){text=String(text||"").trim().slice(0,500);if(!text||AI.busy)return;var inp=document.getElementById("aiIn");
  if(aiSecret(text)){aiAdd("model",AI_T.eSecret,true);if(inp)inp.value="";return}
  AI.msgs.push({role:"user",text:text});aiAdd("user",text);if(inp)inp.value="";AI.busy=true;var w=aiAdd("model",AI_T.think);
- fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:AI.msgs.slice(-8),lang:S.lang==="hi"?"hi":"en"})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){AI.busy=false;
+ tzFetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:AI.msgs.slice(-8),lang:S.lang==="hi"?"hi":"en"})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){AI.busy=false;
   if(x.s===200&&x.j&&typeof x.j.text==="string"){AI.msgs.push({role:"model",text:x.j.text});if(w){w.textContent=x.j.text;aiBtn(w,x.j.text)}}
   else{AI.msgs.pop();var m=x.s===503?AI_T.eOff:x.s===429?AI_T.eSlow:x.s===422?AI_T.eSecret:AI_T.eNet;if(w){w.textContent=m;w.style.color="var(--red,#000000)"}}
   var log=document.getElementById("aiLog");if(log)log.scrollTop=log.scrollHeight}).catch(function(){AI.busy=false;AI.msgs.pop();if(w){w.textContent=AI_T.eNet;w.style.color="var(--red,#000000)"}})}
@@ -116,5 +116,5 @@ function aiSheet(){aiLang();var chips=AI_T.q.map(function(q,i){return '<button d
  var go=document.getElementById("aiGo"),inp=document.getElementById("aiIn");go.onclick=function(){aiAsk(inp.value)};inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();aiAsk(inp.value)}};
  
  [].forEach.call(document.querySelectorAll("#sheet [data-aiq]"),function(b){b.onclick=function(){aiAsk(AI_T.q[+b.getAttribute("data-aiq")])}})}
-aiCheck(function(){});fetch("/api/tts",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){AI.tts=!!(j&&j.enabled)}).catch(function(){AI.tts=false});
+aiCheck(function(){});tzFetch("/api/tts",{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){AI.tts=!!(j&&j.enabled)}).catch(function(){AI.tts=false});
 (function(){var a=document.getElementById("app");if(!a||!window.MutationObserver)return;var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(aiFab,60)}).observe(a,{childList:true});setTimeout(aiFab,400)})();

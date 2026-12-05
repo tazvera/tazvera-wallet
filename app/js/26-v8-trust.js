@@ -63,7 +63,7 @@ function bigBox(a,k){if(!isBig(a,k))return "";var txt=(k.id==="native"&&dpx())?m
 
 /* ----- news & alerts (announcements.json on the same site, so news can change without an app update) ----- */
 var ANN=[{id:4,d:"2026-11-03",en:["We never DM you first","Tazvera never asks for your 12 words, PIN or money. Anyone who does is a scammer."],hi:["हम कभी पहले DM नहीं करते","Tazvera कभी आपके 12 शब्द, PIN या पैसे नहीं माँगता। जो माँगे, वह ठग है।"]}];
-(function(){try{fetch("/announcements.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(Array.isArray(j)&&j.length&&j[0].id){ANN=j;if(safeRerender())render()}}).catch(function(){})}catch(e){}})();
+(function(){try{tzFetch("/announcements.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(Array.isArray(j)&&j.length&&j[0].id){ANN=j;if(safeRerender())render()}}).catch(function(){})}catch(e){}})();
 function annMax(){return ANN.reduce(function(m,a){return Math.max(m,a.id||0)},0)}
 function annUnread(){return annMax()>Number(ls("annSeen",0)||0)}
 function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":"en";
