@@ -127,11 +127,13 @@ async function aiAsk2(text){text=String(text||"").trim().slice(0,500);if(!text||
  var w=aiBubble({role:"model",text:AI_T.think});
  /* only real questions and AI answers go to the server; private wallet answers never do */
  var send=AI.cur.msgs.filter(function(m){return !m.local&&!m.err}).slice(-8).map(function(m){return{role:m.role,text:m.text}});
- fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:send,lang:S.lang==="hi"?"hi":"en"})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){AI.busy=false;
+ /* the server answers within about 25 s; a request that hangs past 30 s is cancelled, so the assistant is never stuck busy (M50) */
+ var ac=new AbortController(),tmo=setTimeout(function(){ac.abort()},30000);
+ fetch("/api/ai",{method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:send,lang:S.lang==="hi"?"hi":"en"})}).then(function(r){return r.json().then(function(j){return{s:r.status,j:j}})}).then(function(x){clearTimeout(tmo);AI.busy=false;
   var row=w&&w.closest?w.closest(".aim"):null;if(row)row.remove();
   if(x.s===200&&x.j&&typeof x.j.text==="string"){var mm={role:"model",text:x.j.text,acts:aiActsFor(text)};AI.cur.msgs.push(mm);aiBubble(mm);aiSaveCur()}
   else{um.local=true;var em=x.s===503?AI_T.eOff:x.s===429?AI_T.eSlow:x.s===422?AI_T.eSecret:AI_T.eNet;aiBubble({role:"model",text:em,err:true,acts:aiActsFor(text)})}})
- .catch(function(){AI.busy=false;var row=w&&w.closest?w.closest(".aim"):null;if(row)row.remove();um.local=true;aiBubble({role:"model",text:AI_T.eNet,err:true,acts:aiActsFor(text)})})}
+ .catch(function(){clearTimeout(tmo);AI.busy=false;var row=w&&w.closest?w.closest(".aim"):null;if(row)row.remove();um.local=true;aiBubble({role:"model",text:AI_T.eNet,err:true,acts:aiActsFor(text)})})}
 function aiHist(){var l=aiChats();sheet('<div class="grab"></div><button class="ib" id="aiHB" aria-label="back" style="position:absolute;left:16px;top:14px">'+ic("back",20)+'</button><div class="sht">'+esc(AI_T.hist)+'</div>'+
  (l.length?'<div class="card" style="margin:10px 0 0">'+l.map(function(c,i){var d=new Date(c.t||0);return '<button class="srow" data-aih="'+i+'"><span class="si">'+ic("act",18)+'</span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(c.title||AI_T.newc)+'</b><em>'+esc(d.toLocaleDateString(S.lang==="hi"?"hi-IN":"en-IN",{day:"numeric",month:"short"}))+'</em></button>'}).join("")+'</div><button class="btnw" id="aiClr" style="margin-top:12px;color:var(--red)">'+esc(AI_T.clearAll)+'</button>':'<div class="empty" style="margin-top:14px">'+esc(AI_T.noHist)+'</div>'));
  $("aiHB").onclick=function(){aiSheet2()};[].forEach.call(document.querySelectorAll("#sheet [data-aih]"),function(b){b.onclick=function(){var c=aiChats()[+b.getAttribute("data-aih")];if(c){AI.cur=JSON.parse(JSON.stringify(c))}aiSheet2()}});
