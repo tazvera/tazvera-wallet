@@ -311,6 +311,8 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 /* bottom bar: only the main tabs, see-through */
 .noscroll{overflow:hidden}
 .sheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+/* PIN sheets: no scrolling; the sheet is only as tall as its content */
+.sheet.pinlock{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 .shx{position:absolute;left:16px;top:14px;z-index:2}
 .sheet .grab+.sht,.sheet .shx+.grab+.sht{padding:0 48px}
 .m b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
