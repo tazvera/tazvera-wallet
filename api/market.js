@@ -29,6 +29,12 @@ const COINS = [
   { id: "xdai" },
   { id: "celo" },
   { id: "mantle" },
+  { id: "usd-coin" },
+  { id: "ripple" },
+  { id: "solana" },
+  { id: "tron" },
+  { id: "hyperliquid" },
+  { id: "zcash" },
 ];
 const CG_URL = "https://api.coingecko.com/api/v3/simple/price?ids=" + COINS.map(c => c.id).join(",") + "&vs_currencies=inr,usd&include_24hr_change=true";
 
