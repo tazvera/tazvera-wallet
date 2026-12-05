@@ -51,9 +51,9 @@ function ks(){return localStorage.getItem(KS)}
 function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
 address:function(){if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
-create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();return w.mnemonic.phrase},
-imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS()},
-unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin);keepS()},
+create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
+imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},
+unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin);keepS();if(window.tzSolRemember)window.tzSolRemember(W)},
 /* returns true when the wallet is open again from this tab’s session (used by restoreSession) */
 restore:function(){try{if(W)return true;var pk=sessionStorage.getItem("tz_sess");if(!pk)return false;W=new E.Wallet(pk);return true}catch(e){clearS();W=null;return false}},
 phrase:async function(pin){var w=await E.Wallet.fromEncryptedJson(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
