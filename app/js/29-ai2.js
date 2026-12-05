@@ -26,7 +26,6 @@ var AI_SVG='<svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="h
 
 Object.assign(AI_TX.en,{online:"Ready to help",hist:"History",newc:"New chat",noHist:"No saved chats yet.",clearAll:"Delete all chats",clearQ:"Delete all saved chats on this phone?",
  note2:"Information, not advice. AI can make mistakes. Never type your 12 words, PIN or private key.",
- hello2:"Namaste 👋 I'm the Tazvera Assistant. Ask about your wallet or about crypto, in any language.",
  q2:["What is my balance?","Show my recent activity","What is the BTC price?","How much is the network fee now?","What are the 12 words?","How do I avoid scams?"],
  bal:"Your balance on %n:",noWal:"Open or create a wallet first, then ask again.",balLoad:"Your balance is still loading. Try again in a moment.",
  act:"Your last %c transactions on %n:",noAct:"No transactions yet on %n.",inW:"Received",outW:"Sent",
@@ -36,7 +35,6 @@ Object.assign(AI_TX.en,{online:"Ready to help",hist:"History",newc:"New chat",no
  aSend:"Send",aRecv:"Receive",aChart:"Price chart",aQuiz:"Crypto Quiz",aAct:"Activity",aFee:"Network fee",aBk:"Backup",aWords:"12 words",aHelp:"Help center"});
 Object.assign(AI_TX.hi,{online:"मदद के लिए तैयार",hist:"इतिहास",newc:"नई बातचीत",noHist:"अभी कोई सेव बातचीत नहीं।",clearAll:"सारी बातचीत मिटाएँ",clearQ:"इस फ़ोन की सारी सेव बातचीत मिटा दें?",
  note2:"यह जानकारी है, सलाह नहीं। AI ग़लती कर सकता है। अपने 12 शब्द, PIN या चाबी कभी न लिखें।",
- hello2:"नमस्ते 👋 मैं Tazvera सहायक हूँ। अपने वॉलेट या crypto के बारे में कुछ भी पूछिए, किसी भी भाषा में।",
  q2:["मेरा बैलेंस कितना है?","पिछले लेन-देन दिखाओ","BTC का भाव क्या है?","अभी नेटवर्क फ़ीस कितनी है?","12 शब्द क्या हैं?","ठगी से कैसे बचें?"],
  bal:"%n पर आपका बैलेंस:",noWal:"पहले वॉलेट खोलिए या बनाइए, फिर पूछिए।",balLoad:"बैलेंस अभी लोड हो रहा है। एक पल बाद फिर पूछिए।",
  act:"%n पर आपके पिछले %c लेन-देन:",noAct:"%n पर अभी कोई लेन-देन नहीं।",inW:"मिला",outW:"भेजा",
@@ -109,7 +107,7 @@ function aiBubble(m){var log=document.getElementById("aiLog");if(!log)return nul
  if(m.acts&&m.acts.length){var c=document.createElement("div");c.className="aiacts";m.acts.forEach(function(a){var b=document.createElement("button");b.type="button";b.textContent=aiActLabel(a)+" ›";b.onclick=function(){aiDo(a)};c.appendChild(b)});wrap.appendChild(c)}
  if(m.role==="model"&&!m.err&&!m.local&&typeof aiBtn==="function")aiBtn(wrap,m.text);
  row.appendChild(wrap);log.appendChild(row);log.scrollTop=log.scrollHeight;return d}
-function aiEmpty(){var log=document.getElementById("aiLog");if(!log)return;log.innerHTML='<div class="aiempty"><span class="aibig">'+AI_SVG+'</span><p>'+esc(AI_T.hello2)+'</p><div class="aisug">'+AI_T.q2.map(function(q,i){return '<button data-aiq2="'+i+'">'+esc(q)+'</button>'}).join("")+'</div></div>';
+function aiEmpty(){var log=document.getElementById("aiLog");if(!log)return;log.innerHTML='<div class="aiempty"><div class="aisug">'+AI_T.q2.map(function(q,i){return '<button data-aiq2="'+i+'">'+esc(q)+'</button>'}).join("")+'</div></div>';
  [].forEach.call(log.querySelectorAll("[data-aiq2]"),function(b){b.onclick=function(){aiAsk2(AI_T.q2[+b.getAttribute("data-aiq2")])}})}
 function aiRedraw(){var log=document.getElementById("aiLog");if(!log)return;log.innerHTML="";if(!AI.cur.msgs.length){aiEmpty();return}AI.cur.msgs.forEach(aiBubble)}
 async function aiAsk2(text){text=String(text||"").trim().slice(0,500);if(!text||AI.busy)return;var inp=document.getElementById("aiIn");if(inp)inp.value="";
