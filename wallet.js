@@ -38,10 +38,12 @@ case"eth_blockNumber":return"0x"+(await tryP(function(v){return v.getBlockNumber
 case"eth_gasPrice":return await tryP(function(v){return v.send("eth_gasPrice",[])});
 case"eth_estimateGas":return"0x"+(await tryP(function(v){return v.estimateGas(p[0])})).toString(16);
 }
+/* EIP-1193: eth_accounts never fails. A locked wallet has no accounts to show, so it answers [] and says nothing about
+   which address it holds. eth_requestAccounts asks the user for access, so a locked wallet refuses it (4100). */
+if(m==="eth_accounts")return W?[W.address]:[];
 if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
-/* the address is shown only while the wallet is unlocked; a locked wallet says nothing about which address it holds */
-case"eth_requestAccounts":case"eth_accounts":return[W.address];
+case"eth_requestAccounts":return[W.address];
 case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var g=await gasFor(t);if(pm.key!==txKey(t,g))throw{code:4001,message:"Gas price or limit changed since approval. Approve the transaction again."};var gs=g.split("|"),r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:BigInt(gs[0]),gasLimit:BigInt(gs[1])});return r.hash}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
