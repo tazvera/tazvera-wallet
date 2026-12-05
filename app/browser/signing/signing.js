@@ -20,10 +20,10 @@ function signSheet(req,cb){
   if(!domain){ if(cb)cb(false); toast(t("sgBadDomain")); return }
   var n=N(),unl=!!r.unlimited&&r.action!=="connect";
   var rows=
-    '<div class="srow"><span>'+esc(t("sgSite"))+'</span><b>'+esc(domain)+'</b></div>'+
-    '<div class="srow"><span>'+esc(t("sgGives"))+'</span><b'+(unl?' style="color:#4CF07A"':'')+'>'+esc(signGives(r))+'</b></div>'+
-    '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(n.name)+'</b></div>'+
-    (r.fee?('<div class="srow"><span>'+esc(t("sgFee"))+'</span><b>'+esc(r.fee)+'</b></div>'):'');
+    '<div class="srow kvrow"><span>'+esc(t("sgSite"))+'</span><b>'+esc(domain)+'</b></div>'+
+    '<div class="srow kvrow"><span>'+esc(t("sgGives"))+'</span><b'+(unl?' style="color:#4CF07A"':'')+'>'+esc(signGives(r))+'</b></div>'+
+    '<div class="srow kvrow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(n.name)+'</b></div>'+
+    (r.fee?('<div class="srow kvrow"><span>'+esc(t("sgFee"))+'</span><b>'+esc(r.fee)+'</b></div>'):'');
   var warn=unl?('<div class="sgwarn"><b>'+esc(t("sgUnlimited"))+'</b><span>'+esc(t("sgUnlimitedS"))+'</span></div>'):'';
   sheet('<div class="grab"></div>'+
     '<div class="sghead"><span class="sgic">'+ic("globe",18)+'</span><div><b>'+esc(t(r.action==="connect"?"sgConnect":"sgApprove"))+'</b>'+
