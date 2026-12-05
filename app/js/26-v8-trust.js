@@ -63,11 +63,14 @@ function bigBox(a,k){if(!isBig(a,k))return "";var txt=(k.id==="native"&&dpx())?m
 
 /* ----- news & alerts (announcements.json on the same site, so news can change without an app update) ----- */
 var ANN=[{id:4,d:"2026-11-03",en:["We never DM you first","Tazvera never asks for your 12 words, PIN or money. Anyone who does is a scammer."],hi:["हम कभी पहले DM नहीं करते","Tazvera कभी आपके 12 शब्द, PIN या पैसे नहीं माँगता। जो माँगे, वह ठग है।"]}];
-(function(){try{tzFetch("/announcements.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(Array.isArray(j)&&j.length&&j[0].id){ANN=j;if(safeRerender())render()}}).catch(function(){})}catch(e){}})();
+(function(){try{tzFetch("/announcements.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var clean=Array.isArray(j)?j.filter(annOk):[];if(clean.length){ANN=clean;if(safeRerender())render()}}).catch(function(){})}catch(e){}})();
+/* an announcement from the network is used only if it has a numeric id and two text lines in English; a broken entry is skipped, not allowed to break the sheet (M47) */
+function annOk(a){return !!a&&typeof a.id==="number"&&isFinite(a.id)&&Array.isArray(a.en)&&typeof a.en[0]==="string"&&typeof a.en[1]==="string"}
+function annLines(a,L2){var x=a[L2];return(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string")?x:a.en}
 function annMax(){return ANN.reduce(function(m,a){return Math.max(m,a.id||0)},0)}
 function annUnread(){return annMax()>Number(ls("annSeen",0)||0)}
 function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":"en";
- sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=a[L2]||a.en;return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>'))}
+ sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>'))}
 
 /* ----- token detail ----- */
 function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
