@@ -56,8 +56,8 @@ function wcChangeSheet(topic){
       var w = list[Number(b.getAttribute("data-wcpk"))];
       if(!w) return;
       sheet('<div class="grab"></div><div class="sht">'+esc(t("wcsConfirmT"))+'</div>'+
-        '<div class="srow"><span>'+esc(t("wcsSite"))+'</span><b>'+esc(host)+'</b></div>'+
-        '<div class="srow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(w.name+" · "+sh(w.addr))+'</b></div>'+
+        '<div class="srow kvrow"><span>'+esc(t("wcsSite"))+'</span><b>'+esc(host)+'</b></div>'+
+        '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(w.name+" · "+sh(w.addr))+'</b></div>'+
         '<div class="note2">'+esc(t("wcsConfirmS"))+'</div>'+
         '<div class="sgb"><button class="btnw" id="wcsNo">'+esc(t("wcsCancel"))+'</button><button class="btn" id="wcsYes">'+esc(t("wcsGo"))+'</button></div>', true);
       $("wcsNo").onclick = function(){ closeSheet() };
@@ -75,7 +75,7 @@ function wcDisconnectSheet(topic){
   var s = wcSessions()[topic];
   if(!s){ toast(t("wcsFail")); return }
   var host = wcSiteRows({ [topic]: s }, [])[0].host;
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("wcsDiscQ"))+'</div><div class="srow"><span>'+esc(t("wcsSite"))+'</span><b>'+esc(host)+'</b></div>'+
+  sheet('<div class="grab"></div><div class="sht">'+esc(t("wcsDiscQ"))+'</div><div class="srow kvrow"><span>'+esc(t("wcsSite"))+'</span><b>'+esc(host)+'</b></div>'+
     '<div class="sgb"><button class="btnw" id="wcsNo">'+esc(t("wcsCancel"))+'</button><button class="btn" id="wcsYes">'+esc(t("wcsDiscGo"))+'</button></div>', true);
   $("wcsNo").onclick = function(){ closeSheet() };
   $("wcsYes").onclick = function(){

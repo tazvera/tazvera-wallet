@@ -314,10 +314,10 @@ function wcOnProposal(ev){
   var ns = wcBuildNamespaces(p, CPW.address());
   if(!ns){ wcReject(id, "Unsupported request"); toast(wcRefuseMsg()); return }
   var vf = wcVerify(p);
-  var rows = ns.eip155.chains.map(function(c){ return '<div class="srow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
-  var origin = '<div class="srow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
-    '<div class="srow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
-  var claim = '<div class="srow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
+  var rows = ns.eip155.chains.map(function(c){ return '<div class="srow kvrow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
+  var origin = '<div class="srow kvrow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
+    '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
+  var claim = '<div class="srow kvrow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
   if(vf.state === "mismatch"){
     wcReject(id, "Site identity mismatch");
     sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+origin+claim+
@@ -363,8 +363,8 @@ function wcReply(topic, id, result, err){ wcTrace("reply: " + (err ? "error " + 
 function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g).map(function(x){ return parseInt(x, 16) })); return new TextDecoder().decode(b) } catch(e){ return h } }
 function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
   wcTrace("sheet: " + String(title || "").slice(0, 40) + " shown");
-  sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
-    rows.map(function(r){ return r[2] ? '<div class="srow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:10px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
+  sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow kvrow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
+    rows.map(function(r){ return r[2] ? '<div class="srow kvrow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:13px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:10px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow kvrow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
     (warn ? '<div class="sgwarn"><b>'+esc(warn)+'</b></div>' : '')+
     '<div class="sgb"><button class="btnw" id="wcSNo">'+esc(t("wcRejectBtn"))+'</button><button class="btn" id="wcSOk">'+esc(t("wcSignBtn"))+'</button></div>', true);
   $("wcSNo").onclick = function(){ closeSheet(); onNo() };
