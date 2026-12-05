@@ -24,7 +24,7 @@ Your keys stay on your phone, locked by your PIN. No MetaMask needed. Built in t
 - Send, receive and request coins, with QR codes and a confirm screen before every send
 - PIN for every send, app lock, auto-lock and fingerprint unlock
 - Market prices, price converter, price alarms, history, address book
-- Built-in helper with ready-made answers in English, Hindi, Marathi and Gujarati
+- Built-in helper with ready-made answers in English and Hindi
 - Free **TZT** test token faucet on Shardeum Testnet
 
 ## Project structure
