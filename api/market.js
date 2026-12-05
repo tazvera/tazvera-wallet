@@ -21,6 +21,14 @@ const COINS = [
   { id: "ethereum", ku: "ETH-USDT", mx: "ETHUSDT", gate: "ETH_USDT" },
   { id: "binancecoin", ku: "BNB-USDT", mx: "BNBUSDT", gate: "BNB_USDT" },
   { id: "tether", ku: "USDT-USDC", mx: "USDTUSDC", gate: "USDT_USDC" },
+  /* Coins with no exchange pair confirmed here are CoinGecko-only: the exchange calls skip them and
+     shape() uses the CoinGecko price. Add ku/mx/gate only after the pair is checked on the exchange. */
+  { id: "polygon-ecosystem-token" },
+  { id: "avalanche-2" },
+  { id: "crypto-com-chain" },
+  { id: "xdai" },
+  { id: "celo" },
+  { id: "mantle" },
 ];
 const CG_URL = "https://api.coingecko.com/api/v3/simple/price?ids=" + COINS.map(c => c.id).join(",") + "&vs_currencies=inr,usd&include_24hr_change=true";
 
@@ -57,7 +65,7 @@ async function fromKucoin() {
   try {
     const j = await getJson("https://api.kucoin.com/api/v1/market/allTickers");
     for (const t of (j && j.data && j.data.ticker) || []) {
-      for (const c of COINS) if (t.symbol === c.ku) out[c.id] = { usd: num(t.last), chg: num(t.changeRate) === null ? null : num(t.changeRate) * 100 };
+      for (const c of COINS) if (c.ku && t.symbol === c.ku) out[c.id] = { usd: num(t.last), chg: num(t.changeRate) === null ? null : num(t.changeRate) * 100 };
     }
   } catch (e) { /* ignore */ }
   return out;
@@ -65,7 +73,7 @@ async function fromKucoin() {
 async function fromMexc() {
   const out = {};
   try {
-    const q = encodeURIComponent(JSON.stringify(COINS.map(c => c.mx)));
+    const q = encodeURIComponent(JSON.stringify(COINS.filter(c => c.mx).map(c => c.mx)));
     const j = await getJson("https://api.mexc.com/api/v3/ticker/24hr?symbols=" + q);
     for (const t of Array.isArray(j) ? j : []) {
       const c = COINS.find(x => x.mx === t.symbol);
@@ -76,7 +84,7 @@ async function fromMexc() {
 }
 async function fromGate() {
   const out = {};
-  await Promise.all(COINS.map(async c => {
+  await Promise.all(COINS.filter(c => c.gate).map(async c => {
     try {
       const j = await getJson("https://api.gateio.ws/api/v4/spot/tickers?currency_pair=" + c.gate);
       const t = Array.isArray(j) ? j[0] : null;

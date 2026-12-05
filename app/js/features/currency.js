@@ -7,6 +7,6 @@ Object.assign(L.hi,{curT:"मुद्रा",curInr:"₹ भारतीय र
 function curC(){return raw("tz_cur","inr")==="usd"?"usd":"inr"}
 function dpx(){var p=curC()==="usd"?S.usd:S.inr;return (p>0)?p:null}
 /* Price of the network's own coin. dpx() is Shardeum only; BNB and ETH use CoinGecko. */
-function npx(){var n=N(),c=curC();if(!n)return null;if(n.sym==="SHM")return dpx();var id={BNB:"binancecoin",ETH:"ethereum"}[n.sym];var m=S.mk&&S.mk[id];var p=m&&m[c];return (p>0)?p:null}
+function npx(){var n=N(),c=curC();if(!n)return null;if(n.sym==="SHM")return dpx();var id=NATIVE_PRICE_ID[n.sym];var m=S.mk&&S.mk[id];var p=m&&m[c];return (p>0)?p:null}
 document.addEventListener("click",function(e){if(!e.target.closest("[data-curset]"))return;
  choose(t("curT"),[["inr",t("curInr")],["usd",t("curUsd")]],curC(),function(v){rawSet("tz_cur",v==="usd"?"usd":null);S.mkt=0;if(typeof loadMk==="function")loadMk();render();toast(t("curNote"))})});

@@ -55,35 +55,45 @@ test("money() is defined exactly once, in 02-core.js", () => {
 
 /* Behaviour: load the real money() and check the rules. */
 function loadMoney(cur) {
-  const line = core.split("\n").find(l => l.startsWith("function money("));
+  const i = core.indexOf("function money(");
+  const fn = core.slice(i, core.indexOf("\nfunction ", i));
   const ctx = { curC: () => cur, isFinite, Number, NaN };
   vm.createContext(ctx);
-  vm.runInContext(line + ";this.money=money;", ctx);
+  vm.runInContext(fn + ";this.money=money;", ctx);
   return ctx.money;
 }
 const inr = loadMoney("inr");
 const usd = loadMoney("usd");
-const en = v => Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const en = (v, d) => Number(v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-test("money(): symbol from Settings, two decimals, Indian grouping", () => {
+test("money(): currency, two decimals; ₹ Indian grouping, $ western grouping", () => {
   assert.equal(inr(0), "₹ 0.00");
-  assert.equal(inr(1234.5), "₹ 1,234.50");
-  assert.equal(usd(1234.5), "$ 1,234.50");
   assert.equal(inr(0.5), "₹ 0.50");
-  assert.equal(inr(549994800), "₹ " + en(549994800));
+  assert.equal(inr(1234.5), "₹ 1,234.50");
+  assert.equal(inr(123456), "₹ 1,23,456.00");
+  assert.equal(usd(123456), "$123,456.00");
+  assert.equal(usd(1234.5), "$1,234.50");
 });
 
-test("money(): missing value is an em dash, never empty", () => {
+test("money(): missing value is a dash, never empty", () => {
   for (const v of [null, undefined, NaN, "", Infinity]) {
     assert.equal(inr(v), "₹ —");
-    assert.equal(usd(v), "$ —");
+    assert.equal(usd(v), "$—");
   }
 });
 
-test("money(): quantity with unit, percent without space", () => {
-  assert.equal(inr(549994800, "TZV"), en(549994800) + " TZV");
+test("money(): coin quantity keeps two decimals, six below 0.01, never 0.00 for a non-zero amount", () => {
+  assert.equal(inr(0.0003, "ETH"), "0.000300 ETH");
+  assert.equal(inr(0.0099, "ETH"), "0.009900 ETH");
+  assert.equal(inr(0.01, "ETH"), "0.01 ETH");
   assert.equal(inr(0, "ETH"), "0.00 ETH");
-  assert.equal(inr(1.2, "%"), "1.20%");
-  assert.equal(inr(0, ""), "0.00");
+  assert.equal(inr(0.0000001, "ETH"), "<0.000001 ETH");
+  assert.equal(inr(549994800, "TZV"), en(549994800, 2) + " TZV");
   assert.equal(inr(null, "TZV"), "—");
+  assert.equal(inr(0, ""), "0.00");
+});
+
+test("money(): percentage, two decimals, no space before %", () => {
+  assert.equal(inr(1.2, "%"), "1.20%");
+  assert.equal(inr(-0.5, "%"), "-0.50%");
 });

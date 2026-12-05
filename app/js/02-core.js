@@ -7,12 +7,24 @@ var P={dots:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',about:'<circle cx="12" c
 function ic(n,s,w){return '<svg viewBox="0 0 24 24" width="'+(s||22)+'" height="'+(s||22)+'" fill="none" stroke="currentColor" stroke-width="'+(w||1.9)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'}
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
-/* ONE formatter for every number the user sees. Rules live only here:
-   money(n)         → currency symbol from Settings (₹ or $), two decimals, e.g. "₹ 1,234.50"
-   money(n, unit)   → quantity with its unit, e.g. money(549994800,"TZV") → "54,99,94,800.00 TZV"
-   money(n, "%")    → percentage, e.g. "1.20%"
-   Missing value (null, NaN, "") → "—". Indian grouping everywhere. Never call toLocaleString elsewhere. */
-function money(n,unit){var v=(n==null||n==="")?NaN:Number(n);var s=isFinite(v)?v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"—";if(!isFinite(v))return unit===undefined?(curC()==="usd"?"$ —":"₹ —"):"—";if(unit===undefined)return (curC()==="usd"?"$ ":"₹ ")+s;if(!unit)return s;return s+(unit==="%"?"%":" "+unit)}
+/* ONE formatter for every number the user sees. The rules live only here:
+   money(n)       → money in Settings currency, two decimals. ₹ uses Indian grouping (₹ 1,23,456.00),
+                    $ uses western grouping ($123,456.00).
+   money(n, unit) → coin quantity with its unit, two decimals. Below 0.01 it shows six decimals
+                    (0.000300 ETH), so a small fee never reads as "0.00".
+   money(n, "%")  → percentage, two decimals.
+   Missing value (null, NaN, "") → "—". Nothing else in the app formats a number. */
+/* Market id of each network's native coin, as in api/market.js COINS. Every main network is here except
+   Fantom: FTM was rebranded to Sonic (S) and its id has not been confirmed. SHM has its own feed (api/price.js).
+   Testnet coins have no value, so they are not priced. */
+var NATIVE_PRICE_ID={ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
+function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
+ if(!isFinite(v))return unit===undefined?(usd?"$—":"₹ —"):"—";
+ if(unit===undefined)return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(unit==="%")return v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
+ var a=Math.abs(v),d=(a!==0&&a<0.01)?6:2;
+ var q=(a!==0&&a<5e-7)?(v<0?"-":"")+"<0.000001":v.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+ return unit===""?q:q+" "+unit}
 function ago(ts){if(!ts)return"";var s=Math.round((Date.now()-ts)/1000);if(s<20)return t("justNow");if(s<60)return s+"s "+t("ago");return Math.round(s/60)+" min "+t("ago")}
 function chgTxt(c){if(c==null||isNaN(c))return"";return (c>=0?"▲ ":"▼ ")+money(Math.abs(c),"%")}
 var $=function(i){return document.getElementById(i)};
@@ -39,11 +51,11 @@ async function load(){var n=N();if(!S.addr)return;try{var h=await rpc(n.rpc,"eth
  if(!S.shm){try{var c0=JSON.parse(localStorage.getItem("cp3_v2_shm")||"null");if(c0&&c0.inr>0)S.shm={inr:c0.inr,usd:c0.usd||null,chg:c0.chg,pt:c0.t}}catch(e){}}
  if(n.sym==="SHM"&&S.shm){S.inr=S.shm.inr;S.usd=S.shm.usd;S.chg=S.shm.chg;S.pt=S.shm.pt}
  else{S.inr=null;S.usd=null;S.chg=null}
- /* BNB and ETH have no /api/price entry; their value comes from the market table the Explore screen
-    already loads, so the balance is shown in rupees on every main network, not just Shardeum. */
+ /* The native coin's price comes from the market table the Explore screen loads (api/market.js), looked up
+    by NATIVE_PRICE_ID. SHM uses its own feed (api/price.js). */
  /* The price must never hold up the balance or the token list: it is fetched alongside and
     the screen is redrawn when it arrives. Awaiting it here left the wallet blank on slow data. */
- if(n.sym!=="SHM"){try{var cid=n.sym==="BNB"||n.sym==="tBNB"?"binancecoin":(n.sym==="ETH"||n.sym==="SepoliaETH")?"ethereum":null;
+ if(n.sym!=="SHM"){try{var cid=NATIVE_PRICE_ID[n.sym]||null;
    if(cid){loadMk().then(function(){var mk=S.mk&&S.mk[cid];if(!mk)return;
      if(mk.inr>0)S.inr=mk.inr;if(mk.usd>0)S.usd=mk.usd;
      if(mk.inr_24h_change!=null&&!isNaN(mk.inr_24h_change))S.chg=+mk.inr_24h_change;

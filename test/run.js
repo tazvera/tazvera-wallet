@@ -116,6 +116,7 @@ if (typeof amtWei === "function") {
   eq("7 decimals on a 6-decimal token refused", amtWei("1.1234567", 6), null);
 }
 
+ctx.curC = ctx.curC || (() => "inr"); /* currency.js is not loaded in this harness */
 eq("money shows two decimals", ctx.money(1234.5, "TZV"), "1,234.50 TZV", ctx.money(1234.5, "TZV"));
 
 /* ------------------------------------------------------------------ 2. Shield */
