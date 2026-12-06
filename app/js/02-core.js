@@ -21,6 +21,7 @@ function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
  if(!isFinite(v))return unit===undefined?(usd?"$—":"₹ —"):"—";
  if(unit===undefined)return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(unit==="%")return v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
+ if(unit==="axis")return v.toLocaleString(usd?"en-US":"en-IN",{maximumFractionDigits:Math.abs(v)>=1000?0:Math.abs(v)>=1?2:6});
  var a=Math.abs(v),d=(a!==0&&a<0.01)?6:2;
  var q=(a!==0&&a<5e-7)?(v<0?"-":"")+"<0.000001":v.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
  return unit===""?q:q+" "+unit}
