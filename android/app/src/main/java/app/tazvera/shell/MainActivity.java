@@ -267,7 +267,10 @@ public class MainActivity extends Activity {
 
     /* The selector is one of the fixed strings above, never user input. */
     private void pressWeb(String selector) {
-        walletView.evaluateJavascript("(function(){var e=document.querySelector('" + selector + "');if(e)e.click();})()", null);
+        /* The ☰ menu button exists only on the home header. On other pages the page has no such button, so the
+           page's own menu opener (window.tzOpenMenu) is used instead. */
+        String fallback = selector.equals("[data-menu]") ? "else if(window.tzOpenMenu)window.tzOpenMenu();" : "";
+        walletView.evaluateJavascript("(function(){var e=document.querySelector('" + selector + "');if(e)e.click();" + fallback + "})()", null);
     }
 
     private int dp(int v) {

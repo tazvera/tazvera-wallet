@@ -49,3 +49,5 @@ var TM=(function(){
 document.addEventListener("click",function(e){
  if(e.target.closest("[data-menu]")){ TM.open(); }
 });
+/* Used by the Android top bar when the page has no ☰ button in its header (Explore, dApps, Learn and the other pages). */
+window.tzOpenMenu=function(){ TM.open() };
