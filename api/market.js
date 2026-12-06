@@ -118,21 +118,53 @@ let cmcCache = { t: 0, v: null, ttl: 0 };
 let cmcNoKeyLogged = false;
 const cmcBad = {}; /* symbol -> time until which it is not asked again (CoinMarketCap said 400 for it) */
 const CMC_BAD_MS = 24 * 3600 * 1000;
+/* The request shapes to try. The first that CoinMarketCap answers with 200 is kept for every later request. */
+const CMC_VARIANTS = [
+  { enc: true, conv: "INR,USD" }, { enc: false, conv: "INR,USD" },
+  { enc: true, conv: "USD" }, { enc: false, conv: "USD" },
+];
+let cmcVar = null;      /* the shape that works, once one has */
+let cmcProbeAt = 0;     /* when the shapes were last tried; they are not tried again for 6 hours */
+const CMC_PROBE_MS = 6 * 3600 * 1000;
 /* Logs go to the Vercel function log, searchable as "[market-cmc]". The key itself is never printed. */
 function cmcLog(msg) { console.log("[market-cmc] " + msg); }
-/* one request to CoinMarketCap for these symbols; never throws for an HTTP error */
-async function cmcCall(key, syms) {
-  const url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + encodeURIComponent(syms.join(",")) + "&convert=INR,USD";
+function cmcUrl(syms, v) {
+  return "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + (v.enc ? encodeURIComponent(syms.join(",")) : syms.join(",")) + "&convert=" + v.conv;
+}
+/* one request; never throws for an HTTP error. body is CMC's own answer, cut short, so the log shows the real reason. */
+async function cmcRaw(key, url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
   let j = null;
   try { j = await r.json(); } catch (e) { j = null; }
-  const msg = (j && j.status && j.status.error_message) ? String(j.status.error_message) : "";
-  return { ok: r.ok, status: r.status, msg: msg, data: (j && j.data) || {} };
+  const st = (j && j.status) || {};
+  const msg = st.error_message ? String(st.error_message) : "";
+  let body = "";
+  try { body = JSON.stringify(j || {}).slice(0, 400); } catch (e) { body = ""; }
+  return { ok: r.ok, status: r.status, msg: msg, body: body, data: (j && j.data) || {} };
+}
+async function cmcCall(key, syms) {
+  const v = cmcVar || CMC_VARIANTS[0];
+  const res = await cmcRaw(key, cmcUrl(syms, v));
+  if (!res.ok) cmcLog("HTTP " + res.status + " for [" + syms.join(",") + "] (" + (v.enc ? "encoded" : "raw") + ", convert=" + v.conv + "): " + res.body);
+  return res;
+}
+/* Tries the request shapes once (every 6 hours at most) and records the first one that works. */
+async function cmcProbe(key, syms) {
+  if (cmcVar || Date.now() - cmcProbeAt < CMC_PROBE_MS) return null;
+  cmcProbeAt = Date.now();
+  for (const v of CMC_VARIANTS) {
+    const res = await cmcRaw(key, cmcUrl(syms, v));
+    cmcLog("probe " + (v.enc ? "encoded" : "raw") + ", convert=" + v.conv + " for [" + syms.join(",") + "]: HTTP " + res.status + (res.ok ? " OK" : " " + res.body));
+    if (res.ok) { cmcVar = v; cmcLog("shape kept: " + (v.enc ? "encoded" : "raw") + ", convert=" + v.conv); return res.data; }
+    if (res.status === 401 || res.status === 403) return null;
+  }
+  const one = await cmcRaw(key, cmcUrl(["BTC"], CMC_VARIANTS[2]));
+  cmcLog("probe single BTC, convert=USD: HTTP " + one.status + (one.ok ? " OK" : " " + one.body));
+  return null;
 }
 /* CoinMarketCap quotes, in USD and INR, with the 24h change. Needs the CMC_API_KEY environment variable on the server.
-   The symbols go in small groups, so one name CMC does not know cannot fail the whole group. A group that fails is
-   checked one symbol at a time, and a symbol CMC rejects (400) is skipped for 24 hours.
-   No key, or any error: returns what it has, and the handler falls back to the exchanges and CoinGecko. */
+   Symbols go in small groups; a group that fails is checked one symbol at a time, and a symbol CMC rejects (400) is
+   skipped for 24 hours. No key, or any error: returns what it has, and the handler falls back to the exchanges and CoinGecko. */
 async function fromCmc() {
   /* trim(): a space or a newline pasted with the key makes CMC reject it, so it is removed here */
   const key = String(process.env.CMC_API_KEY || "").trim();
@@ -149,8 +181,11 @@ async function fromCmc() {
     const want = Object.values(CMC_SYM).filter(sym => !(cmcBad[sym] > Date.now()));
     const groups = [];
     for (let i = 0; i < want.length; i += 5) groups.push(want.slice(i, i + 5));
+    const probed = await cmcProbe(key, groups[0] || ["BTC"]);
+    if (probed) Object.assign(data, probed);
     for (const g of groups) {
       if (stop) break;
+      if (probed && g === groups[0]) continue;
       const res = await cmcCall(key, g);
       if (res.ok) { Object.assign(data, res.data); cmcLog("ok group [" + g.join(",") + "]"); continue; }
       if (res.status === 401 || res.status === 403) {
