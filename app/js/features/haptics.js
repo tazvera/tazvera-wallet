@@ -8,6 +8,8 @@ function vibOn(){return raw("tz_vib","1")!=="0"}
 function tzBuzz(ms){
   if(!vibOn())return;
   var d=Math.max(10,Math.min(60,Number(ms)||12));
+  /* In the APK the page asks Android for its own touch feedback first (same as other apps). */
+  try{ if(window.TazveraApp&&typeof TazveraApp.tap==="function"){ TazveraApp.tap(); return } }catch(e){}
   try{ if(window.TazveraApp){ if(typeof TazveraApp.buzz==="function")TazveraApp.buzz(d); return } }catch(e){ return }
   try{ if(navigator.vibrate)navigator.vibrate(d) }catch(e){}
 }

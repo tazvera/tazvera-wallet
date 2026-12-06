@@ -24,6 +24,7 @@ import android.util.TypedValue;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Menu;
 import android.view.ViewGroup;
@@ -328,6 +329,20 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void exitApp() {
             runOnUiThread(MainActivity.this::finish);
+        }
+
+        /* A light touch tap for buttons. It uses Android's own touch feedback, the same one other apps use, so it follows
+           the phone's "touch vibration" setting. If the phone does not give it, nothing happens (no extra vibration). */
+        @android.webkit.JavascriptInterface
+        public void tap() {
+            runOnUiThread(() -> {
+                try {
+                    boolean ok = walletView != null && walletView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                    if (!ok) logVibrateOnce("touch feedback not given by this phone");
+                } catch (Exception e) {
+                    logVibrateOnce("touch feedback failed: " + e.getClass().getSimpleName());
+                }
+            });
         }
 
         /* A warning buzz (wrong PIN). It ignores the phone's touch-vibration setting, because it is a warning, not decoration.
