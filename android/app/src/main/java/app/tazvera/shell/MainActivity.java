@@ -327,6 +327,23 @@ public class MainActivity extends Activity {
             runOnUiThread(MainActivity.this::finish);
         }
 
+        /* A warning buzz (wrong PIN). It ignores the phone's touch-vibration setting, because it is a warning, not decoration.
+           If the phone cannot vibrate at all, it writes one log line per app run and does nothing else. */
+        @android.webkit.JavascriptInterface
+        public void alert(int ms) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) {
+                    logVibrateOnce("this phone has no vibrator");
+                    return;
+                }
+                long d = Math.max(10, Math.min(60, ms));
+                v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception e) {
+                logVibrateOnce("vibrate failed: " + e.getClass().getSimpleName());
+            }
+        }
+
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
@@ -734,6 +751,15 @@ public class MainActivity extends Activity {
             if ("\"0\"".equals(value)) sheetOpen = false;
         });
         return true;
+    }
+
+    private static boolean vibrateLogged;
+
+    /* Writes why the warning buzz did not happen. Only the first failure is logged, so the log is not flooded. */
+    private static void logVibrateOnce(String why) {
+        if (vibrateLogged) return;
+        vibrateLogged = true;
+        android.util.Log.w("TazveraVibrate", "Warning vibration skipped: " + why);
     }
 
     private static String errorJson(int code, String message) {
