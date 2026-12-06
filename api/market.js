@@ -46,6 +46,11 @@ const COINS = [
   { id: "near" },
   { id: "bitcoin-cash" },
 ];
+/* CoinMarketCap symbol for each coin. A coin CMC does not list (or does not answer for) keeps the old path. */
+const CMC_SYM = { bitcoin: "BTC", ethereum: "ETH", binancecoin: "BNB", tether: "USDT", "polygon-ecosystem-token": "POL",
+  "avalanche-2": "AVAX", "crypto-com-chain": "CRO", celo: "CELO", mantle: "MNT", "usd-coin": "USDC", ripple: "XRP",
+  solana: "SOL", tron: "TRX", hyperliquid: "HYPE", zcash: "ZEC", "leo-token": "LEO", dogecoin: "DOGE", chainlink: "LINK",
+  monero: "XMR", "ethena-usde": "USDe", cardano: "ADA", dai: "DAI", stellar: "XLM", near: "NEAR", "bitcoin-cash": "BCH" };
 const CG_URL = "https://api.coingecko.com/api/v3/simple/price?ids=" + COINS.map(c => c.id).join(",") + "&vs_currencies=inr,usd&include_24hr_change=true";
 
 async function getJson(url) {
@@ -109,6 +114,33 @@ async function fromGate() {
   }));
   return out;
 }
+let cmcCache = { t: 0, v: null };
+/* CoinMarketCap quotes, in USD and INR, with the 24h change. Needs the CMC_API_KEY environment variable on the server.
+   No key, or any error: returns {} and the handler falls back to the exchanges and CoinGecko. The key is never sent to the app. */
+async function fromCmc() {
+  const key = process.env.CMC_API_KEY;
+  if (!key) return {};
+  if (cmcCache.v && Date.now() - cmcCache.t < 300000) return cmcCache.v;
+  const out = {};
+  try {
+    const url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + encodeURIComponent(Object.values(CMC_SYM).join(",")) + "&convert=INR,USD";
+    const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
+    if (!r.ok) throw new Error("http " + r.status);
+    const data = ((await r.json()) || {}).data || {};
+    for (const id of Object.keys(CMC_SYM)) {
+      let e = data[CMC_SYM[id]];
+      /* one symbol can name several coins; the best-ranked active one is the coin we mean */
+      if (Array.isArray(e)) e = e.filter(x => x && x.is_active !== 0).sort((a, b) => (a.cmc_rank || 1e9) - (b.cmc_rank || 1e9))[0];
+      if (!e || !e.quote) continue;
+      const u = e.quote.USD || {}, i = e.quote.INR || {};
+      out[id] = { usd: num(u.price), usdChg: num(u.percent_change_24h), inr: num(i.price) };
+    }
+    cmcCache = { t: Date.now(), v: out };
+  } catch (e) {
+    cmcCache = { t: Date.now(), v: {} }; /* pause five minutes, then try again */
+  }
+  return out;
+}
 let fx = { v: null, t: 0 };
 async function usdInr() {
   if (fx.v && Date.now() - fx.t < 3600000) return fx.v;
@@ -119,26 +151,33 @@ async function fromCoinGecko() {
   try { return (await getJson(CG_URL)) || {}; } catch (e) { return {}; }
 }
 
-/* build the answer: exchange median first, CoinGecko only where an exchange said nothing */
-function shape(sources, cg, rate) {
+/* build the answer: CoinMarketCap first, then the exchange median, then CoinGecko only where neither answered */
+function shape(sources, cg, rate, cmc) {
   const out = {};
   for (const c of COINS) {
     const got = sources.map(s => s[c.id]).filter(Boolean);
     const cgRow = cg && cg[c.id];
-    const usd = median(got.map(x => x.usd)) !== null ? median(got.map(x => x.usd))
+    const cm = cmc && cmc[c.id];
+    const cmUsd = cm ? num(cm.usd) : null;
+    const exUsd = median(got.map(x => x.usd));
+    const usd = cmUsd !== null && cmUsd > 0 ? cmUsd
+      : exUsd !== null ? exUsd
       : (cgRow ? num(cgRow.usd) : null);
     if (usd === null) continue;
     const ex = avg(got.map(x => x.chg));
     const cgUsd = cgRow ? num(cgRow.usd_24h_change) : null;
     const cgInr = cgRow ? num(cgRow.inr_24h_change) : null;
-    const inr = rate ? Math.round(usd * rate * 100) / 100 : (cgRow ? num(cgRow.inr) : null);
+    const cmChg = cm ? num(cm.usdChg) : null;
+    const chg = cmChg !== null ? cmChg : ex;
+    const cmInr = cm ? num(cm.inr) : null;
+    const inr = cmInr !== null && cmInr > 0 ? cmInr : rate ? Math.round(usd * rate * 100) / 100 : (cgRow ? num(cgRow.inr) : null);
     out[c.id] = {
       inr: inr,
       usd: usd,
-      /* the exchanges report their change against the dollar, so it is the honest figure for both
-         currencies; CoinGecko's own per-currency figure is used only where no exchange answered */
-      inr_24h_change: ex !== null ? ex : (cgInr !== null ? cgInr : cgUsd),
-      usd_24h_change: ex !== null ? ex : (cgUsd !== null ? cgUsd : cgInr),
+      /* CMC and the exchanges report their change against the dollar, so it is the honest figure for both
+         currencies; CoinGecko's own per-currency figure is used only where neither answered */
+      inr_24h_change: chg !== null ? chg : (cgInr !== null ? cgInr : cgUsd),
+      usd_24h_change: chg !== null ? chg : (cgUsd !== null ? cgUsd : cgInr),
     };
   }
   return out;
@@ -149,8 +188,8 @@ module.exports = async function handler(req, res) {
   if (!(await guard.check(req, res, "market", { perIp: 60, windowSec: 600, daily: Number(process.env.MARKET_DAILY_MAX) || 20000 }))) return;
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
-  const [ku, mx, ga, cg, rate] = await Promise.all([fromKucoin(), fromMexc(), fromGate(), fromCoinGecko(), usdInr()]);
-  const out = shape([ku, mx, ga], cg, rate);
+  const [ku, mx, ga, cg, rate, cmc] = await Promise.all([fromKucoin(), fromMexc(), fromGate(), fromCoinGecko(), usdInr(), fromCmc()]);
+  const out = shape([ku, mx, ga], cg, rate, cmc);
   if (!Object.keys(out).length) { res.status(502).json({ error: "no_data" }); return; }
   res.status(200).json(out);
 };
