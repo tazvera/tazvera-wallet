@@ -4,7 +4,7 @@ const guard = require("../lib/guard");
 /* Price history for the in-app chart, from public exchange candles (KuCoin, then Gate as backup).
    Cached by Vercel for 5 minutes, so many users share one upstream call. No user data is involved. */
 const PAIRS = { SHM: ["SHM-USDT", "SHM_USDT"], BTC: ["BTC-USDT", "BTC_USDT"], ETH: ["ETH-USDT", "ETH_USDT"], BNB: ["BNB-USDT", "BNB_USDT"] };
-const PLAN = { 1: { ku: "30min", gate: "30m", sec: 1800 }, 7: { ku: "4hour", gate: "4h", sec: 14400 }, 30: { ku: "1day", gate: "1d", sec: 86400 } };
+const PLAN = { 1: { ku: "30min", gate: "30m", sec: 1800 }, 7: { ku: "4hour", gate: "4h", sec: 14400 }, 30: { ku: "1day", gate: "1d", sec: 86400 }, 90: { ku: "1day", gate: "1d", sec: 86400 }, 365: { ku: "1day", gate: "1d", sec: 86400 } };
 
 async function getJson(url) {
   const r = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { "Accept": "application/json" } });
