@@ -1,8 +1,12 @@
 /* Tazvera wallet · app/js/features/haptics.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
+Object.assign(L.en,{vibT:"Vibration"});Object.assign(L.hi,{vibT:"कंपन"});
 /* Short vibration. In the APK it goes through the TazveraApp bridge, which obeys the phone's touch-vibration setting.
    In a browser it uses navigator.vibrate where that exists. Anywhere else it does nothing. Length: 10 to 60 ms. */
+/* Button vibration can be turned off in Settings (tz_vib). The wrong-PIN warning is not affected by this switch. */
+function vibOn(){return raw("tz_vib","1")!=="0"}
 function tzBuzz(ms){
+  if(!vibOn())return;
   var d=Math.max(10,Math.min(60,Number(ms)||12));
   try{ if(window.TazveraApp){ if(typeof TazveraApp.buzz==="function")TazveraApp.buzz(d); return } }catch(e){ return }
   try{ if(navigator.vibrate)navigator.vibrate(d) }catch(e){}
@@ -27,3 +31,5 @@ document.addEventListener("click",function(e){
   if(!b||b.disabled)return;
   for(var i=0;i<b.attributes.length;i++){ var n=b.attributes[i].name; if(n.indexOf("data-")===0||n==="id"||n==="onclick"){ tzBuzz(12); return } }
 },true);
+/* Settings → Vibration: on or off. The switch follows the same pattern as the sound switch. */
+document.addEventListener("click",function(e){if(!e.target.closest("[data-vibsw]"))return;rawSet("tz_vib",vibOn()?"0":null);render()});
