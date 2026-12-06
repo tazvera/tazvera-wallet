@@ -3,7 +3,8 @@
 const guard = require("../lib/guard");
 /* Price history for the in-app chart, from public exchange candles (KuCoin, then Gate as backup).
    Cached by Vercel for 5 minutes, so many users share one upstream call. No user data is involved. */
-const PAIRS = { SHM: ["SHM-USDT", "SHM_USDT"], BTC: ["BTC-USDT", "BTC_USDT"], ETH: ["ETH-USDT", "ETH_USDT"], BNB: ["BNB-USDT", "BNB_USDT"] };
+/* [KuCoin pair, Gate pair]. Checked against the exchanges' own lists (chart-pairs workflow). null = not listed there. */
+const PAIRS = { SHM: ["SHM-USDT", "SHM_USDT"], BTC: ["BTC-USDT", "BTC_USDT"], ETH: ["ETH-USDT", "ETH_USDT"], BNB: ["BNB-USDT", "BNB_USDT"], USDC: ["USDC-USDT", "USDC_USDT"], XRP: ["XRP-USDT", "XRP_USDT"], SOL: ["SOL-USDT", "SOL_USDT"], TRX: ["TRX-USDT", "TRX_USDT"], HYPE: ["HYPE-USDT", "HYPE_USDT"], ZEC: ["ZEC-USDT", "ZEC_USDT"], LEO: [null, "LEO_USDT"], DOGE: ["DOGE-USDT", "DOGE_USDT"], LINK: ["LINK-USDT", "LINK_USDT"], ADA: ["ADA-USDT", "ADA_USDT"], XLM: ["XLM-USDT", "XLM_USDT"], NEAR: ["NEAR-USDT", "NEAR_USDT"], BCH: ["BCH-USDT", "BCH_USDT"] };
 const PLAN = { 1: { ku: "30min", gate: "30m", sec: 1800 }, 7: { ku: "4hour", gate: "4h", sec: 14400 }, 30: { ku: "1day", gate: "1d", sec: 86400 }, 90: { ku: "1day", gate: "1d", sec: 86400 }, 365: { ku: "1day", gate: "1d", sec: 86400 } };
 
 async function getJson(url) {
@@ -47,7 +48,7 @@ module.exports = async function handler(req, res) {
     /* USDT is a dollar coin: a flat line at 1 USD, no candles */
     k = []; for (let t = from; t <= to; t += plan.sec) k.push([t * 1000, 1, 1, 1, 1]);
   } else {
-    try { k = await kucoin(PAIRS[sym][0], plan, from, to); } catch (e) { k = null; }
+    if (PAIRS[sym][0]) { try { k = await kucoin(PAIRS[sym][0], plan, from, to); } catch (e) { k = null; } }
     if (!k) { try { k = await gate(PAIRS[sym][1], plan, from, to); } catch (e) { k = null; } }
   }
   if (!k) { res.status(502).json({ error: "no_data" }); return; }
