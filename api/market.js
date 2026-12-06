@@ -171,9 +171,12 @@ function shape(sources, cg, rate, cmc) {
     const chg = cmChg !== null ? cmChg : ex;
     const cmInr = cm ? num(cm.inr) : null;
     const inr = cmInr !== null && cmInr > 0 ? cmInr : rate ? Math.round(usd * rate * 100) / 100 : (cgRow ? num(cgRow.inr) : null);
+    /* where the price came from: "cmc", "exchange" or "coingecko" (a check, the screen does not use it) */
+    const source = cmUsd !== null && cmUsd > 0 ? "cmc" : exUsd !== null ? "exchange" : "coingecko";
     out[c.id] = {
       inr: inr,
       usd: usd,
+      source: source,
       /* CMC and the exchanges report their change against the dollar, so it is the honest figure for both
          currencies; CoinGecko's own per-currency figure is used only where neither answered */
       inr_24h_change: chg !== null ? chg : (cgInr !== null ? cgInr : cgUsd),
