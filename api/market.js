@@ -116,10 +116,23 @@ async function fromGate() {
 }
 let cmcCache = { t: 0, v: null, ttl: 0 };
 let cmcNoKeyLogged = false;
+const cmcBad = {}; /* symbol -> time until which it is not asked again (CoinMarketCap said 400 for it) */
+const CMC_BAD_MS = 24 * 3600 * 1000;
 /* Logs go to the Vercel function log, searchable as "[market-cmc]". The key itself is never printed. */
 function cmcLog(msg) { console.log("[market-cmc] " + msg); }
+/* one request to CoinMarketCap for these symbols; never throws for an HTTP error */
+async function cmcCall(key, syms) {
+  const url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + encodeURIComponent(syms.join(",")) + "&convert=INR,USD";
+  const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
+  let j = null;
+  try { j = await r.json(); } catch (e) { j = null; }
+  const msg = (j && j.status && j.status.error_message) ? String(j.status.error_message) : "";
+  return { ok: r.ok, status: r.status, msg: msg, data: (j && j.data) || {} };
+}
 /* CoinMarketCap quotes, in USD and INR, with the 24h change. Needs the CMC_API_KEY environment variable on the server.
-   No key, or any error: returns {} and the handler falls back to the exchanges and CoinGecko. The key is never sent to the app. */
+   The symbols go in small groups, so one name CMC does not know cannot fail the whole group. A group that fails is
+   checked one symbol at a time, and a symbol CMC rejects (400) is skipped for 24 hours.
+   No key, or any error: returns what it has, and the handler falls back to the exchanges and CoinGecko. */
 async function fromCmc() {
   /* trim(): a space or a newline pasted with the key makes CMC reject it, so it is removed here */
   const key = String(process.env.CMC_API_KEY || "").trim();
@@ -130,31 +143,42 @@ async function fromCmc() {
   if (cmcCache.v && Date.now() - cmcCache.t < cmcCache.ttl) return cmcCache.v;
   cmcLog("key present (length " + key.length + "), calling CoinMarketCap");
   const out = {};
+  const data = {};
+  let stop = false;
   try {
-    const url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + encodeURIComponent(Object.values(CMC_SYM).join(",")) + "&convert=INR,USD";
-    const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
-    let j = null;
-    try { j = await r.json(); } catch (e) { j = null; }
-    const cmcMsg = (j && j.status && j.status.error_message) ? String(j.status.error_message) : "";
-    if (!r.ok) {
-      if (r.status === 401 || r.status === 403) cmcLog("KEY REJECTED by CoinMarketCap: HTTP " + r.status + (cmcMsg ? " - " + cmcMsg : "") + ". Check the value of CMC_API_KEY and the plan.");
-      else cmcLog("CoinMarketCap answered HTTP " + r.status + (cmcMsg ? " - " + cmcMsg : ""));
-      throw new Error("http " + r.status);
+    const want = Object.values(CMC_SYM).filter(sym => !(cmcBad[sym] > Date.now()));
+    const groups = [];
+    for (let i = 0; i < want.length; i += 5) groups.push(want.slice(i, i + 5));
+    for (const g of groups) {
+      if (stop) break;
+      const res = await cmcCall(key, g);
+      if (res.ok) { Object.assign(data, res.data); cmcLog("ok group [" + g.join(",") + "]"); continue; }
+      if (res.status === 401 || res.status === 403) {
+        cmcLog("KEY REJECTED by CoinMarketCap: HTTP " + res.status + (res.msg ? " - " + res.msg : "") + ". Check the value of CMC_API_KEY and the plan.");
+        throw new Error("http " + res.status);
+      }
+      if (res.status === 429) { cmcLog("rate limit: HTTP 429" + (res.msg ? " - " + res.msg : "") + ". Stopping for now."); stop = true; break; }
+      cmcLog("group [" + g.join(",") + "] HTTP " + res.status + (res.msg ? " - " + res.msg : "") + ". Checking one symbol at a time.");
+      for (const sym of g) {
+        if (stop) break;
+        const one = await cmcCall(key, [sym]);
+        if (one.ok) { Object.assign(data, one.data); cmcLog("ok symbol " + sym); }
+        else if (one.status === 400) { cmcBad[sym] = Date.now() + CMC_BAD_MS; cmcLog("symbol " + sym + " not accepted: HTTP 400" + (one.msg ? " - " + one.msg : "") + ". Skipped for 24 hours."); }
+        else if (one.status === 429) { cmcLog("rate limit: HTTP 429 on symbol " + sym + ". Stopping for now."); stop = true; }
+        else { cmcLog("symbol " + sym + " HTTP " + one.status + (one.msg ? " - " + one.msg : "")); }
+      }
     }
-    const data = (j && j.data) || {};
-    let n = 0;
+    const missing = [];
     for (const id of Object.keys(CMC_SYM)) {
       let e = data[CMC_SYM[id]];
       /* one symbol can name several coins; the best-ranked active one is the coin we mean */
       if (Array.isArray(e)) e = e.filter(x => x && x.is_active !== 0).sort((a, b) => (a.cmc_rank || 1e9) - (b.cmc_rank || 1e9))[0];
-      if (!e || !e.quote) continue;
+      if (!e || !e.quote) { missing.push(CMC_SYM[id]); continue; }
       const u = e.quote.USD || {}, i = e.quote.INR || {};
       out[id] = { usd: num(u.price), usdChg: num(u.percent_change_24h), inr: num(i.price) };
-      n++;
     }
-    if (n) cmcLog("ok: " + n + " coins from CoinMarketCap");
-    else cmcLog("answered HTTP 200 but no coin matched our symbols (first keys: " + Object.keys(data).slice(0, 5).join(",") + ")");
-    cmcCache = { t: Date.now(), v: out, ttl: 300000 };
+    cmcLog("result: " + Object.keys(out).length + " coins from CoinMarketCap; not from CoinMarketCap: " + (missing.join(", ") || "none"));
+    cmcCache = { t: Date.now(), v: out, ttl: stop ? 60000 : 300000 };
   } catch (e) {
     cmcLog("failed: " + (e && e.message ? e.message : String(e)) + ". Trying again in 1 minute.");
     cmcCache = { t: Date.now(), v: {}, ttl: 60000 };
