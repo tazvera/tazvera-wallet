@@ -114,19 +114,35 @@ async function fromGate() {
   }));
   return out;
 }
-let cmcCache = { t: 0, v: null };
+let cmcCache = { t: 0, v: null, ttl: 0 };
+let cmcNoKeyLogged = false;
+/* Logs go to the Vercel function log, searchable as "[market-cmc]". The key itself is never printed. */
+function cmcLog(msg) { console.log("[market-cmc] " + msg); }
 /* CoinMarketCap quotes, in USD and INR, with the 24h change. Needs the CMC_API_KEY environment variable on the server.
    No key, or any error: returns {} and the handler falls back to the exchanges and CoinGecko. The key is never sent to the app. */
 async function fromCmc() {
-  const key = process.env.CMC_API_KEY;
-  if (!key) return {};
-  if (cmcCache.v && Date.now() - cmcCache.t < 300000) return cmcCache.v;
+  /* trim(): a space or a newline pasted with the key makes CMC reject it, so it is removed here */
+  const key = String(process.env.CMC_API_KEY || "").trim();
+  if (!key) {
+    if (!cmcNoKeyLogged) { cmcNoKeyLogged = true; cmcLog("key missing: CMC_API_KEY is empty or not set on this server"); }
+    return {};
+  }
+  if (cmcCache.v && Date.now() - cmcCache.t < cmcCache.ttl) return cmcCache.v;
+  cmcLog("key present (length " + key.length + "), calling CoinMarketCap");
   const out = {};
   try {
     const url = "https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=" + encodeURIComponent(Object.values(CMC_SYM).join(",")) + "&convert=INR,USD";
     const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
-    if (!r.ok) throw new Error("http " + r.status);
-    const data = ((await r.json()) || {}).data || {};
+    let j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    const cmcMsg = (j && j.status && j.status.error_message) ? String(j.status.error_message) : "";
+    if (!r.ok) {
+      if (r.status === 401 || r.status === 403) cmcLog("KEY REJECTED by CoinMarketCap: HTTP " + r.status + (cmcMsg ? " - " + cmcMsg : "") + ". Check the value of CMC_API_KEY and the plan.");
+      else cmcLog("CoinMarketCap answered HTTP " + r.status + (cmcMsg ? " - " + cmcMsg : ""));
+      throw new Error("http " + r.status);
+    }
+    const data = (j && j.data) || {};
+    let n = 0;
     for (const id of Object.keys(CMC_SYM)) {
       let e = data[CMC_SYM[id]];
       /* one symbol can name several coins; the best-ranked active one is the coin we mean */
@@ -134,10 +150,14 @@ async function fromCmc() {
       if (!e || !e.quote) continue;
       const u = e.quote.USD || {}, i = e.quote.INR || {};
       out[id] = { usd: num(u.price), usdChg: num(u.percent_change_24h), inr: num(i.price) };
+      n++;
     }
-    cmcCache = { t: Date.now(), v: out };
+    if (n) cmcLog("ok: " + n + " coins from CoinMarketCap");
+    else cmcLog("answered HTTP 200 but no coin matched our symbols (first keys: " + Object.keys(data).slice(0, 5).join(",") + ")");
+    cmcCache = { t: Date.now(), v: out, ttl: 300000 };
   } catch (e) {
-    cmcCache = { t: Date.now(), v: {} }; /* pause five minutes, then try again */
+    cmcLog("failed: " + (e && e.message ? e.message : String(e)) + ". Trying again in 1 minute.");
+    cmcCache = { t: Date.now(), v: {}, ttl: 60000 };
   }
   return out;
 }
@@ -200,3 +220,4 @@ module.exports = async function handler(req, res) {
 module.exports._shape = shape;   /* for tests */
 module.exports._median = median;
 module.exports._avg = avg;
+module.exports._fromCmc = fromCmc;   /* for tests */
