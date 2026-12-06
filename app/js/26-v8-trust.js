@@ -11,7 +11,7 @@ Object.assign(L.en,{ver:"Verified",unv:"Not verified",nhOk:"Network OK",nhSlow:"
  annT:"News & alerts",annNone:"No news yet",
  riskT:"Before you start",risk1:"Your keys stay only on this phone. Tazvera cannot see or recover them.",risk2:"Your 12 secret words are the only backup. Never share them with anyone, not even Tazvera.",risk3:"Crypto sent to a wrong address can be lost. Always check before sending.",riskTick:"I understand",riskGo:"Continue",
  tdBal:"Balance",tdContract:"Contract",tdHist:"History",tdNoHist:"No transactions with this coin yet.",tdUnvW:"You added this token yourself. Tazvera has not checked it. Fake airdrop tokens are a common scam: never 'claim' them on a website.",
- exitT:"Leave Tazvera?",exitS:"Your wallet stays safe on this phone.",exitY:"Yes, leave",exitN:"Stay"});
+ exitT:"Exit Tazvera?",exitS:"Your wallet stays safe on this phone.",exitY:"Exit",exitN:"Stay"});
 Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित नहीं",nhOk:"नेटवर्क ठीक",nhSlow:"नेटवर्क धीमा",nhDown:"कनेक्शन नहीं",nhTry:"जुड़ रहे हैं…",safeN:"आपका पैसा सुरक्षित है। कुछ भी नहीं भेजा गया।",lastSeen:"अंतिम बार देखा",
  secOk:"आपका वॉलेट सुरक्षित है",secLeft:"%n सुरक्षा कदम बाक़ी",secLeft1:"1 सुरक्षा कदम बाक़ी है।",secFix:"ठीक करें",secAll:"बैकअप पूरा · PIN चालू",
  emptyT:"आपका वॉलेट तैयार है",emptyS:"शुरू करने के लिए पहले सिक्के पाइए।",gasH:"नेटवर्क फ़ीस के लिए थोड़ा %s चाहिए होगा।",
@@ -19,7 +19,7 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित
  annT:"ख़बरें और चेतावनियाँ",annNone:"अभी कोई ख़बर नहीं",
  riskT:"शुरू करने से पहले",risk1:"आपकी चाबी सिर्फ़ इसी फ़ोन में रहती है। Tazvera उसे न देख सकता है, न वापस ला सकता है।",risk2:"आपके 12 गुप्त शब्द ही एकमात्र बैकअप हैं। इन्हें कभी किसी को न दें, Tazvera को भी नहीं।",risk3:"ग़लत पते पर भेजा crypto खो सकता है। भेजने से पहले हमेशा जाँचिए।",riskTick:"मैं समझता/समझती हूँ",riskGo:"आगे बढ़ें",
  tdBal:"बैलेंस",tdContract:"कॉन्ट्रैक्ट",tdHist:"इतिहास",tdNoHist:"इस सिक्के का अभी कोई लेन-देन नहीं।",tdUnvW:"यह टोकन आपने ख़ुद जोड़ा है। Tazvera ने इसे जाँचा नहीं है। नक़ली airdrop टोकन आम ठगी है: किसी वेबसाइट पर इन्हें 'claim' कभी न करें।",
- exitT:"Tazvera से बाहर जाएँ?",exitS:"आपका वॉलेट इसी फ़ोन में सुरक्षित रहेगा।",exitY:"हाँ, बाहर जाएँ",exitN:"रुकें"});
+ exitT:"Tazvera बंद करें?",exitS:"आपका वॉलेट इसी फ़ोन में सुरक्षित रहेगा।",exitY:"बंद करें",exitN:"रुकें"});
 
 /* ----- token badges ----- */
 function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||!!k.listed)}
@@ -114,5 +114,5 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-tok
  if(d.tkrecv){closeSheet();if(typeof RCV==="object")RCV.tok=d.tkrecv;S.tab="recv";H.page=true;hPush();render();window.scrollTo(0,0);return}
  if(d.tkcopy){copyText(d.tkcopy);return}
  if(d.exn){EXIT.sheet=false;closeSheet();setTimeout(exitArm,400);return}
- if(d.exy){EXIT.leaving=true;EXIT.sheet=false;$("sheet").classList.remove("on");$("sbg").classList.remove("on");H.sheet=false;try{history.go(-2)}catch(x){}
+ if(d.exy){if(window.TazveraApp&&TazveraApp.exitApp){try{TazveraApp.exitApp();return}catch(x){}}EXIT.leaving=true;EXIT.sheet=false;$("sheet").classList.remove("on");$("sbg").classList.remove("on");H.sheet=false;try{history.go(-2)}catch(x){}
   setTimeout(function(){if(document.hidden)return;try{window.close()}catch(x){}EXIT.leaving=false;EXIT.off=Date.now()+15000},500)}});
