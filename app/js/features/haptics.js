@@ -7,11 +7,17 @@ function tzBuzz(ms){
   try{ if(window.TazveraApp){ if(typeof TazveraApp.buzz==="function")TazveraApp.buzz(d); return } }catch(e){ return }
   try{ if(navigator.vibrate)navigator.vibrate(d) }catch(e){}
 }
+/* Warning buzz (wrong PIN). In the APK it uses TazveraApp.alert, which ignores the phone's touch-vibration setting. */
+function tzAlert(ms){
+  var d=Math.max(10,Math.min(60,Number(ms)||60));
+  try{ if(window.TazveraApp&&typeof TazveraApp.alert==="function"){ TazveraApp.alert(d); return } }catch(e){}
+  tzBuzz(d);
+}
 /* Wrong PIN: every PIN screen shows its error as an element with class "ps e". A new one means a wrong PIN: one longer buzz. */
 (function(){
   function isErr(n){ return n.nodeType===1 && ((n.matches&&n.matches(".ps.e"))||(n.querySelector&&n.querySelector(".ps.e"))) }
   new MutationObserver(function(list){
-    for(var i=0;i<list.length;i++){ var a=list[i].addedNodes; for(var j=0;j<a.length;j++){ if(isErr(a[j])){ tzBuzz(60); return } } }
+    for(var i=0;i<list.length;i++){ var a=list[i].addedNodes; for(var j=0;j<a.length;j++){ if(isErr(a[j])){ tzAlert(60); return } } }
   }).observe(document.documentElement,{childList:true,subtree:true});
 })();
 /* Every button that does something gives a light buzz (12 ms). A button counts as doing something when it has a data-
