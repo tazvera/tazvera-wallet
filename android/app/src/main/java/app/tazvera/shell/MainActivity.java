@@ -321,6 +321,12 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* Closes the app at once, when the user confirms "Exit" on the wallet's exit sheet. */
+        @android.webkit.JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(MainActivity.this::finish);
+        }
+
         @android.webkit.JavascriptInterface
         public void chooseDapp() {
             runOnUiThread(MainActivity.this::chooseDapp);
