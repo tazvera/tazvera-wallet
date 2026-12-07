@@ -12,7 +12,7 @@ assert.match(menu, /row\("dapps",t\("menuDapps"\)/, "dApps row uses the dApps ic
 assert.match(menu, /row\("globe",t\("network"\)/, "Network keeps the globe");
 assert.match(settings, /r\("sound",t\("sndT"\)/, "Sound uses the sound icon");
 assert.match(settings, /r\("bell",t\("notif"\)/, "Notifications keeps the bell");
-assert.match(settings, /r\("pulse",t\("act"\)/, "Activity uses the pulse icon");
+assert.match(settings, /r\("activity",t\("act"\)/, "Activity uses the activity icon");
 assert.match(settings, /r\("life",t\("helpC"\)/, "Help uses the lifebuoy");
 assert.match(settings, /r\("info",t\("aboutT"\)/, "About keeps the info icon");
 assert.match(settings, /r\("words",t\("slT"\),'<em>'\+esc\(t\("pinNeedW"\)\)/, "the 12-word row uses the words icon");
