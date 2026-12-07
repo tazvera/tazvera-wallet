@@ -22,7 +22,7 @@ test("lock and remove clear the kept key", () => {
 });
 
 test("restore() only brings back a key that was kept in this tab", () => {
-  assert.match(wallet, /restore:function\(\)\{try\{if\(W\)return true;var pk=sessionStorage\.getItem\("tz_sess"\);if\(!pk\)return false;W=new E\.Wallet\(pk\);return true\}/);
+  assert.match(wallet, /restore:function\(\)\{try\{if\(W\)return true;var pk=sessionStorage\.getItem\("tz_sess"\);if\(!pk\)return false;W=new E\.Wallet\(pk\);inSync\(\);return !!W\}/);
 });
 
 test("the activity stamp is written again and read at start within the auto-lock time", () => {

@@ -10,6 +10,8 @@ const fakeWallet={address,connect(){return{sendTransaction:async tx=>{sends++;re
 let gasNow={gp:1n,est:21000n}; // what the RPC quotes right now; tests change it
 class FakeProvider{async send(method){if(method==="eth_gasPrice")return "0x"+gasNow.gp.toString(16);throw new Error("unexpected RPC")}async estimateGas(){return gasNow.est}}
 const store={};
+// the stored keystore must be this wallet (the app drops an unlocked wallet whose keystore is a different one)
+store["cp3_inapp_keystore"]=JSON.stringify({address:address.slice(2)});
 const ctx={console,Date,Promise,Math,JSON,String,Object,Array,RegExp,Error,BigInt,Number,
  localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]},
  ethers:{FetchRequest:class{constructor(url){this.url=url}},JsonRpcProvider:FakeProvider,Wallet:{fromEncryptedJson:async()=>fakeWallet},getAddress:x=>x}};
