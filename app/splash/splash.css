@@ -9,9 +9,9 @@
 .p3{animation:spP3 .62s cubic-bezier(.2,1.35,.4,1) .34s forwards}
 .sp-shine{animation:spShine .6s ease-in-out .82s forwards}
 .sp-ring{opacity:0;transform-origin:288px 288px;transform-box:view-box;animation:spRing .9s ease-out .78s forwards}
-.sp-word{margin-top:26px;display:flex;gap:2px;font:700 25px Poppins,system-ui,sans-serif;color:#fff;letter-spacing:6px}
+.sp-word{margin-top:26px;display:flex;gap:2px;font:700 25px "Inter", "Noto Sans Devanagari",system-ui,sans-serif;color:#fff;letter-spacing:6px}
 .sp-word i{font-style:normal;opacity:0;transform:translateY(10px);display:inline-block;animation:spL .42s ease-out forwards;animation-delay:calc(.78s + var(--i) * .055s)}
-.sp-tag{margin-top:10px;font:600 13.5px Poppins,system-ui,sans-serif;color:#7FE3A0;letter-spacing:.5px;opacity:0;animation:spT .5s ease-out 1.15s forwards}
+.sp-tag{margin-top:10px;font:600 13.5px "Inter", "Noto Sans Devanagari",system-ui,sans-serif;color:#7FE3A0;letter-spacing:.5px;opacity:0;animation:spT .5s ease-out 1.15s forwards}
 /* opening animation v2: bigger logo on its black tile, no green behind green */
 .sp-glow{background:radial-gradient(circle,rgba(96,140,255,.22),rgba(96,140,255,0) 65%)!important;width:520px!important;height:520px!important}
 .sp-logo{width:196px!important;height:196px!important;margin-top:-40px}

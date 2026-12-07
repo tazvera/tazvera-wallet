@@ -28,8 +28,8 @@
 }
 
 @media (min-width: 900px){
-  /* type scale: one font (Poppins), clear sizes */
-  html, body{ font-family: Poppins, system-ui, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
+  /* type scale: one font stack (Inter, Noto Sans Devanagari for Hindi), clear sizes */
+  html, body{ font-family: "Inter", "Noto Sans Devanagari", system-ui, sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; }
   .tb b{ font-size: 26px !important; font-weight: 700 !important; letter-spacing: -.4px; }
   .sec b{ font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
   .lb3, .day{ font-size: 12px !important; font-weight: 600 !important; letter-spacing: 1.2px !important; color: var(--mu) !important; text-transform: uppercase; }

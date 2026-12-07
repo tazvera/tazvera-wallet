@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/* Two families: Poppins (English and Hindi, its Devanagari part is in fonts.css), IBM Plex Mono (addresses, hashes). Space Grotesk and Mukta are not used.
+/* Two families: Inter (English) with Noto Sans Devanagari (Hindi), IBM Plex Mono (addresses, hashes). Space Grotesk and Mukta are not used.
    No text is smaller than 12px except one 9px token badge inside a 40px circle. */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -8,8 +8,8 @@ const assert = require("node:assert/strict");
 const css = fs.readFileSync("app/css/app.css", "utf8");
 const fonts = fs.readFileSync("app/fonts/fonts.css", "utf8");
 
-assert.match(css, /html,body\{[^}]*font-family:Poppins,system-ui,sans-serif\}/, "English: Poppins first");
-assert.doesNotMatch(css, /html\[lang="hi"\][^{]*\{[^}]*font-family:Mukta/, "Hindi: no switch to Mukta; Poppins for both languages");
+assert.match(css, /html,body\{[^}]*font-family:"Inter", "Noto Sans Devanagari",system-ui,sans-serif\}/, "English: Inter first, Devanagari second");
+assert.doesNotMatch(css, /html\[lang="hi"\][^{]*\{[^}]*font-family:Mukta/, "Hindi: no switch to Mukta; the same stack for both languages");
 assert.match(css, /--mu:#4A515C/, "muted grey is the deeper value");
 assert.match(css, /\.addr\{[^}]*font-family:"IBM Plex Mono"/, "addresses use IBM Plex Mono");
 assert.match(css, /\.ad\{[^}]*font-family:"IBM Plex Mono"/, "hash lines use IBM Plex Mono");
