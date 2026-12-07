@@ -30,6 +30,8 @@ const COINS = [
   { id: "celo" },
   { id: "mantle" },
   { id: "usd-coin" },
+  { id: "pancakeswap-token" },
+  { id: "polkadot" },
   { id: "ripple" },
   { id: "solana" },
   { id: "tron" },
@@ -50,7 +52,8 @@ const COINS = [
 const CMC_SYM = { bitcoin: "BTC", ethereum: "ETH", binancecoin: "BNB", tether: "USDT", "polygon-ecosystem-token": "POL",
   "avalanche-2": "AVAX", "crypto-com-chain": "CRO", celo: "CELO", mantle: "MNT", "usd-coin": "USDC", ripple: "XRP",
   solana: "SOL", tron: "TRX", hyperliquid: "HYPE", zcash: "ZEC", "leo-token": "LEO", dogecoin: "DOGE", chainlink: "LINK",
-  monero: "XMR", "ethena-usde": "USDe", cardano: "ADA", dai: "DAI", stellar: "XLM", near: "NEAR", "bitcoin-cash": "BCH" };
+  monero: "XMR", "ethena-usde": "USDe", cardano: "ADA", dai: "DAI", stellar: "XLM", near: "NEAR", "bitcoin-cash": "BCH",
+  "pancakeswap-token": "CAKE", polkadot: "DOT" };
 const CG_URL = "https://api.coingecko.com/api/v3/simple/price?ids=" + COINS.map(c => c.id).join(",") + "&vs_currencies=inr,usd&include_24hr_change=true";
 
 async function getJson(url) {
