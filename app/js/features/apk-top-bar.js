@@ -13,9 +13,11 @@
   img.onerror=function(){ if(window.tzLog)tzLog("avatar: picture failed"); cb("") };
   img.src="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(svg)));
  }
+ function lockShowing(){ return !!document.querySelector("#app [data-pk]") }
  function push(){
-  /* the native bar shows only when the wallet is open; before the PIN nothing of the wallet is on screen */
-  try{ TazveraApp.setBarShown(!!(window.CPW&&CPW.unlocked&&CPW.unlocked())) }catch(e){}
+  /* the native bar hides only while the real PIN keypad is on screen (data-pk exists only there),
+     not from the unlock flag: a stale flag used to hide the bar while the wallet was open */
+  try{ TazveraApp.setBarShown(!lockShowing() && !!S.addr) }catch(e){}
   try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){}
   /* the bar follows the page colour: dark when the page background is dark */
   try{ var m=getComputedStyle(document.body).backgroundColor.match(/\d+/g); TazveraApp.setDark(!!m && (+m[0]+ +m[1]+ +m[2])<300) }catch(e){}
@@ -25,4 +27,9 @@
     render exists and calls this after every render. Title and picture follow every change of wallet or name. */
  window.tzTopBarPush=push;
  push();
+ /* the page changes without always calling render (sheets open and close, the PIN screen appears, unlock):
+    after any change in the body the bar state is sent again, once per frame at most */
+ var queued=false;
+ try{ new MutationObserver(function(){ if(queued)return; queued=true; requestAnimationFrame(function(){ queued=false; push() }) })
+   .observe(document.body,{childList:true,subtree:true}) }catch(e){}
 })();
