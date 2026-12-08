@@ -314,6 +314,10 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 /* bottom bar: only the main tabs, see-through */
 .noscroll{overflow:hidden}
 .sheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+/* the shared sheet frame (sheetFrame in 30-render-boot.js): title and buttons fixed, the middle scrolls */
+.sheet:not(.pinlock){display:flex;flex-direction:column;overflow:hidden}
+.sheet:not(.pinlock)>.shb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
+.sheet:not(.pinlock)>.sgb,.sheet:not(.pinlock)>.tda,.sheet:not(.pinlock)>.bar,.sheet:not(.pinlock)>.two,.sheet:not(.pinlock)>button.btn,.sheet:not(.pinlock)>button.btnw{flex:none;background:var(--card);padding-top:10px}
 /* PIN sheets: no scrolling; the sheet is only as tall as its content */
 .sheet.pinlock{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 .shx{position:absolute;left:16px;top:14px;z-index:2}
