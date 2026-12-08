@@ -111,3 +111,25 @@ test("getSignatureStatuses takes exactly one valid signature", async () => {
     assert.equal(r.statusCode, 400);
   }
 });
+
+test("the answer names its network, and a devnet request never gets a mainnet answer", async () => {
+  // the fake RPC answers differently per network, so a mix-up shows up as a wrong number
+  global.fetch = async (url, opts) => {
+    calls.push({ url, body: JSON.parse(opts.body) });
+    const lamports = url.includes("devnet") ? 2000000000 : 0;
+    return { json: async () => ({ result: { value: lamports } }) };
+  };
+  process.env.SOLANA_DEVNET = "1";
+  const dev = await run({ net: "devnet", method: "getBalance", params: [ADDR] });
+  assert.equal(dev.headers["X-Solana-Net"], "devnet");
+  assert.equal(dev.body.result.value, 2000000000);
+  assert.equal(calls[0].url, "https://api.devnet.solana.com");
+  const main = await run({ method: "getBalance", params: [ADDR] });
+  assert.equal(main.headers["X-Solana-Net"], "mainnet");
+  assert.equal(main.body.result.value, 0);
+  const off = await run({ net: "devnet", method: "getBalance", params: [ADDR] });
+  delete process.env.SOLANA_DEVNET;
+  const off2 = await run({ net: "devnet", method: "getBalance", params: [ADDR] });
+  assert.equal(off2.statusCode, 404);
+  assert.equal(off2.headers["X-Solana-Net"], "devnet");
+});
