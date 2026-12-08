@@ -45,7 +45,7 @@ Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भे�
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
-var SOL_NET="mainnet", solLamports=null, solAddr="";
+var SOL_NET="devnet", solLamports=null, solAddr=""; /* TEST BUILD ONLY: never merge this line to main */
 function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
 function solBalance(a){
   solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
