@@ -96,7 +96,7 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .qr canvas,.qr img.q{width:212px!important;height:212px!important;display:block}
 .qr .l{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:12px;border:4px solid #fff;background:#000}
 
-.ad{margin-top:16px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:-.2px;color:var(--mu);word-break:break-all;line-height:1.5}
+.ad{margin-top:16px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:-.2px;color:var(--mu);word-break:normal;overflow-wrap:normal;line-height:1.7;text-align:center;max-width:300px;margin-left:auto;margin-right:auto}
 .ad em{font-style:normal;color:var(--green);font-weight:700;font-size:13px}
 
 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:16px 20px 0}
@@ -644,9 +644,9 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 
 /* Action buttons: Send and Receive look the same (size, shape, colour, label). */
 .acts .a,.acts .a.p{font-size:13px;font-weight:600;color:#F2F5F4;background:none;border:0;padding:0;min-width:0}
-.acts .a span,.acts .a.p span{width:54px;height:54px;border-radius:18px;border:0;box-shadow:none;background:#4CF07A;color:#0B1F12;display:flex;align-items:center;justify-content:center}
+.acts .a span,.acts .a.p span{width:54px;height:54px;border-radius:18px;border:0;box-shadow:none;background:#FFFFFF;color:#111114;display:flex;align-items:center;justify-content:center}
 html[data-theme=light] .acts .a,html[data-theme=light] .acts .a.p{color:var(--tx)}
-html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#008055;color:#FFFFFF}
+html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#111114;color:#FFFFFF}
 
 /* Token rows and the token sheet: name, badge and symbol line start at the same left edge. */
 .m .nm,.tdh .nm{display:flex;align-items:center;gap:6px;min-width:0}

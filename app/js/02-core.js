@@ -107,9 +107,11 @@ var RCV={tok:"native"};
 function rcvK(){var a=tokens();return a.find(function(x){return x.id===RCV.tok})||a[0]}
 /* Native coin: plain address (every wallet reads it). Token: standard ethereum: transfer link, which Tazvera's scanner reads too. */
 function rcvURI(){var k=rcvK(),n=N();return (k.id==="native"||!/^0x[0-9a-fA-F]{40}$/.test(k.addr||""))?S.addr:"ethereum:"+k.addr+"@"+n.dec+"/transfer?address="+S.addr}
+/* The address in groups of 4 (first group is 0x + 4): it wraps only between groups, never inside one. */
+function adGroups(a){var mid=a.slice(6,-4),g=[];for(var i=0;i<mid.length;i+=4)g.push(esc(mid.slice(i,i+4)));return '<em>'+esc(a.slice(0,6))+'</em> '+g.join(' ')+' <em>'+esc(a.slice(-4))+'</em>'}
 function recvHTML(){var n=N(),a=S.addr,k=rcvK();return '<div class="tb"><button class="ib" data-tab="home" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("recv"))+'</b></div>'+
  '<div class="chips">'+tokens().map(function(x){return '<button class="chip2" data-rcvtok="'+x.id+'" aria-pressed="'+(x.id===k.id)+'" style="'+(x.id===k.id?'border-color:var(--green);color:var(--green)':'')+'">'+(x.img?'<img src="'+x.img+'" alt="" style="width:24px;height:24px;border-radius:50%">':'<span class="tav">'+esc(String(x.sym||"?").slice(0,1))+'</span>')+''+esc(x.sym)+'</button>'}).join("")+'</div>'+
  '<div class="qrc"><span class="netp">'+(k.img?'<img src="'+k.img+'" alt="">':'<span class="tav">'+esc(String(k.sym||"?").slice(0,1))+'</span>')+''+esc(k.sym+" · "+n.name)+'</span><div class="qr"><div id="qrbox"></div><img class="l" src="'+LOGO+'" alt=""></div>'+
- '<div class="ad"><em>'+esc(a.slice(0,6))+'</em>'+esc(a.slice(6,-4))+'<em>'+esc(a.slice(-4))+'</em></div></div>'+
+ '<div class="ad">'+adGroups(a)+'</div></div>'+
  '<div class="two"><button class="b2 g" data-copy="1">'+ic("copy",19)+esc(t("copy"))+'</button><button class="b2 w" data-share="1">'+ic("share",19)+esc(t("share"))+'</button></div>'+
  '<div class="tip">'+ic("info",18)+'<span>'+esc(t("tip").replace("%s",k.sym).replace("%n",n.name))+'</span></div>'}
