@@ -83,3 +83,31 @@ test("an RPC error becomes 502 and nothing else leaks", async () => {
   assert.equal(r.body.error, "rpc_unreachable");
   assert.ok(!JSON.stringify(r.body).includes("secret"));
 });
+
+const SIGNATURE = "5".repeat(88); // shape-valid base58 signature
+const TX = "AQAB".repeat(40);      // shape-valid base64 (160 chars)
+
+test("sendTransaction forwards the signed transaction as base64 to mainnet", async () => {
+  const r = await run({ method: "sendTransaction", params: [TX] });
+  assert.equal(r.statusCode, 200);
+  assert.equal(calls[0].body.method, "sendTransaction");
+  assert.deepEqual(calls[0].body.params, [TX, { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 3 }]);
+});
+
+test("sendTransaction refuses anything that is not a base64 transaction", async () => {
+  for (const bad of ["", "not base64!", "A".repeat(2000), 123, ["AQAB"]]) {
+    const r = await run({ method: "sendTransaction", params: [bad] });
+    assert.equal(r.statusCode, 400, JSON.stringify(bad).slice(0, 40));
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("getSignatureStatuses takes exactly one valid signature", async () => {
+  const ok = await run({ method: "getSignatureStatuses", params: [[SIGNATURE]] });
+  assert.equal(ok.statusCode, 200);
+  assert.deepEqual(calls[0].body.params, [[SIGNATURE], { searchTransactionHistory: false }]);
+  for (const bad of [[], ["short"], [SIGNATURE, SIGNATURE], SIGNATURE]) {
+    const r = await run({ method: "getSignatureStatuses", params: [bad] });
+    assert.equal(r.statusCode, 400);
+  }
+});

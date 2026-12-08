@@ -40,27 +40,71 @@ function solCardHTML(a){
 }
 Object.assign(L.en,{solBal:"Balance"});
 Object.assign(L.hi,{solBal:"बैलेंस"});
-Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address only, sending comes later",solOnly:"For now this is only your Solana address. Sending SOL will come later.",solSendSoon:"Send (coming later)"});
-Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"सिर्फ़ पता, भेजना बाद में",solOnly:"अभी यह सिर्फ़ आपका Solana पता है। SOL भेजना बाद में आएगा।",solSendSoon:"भेजें (बाद में आएगा)"});
+Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address and send",solOnly:"Check the address before you send. A sent transaction cannot be undone.",solSendSoon:"Send",solTo:"To (Solana address)",solToPh:"Paste the address",solAmt:"Amount (SOL)",solSend:"Send SOL",solBadAddr:"This is not a valid Solana address.",solSelf:"This is your own address.",solBadAmt:"Enter an amount in SOL, like 0.01.",solNoBal:"Balance is not loaded yet. Try again in a moment.",solNoFunds:"Not enough balance. Keep a little for the fee.",solPinSub:"Enter your PIN to send",solFail:"Could not send. Nothing was sent.",solSent:"Sent. Waiting for confirmation…",solConfirmed:"Confirmed",solFailedTx:"The network rejected this transaction.",solPending:"Still pending. Check the link below.",solView:"View on Solscan"});
+Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भेजना",solOnly:"भेजने से पहले पता जाँच लें। भेजा गया लेन-देन वापस नहीं होता।",solSendSoon:"भेजें",solTo:"किसे (Solana पता)",solToPh:"पता यहाँ चिपकाएँ",solAmt:"रकम (SOL)",solSend:"SOL भेजें",solBadAddr:"यह सही Solana पता नहीं है।",solSelf:"यह आपका ही पता है।",solBadAmt:"SOL में रकम लिखें, जैसे 0.01।",solNoBal:"बैलेंस अभी लोड नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।",solNoFunds:"बैलेंस काफ़ी नहीं है। फ़ीस के लिए थोड़ा बचाकर रखें।",solPinSub:"भेजने के लिए PIN डालें",solFail:"भेजा नहीं जा सका। कुछ भी नहीं भेजा गया।",solSent:"भेज दिया गया। पुष्टि का इंतज़ार है…",solConfirmed:"पक्का हो गया",solFailedTx:"नेटवर्क ने यह लेन-देन ठुकरा दिया।",solPending:"अभी लंबित है। नीचे का लिंक देखें।",solView:"Solscan पर देखें"});
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
+/* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
+var SOL_NET="mainnet", solLamports=null, solAddr="";
+function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
 function solBalance(a){
-  var el=document.getElementById("solBal");if(!a||!el)return;
+  solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
   fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({method:"getBalance",params:[a]}),signal:AbortSignal.timeout(9000)})
     .then(function(r){return r.ok?r.json():null})
-    .then(function(j){var lp=j&&j.result&&j.result.value;el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL"):"\u2014"})
+    .then(function(j){var lp=j&&j.result&&j.result.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL"):"\u2014"})
     .catch(function(){el.textContent="\u2014"});
 }
 function solSheet(){
   sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
-    '<button class="btnw" disabled style="margin-top:12px;opacity:.5;width:100%">'+esc(t("solSendSoon"))+'</button>');
+    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
+    '<div style="margin-top:10px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solAmt"))+'</label><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
+    '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
+    '<button class="btnw" id="solGo" style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
+  var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
   solNow().then(function(a){
     var b=document.getElementById("solBody");if(!b)return;
     b.innerHTML=solCardHTML(a);
     solBalance(a);
     if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   });
+}
+var SOL_INP="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--tx);font:inherit;font-size:15px";
+/* Send: validate, PIN, sign in the bundle, send through /api/solana, then wait for confirmation. */
+function solSendClick(){
+  var to=(document.getElementById("solTo").value||"").trim(), amtS=(document.getElementById("solAmt").value||"").trim();
+  var err=function(m){var e=document.getElementById("solErr");if(e)e.textContent=m};
+  solLoad().then(function(sol){
+    if(!sol.isValidSolanaAddress(to))return err(t("solBadAddr"));
+    if(to===solAddr)return err(t("solSelf"));
+    if(!/^\d+(\.\d{1,9})?$/.test(amtS)||!(Number(amtS)>0))return err(t("solBadAmt"));
+    if(solLamports===null)return err(t("solNoBal"));
+    var amt=Number(amtS), lam=Math.round(amt*1e9);
+    if(lam+5000>solLamports)return err(t("solNoFunds"));
+    err("");
+    askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
+      try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
+      var seed=CPW.solSeed();if(!seed)return fail(t("solFail"));
+      var sig;
+      try{
+        var bh=await solApi("getLatestBlockhash",[]);
+        sol.unlockSolana(seed);
+        var tx;try{tx=sol.buildAndSignSolTransfer({toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash})}finally{sol.lockSolana()}
+        sig=await solApi("sendTransaction",[tx]);
+      }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
+      closeSheet();setTimeout(function(){solShowSent(sig)},0);
+    });
+  });
+}
+/* Shows the signature and polls its status (a few times, then stops and points to Solscan). */
+function solShowSent(sig){
+  var link='https://solscan.io/tx/'+encodeURIComponent(sig);
+  sheet('<div class="grab"></div><div class="sht">'+esc(t("solSent"))+'</div><small id="solSt" style="display:block;margin-top:10px;font-size:14px">'+esc(t("solSent"))+'</small><div class="mono" style="margin-top:10px;word-break:break-all;font-size:12px;color:var(--mu)">'+esc(sig)+'</div><a href="'+link+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:var(--green)">'+esc(t("solView"))+'</a>');
+  var n=0;(function poll(){n++;solApi("getSignatureStatuses",[[sig]]).then(function(r){var st=r&&r.value&&r.value[0];var el=document.getElementById("solSt");if(!el)return;
+    if(st&&st.err){el.textContent=t("solFailedTx");return}
+    if(st&&(st.confirmationStatus==="confirmed"||st.confirmationStatus==="finalized")){el.textContent=t("solConfirmed");solBalance(solAddr);return}
+    if(n<20)setTimeout(poll,2000);else el.textContent=t("solPending");
+  }).catch(function(){var el=document.getElementById("solSt");if(el)el.textContent=t("solPending")})})();
 }
 window.tzSolSheet=solSheet;
 document.addEventListener("click",function(e){var p=e.target.closest?e.target.closest("[data-solpick]"):null;if(!p)return;closeSheet();setTimeout(solSheet,0)});

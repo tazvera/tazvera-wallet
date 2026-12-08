@@ -1,6 +1,7 @@
 /* Tazvera wallet · api/solana.js · MIT License
    Vercel serverless function: a small, read-only proxy to the Solana JSON-RPC.
-   Step 2 allows only the balance and the latest blockhash. sendTransaction is NOT here yet (step 3).
+   Allowed: balance, latest blockhash, sending an already-signed transaction (base64), and its signature status.
+   The signing happens in the browser (solana-build); this server never sees a key.
    Mainnet is the default. Devnet is for our own tests only: it is answered only when the server setting
    SOLANA_DEVNET=1 is set, so no user build can reach it. */
 const guard = require("../lib/guard");
@@ -12,7 +13,13 @@ const RPC = {
 const ALLOWED = {
   getBalance: { params: 1 },        // [address]
   getLatestBlockhash: { params: 0 }, // []
+  sendTransaction: { params: 1 },    // [base64 signed transaction]
+  getSignatureStatuses: { params: 1 }, // [[signature]]
 };
+/* a signed Solana transaction is at most 1232 bytes: 1644 base64 characters */
+const TX_B64 = /^[A-Za-z0-9+\/]{20,1644}={0,2}$/;
+/* base58 transaction signature: 64 bytes, 87 to 88 characters (allow a little more) */
+const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
 /* base58 Solana public key: 32 to 44 characters, no 0, O, I or l */
 const ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
@@ -39,6 +46,13 @@ module.exports = async function handler(req, res) {
     rpcParams = [params[0], { commitment: "confirmed" }];
   } else if (body.method === "getLatestBlockhash") {
     rpcParams = [{ commitment: "confirmed" }];
+  } else if (body.method === "sendTransaction") {
+    if (typeof params[0] !== "string" || !TX_B64.test(params[0])) { res.status(400).json({ error: "bad_transaction" }); return; }
+    rpcParams = [params[0], { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 3 }];
+  } else if (body.method === "getSignatureStatuses") {
+    const list = params[0];
+    if (!Array.isArray(list) || list.length !== 1 || typeof list[0] !== "string" || !SIG.test(list[0])) { res.status(400).json({ error: "bad_signature" }); return; }
+    rpcParams = [list, { searchTransactionHistory: false }];
   }
 
   try {
