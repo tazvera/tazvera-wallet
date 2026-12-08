@@ -36,13 +36,13 @@ function solNow(){
 }
 function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
-  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
+  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
 }
 Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address only, sending comes later",solOnly:"For now this is only your Solana address. Sending SOL will come later.",solSendSoon:"Send (coming later)"});
 Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"सिर्फ़ पता, भेजना बाद में",solOnly:"अभी यह सिर्फ़ आपका Solana पता है। SOL भेजना बाद में आएगा।",solSendSoon:"भेजें (बाद में आएगा)"});
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 function solSheet(){
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("solNetT"))+'</div><div id="solBody"></div>'+
+  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div>'+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<button class="btnw" disabled style="margin-top:12px;opacity:.5;width:100%">'+esc(t("solSendSoon"))+'</button>');
   solNow().then(function(a){

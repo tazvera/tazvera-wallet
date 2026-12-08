@@ -38,7 +38,7 @@ function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("net
  var tests="",reals="";
  Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.beta)return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
  h+='<button class="opt" data-nodes="1"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("nodesRow"))+'</b><small>'+esc(N().name)+'</small></div></button>';
- h+='<button class="opt" data-solpick="1"><span class="ci"><b>SOL</b></span><div class="m"><b>'+esc(t("solNetT"))+'</b><small>'+esc(t("solRowNote"))+'</small></div></button>';
+ h+='<button class="opt" data-solpick="1"><span class="ci"><img src="app/browser/layout/logos/coins/solana.png" alt=""></span><div class="m"><b>'+esc(t("solNetT"))+'</b><small>'+esc(t("solRowNote"))+'</small></div></button>';
  h+='<div id="nList" style="max-height:58vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
  /* search filters the rows already on screen; nothing is sent or stored */
  var box=document.getElementById("nSearch");if(box)box.oninput=function(){var q=box.value.trim().toLowerCase();document.querySelectorAll("#nList .opt").forEach(function(b){b.style.display=(!q||String(b.getAttribute("data-q")).indexOf(q)>=0)?"":"none"})}}
