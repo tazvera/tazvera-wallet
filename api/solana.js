@@ -33,6 +33,8 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body !== "object") { res.status(400).json({ error: "bad_request" }); return; }
 
   const net = body.net === "devnet" ? "devnet" : "mainnet";
+  /* tells the caller (and anyone checking in the browser) which network this answer is from */
+  res.setHeader("X-Solana-Net", net);
   if (net === "devnet" && process.env.SOLANA_DEVNET !== "1") { res.status(404).json({ error: "not_available" }); return; }
 
   const rule = ALLOWED[body.method];
