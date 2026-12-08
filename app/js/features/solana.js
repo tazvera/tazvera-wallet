@@ -98,7 +98,7 @@ function solSendClick(){
 }
 /* Shows the signature and polls its status (a few times, then stops and points to Solscan). */
 function solShowSent(sig){
-  var link='https://solscan.io/tx/'+encodeURIComponent(sig);
+  var link='https://solscan.io/tx/'+encodeURIComponent(sig)+(SOL_NET==="devnet"?"?cluster=devnet":"");
   sheet('<div class="grab"></div><div class="sht">'+esc(t("solSent"))+'</div><small id="solSt" style="display:block;margin-top:10px;font-size:14px">'+esc(t("solSent"))+'</small><div class="mono" style="margin-top:10px;word-break:break-all;font-size:12px;color:var(--mu)">'+esc(sig)+'</div><a href="'+link+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:var(--green)">'+esc(t("solView"))+'</a>');
   var n=0;(function poll(){n++;solApi("getSignatureStatuses",[[sig]]).then(function(r){var st=r&&r.value&&r.value[0];var el=document.getElementById("solSt");if(!el)return;
     if(st&&st.err){el.textContent=t("solFailedTx");return}
