@@ -90,6 +90,8 @@ public class MainActivity extends Activity {
     private final List<String> dappHosts = new ArrayList<>();
     private LinearLayout column;
     private LinearLayout topBar;
+    /* The native top bar (name, scan, ☰) shows only after the page says the wallet is unlocked. */
+    private boolean barOn = false;
     private TextView walletTitle;
     private View menuDot;
     private boolean dappMode = false; // false: the wallet is the screen; true: a dApp is open
@@ -202,6 +204,7 @@ public class MainActivity extends Activity {
         walletView.setBackgroundColor(0xFF0B100D); // dark green until the page paints (was white)
         frame.addView(walletView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         topBar = buildTopBar();
+        topBar.setVisibility(android.view.View.GONE);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.addView(topBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -282,7 +285,7 @@ public class MainActivity extends Activity {
     private void showWallet() {
         dappMode = false;
         column.setVisibility(android.view.View.GONE);
-        topBar.setVisibility(android.view.View.VISIBLE);
+        topBar.setVisibility(barOn ? android.view.View.VISIBLE : android.view.View.GONE);
         walletView.setVisibility(android.view.View.VISIBLE);
     }
 
@@ -399,6 +402,15 @@ public class MainActivity extends Activity {
         @android.webkit.JavascriptInterface
         public void setBadge(boolean on) {
             runOnUiThread(() -> menuDot.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE));
+        }
+
+        /* The page says whether the wallet is open (unlocked). Before the PIN, the native bar stays hidden. */
+        @android.webkit.JavascriptInterface
+        public void setBarShown(boolean on) {
+            runOnUiThread(() -> {
+                barOn = on;
+                if (!dappMode) topBar.setVisibility(on ? android.view.View.VISIBLE : android.view.View.GONE);
+            });
         }
 
         /* The page reports the wallet name; it is shown only, never used for anything else. */

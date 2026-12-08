@@ -14,6 +14,8 @@
   img.src="data:image/svg+xml;base64,"+btoa(unescape(encodeURIComponent(svg)));
  }
  function push(){
+  /* the native bar shows only when the wallet is open; before the PIN nothing of the wallet is on screen */
+  try{ TazveraApp.setBarShown(!!(window.CPW&&CPW.unlocked&&CPW.unlocked())) }catch(e){}
   try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){}
   if(S.addr!==lastAv){ lastAv=S.addr; avatarPng(S.addr,function(b){ try{ TazveraApp.setAvatar(b) }catch(e){} }) }
  }
