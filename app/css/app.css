@@ -546,6 +546,9 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .sgwarn b{color:#4CF07A;font-size:12px;display:block}
 .sgwarn span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--mu)}
 .sgb{display:flex;gap:10px;margin-top:14px}
+/* the Connect / Reject row of a connection request stays on screen while the sheet scrolls */
+.sheet .sgb.wcsgb{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;margin-bottom:-4px;z-index:2}
+.wcmore{margin:6px 0}.wcmore summary{cursor:pointer;color:var(--mu);font-size:14px;padding:8px 0}
 .sgb .btn,.sgb .btnw{flex:1;margin:0}
 .sgfine{margin-top:10px;text-align:center;font-size:12px;color:var(--mu);line-height:1.5}
 
