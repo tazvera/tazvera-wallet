@@ -46,9 +46,9 @@ function nhChip(){if(!S.nh)return "";var k=S.nh==="ok"?"nhOk":S.nh==="slow"?"nhS
 setInterval(function(){if(!document.hidden)checkNet()},60000);setTimeout(checkNet,1500);
 
 /* ----- home cards ----- */
-function secCard(){if(S.mode!=="inapp")return "";var c;try{c=checks()}catch(e){return ""}var miss=c.filter(function(x){return !x.ok}).length;
- if(!miss)return "";
- return '<button class="secc warn" data-tab="chk"><span class="si">'+ic("warn",20)+'</span><span class="sm"><b>'+esc(t(miss===1?"secLeft1":"secLeft").replace("%n",miss))+'</b></span><span class="sf">'+esc(t("secFix"))+'</span></button>'}
+/* Open safety steps. They are not shown on Home: they appear in Notifications (bell) and count for the unread dot. */
+function secMissing(){if(S.mode!=="inapp")return [];try{return checks().filter(function(x){return !x.ok})}catch(e){return []}}
+function secRows(){return secMissing().map(function(x){return '<div class="it"><span class="ci" style="width:30px;height:30px;background:var(--soft);color:var(--tx)">'+ic("warn",16,2.4)+'</span><div class="m"><b style="font-size:14.5px">'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></div><button class="max" style="background:var(--green);color:var(--greenTx)" data-fix="'+x.fx+'">'+esc(t("fixIt"))+'</button></div>'}).join("")}
 function emptyCard(){if(!(S.bal===0)||(S.tzt>0)||(S.tzv>0)||txs().length)return "";var n=N();
  /* it is a first-time hint, not a permanent banner: once dismissed for a network, it stays away */
  if(raw("tz_ready_"+S.net,"")==="1")return "";
@@ -68,9 +68,9 @@ var ANN=[{id:4,d:"2026-11-03",en:["We never DM you first","Tazvera never asks fo
 function annOk(a){return !!a&&typeof a.id==="number"&&isFinite(a.id)&&Array.isArray(a.en)&&typeof a.en[0]==="string"&&typeof a.en[1]==="string"}
 function annLines(a,L2){var x=a[L2];return(Array.isArray(x)&&typeof x[0]==="string"&&typeof x[1]==="string")?x:a.en}
 function annMax(){return ANN.reduce(function(m,a){return Math.max(m,a.id||0)},0)}
-function annUnread(){return annMax()>Number(ls("annSeen",0)||0)}
+function annUnread(){return annMax()>Number(ls("annSeen",0)||0)||secMissing().length>0}
 function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":"en";
- sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>'))}
+ sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>')+(secMissing().length?'<div class="sec"><b>'+esc(t("chkT"))+'</b></div><div class="card">'+secRows()+'</div>':''))}
 
 /* ----- token detail ----- */
 function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
