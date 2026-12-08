@@ -2,7 +2,7 @@
 :root{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#5B6370;color-scheme:light}
 html[data-theme=light]{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#5B6370;color-scheme:light}
 
-html[data-theme=dark]{--bg:#0B0B0D;--chUp:#4CF07A;--chDn:#FF6B6B;--alert:#C62828;--card:#141416;--tx:#F5F5F7;--mu:#8C96A8;--line:#2A2A2E;--soft:#1C1C1F;--green:#37DE64;--greenTx:#06210F;--pill:rgba(55,222,100,.14);--red:#4CF07A;--redSoft:rgba(76,240,122,.12);--hero1:#0B2014;--hero2:#0A1A10;--hero3:#07140C;--sh:none;--nav:rgba(28,34,44,.78);--navB:rgba(255,255,255,.08);--navI:#8C96A8;color-scheme:dark}
+html[data-theme=dark]{--bg:#0B0B0D;--chUp:#4CF07A;--chDn:#FF6B6B;--alert:#C62828;--card:#141416;--tx:#F5F5F7;--mu:#8C96A8;--line:#2A2A2E;--soft:#1C1C1F;--green:#37DE64;--greenTx:#06210F;--pill:rgba(55,222,100,.14);--red:#4CF07A;--redSoft:rgba(76,240,122,.12);--hero1:#141416;--hero2:#141416;--hero3:#141416;--sh:none;--nav:rgba(28,34,44,.78);--navB:rgba(255,255,255,.08);--navI:#8C96A8;color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Inter", "Noto Sans Devanagari",system-ui,sans-serif}
@@ -345,7 +345,7 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .srch input{min-width:0;width:100%}
 .cpbox{width:100%;min-height:90px;border:1px solid var(--line);border-radius:14px;padding:12px;font:600 15px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);color:var(--tx);word-break:break-all;resize:none}
 
-.retry{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:13px;font-weight:600}
+.retry{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:7px 12px;border-radius:12px;background:rgba(127,127,127,.16);color:var(--tx);font-size:13px;font-weight:600}
 
 html[data-theme=dark] .secc .sf{color:#4CF07A}
 
@@ -636,6 +636,8 @@ html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 .wrow .wmain .m small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wdots{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;color:var(--tx);border-radius:12px;flex-shrink:0;background:none}
 /* Home balance card: total, priced-token note, one network pill */
+.hero .lb,.hero .row1{color:var(--tx)}
+.hero .net{background:rgba(127,127,127,.16);color:var(--tx)}
 .hero .tbn{font-size:12px;font-weight:500;opacity:.75;margin-left:2px}
 .hero .net{margin-top:14px;padding:7px 14px 7px 7px;min-height:40px;font-size:14px}
 .hero .net .tz-chain-ico{width:24px;height:24px;border-radius:50%;flex:0 0 auto}
