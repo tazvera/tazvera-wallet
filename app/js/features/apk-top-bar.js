@@ -17,6 +17,8 @@
   /* the native bar shows only when the wallet is open; before the PIN nothing of the wallet is on screen */
   try{ TazveraApp.setBarShown(!!(window.CPW&&CPW.unlocked&&CPW.unlocked())) }catch(e){}
   try{ TazveraApp.setTitle(String(wName())); TazveraApp.setBadge(!!annUnread()) }catch(e){}
+  /* the bar follows the page colour: dark when the page background is dark */
+  try{ var m=getComputedStyle(document.body).backgroundColor.match(/\d+/g); TazveraApp.setDark(!!m && (+m[0]+ +m[1]+ +m[2])<300) }catch(e){}
   if(S.addr!==lastAv){ lastAv=S.addr; avatarPng(S.addr,function(b){ try{ TazveraApp.setAvatar(b) }catch(e){} }) }
  }
  /* render() is defined later (30-render-boot.js), so it is not wrapped here: that file wraps it after

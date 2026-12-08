@@ -90,6 +90,9 @@ public class MainActivity extends Activity {
     private final List<String> dappHosts = new ArrayList<>();
     private LinearLayout column;
     private LinearLayout topBar;
+    private LinearLayout topBarRow;
+    private boolean barDark = false;
+    private final java.util.ArrayList<ImageButton> barIcons = new java.util.ArrayList<>();
     /* The native top bar (name, scan, ☰) shows only after the page says the wallet is unlocked. */
     private boolean barOn = false;
     private TextView walletTitle;
@@ -227,7 +230,7 @@ public class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(16), dp(6), dp(6), dp(6));
-        bar.setBackgroundColor(0xFFF4F6F5);
+        topBarRow = bar;
         walletTitle = new TextView(this);
         walletTitle.setText("Wallet");
         walletTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -250,11 +253,21 @@ public class MainActivity extends Activity {
         dotLp.setMargins(0, dp(8), dp(8), 0);
         menuHolder.addView(menuDot, dotLp);
         bar.addView(menuHolder, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        applyBarTheme(barDark);
         return bar;
+    }
+
+    /* The bar follows the page theme: light grey in light mode, near-black in dark mode. */
+    private void applyBarTheme(boolean dark) {
+        barDark = dark;
+        if (topBarRow != null) topBarRow.setBackgroundColor(dark ? 0xFF0B0B0D : 0xFFF4F6F5);
+        if (walletTitle != null) walletTitle.setTextColor(dark ? 0xFFF5F5F7 : 0xFF111114);
+        for (ImageButton b : barIcons) b.setColorFilter(dark ? 0xFFF5F5F7 : 0xFF111114);
     }
 
     private ImageButton iconButton(int icon, String description, String selector) {
         ImageButton b = new ImageButton(this);
+        barIcons.add(b);
         b.setImageResource(icon);
         b.setBackgroundColor(Color.TRANSPARENT);
         b.setPadding(dp(8), dp(8), dp(8), dp(8));
@@ -405,6 +418,12 @@ public class MainActivity extends Activity {
         }
 
         /* The page says whether the wallet is open (unlocked). Before the PIN, the native bar stays hidden. */
+        /* The page tells the shell whether it is in dark mode, so the bar matches. */
+        @android.webkit.JavascriptInterface
+        public void setDark(boolean on) {
+            runOnUiThread(() -> applyBarTheme(on));
+        }
+
         @android.webkit.JavascriptInterface
         public void setBarShown(boolean on) {
             runOnUiThread(() -> {
