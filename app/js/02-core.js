@@ -112,4 +112,4 @@ function recvHTML(){var n=N(),a=S.addr,k=rcvK();return '<div class="tb"><button 
  '<div class="qrc"><span class="netp">'+(k.img?'<img src="'+k.img+'" alt="">':'<span class="tav">'+esc(String(k.sym||"?").slice(0,1))+'</span>')+''+esc(k.sym+" · "+n.name)+'</span><div class="qr"><div id="qrbox"></div><img class="l" src="'+LOGO+'" alt=""></div>'+
  '<div class="ad"><em>'+esc(a.slice(0,6))+'</em>'+esc(a.slice(6,-4))+'<em>'+esc(a.slice(-4))+'</em></div></div>'+
  '<div class="two"><button class="b2 g" data-copy="1">'+ic("copy",19)+esc(t("copy"))+'</button><button class="b2 w" data-share="1">'+ic("share",19)+esc(t("share"))+'</button></div>'+
- '<div class="tip">'+ic("info",18)+'<span>'+esc(t("tip").replace("%s",k.sym).replace("%n",n.name))+'</span></div>'+solCardHTML()}
+ '<div class="tip">'+ic("info",18)+'<span>'+esc(t("tip").replace("%s",k.sym).replace("%n",n.name))+'</span></div>'}
