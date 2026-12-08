@@ -38,16 +38,27 @@ function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
   return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
 }
+Object.assign(L.en,{solBal:"Balance"});
+Object.assign(L.hi,{solBal:"बैलेंस"});
 Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address only, sending comes later",solOnly:"For now this is only your Solana address. Sending SOL will come later.",solSendSoon:"Send (coming later)"});
 Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"सिर्फ़ पता, भेजना बाद में",solOnly:"अभी यह सिर्फ़ आपका Solana पता है। SOL भेजना बाद में आएगा।",solSendSoon:"भेजें (बाद में आएगा)"});
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
+/* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
+function solBalance(a){
+  var el=document.getElementById("solBal");if(!a||!el)return;
+  fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({method:"getBalance",params:[a]}),signal:AbortSignal.timeout(9000)})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(j){var lp=j&&j.result&&j.result.value;el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL"):"\u2014"})
+    .catch(function(){el.textContent="\u2014"});
+}
 function solSheet(){
-  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div>'+
+  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<button class="btnw" disabled style="margin-top:12px;opacity:.5;width:100%">'+esc(t("solSendSoon"))+'</button>');
   solNow().then(function(a){
     var b=document.getElementById("solBody");if(!b)return;
     b.innerHTML=solCardHTML(a);
+    solBalance(a);
     if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   });
 }
