@@ -70,7 +70,7 @@ function annLines(a,L2){var x=a[L2];return(Array.isArray(x)&&typeof x[0]==="stri
 function annMax(){return ANN.reduce(function(m,a){return Math.max(m,a.id||0)},0)}
 function annUnread(){return annMax()>Number(ls("annSeen",0)||0)||secMissing().length>0}
 function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":"en";
- sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>')+(secMissing().length?'<div class="sec"><b>'+esc(t("chkT"))+'</b></div><div class="card">'+secRows()+'</div>':''))}
+ sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>')+emptyCard()+(secRows()+pwRow()?'<div class="sec"><b>'+esc(t("chkT"))+'</b></div><div class="card">'+secRows()+pwRow()+'</div>':''))}
 
 /* ----- token detail ----- */
 function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();

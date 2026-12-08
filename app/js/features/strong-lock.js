@@ -12,7 +12,10 @@ function passOn(){return raw("tz_lockmode","")==="pass"}
 Object.assign(L.en,{pwNudge:"For safety, set a long password: Settings, then Strong lock."});
 Object.assign(L.hi,{pwNudge:"सुरक्षा के लिए Settings में जाकर मज़बूत ताला में लंबा पासवर्ड सेट करें।"});
 /* After a PIN unlock, remind a PIN-only user once per browser session. Changes no key or lock behaviour. */
-function pwNudge(){try{if(passOn()||sessionStorage.getItem("tz_pwnudge"))return;sessionStorage.setItem("tz_pwnudge","1");setTimeout(function(){toast(t("pwNudge"))},1500)}catch(e){}}
+/* The strong-lock reminder is no longer a toast on Home: it is listed in Notifications (see pwRow). */
+function pwNudge(){}
+function pwNudgeOn(){try{return !passOn()}catch(e){return false}}
+function pwRow(){if(!pwNudgeOn())return "";return '<div class="it"><span class="ci" style="width:30px;height:30px;background:var(--soft);color:var(--tx)">'+ic("warn",16,2.4)+'</span><div class="m"><b style="font-size:14.5px">'+esc(t("pwNudge"))+'</b></div><button class="max" style="background:var(--green);color:var(--greenTx)" data-tab="set">'+esc(t("fixIt"))+'</button></div>'}
 function passForm(id,btn){return '<div class="passw"><input id="'+id+'" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" aria-label="password"><button class="btn" id="'+id+'Go">'+esc(btn)+'</button></div>'}
 function passBind(id,cb){var i=$(id),g=$(id+"Go");if(!i||!g)return;setTimeout(function(){try{i.focus()}catch(e){}},80);function go(){var v=i.value;if(!v)return;i.value="";cb(v)}g.onclick=go;i.onkeydown=function(e){if(e.key==="Enter")go()}}
 (function(){var _ps=pinScreen,_ap=askPin,_pp=pinPad2,_np=newPinFlow;window.askPin6=_ap;
