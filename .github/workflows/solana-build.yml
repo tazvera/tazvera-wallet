@@ -13,8 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      EXPECTED_SHA256: "56aba65f89b10fa2be5a7b79a46e1fdbc2a6fce76104a2f8a6d74b0c12fa7834"
-      EXPECTED_BYTES: "418234"
+      EXPECTED_SHA256: "3a15c72b5f0e79f3597b2d60b9090b20bd7b187605e02d3850971f47c0847e6b"
+      EXPECTED_BYTES: "421344"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
