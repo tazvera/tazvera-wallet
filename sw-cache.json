@@ -1,9 +1,5 @@
 {
-  "version": "tazvera-v9-287",
-<<<<<<< HEAD
-  "hash": "eb5ae92f319ef2d630b535934a9103556b351215e46081a3aeac805086e517f4",
-=======
-  "hash": "bb67dec7a10f32c14e7a71721cffb6b58bf4c7e8aae2fdae0a39e9383ee0bca1",
->>>>>>> 0f6ed03 (Solana send: explorer link uses the devnet cluster when the test build is devnet)
+  "version": "tazvera-v9-288",
+  "hash": "5abf146a742d236b586f1e566e16e82edec018dea56e4bb89c22a7848dba73be",
   "files": 202
 }
