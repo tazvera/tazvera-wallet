@@ -38,8 +38,8 @@ function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
   return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
 }
-Object.assign(L.en,{solBal:"Balance"});
-Object.assign(L.hi,{solBal:"बैलेंस"});
+Object.assign(L.en,{solBal:"Balance",solUsdcNote:"A USDC account needs about 0.002 SOL the first time. Keep a little SOL in this wallet to receive and send USDC.",solUsdcSolWarn:"There is no SOL in this wallet. USDC needs SOL for its account and for sending. Add some SOL first."});
+Object.assign(L.hi,{solBal:"बैलेंस",solUsdcNote:"USDC अकाउंट पहली बार खुलने में लगभग 0.002 SOL लगता है। USDC पाने और भेजने के लिए इस वॉलेट में थोड़ा SOL रखें।",solUsdcSolWarn:"इस वॉलेट में SOL नहीं है। USDC के अकाउंट और भेजने के लिए SOL चाहिए। पहले थोड़ा SOL डालें।"});
 Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address and send",solOnly:"Check the address before you send. A sent transaction cannot be undone.",solSendSoon:"Send",solTo:"To (Solana address)",solToPh:"Paste the address",solAmt:"Amount (SOL)",solSend:"Send SOL",solBadAddr:"This is not a valid Solana address.",solSelf:"This is your own address.",solBadAmt:"Enter an amount in SOL, like 0.01.",solNoBal:"Balance is not loaded yet. Try again in a moment.",solNoFunds:"Not enough balance. Keep a little for the fee.",solPinSub:"Enter your PIN to send",solFail:"Could not send. Nothing was sent.",solSent:"Sent. Waiting for confirmation…",solConfirmed:"Confirmed",solFailedTx:"The network rejected this transaction.",solPending:"Still pending. Check the link below.",solView:"View on Solscan"});
 Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भेजना",solOnly:"भेजने से पहले पता जाँच लें। भेजा गया लेन-देन वापस नहीं होता।",solSendSoon:"भेजें",solTo:"किसे (Solana पता)",solToPh:"पता यहाँ चिपकाएँ",solAmt:"रकम (SOL)",solSend:"SOL भेजें",solBadAddr:"यह सही Solana पता नहीं है।",solSelf:"यह आपका ही पता है।",solBadAmt:"SOL में रकम लिखें, जैसे 0.01।",solNoBal:"बैलेंस अभी लोड नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।",solNoFunds:"बैलेंस काफ़ी नहीं है। फ़ीस के लिए थोड़ा बचाकर रखें।",solPinSub:"भेजने के लिए PIN डालें",solFail:"भेजा नहीं जा सका। कुछ भी नहीं भेजा गया।",solSent:"भेज दिया गया। पुष्टि का इंतज़ार है…",solConfirmed:"पक्का हो गया",solFailedTx:"नेटवर्क ने यह लेन-देन ठुकरा दिया।",solPending:"अभी लंबित है। नीचे का लिंक देखें।",solView:"Solscan पर देखें"});
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
@@ -47,14 +47,30 @@ Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भे�
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
 var SOL_NET="devnet", SOL_TAG="TEST · devnet", solLamports=null, solAddr=""; /* TEST BUILD ONLY: never merge this line to main */
 function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
+/* USDC: sum of the token accounts of this owner (USDC mint only, see api/solana.js). */
+function solUsdcBalance(a){
+  var el=document.getElementById("solUsdc");if(!a||!el)return;
+  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0;((r&&r.value)||[]).forEach(function(x){var ta=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info&&x.account.data.parsed.info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount});el.textContent=money(sum,"USDC")})
+    .catch(function(){el.textContent="\u2014"});
+}
+/* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
+function solUsdcNoteNow(){
+  var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
+  var low=solLamports<2000000;
+  n.textContent=t(low?"solUsdcSolWarn":"solUsdcNote");
+  /* no SOL: a red warning, not a grey note (money is at stake) */
+  n.style.color=low?"#C62828":"var(--mu)";n.style.fontWeight=low?"600":"400";
+}
 function solBalance(a){
   solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
+  solUsdcBalance(a);
   /* same request as sending: solApi always puts net:SOL_NET in the body */
-  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
+  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
     .catch(function(){el.textContent="\u2014"});
 }
 function solSheet(){
-  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
+  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">\u2014</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">\u2014</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
     '<div style="margin-top:10px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solAmt"))+'</label><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+

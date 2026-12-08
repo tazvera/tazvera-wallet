@@ -76,7 +76,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.tok){S.snd.tok=d.tok;closeSheet();render();estFee();return}
  if(d.pinsw){var on=raw("tz_pinsend","1")!=="0";rawSet("tz_pinsend",on?"0":"1");render();return}
  if(d.t12){t12();return}
- if(d.lock){try{CPW.lock()}catch(_){}toast(t("locked"));return}
+ if(d.lock){try{CPW.lock();sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(_){}closeSheet();lockScreen();return}
  if(d.lang){choose(t("lang"),[["en","English"],["hi","हिंदी"]],S.lang,function(v){S.lang=v;lss("lang",v);theme()});return}
  if(d.thm){choose(t("theme"),[["auto",t("auto")],["light",t("light")],["dark",t("dark")]],raw("tz_theme","")||"auto",function(v){rawSet("tz_theme",v==="auto"?null:v);theme()});return}});
 async function boot(){theme();
