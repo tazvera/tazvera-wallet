@@ -210,9 +210,9 @@ html[data-theme=dark] .wel{background:#000}
 .sc b{display:block;font-size:14px}
 .sc small{font-size:12.5px;font-weight:500;line-height:1.45;display:block}
 
-.sc.ok{background:var(--pill);color:var(--green)}
+.sc.ok{background:var(--soft);color:var(--green)}
 .sc.ok small{color:var(--mu)}
-.sc.warn{background:#E7F6EE;color:#0E2A17}
+.sc.warn{background:var(--soft);color:var(--tx)}
 .sc.bad{background:var(--redSoft);color:var(--red)}
 
 html[data-theme=dark] .sc.warn{background:#0F2A17;color:#4CF07A}
@@ -328,7 +328,7 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .nh .tz-chain-ico{width:22px;height:22px;border-radius:50%;flex:0 0 auto}
 .bdot{position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:#000000;box-shadow:0 0 0 2px var(--card)}
 .secc{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:16px 20px 0;padding:12px 14px;border-radius:16px;text-align:left;color:var(--tx)}
-.secc.ok{background:var(--pill)}.secc.warn{background:rgba(76,240,122,.14)}
+.secc.ok{background:var(--soft)}.secc.warn{background:var(--soft)}
 .secc .si{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .secc.ok .si{background:rgba(0,168,107,.14);color:var(--green)}.secc.warn .si{background:rgba(76,240,122,.22);color:#0E2A17}
 .secc .sm{flex:1;min-width:0}.secc .sm b{display:block;font-size:14px;font-weight:600}.secc .sm small{display:block;font-size:12px;color:var(--mu)}
