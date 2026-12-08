@@ -133,3 +133,20 @@ test("the answer names its network, and a devnet request never gets a mainnet an
   assert.equal(off2.statusCode, 404);
   assert.equal(off2.headers["X-Solana-Net"], "devnet");
 });
+
+test("getTokenAccountsByOwner asks only for the USDC mint of the chosen network", async () => {
+  const main = await run({ method: "getTokenAccountsByOwner", params: [ADDR] });
+  assert.equal(main.statusCode, 200);
+  assert.deepEqual(calls[0].body.params, [ADDR, { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+  process.env.SOLANA_DEVNET = "1";
+  await run({ net: "devnet", method: "getTokenAccountsByOwner", params: [ADDR] });
+  assert.deepEqual(calls[1].body.params[1], { mint: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" });
+  delete process.env.SOLANA_DEVNET;
+});
+
+test("getTokenAccountsByOwner refuses a bad owner address", async () => {
+  const before = calls.length;
+  const r = await run({ method: "getTokenAccountsByOwner", params: ["not-an-address"] });
+  assert.equal(r.statusCode, 400);
+  assert.equal(calls.length, before);
+});
