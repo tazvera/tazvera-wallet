@@ -56,7 +56,10 @@ function solUsdcBalance(a){
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
 function solUsdcNoteNow(){
   var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
-  n.textContent=t(solLamports<2000000?"solUsdcSolWarn":"solUsdcNote");
+  var low=solLamports<2000000;
+  n.textContent=t(low?"solUsdcSolWarn":"solUsdcNote");
+  /* no SOL: a red warning, not a grey note (money is at stake) */
+  n.style.color=low?"#C62828":"var(--mu)";n.style.fontWeight=low?"600":"400";
 }
 function solBalance(a){
   solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
