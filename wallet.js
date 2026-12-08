@@ -52,6 +52,7 @@ on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
 function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
+solSeed:function(){inSync();if(!W||!W.mnemonic)return"";try{return String(W.mnemonic.computeSeed()).replace(/^0x/,"")}catch(e){return""}},
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
 imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},
