@@ -104,6 +104,8 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .b2.g{background:var(--green);color:var(--greenTx)}
 .b2.w{background:var(--card);border:1px solid var(--line)}
 
+.recvact{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0 14px}
+.recvact .two{margin:0 20px}
 .tip{margin:14px 22px 0;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);font-weight:500;line-height:1.5}
 
 .flt{display:flex;gap:8px;padding:14px 20px 4px}
