@@ -15,13 +15,10 @@ const ALLOWED = {
   getLatestBlockhash: { params: 0 }, // []
   sendTransaction: { params: 1 },    // [base64 signed transaction]
   getSignatureStatuses: { params: 1 }, // [[signature]]
-  getTokenAccountsByOwner: { params: 1 }, // [owner]: only the USDC mint of the chosen network is asked for
+  getTokenAccountsByOwner: { params: 1 }, // [owner]: all SPL token accounts of that owner
 };
-/* USDC mints. The server asks only for these; a caller cannot pick another token. */
-const USDC = {
-  mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-  devnet: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
-};
+/* the classic SPL Token program: every token account of an owner is listed under it */
+const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 /* a signed Solana transaction is at most 1232 bytes: 1644 base64 characters */
 const TX_B64 = /^[A-Za-z0-9+\/]{20,1644}={0,2}$/;
 /* base58 transaction signature: 64 bytes, 87 to 88 characters (allow a little more) */
@@ -59,7 +56,8 @@ module.exports = async function handler(req, res) {
     rpcParams = [params[0], { encoding: "base64", preflightCommitment: "confirmed", maxRetries: 3 }];
   } else if (body.method === "getTokenAccountsByOwner") {
     if (typeof params[0] !== "string" || !ADDR.test(params[0])) { res.status(400).json({ error: "bad_address" }); return; }
-    rpcParams = [params[0], { mint: USDC[net] }, { encoding: "jsonParsed", commitment: "confirmed" }];
+    /* every SPL token account of this owner, in one call; the page picks the token it needs by mint */
+    rpcParams = [params[0], { programId: SPL_TOKEN_PROGRAM }, { encoding: "jsonParsed", commitment: "confirmed" }];
   } else if (body.method === "getSignatureStatuses") {
     const list = params[0];
     if (!Array.isArray(list) || list.length !== 1 || typeof list[0] !== "string" || !SIG.test(list[0])) { res.status(400).json({ error: "bad_signature" }); return; }
