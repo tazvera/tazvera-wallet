@@ -55,7 +55,7 @@ function solToken(sym){for(var i=0;i<SOL_TOKENS.length;i++)if(SOL_TOKENS[i].sym=
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
-  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0,base=BigInt(0);((r&&r.value)||[]).forEach(function(x){var ta=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info&&x.account.data.parsed.info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))base+=BigInt(ta.amount)});solTokBase.USDC=base;el.textContent=money(sum,"USDC")})
+  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0,base=BigInt(0),um=solToken("USDC").mint[SOL_NET];((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||info.mint!==um)return;var ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))base+=BigInt(ta.amount)});solTokBase.USDC=base;el.textContent=money(sum,"USDC")})
     .catch(function(){el.textContent="\u2014"});
 }
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */

@@ -134,13 +134,13 @@ test("the answer names its network, and a devnet request never gets a mainnet an
   assert.equal(off2.headers["X-Solana-Net"], "devnet");
 });
 
-test("getTokenAccountsByOwner asks only for the USDC mint of the chosen network", async () => {
+test("getTokenAccountsByOwner asks for all SPL token accounts of the owner, in one call", async () => {
   const main = await run({ method: "getTokenAccountsByOwner", params: [ADDR] });
   assert.equal(main.statusCode, 200);
-  assert.deepEqual(calls[0].body.params, [ADDR, { mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+  assert.deepEqual(calls[0].body.params, [ADDR, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed", commitment: "confirmed" }]);
   process.env.SOLANA_DEVNET = "1";
   await run({ net: "devnet", method: "getTokenAccountsByOwner", params: [ADDR] });
-  assert.deepEqual(calls[1].body.params[1], { mint: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" });
+  assert.deepEqual(calls[1].body.params[1], { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" });
   delete process.env.SOLANA_DEVNET;
 });
 
