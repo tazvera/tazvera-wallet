@@ -12,9 +12,9 @@ assert.match(menu, /row\("dapps",t\("menuDapps"\)/, "dApps row uses the dApps ic
 assert.match(menu, /row\("globe",t\("network"\)/, "Network keeps the globe");
 assert.match(settings, /r\("sound",t\("sndT"\)/, "Sound uses the sound icon");
 assert.match(settings, /r\("bell",t\("notif"\)/, "Notifications keeps the bell");
-assert.match(settings, /r\("activity",t\("act"\)/, "Activity uses the activity icon");
+assert.match(menu, /tile\("act",t\("act"\)/, "Activity (in the menu, not Settings) uses the activity icon");
 assert.match(settings, /r\("life",t\("helpC"\)/, "Help uses the lifebuoy");
-assert.match(settings, /r\("info",t\("aboutT"\)/, "About keeps the info icon");
+assert.match(settings, /r\("tzmark",t\("aboutT"\)/, "About uses the Tazvera line icon (tzmark)");
 assert.match(settings, /r\("words",t\("slT"\),'<em>'\+esc\(t\("pinNeedW"\)\)/, "the 12-word row uses the words icon");
 assert.match(settings, /r\("key",t\("slT"\),'<em>'\+esc\(passOn\(\)/, "Strong lock keeps the key");
 assert.match(settings, /r\("words",t\("words12"\),chev,'data-words="1"'\)/, "the 12 secret words row uses the words icon");
