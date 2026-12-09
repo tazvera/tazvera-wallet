@@ -17,6 +17,11 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
 /* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
 var NATIVE_PRICE_ID={ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
+/* A price under 1 keeps its significant digits, or it shows as 0.00 (0.0000333 is a real price).
+   Three significant digits, at least 2 and at most 10 decimals. 1 and above use money(). */
+function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||Math.abs(v)>=1)return money(p);
+ var d=Math.min(10,Math.max(2,-Math.floor(Math.log10(Math.abs(v)))+2));
+ return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:d})}
 function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
  if(!isFinite(v))return unit===undefined?(usd?"$—":"₹ —"):"—";
  if(unit===undefined)return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
