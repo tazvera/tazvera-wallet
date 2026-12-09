@@ -6,8 +6,8 @@ if(!E){var NOENG="The wallet engine did not load. Reload the app and try again."
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
-/* The unlocked key is kept for this tab only (sessionStorage), so a refresh inside the auto-lock time does not ask for the PIN again. Cleared on lock, remove and tab close. */
-function keepS(){try{if(W){sessionStorage.setItem("tz_sess",W.privateKey);sessionStorage.setItem("v2_act",String(Date.now()))}}catch(e){}}
+/* The private key is never written to browser storage. A refresh asks for the PIN again. keepS only stamps the activity time; clearS removes the key that older versions left in sessionStorage. */
+function keepS(){try{if(W)sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
 function clearS(){try{sessionStorage.removeItem("tz_sess")}catch(e){}}
 /* The stored keystore is shared by every tab. If another tab changed it, this tab must not keep signing or showing the old wallet. */
 function inSync(){if(!W)return;var ok=false;try{var j=JSON.parse(ks()||"null");ok=!!j&&String(j.address||"").toLowerCase()===W.address.slice(2).toLowerCase()}catch(e){}if(!ok){W=null;clearSendPermit();clearS()}}
@@ -57,8 +57,8 @@ address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+J
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
 imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},
 unlock:async function(pin){W=await E.Wallet.fromEncryptedJson(ks(),pin);keepS();if(window.tzSolRemember)window.tzSolRemember(W)},
-/* returns true when the wallet is open again from this tab’s session (used by restoreSession) */
-restore:function(){try{if(W)return true;var pk=sessionStorage.getItem("tz_sess");if(!pk)return false;W=new E.Wallet(pk);inSync();return !!W}catch(e){clearS();W=null;return false}},
+/* Always false: nothing is kept between page loads, so restoreSession locks the wallet and the PIN is asked again. Also drops an old tz_sess key left by earlier versions. */
+restore:function(){clearS();return false},
 phrase:async function(pin){var w=await E.Wallet.fromEncryptedJson(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
 unlockKs:async function(js,pw,expect){var x=await E.Wallet.fromEncryptedJson(js,pw);if(expect&&x.address.toLowerCase()!==String(expect).toLowerCase())throw new Error("wrong wallet");W=x;clearSendPermit();keepS()},
 approveTransaction:function(tx,fee){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first. Nothing was sent."};if(!tx||String(tx.from||"").toLowerCase()!==W.address.toLowerCase()||!/^0x[0-9a-fA-F]{40}$/.test(String(tx.to||""))||!/^0x[0-9a-fA-F]*$/.test(String(tx.value||"0x0"))||!/^0x[0-9a-fA-F]*$/.test(String(tx.data||"0x")))throw new Error("Invalid transaction approval details");var gp=String(fee&&fee.gasPrice||""),gl=String(fee&&fee.gasLimit||"");if(!/^[1-9]\d*$/.test(gp)||!/^[1-9]\d*$/.test(gl))throw new Error("Fee details are missing. Nothing was approved.");SEND_PERMIT={base:txKey(tx,""),key:txKey(tx,gp+"|"+gl),until:Date.now()+30000};return true},
