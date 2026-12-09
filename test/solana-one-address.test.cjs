@@ -34,9 +34,9 @@ test("a saved Solana address is never read back for display", () => {
 test("the address comes from the unlocked words (solNow derives it and overwrites any saved copy)", () => {
   const solana = read("app/js/features/solana.js");
   assert.match(solana, /function solNow\(\)/);
-  assert.match(solana, /CPW\.solSeed\(\)/);
+  assert.match(solana, /CPW\.solAddress\(\)/);
   assert.match(solana, /localStorage\.removeItem\(key\);\s*localStorage\.setItem\(key,a\)/);
-  assert.match(read("wallet.js"), /solSeed:function\(\)\{inSync\(\);if\(!W\|\|!W\.mnemonic\)return""/);
+  assert.match(read("wallet.js"), /solAddress:function\(\)\{inSync\(\);var sol=window\.TAZVERA_SOL,s=solSeedHex\(\);/);
 });
 
 test("no screen shows the old wrong address", () => {

@@ -50,9 +50,13 @@ case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||ty
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
+/* The BIP-39 seed (hex) of the unlocked wallet. Used only inside this file; it is never returned to the page. */
+function solSeedHex(){if(!W||!W.mnemonic)return"";try{return String(W.mnemonic.computeSeed()).replace(/^0x/,"")}catch(e){return""}}
 function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getItem("tz_mn_ok")==="1")return false}catch(e){}try{if(typeof window.mainnetSheet==="function")setTimeout(window.mainnetSheet,0)}catch(e){}return true}
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
-solSeed:function(){inSync();if(!W||!W.mnemonic)return"";try{return String(W.mnemonic.computeSeed()).replace(/^0x/,"")}catch(e){return""}},
+/* Solana: the seed stays inside this file. The page gets only the public address and the signed transaction. */
+solAddress:function(){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol||!s)return"";try{return sol.solanaAddress(s)}catch(e){return""}},
+solSign:function(kind,p){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol||!s)throw{code:4100,message:"Wallet is locked"};sol.unlockSolana(s);try{return kind==="spl"?sol.buildAndSignSplTransfer(p):sol.buildAndSignSolTransfer(p)}finally{sol.lockSolana()}},
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
 imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await w.encrypt(pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},

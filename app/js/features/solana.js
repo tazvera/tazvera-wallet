@@ -11,11 +11,10 @@ function solLoad(){if(window.TAZVERA_SOL)return Promise.resolve(window.TAZVERA_S
 /* called by wallet.js after create, import and unlock: derives once and keeps only the public address */
 window.tzSolRemember=function(w){
   try{
-    if(!w||!w.mnemonic||!w.address)return;
-    var seed=String(w.mnemonic.computeSeed()).replace(/^0x/,"");
-    if(seed.length!==128)return;
-    solLoad().then(function(sol){
-      var a=sol.solanaAddress(seed);
+    if(!w||!w.address)return;
+    solLoad().then(function(){
+      if(CPW.address().toLowerCase()!==String(w.address).toLowerCase())return;
+      var a=CPW.solAddress();
       if(!SOL_RE.test(a))return;
       localStorage.setItem(solKey(w.address),a);
       if(S.tab==="recv"&&typeof render==="function")render();
@@ -24,10 +23,8 @@ window.tzSolRemember=function(w){
 };
 /* The one place a Solana address is derived and shown. The address comes from the words of the unlocked wallet, never from a saved copy alone. */
 function solNow(){
-  return solLoad().then(function(sol){
-    var seed=CPW.solSeed();
-    if(!seed)return "";
-    var a=sol.solanaAddress(seed);
+  return solLoad().then(function(){
+    var a=CPW.solAddress();
     if(!SOL_RE.test(a))return "";
     var key=solKey(CPW.address());
     try{ if(localStorage.getItem(key)!==a){ localStorage.removeItem(key); localStorage.setItem(key,a) } }catch(e){}
@@ -111,12 +108,10 @@ function solSendClick(){
     err("");
     askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
       try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
-      var seed=CPW.solSeed();if(!seed)return fail(t("solFail"));
       var sig;
       try{
         var bh=await solApi("getLatestBlockhash",[]);
-        sol.unlockSolana(seed);
-        var tx;try{tx=sol.buildAndSignSolTransfer({toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash})}finally{sol.lockSolana()}
+        var tx=CPW.solSign("sol",{toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash});
         sig=await solApi("sendTransaction",[tx]);
       }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
       closeSheet();setTimeout(function(){solShowSent(sig)},0);
@@ -148,12 +143,10 @@ function solTokSend(to,amtS,sym){
     ok.onclick=function(){
       askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
         try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
-        var seed=CPW.solSeed();if(!seed)return fail(t("solFail"));
         var sig;
         try{
           var bh=await solApi("getLatestBlockhash",[]);
-          sol.unlockSolana(seed);
-          var tx;try{tx=sol.buildAndSignSplTransfer({toAddress:to,mintAddress:mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash})}finally{sol.lockSolana()}
+          var tx=CPW.solSign("spl",{toAddress:to,mintAddress:mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
           sig=await solApi("sendTransaction",[tx]);
         }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
         closeSheet();setTimeout(function(){solShowSent(sig)},0);
