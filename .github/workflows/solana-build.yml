@@ -13,8 +13,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      EXPECTED_SHA256: "3a15c72b5f0e79f3597b2d60b9090b20bd7b187605e02d3850971f47c0847e6b"
-      EXPECTED_BYTES: "421344"
+      EXPECTED_SHA256: "82132aaa8f70562f4fe46a9dd9b86747aade29c89bbe78503303f6131516a8e5"
+      EXPECTED_BYTES: "422745"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -57,6 +57,7 @@ jobs:
         with:
           name: solana-build
           path: |
+            solana-build/tazvera-solana.js
             solana-build/package-lock.json
             solana-build/tree.txt
             solana-build/tazvera-solana.js
