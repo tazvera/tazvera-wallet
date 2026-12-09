@@ -57,6 +57,7 @@ jobs:
         with:
           name: solana-build
           path: |
+            solana-build/tazvera-solana.js
             solana-build/package-lock.json
             solana-build/tree.txt
             solana-build/tazvera-solana.js
