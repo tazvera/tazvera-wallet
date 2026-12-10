@@ -70,7 +70,8 @@
       "walletConnectSupport": "unconfirmed",
       "domainVerified": true,
       "domainVerifiedAt": "2026-11-28",
-      "domainVerificationSource": "Sikka.fun official website and Shardeum official ecosystem FAQ"
+      "domainVerificationSource": "Sikka.fun official website and Shardeum official ecosystem FAQ",
+      "iconFile": "app/browser/layout/logos/sikka.fun.png"
     },
     {
       "id": "venus",
