@@ -53,11 +53,21 @@ var SOL_ATA_RESERVE=2100000, solTokBase={};
 function solToken(sym){for(var i=0;i<SOL_TOKENS.length;i++)if(SOL_TOKENS[i].sym===sym)return SOL_TOKENS[i];return null}
 /* "12.5" with 6 decimals -> "12500000" (base units, no float); null if not a valid amount */
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
+/* The token accounts of an owner, summed per mint: { mint: {sum, base} }. The page reads every token it shows from one call. */
+function solSumByMint(r){var out={};((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||!info.mint)return;var o=out[info.mint]||(out[info.mint]={sum:0,base:BigInt(0)}),ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")o.sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))o.base+=BigInt(ta.amount)});return out}
+function solListRowId(sym){return "solL_"+sym}
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
-  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0,base=BigInt(0),um=solToken("USDC").mint[SOL_NET];((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||info.mint!==um)return;var ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))base+=BigInt(ta.amount)});solTokBase.USDC=base;el.textContent=money(sum,"USDC")})
-    .catch(function(){el.textContent="\u2014"});
+  solApi("getTokenAccountsByOwner",[a]).then(function(r){
+    var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
+    solTokBase.USDC=u.base;el.textContent=money(u.sum,"USDC");
+    /* the listed tokens: matched by mint; no balance means 0.00 */
+    SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d){var x=by[k.mint];d.textContent=money(x?x.sum:0,k.symbol)}});
+  })
+    .catch(function(){el.textContent="\u2014";SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d)d.textContent="\u2014"})});
 }
+/* one row per listed token: symbol, balance, and a price slot that stays "—" until a price source is set (cmcId is null) */
+function solListHTML(){return SOL_TOKEN_LIST.map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.symbol)+'">\u2014</b></div></div>'}).join("")}
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
 function solUsdcNoteNow(){
   var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
@@ -76,6 +86,7 @@ function solBalance(a){
 function solSheet(){
   sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">\u2014</b></div></div>'+
     '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">\u2014</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
+    solListHTML()+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+SOL_TOKENS.map(function(k){return '<option value="'+k.sym+'">'+k.sym+'</option>'}).join("")+'</select></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
