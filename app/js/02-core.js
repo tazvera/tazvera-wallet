@@ -21,6 +21,13 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
 /* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
 var NATIVE_PRICE_ID={ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
+/* A price under 0.0001 writes its run of zeros as a small subscript count: 0.00000003 shows as 0.0₇3, so a tiny price
+   never shows as 0.00. Three significant digits. Zero, 1 and above use money(). */
+function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||Math.abs(v)>=1)return money(p);
+ var a=Math.abs(v),ex=a.toExponential(2).split("e"),e=+ex[1],sig=ex[0].replace(".","").replace(/0+$/,"")||"0",sg=v<0?"-":"",pre=usd?"$":"₹ ",SUB="₀₁₂₃₄₅₆₇₈₉";
+ if(e>=-4)return pre+sg+a.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:Math.max(2,-e+2)});
+ var z=String(-e-1).split("").map(function(c){return SUB.charAt(+c)}).join("");
+ return pre+sg+"0.0"+z+sig}
 function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
  if(!isFinite(v))return unit===undefined?(usd?"$—":"₹ —"):"—";
  if(unit===undefined)return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -49,7 +56,7 @@ async function load(){var n=N();if(!S.addr)return;try{var h=await rpc(n.rpc,"eth
  loadRemote();checkPending();
  /* SHM's price is a market price, so it is fetched on every network (Explore shows it), but it is
     only used for the balance when the coin really is SHM. */
- if(!S.shm||Date.now()-(S.shm.pt||0)>30000){try{var pr=await tzFetch("/api/price");if(pr.ok){var pj=await pr.json();var q=S.shm||{};if(pj.inr>0)q.inr=pj.inr;if(pj.usd>0)q.usd=pj.usd;if(pj.chg!=null&&!isNaN(pj.chg))q.chg=+pj.chg;q.pt=Date.now();S.shm=q;try{localStorage.setItem("cp3_v2_shm",JSON.stringify({inr:q.inr,usd:q.usd,chg:q.chg,t:q.pt}))}catch(e){}}}catch(e){}}
+ if(!S.shm||Date.now()-(S.shm.pt||0)>30000){try{var pr=await tzFetch("/api/price");if(pr.ok){var pj=await pr.json();var q=S.shm||{};if(pj.inr>0)q.inr=pj.inr;if(pj.usd>0)q.usd=pj.usd;if(pj.chg!=null&&!isNaN(pj.chg))q.chg=+pj.chg;q.pt=Date.now();S.shm=q;if(S.tab==="exp"&&typeof render==="function")render();try{localStorage.setItem("cp3_v2_shm",JSON.stringify({inr:q.inr,usd:q.usd,chg:q.chg,t:q.pt}))}catch(e){}}}catch(e){}}
  /* the saved price belongs to SHM. On any other network it would show the wrong rupee value
     and the wrong percentage, so it is only restored when the coin really is SHM. */
  if(!S.shm){try{var c0=JSON.parse(localStorage.getItem("cp3_v2_shm")||"null");if(c0&&c0.inr>0)S.shm={inr:c0.inr,usd:c0.usd||null,chg:c0.chg,pt:c0.t}}catch(e){}}
