@@ -9,9 +9,9 @@ const ROOT = path.join(__dirname, "..");
 const core = fs.readFileSync(path.join(ROOT, "app/js/02-core.js"), "utf8");
 const css = fs.readFileSync(path.join(ROOT, "app/css/app.css"), "utf8");
 
-test("Copy and Share sit inside the sticky wrapper on the Receive screen", () => {
-  assert.match(core, /'<div class="recvact"><div class="two"><button class="b2 g" data-copy="1">/);
-  assert.match(core, /data-share="1">'\+ic\("share",19\)\+esc\(t\("share"\)\)\+'<\/button><\/div><\/div>'\}/);
+test("Copy sits inside the sticky wrapper on the Receive screen (Share removed)", () => {
+  assert.match(core, /'<div class="recvact"><div style="margin:0 20px"><button class="b2 g" data-copy="1" style="width:100%">/);
+  assert.doesNotMatch(core, /data-share="1"/);
   assert.match(core, /class="tip">.*?<\/div>'\+'<div class="recvact">/s, "the tip comes before the actions");
 });
 
@@ -20,7 +20,6 @@ test("the wrapper is sticky at the bottom with the page background", () => {
   assert.match(css, /\.recvact \.two\{margin:0 20px\}/);
 });
 
-test("the Copy and Share buttons keep their handlers", () => {
+test("the Copy button keeps its handler", () => {
   assert.match(core, /data-copy="1"/);
-  assert.match(core, /data-share="1"/);
 });
