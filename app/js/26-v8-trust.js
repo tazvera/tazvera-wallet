@@ -4,7 +4,7 @@
    verified badges · token detail sheet · news bell (announcements.json) · network health chip ·
    home security card · empty-wallet card · big amount double check · "before you start" screen ·
    "exit the app?" check on the phone Back button */
-Object.assign(L.en,{ver:"Verified",unv:"Not verified",nhOk:"Network OK",nhSlow:"Network slow",nhDown:"Offline",nhTry:"Connecting…",safeN:"Your money is safe. Nothing has been sent.",lastSeen:"Last seen",
+Object.assign(L.en,{ver:"Verified",unv:"Unverified",nhOk:"Network OK",nhSlow:"Network slow",nhDown:"Offline",nhTry:"Connecting…",safeN:"Your money is safe. Nothing has been sent.",lastSeen:"Last seen",
  secOk:"Your wallet is protected",secLeft:"%n safety steps left",secLeft1:"1 safety step left",secFix:"Fix",secAll:"Backup done · PIN on",
  emptyT:"Your wallet is ready",emptyS:"Receive your first coins to get started.",gasH:"You will need a little %s to pay the network fee.",
  bigT:"Big amount",bigS:"You are sending %a. Check the address once more.",bigTick:"I checked. Send this big amount.",
@@ -12,7 +12,7 @@ Object.assign(L.en,{ver:"Verified",unv:"Not verified",nhOk:"Network OK",nhSlow:"
  riskT:"Before you start",risk1:"Your keys stay only on this phone. Tazvera cannot see or recover them.",risk2:"Your 12 secret words are the only backup. Never share them with anyone, not even Tazvera.",risk3:"Crypto sent to a wrong address can be lost. Always check before sending.",riskTick:"I understand",riskGo:"Continue",
  tdBal:"Balance",tdContract:"Contract",tdHist:"History",tdNoHist:"No transactions with this coin yet.",tdUnvW:"You added this token yourself. Tazvera has not checked it. Fake airdrop tokens are a common scam: never 'claim' them on a website.",
  exitT:"Exit Tazvera?",exitS:"Your wallet stays safe on this phone.",exitY:"Exit",exitN:"Stay"});
-Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित नहीं",nhOk:"नेटवर्क ठीक",nhSlow:"नेटवर्क धीमा",nhDown:"कनेक्शन नहीं",nhTry:"जुड़ रहे हैं…",safeN:"आपका पैसा सुरक्षित है। कुछ भी नहीं भेजा गया।",lastSeen:"अंतिम बार देखा",
+Object.assign(L.hi,{ver:"सत्यापित",unv:"असत्यापित",nhOk:"नेटवर्क ठीक",nhSlow:"नेटवर्क धीमा",nhDown:"कनेक्शन नहीं",nhTry:"जुड़ रहे हैं…",safeN:"आपका पैसा सुरक्षित है। कुछ भी नहीं भेजा गया।",lastSeen:"अंतिम बार देखा",
  secOk:"आपका वॉलेट सुरक्षित है",secLeft:"%n सुरक्षा कदम बाक़ी",secLeft1:"1 सुरक्षा कदम बाक़ी है।",secFix:"ठीक करें",secAll:"बैकअप पूरा · PIN चालू",
  emptyT:"आपका वॉलेट तैयार है",emptyS:"शुरू करने के लिए पहले सिक्के पाइए।",gasH:"नेटवर्क फ़ीस के लिए थोड़ा %s चाहिए होगा।",
  bigT:"बड़ी रकम",bigS:"आप %a भेज रहे हैं। पता एक बार फिर जाँच लीजिए।",bigTick:"मैंने जाँच लिया। यह बड़ी रकम भेजें।",
@@ -22,8 +22,9 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"सत्यापित
  exitT:"Tazvera बंद करें?",exitS:"आपका वॉलेट इसी फ़ोन में सुरक्षित रहेगा।",exitY:"बंद करें",exitN:"रुकें"});
 
 /* ----- token badges ----- */
-function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||!!k.listed)}
-function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub">⚠ '+esc(t("unv"))+'</span>';return ""}
+/* Shardeum mainnet: only TZV (and the native token) get the green tick; QNTM and STM show the amber warning like the others */
+function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||(!!k.listed&&S.net!=="shardeum"))}
+function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
 function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .nav")&&!$("sheet").classList.contains("on")}

@@ -327,7 +327,7 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .sheet .grab+.sht,.sheet .shx+.grab+.sht{padding:0 48px}
 .m b{white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
 .vb{display:inline-flex;width:15px;height:15px;border-radius:50%;background:var(--green);color:#fff;align-items:center;justify-content:center;vertical-align:1px;margin-left:2px}
-.ub{display:inline-flex;padding:2px 7px;border-radius:10px;background:#E7F6EE;color:#0E2A17;font-size:12px;font-weight:700;vertical-align:1px;margin-left:2px;white-space:nowrap}
+.ub{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#FFF4D6;color:#B45309;font-size:12px;font-weight:700;vertical-align:1px;margin-left:2px;white-space:nowrap}
 .ci.unv img{filter:grayscale(1);opacity:.55}
 .hero{position:relative}
 .nh{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:16px;font-size:12px;font-weight:600}
@@ -660,6 +660,8 @@ html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{back
 
 /* Token rows and the token sheet: name, badge and symbol line start at the same left edge. */
 .m .nm,.tdh .nm{display:flex;align-items:center;gap:6px;min-width:0}
+/* home rows: the name keeps its full width; the badge moves to the next line when there is no room */
+.m .nm{flex-wrap:wrap;row-gap:2px}.m .nm>b{flex:0 0 auto;max-width:100%}
 .m .nm b,.tdh .nm b{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m .nm>.vb,.m .nm>.ub,.tdh .nm>.vb,.tdh .nm>.ub{margin-left:0;flex:0 0 auto}
 /* Token sheet: Send and Receive look like the green home buttons, same size and aligned */
