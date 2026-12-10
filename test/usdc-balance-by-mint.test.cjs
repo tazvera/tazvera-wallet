@@ -16,8 +16,8 @@ test("the server asks for all SPL token accounts with one programId filter, not 
 });
 
 test("the page matches each account to the USDC mint of the current network", () => {
-  assert.match(sol, /um=solToken\("USDC"\)\.mint\[SOL_NET\]/);
-  assert.match(sol, /if\(!info\|\|info\.mint!==um\)return;/);
+  assert.match(sol, /by\[solToken\("USDC"\)\.mint\[SOL_NET\]\]/);
+  assert.match(sol, /if\(!info\|\|!info\.mint\)return;/);
 });
 
 test("the page still makes one getTokenAccountsByOwner call for the balance", () => {
