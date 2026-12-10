@@ -16,7 +16,7 @@ const ADDR = "0x" + "a".repeat(40);
 function run(stored, chainDec, chainFails) {
   const rpcCalls = [];
   const ctx = {
-    BigInt, Math, Number, parseInt, EXTRA_TOKEN_LIST: {}, S: { net: "bsc", addr: "0x" + "1".repeat(40), cust: [] },
+    BigInt, Math, Number, parseInt, EXTRA_TOKEN_LIST: {}, EXTRA_UNVERIFIED_LIST: {}, S: { net: "bsc", addr: "0x" + "1".repeat(40), cust: [] },
     N: () => ({ tzt: null, tzv: null, rpc: "x" }),
     ls: (k, d) => (k === "customTokens" ? stored : d),
     rpc: async (url, method, [call]) => {
