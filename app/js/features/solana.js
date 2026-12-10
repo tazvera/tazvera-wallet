@@ -3,8 +3,8 @@
 /* Solana address (SOL) from the same 12 words, path m/44'/501'/0'/0' (Ed25519, SLIP-0010).
    The address is public and is stored per wallet. The words are never stored here: the address is derived when the
    wallet is created, imported or unlocked with the PIN. The bundle app/solana/tazvera-solana.js does the derivation. */
-Object.assign(L.en,{solT:"Solana address (SOL)",solNote:"Only for SOL on the Solana network. This is not an Ethereum-style address: do not send other coins here.",solCopy:"Copy Solana address",solNone:"Unlock your wallet once with your PIN to show your Solana address.",solCopied:"Copied"});
-Object.assign(L.hi,{solT:"Solana पता (SOL)",solNote:"यह सिर्फ़ Solana नेटवर्क के SOL के लिए है। यह Ethereum जैसा पता नहीं है: दूसरे सिक्के यहाँ न भेजें।",solCopy:"Solana पता कॉपी करें",solNone:"Solana पता देखने के लिए एक बार PIN से वॉलेट खोलें।",solCopied:"कॉपी हो गया"});
+Object.assign(L.en,{solT:"Solana address (SOL)",solNote:"Only for SOL on the Solana network. This is not an Ethereum-style address: do not send other coins here.",solCopy:"Copy address",solNone:"Unlock your wallet once with your PIN to show your Solana address.",solCopied:"Copied"});
+Object.assign(L.hi,{solT:"Solana पता (SOL)",solNote:"यह सिर्फ़ Solana नेटवर्क के SOL के लिए है। यह Ethereum जैसा पता नहीं है: दूसरे सिक्के यहाँ न भेजें।",solCopy:"पता कॉपी करें",solNone:"Solana पता देखने के लिए एक बार PIN से वॉलेट खोलें।",solCopied:"कॉपी हो गया"});
 var SOL_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 function solKey(evm){return "tz_sol_"+String(evm||"").toLowerCase()}
 function solLoad(){if(window.TAZVERA_SOL)return Promise.resolve(window.TAZVERA_SOL);return new Promise(function(res,rej){var s=document.createElement("script");s.src="app/solana/tazvera-solana.js";s.onload=function(){window.TAZVERA_SOL?res(window.TAZVERA_SOL):rej(new Error("sol"))};s.onerror=function(){rej(new Error("sol"))};document.head.appendChild(s)})}
