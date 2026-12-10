@@ -12,7 +12,8 @@ const block = cfg.slice(cfg.indexOf("/* BEGIN TOKEN_LIST"), cfg.indexOf("/* END 
 const fnLine = cfg.split("\n").find(l => l.startsWith("function listedToken("));
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(block + "\n" + fnLine + ";this.TOKEN_LIST=TOKEN_LIST;this.listedToken=listedToken;", ctx);
+const extraLine = cfg.split("\n").find(l => l.startsWith("var EXTRA_TOKEN_LIST"));
+vm.runInContext(block + "\n" + extraLine + "\n" + fnLine + ";this.TOKEN_LIST=TOKEN_LIST;this.listedToken=listedToken;", ctx);
 const LIST = ctx.TOKEN_LIST["0x38"];
 const WBNB = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
 
