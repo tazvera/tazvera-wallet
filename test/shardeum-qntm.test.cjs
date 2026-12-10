@@ -47,3 +47,10 @@ test("the price spot shows a dash for listed Shardeum tokens without a price, an
   assert.match(cur, /if\(!id&&S\.net==="shardeum"&&k\.listed\)return null;/);
   assert.match(read("app/js/02-core.js"), /rp===null\?\(k\.listed&&S\.net==="shardeum"\?"\\u2014":""\)/);
 });
+
+test("the network's listed tokens load with the network, without the user adding them", () => {
+  const core = read("app/js/02-core.js");
+  assert.match(core, /var listed=\(EXTRA_TOKEN_LIST\[n\.chainId\]\|\|\[\]\)\.map\(/);
+  assert.match(core, /return listed\.concat\(l\)\.map\(/);
+  assert.match(core, /all\.findIndex\(function\(y\)\{return y&&y\.addr&&y\.addr\.toLowerCase\(\)===x\.addr\.toLowerCase\(\)\}\)===i/);
+});
