@@ -184,6 +184,8 @@ document.addEventListener("click",function(e){
 /* ---- Solana as a network (NETS "solana", kind "solana"). Home shows SOL, USDC and the listed tokens.
    Balances come from /api/solana only. Prices are not wired yet: Solana rows show no value. ---- */
 window.SOL_HOME=null;
+/* The address the header, copy and share use: the Solana address while Solana is selected (empty until it is known). */
+function solCurAddr(){if(!S.addr)return "";if(N().kind!=="solana")return S.addr;try{return localStorage.getItem(solKey(S.addr))||""}catch(e){return ""}}
 function solGo(){if(N().kind!=="solana"||typeof window.tzSolSheet!=="function")return false;window.tzSolSheet();return true}
 function solTokens(){
   var H=window.SOL_HOME||{},um=solToken("USDC").mint[SOL_NET],tk=H.tok||{};
