@@ -42,3 +42,17 @@ test("the old separate Solana picker row is gone; the entry comes from NETS", ()
   assert.ok(!read("app/browser/networks/networks.js").includes('data-solpick'));
   assert.ok(!read("app/js/features/solana.js").includes('[data-solpick]'));
 });
+
+test("header, copy and share use the Solana address on Solana, never the 0x one", () => {
+  const core = read("app/js/02-core.js"), rb = read("app/js/30-render-boot.js");
+  assert.match(core, /function homeHTML\(\)\{var ca=solCurAddr\(\)/);
+  assert.ok(!/avatarHTML\(S\.addr,/.test(core), "avatar not from S.addr");
+  assert.ok(!/sh\(S\.addr\)/.test(core), "header address not from S.addr");
+  assert.match(rb, /if\(d\.copy\)\{if\(solCurAddr\(\)\)copyText\(solCurAddr\(\)\);return\}/);
+  assert.match(rb, /if\(d\.share\)\{var sa=solCurAddr\(\);if\(!sa\)return;/);
+});
+
+test("a Solana row without a logo shows no letter icon", () => {
+  const core = read("app/js/02-core.js");
+  assert.match(core, /\(k\.sol\?'':'<b style="font-size:13px">'/);
+});

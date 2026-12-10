@@ -81,8 +81,8 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.go){if((d.go==="send"||d.go==="recv"||d.go==="req")&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
  if(d.pick){S.net=d.pick;lss("v2net",S.net);if(NETS[S.net].kind!=="solana"){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
- if(d.copy){copyText(S.addr);return}
- if(d.share){if(navigator.share)navigator.share({text:S.addr}).catch(function(){});else{copyText(S.addr)}return}
+ if(d.copy){if(solCurAddr())copyText(solCurAddr());return}
+ if(d.share){var sa=solCurAddr();if(!sa)return;if(navigator.share)navigator.share({text:sa}).catch(function(){});else{copyText(sa)}return}
  if(d.hide){S.hide=!S.hide;lss("hide",S.hide);render();return}
  if(d.flt){S.flt=d.flt;render();return}
  if(d.scan){if(S.tab==="send")readSend();scan();return}
