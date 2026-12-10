@@ -30,6 +30,8 @@ function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||M
  return pre+sg+"0.0"+z+sig}
 function money(n,unit){var v=(n==null||n==="")?NaN:Number(n),usd=curC()==="usd";
  if(!isFinite(v))return unit===undefined?(usd?"$—":"₹ —"):"—";
+ /* a money amount under 1 (₹ or $, no unit): tiny values keep their zeros as a subscript count; 0 stays 0.00 */
+ if(unit===undefined&&v!==0&&Math.abs(v)<1)return pxMoney(v);
  if(unit===undefined)return (usd?"$":"₹ ")+v.toLocaleString(usd?"en-US":"en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  if(unit==="%")return v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
  if(unit==="axis")return v.toLocaleString(usd?"en-US":"en-IN",{maximumFractionDigits:Math.abs(v)>=1000?0:Math.abs(v)>=1?2:6});

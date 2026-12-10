@@ -56,8 +56,9 @@ test("money() is defined exactly once, in 02-core.js", () => {
 
 /* Behaviour: load the real money() and check the rules. */
 function loadMoney(cur) {
-  const i = core.indexOf("function money(");
-  const fn = core.slice(i, core.indexOf("\nfunction ", i));
+  /* money() calls pxMoney() for tiny amounts, so both are loaded (pxMoney comes first in 02-core.js) */
+  const i = core.indexOf("function pxMoney(p)");
+  const fn = core.slice(i, core.indexOf("\nfunction ago(", i));
   const ctx = { curC: () => cur, isFinite, Number, NaN };
   vm.createContext(ctx);
   vm.runInContext(fn + ";this.money=money;", ctx);
