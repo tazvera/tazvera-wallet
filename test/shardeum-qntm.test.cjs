@@ -42,11 +42,16 @@ test("the logo file exists and is a 256x256 PNG", () => {
   assert.equal(buf.readUInt32BE(20), 256, "height");
 });
 
-test("the price spot shows a dash for listed Shardeum tokens without a price, and nothing else changes", () => {
+test("a listed Shardeum token with no price shows 0.00 in its row (not a dash) and stays out of the total", () => {
   const cur = read("app/js/features/currency.js");
-  assert.match(cur, /if\(!id&&S\.net==="shardeum"&&k\.listed\)return null;/);
-  assert.match(read("app/js/02-core.js"), /rp===null\?\(k\.listed&&S\.net==="shardeum"\?"\\u2014":""\)/);
+  assert.doesNotMatch(cur, /if\(!id&&S\.net==="shardeum"&&k\.listed\)return null;/);
+  const core = read("app/js/02-core.js");
+  assert.match(core, /rp===null\?"":/);
+  assert.doesNotMatch(core, /\\u2014":""\)/);
+  // the home total is the native balance times the native price only: tokens never add to it
+  assert.match(core, /tot=n\.kind==="solana"\?solTotal\(\):\(\(S\.bal!=null&&px!=null&&!n\.test\)\?S\.bal\*px:null\)/);
 });
+
 
 test("the network's listed tokens load with the network, without the user adding them", () => {
   const core = read("app/js/02-core.js");
