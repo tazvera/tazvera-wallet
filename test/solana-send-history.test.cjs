@@ -1,0 +1,84 @@
+/* Solana send, Max, fee text, receive share and history: the pure parts, checked without a browser. */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const root = path.join(__dirname, "..");
+const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+const sol = read("app/js/features/solana.js");
+const fn = (name) => {
+  const m = new RegExp("^function " + name + "\\([^)]*\\)\\{[\\s\\S]*?\\n\\}", "m").exec(sol);
+  assert.ok(m, name + " found");
+  return m[0];
+};
+
+const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, BigInt, console };
+vm.createContext(ctx);
+vm.runInContext([fn("solToken"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
+
+test("amounts print without floating point: lamports and USDC base units", () => {
+  assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
+  assert.equal(ctx.solUnitStr(BigInt(5000), 9), "0.000005");
+  assert.equal(ctx.solUnitStr(BigInt(18900000), 6), "18.9");
+  assert.equal(ctx.solUnitStr(BigInt(2000000000), 9), "2");
+});
+
+test("history: SOL is the change without the fee we paid; USDC is the token change", () => {
+  const me = "HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk", other = "11111111111111111111111111111111";
+  const usdc = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const sent = { meta: { fee: 5000, err: null, preBalances: [2e9, 0], postBalances: [2e9 - 1e7 - 5000, 1e7], preTokenBalances: [], postTokenBalances: [] }, transaction: { message: { accountKeys: [me, other] } } };
+  const rows = ctx.solTxRows(sent, me, { signature: "S1", blockTime: 100 });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].type, "out");
+  assert.equal(rows[0].amt, "0.01");
+  assert.equal(rows[0].symbol, "SOL");
+  assert.equal(rows[0].hash, "S1");
+  assert.equal(rows[0].time, 100000);
+
+  const got = { meta: { fee: 5000, err: null, preBalances: [0, 0], postBalances: [0, 0], preTokenBalances: [{ owner: me, mint: usdc, uiTokenAmount: { uiAmountString: "16.4" } }], postTokenBalances: [{ owner: me, mint: usdc, uiTokenAmount: { uiAmountString: "18.9" } }] }, transaction: { message: { accountKeys: [other, me] } } };
+  const r2 = ctx.solTxRows(got, me, { signature: "S2", blockTime: 200 });
+  assert.equal(r2.length, 1);
+  assert.equal(r2[0].type, "in");
+  assert.equal(r2[0].symbol, "USDC");
+  assert.ok(Math.abs(Number(r2[0].amt) - 2.5) < 1e-9);
+
+  const failed = { meta: { fee: 5000, err: { InstructionError: [] }, preBalances: [2e9, 0], postBalances: [2e9 - 5000, 0] }, transaction: { message: { accountKeys: [me, other] } } };
+  const r3 = ctx.solTxRows(failed, me, { signature: "S3", blockTime: 300 });
+  assert.equal(r3.length, 1);
+  assert.equal(r3[0].ok, false);
+});
+
+test("proxy: history methods are read-only and check their input", () => {
+  const api = read("api/solana.js");
+  assert.match(api, /getSignaturesForAddress: \{ params: 1 \}/);
+  assert.match(api, /getTransaction: \{ params: 1 \}/);
+  assert.match(api, /limit: 10/);
+  assert.doesNotMatch(api, /requestAirdrop|sendTransaction: \{ params: 2/);
+});
+
+test("send: Max keeps the fee for SOL and sends the whole token balance for USDC", () => {
+  assert.match(sol, /var SOL_FEE_LAM=5000;/);
+  assert.match(sol, /return l>0\?solUnitStr\(BigInt\(l\),9\):""/);
+  assert.match(sol, /if\(solTokBase\[sym\]===undefined\)return "";var tk=solToken\(sym\);return tk\?solUnitStr\(solTokBase\[sym\],tk\.dec\):""/);
+});
+
+test("send: the form keeps Send off until it is valid, with the Solana messages", () => {
+  assert.match(sol, /go\.disabled=!\(ok&&addrOk\)/);
+  assert.match(sol, /msg=t\("solBadAddr"\)/);
+  assert.match(sol, /msg=t\("solOverBal"\)/);
+  assert.match(sol, /msg=t\("solNoFunds"\)/);
+});
+
+test("confirm sheet shows the network Solana and the fee on its own row", () => {
+  assert.match(sol, /t\("solNetRow"\)\)\+'<\/span><b>'\+esc\(t\("solNetVal"\)\)/);
+  assert.match(sol, /t\("solFeeRow"\)\)\+'<\/span><b>'\+esc\(solUnitStr\(BigInt\(SOL_FEE_LAM\),9\)\)\+' SOL/);
+  assert.doesNotMatch(sol, /gas/i);
+});
+
+test("receive: the card has Share next to Copy, and both use the Solana address", () => {
+  assert.match(sol, /data-solshare="'\+esc\(a\)\+'"/);
+  assert.match(sol, /document\.addEventListener\("click",function\(e\)\{\s*var el=e\.target\.closest\?e\.target\.closest\("\[data-solshare\]"\)/);
+});

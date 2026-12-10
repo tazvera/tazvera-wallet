@@ -16,6 +16,8 @@ const ALLOWED = {
   sendTransaction: { params: 1 },    // [base64 signed transaction]
   getSignatureStatuses: { params: 1 }, // [[signature]]
   getTokenAccountsByOwner: { params: 1 }, // [owner]: all SPL token accounts of that owner
+  getSignaturesForAddress: { params: 1 }, // [address]: the latest signatures (history), at most 10
+  getTransaction: { params: 1 },    // [signature]: one parsed transaction, for the history
 };
 /* the classic SPL Token program: every token account of an owner is listed under it */
 const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -58,6 +60,12 @@ module.exports = async function handler(req, res) {
     if (typeof params[0] !== "string" || !ADDR.test(params[0])) { res.status(400).json({ error: "bad_address" }); return; }
     /* every SPL token account of this owner, in one call; the page picks the token it needs by mint */
     rpcParams = [params[0], { programId: SPL_TOKEN_PROGRAM }, { encoding: "jsonParsed", commitment: "confirmed" }];
+  } else if (body.method === "getSignaturesForAddress") {
+    if (typeof params[0] !== "string" || !ADDR.test(params[0])) { res.status(400).json({ error: "bad_address" }); return; }
+    rpcParams = [params[0], { limit: 10, commitment: "confirmed" }];
+  } else if (body.method === "getTransaction") {
+    if (typeof params[0] !== "string" || !SIG.test(params[0])) { res.status(400).json({ error: "bad_signature" }); return; }
+    rpcParams = [params[0], { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "confirmed" }];
   } else if (body.method === "getSignatureStatuses") {
     const list = params[0];
     if (!Array.isArray(list) || list.length !== 1 || typeof list[0] !== "string" || !SIG.test(list[0])) { res.status(400).json({ error: "bad_signature" }); return; }
