@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/* The app has exactly 19 networks, and each one has a logo file of ours. */
+/* The app has exactly 20 networks (19 EVM + Solana), and each one has a logo file of ours. */
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
@@ -11,7 +11,7 @@ vm.createContext(ctx);
 vm.runInContext(src + ";this.NETS=NETS;this.netLogo=netLogo;", ctx);
 
 const keys = Object.keys(ctx.NETS).sort();
-assert.equal(keys.length, 19, "19 networks: " + keys.join(", "));
+assert.equal(keys.length, 20, "20 networks: " + keys.join(", "));
 for (const removed of ["aurora", "metis", "kava", "astar", "rootstock", "kaia", "iotex", "fuse", "core", "sonic", "fantom"]) {
   assert.ok(!ctx.NETS[removed], removed + " is removed");
 }

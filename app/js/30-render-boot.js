@@ -63,7 +63,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.notif){notifToggle();return}
  if(d.tool){tool(d.tool);return}
  if(d.csv){csv();return}
- if(d.addtok){addTokSheet();return}
+ if(d.addtok){if(solGo())return;addTokSheet();return}
  if(d.fourth){fourth();return}
  if(d.tx){var ex=N().exp;if(ex)window.open(ex+"/tx/"+d.tx,"_blank","noopener");return}
  if(d.s12){show12();return}
@@ -78,9 +78,9 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.wnew){createFlow();return}
  if(d.wimp){importFlow();return}
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;S.setSub="";render();window.scrollTo(0,0);return}
- if(d.go){S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
+ if(d.go){if((d.go==="send"||d.go==="recv"||d.go==="req")&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
- if(d.pick){S.net=d.pick;lss("v2net",S.net);netReset();S.snd.tok="native";closeSheet();render();load();return}
+ if(d.pick){S.net=d.pick;lss("v2net",S.net);if(NETS[S.net].kind!=="solana"){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
  if(d.copy){copyText(S.addr);return}
  if(d.share){if(navigator.share)navigator.share({text:S.addr}).catch(function(){});else{copyText(S.addr)}return}
  if(d.hide){S.hide=!S.hide;lss("hide",S.hide);render();return}
@@ -91,7 +91,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.cur){readSend();if(S.snd.cur==="inr"){S.snd.cur="tok"}else{S.snd.cur="inr";var a0=parseFloat(S.snd.amt);S.snd.rs=a0>0?String(Math.round(a0*S.inr*100)/100):""}render();return}
  if(d.max){readSend();var k=curTok(),mx;if(k.raw!=null){var mw=k.id==="native"?k.raw-(S.snd.feeW!=null?S.snd.feeW*12n/10n:0n):k.raw;if(mw<0n)mw=0n;S.snd.amt=ethers.formatUnits(mw,tokDec(k.dec)).replace(/\.0$/,"");mx=parseFloat(S.snd.amt)}else{mx=k.id==="native"?Math.max(0,(k.bal||0)-(S.snd.fee||0)*1.2):(k.bal||0);S.snd.amt=String(Math.floor(mx*1e6)/1e6)}if(S.snd.cur==="inr"&&rsOK())S.snd.rs=String(Math.floor(mx*S.inr*100)/100);render();return}
  if(d.cont){openConfirm();return}
- if(d.tokpick){readSend();tokSheet();return}
+ if(d.tokpick){if(solGo())return;readSend();tokSheet();return}
  if(d.tok){S.snd.tok=d.tok;closeSheet();render();estFee();return}
  if(d.pinsw){var on=raw("tz_pinsend","1")!=="0";rawSet("tz_pinsend",on?"0":"1");render();return}
  if(d.t12){t12();return}

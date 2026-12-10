@@ -194,7 +194,7 @@ function wcStart(){
 var WC_CHAINS_FALLBACK = {"eip155:56":"BNB Smart Chain","eip155:1":"Ethereum","eip155:97":"BNB Testnet","eip155:11155111":"Sepolia","eip155:8118":"Shardeum Mainnet","eip155:8119":"Shardeum Testnet"};
 function wcChainMap(){
   var out = {}, nets = (typeof NETS !== "undefined" && NETS) || {};
-  Object.keys(nets).forEach(function(k){ var n = nets[k]; if(n && n.dec) out["eip155:" + n.dec] = n.name });
+  Object.keys(nets).forEach(function(k){ var n = nets[k]; if(n && n.dec && n.kind !== "solana") out["eip155:" + n.dec] = n.name });
   return Object.keys(out).length ? out : WC_CHAINS_FALLBACK;
 }
 function wcChainName(c){ return wcChainMap()[c] || "" }

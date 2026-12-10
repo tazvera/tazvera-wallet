@@ -20,16 +20,18 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "celo":{name:"Celo",chainId:"0xa4ec",dec:42220,sym:"CELO",rpc:"https://forno.celo.org",exp:"https://celoscan.io",test:false,src:"https://chainlist.org/chain/42220"},
 "gnosis":{name:"Gnosis",chainId:"0x64",dec:100,sym:"XDAI",rpc:"https://rpc.gnosischain.com",exp:"https://gnosisscan.io",test:false,src:"https://chainlist.org/chain/100"},
 "cronos":{name:"Cronos",chainId:"0x19",dec:25,sym:"CRO",rpc:"https://evm.cronos.org",exp:"https://explorer.cronos.com",test:false,src:"https://chainlist.org/chain/25"},
-"opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"}};
+"opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"},
+"solana":{name:"Solana",kind:"solana",chainId:"solana",sym:"SOL",rpc:"",test:false}};
 
 function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
+  if(y==="sol")return "Solana";
   if(y==="bnb"||y==="tbnb")return "BNB";
   if(y==="eth"||y==="sepoliaeth")return "Ethereum";
   return (n&&n.sym)||""}
 /* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
 var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
-function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}
+function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="solana")return "app/browser/layout/logos/coins/solana.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}
 
 /* the network picker */
 function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("netT"))+'</div><input id="nSearch" class="inp" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(t("searchNet"))+'" style="margin:0 0 8px">';
@@ -38,7 +40,6 @@ function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("net
  var tests="",reals="";
  Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.beta)return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
  h+='<button class="opt" data-nodes="1"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("nodesRow"))+'</b><small>'+esc(N().name)+'</small></div></button>';
- h+='<button class="opt" data-solpick="1"><span class="ci"><img src="app/browser/layout/logos/coins/solana.png" alt=""></span><div class="m"><b>'+esc(t("solNetT"))+'</b><small>'+esc(t("solRowNote"))+'</small></div></button>';
- h+='<div id="nList" style="max-height:58vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
+  h+='<div id="nList" style="max-height:58vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
  /* search filters the rows already on screen; nothing is sent or stored */
  var box=document.getElementById("nSearch");if(box)box.oninput=function(){var q=box.value.trim().toLowerCase();document.querySelectorAll("#nList .opt").forEach(function(b){b.style.display=(!q||String(b.getAttribute("data-q")).indexOf(q)>=0)?"":"none"})}}

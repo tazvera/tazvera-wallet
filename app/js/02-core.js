@@ -20,7 +20,7 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
    Missing value (null, NaN, "") → "—". Nothing else in the app formats a number. */
 /* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
-var NATIVE_PRICE_ID={ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
+var NATIVE_PRICE_ID={SOL:"solana",ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle"};
 /* A price under 0.0001 writes its run of zeros as a small subscript count: 0.00000003 shows as 0.0₇3, so a tiny price
    never shows as 0.00. Three significant digits. Zero, 1 and above use money(). */
 function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||Math.abs(v)>=1)return money(p);
@@ -51,7 +51,7 @@ async function rpcFast(url,m,p,ms){var list=[url].concat((typeof RPCB!=="undefin
   throw err}
 async function rpc(url,m,p){var list=[url].concat((typeof RPCB!=="undefined"&&RPCB[url])||[]),err;for(var u of list){try{return await rpc1(u,m,p)}catch(e){err=e;if(e&&e.code!==undefined&&e.message&&!/timeout|network|fetch|abort/i.test(e.message))throw e}}throw err}
 function N(){return NETS[S.net]}
-async function load(){var n=N();if(!S.addr)return;try{var h=await rpc(n.rpc,"eth_getBalance",[S.addr,"latest"]);var bw=BigInt(h),nb=Number(bw)/1e18;S.balW=bw;var ck="v2_bal_"+S.net+"_"+S.addr.toLowerCase(),prev=ls(ck,null);if(prev&&prev.bal!=null&&nb>prev.bal+1e-9&&prev.t&&Date.now()-prev.t<864e5)(notify(t("gotMoney"),n.name),typeof tzSound==="function"&&tzSound("in"));S.bal=nb;S.balErr=false;lss(ck,{bal:nb,t:Date.now()})}catch(e){S.balErr=true}
+async function load(){var n=N();if(!S.addr)return;if(n.kind==="solana"){solHomeLoad();return}try{var h=await rpc(n.rpc,"eth_getBalance",[S.addr,"latest"]);var bw=BigInt(h),nb=Number(bw)/1e18;S.balW=bw;var ck="v2_bal_"+S.net+"_"+S.addr.toLowerCase(),prev=ls(ck,null);if(prev&&prev.bal!=null&&nb>prev.bal+1e-9&&prev.t&&Date.now()-prev.t<864e5)(notify(t("gotMoney"),n.name),typeof tzSound==="function"&&tzSound("in"));S.bal=nb;S.balErr=false;lss(ck,{bal:nb,t:Date.now()})}catch(e){S.balErr=true}
  if(n.tzt){try{var d="0x70a08231"+S.addr.slice(2).toLowerCase().padStart(64,"0");var r=await rpc(n.rpc,"eth_call",[{to:n.tzt,data:d},"latest"]);S.tztW=BigInt(r||"0x0");S.tzt=Number(S.tztW)/1e18}catch(e){}}else S.tzt=null;
  if(n.tzv){try{var dv="0x70a08231"+S.addr.slice(2).toLowerCase().padStart(64,"0");var rv=await rpc(n.rpc,"eth_call",[{to:n.tzv,data:dv},"latest"]);S.tzvW=BigInt(rv||"0x0");S.tzv=Number(S.tzvW)/1e18}catch(e){}}else S.tzv=null;
  try{await loadCustoms()}catch(e){}
@@ -94,11 +94,11 @@ function nav(){
  '<button class="nv nv-ai" data-ai="1">'+aiRobot("n")+'<span>Tazvera Assistant</span></button></nav>'+
  ((S.tab==="home"||S.tab==="exp"||S.tab==="helpc"||S.tab==="dapps")?'<button class="aifab" data-ai="1" aria-label="'+esc(t("aiFab"))+'">'+aiRobot("f")+'</button>':'')
 }
-function tokens(){var n=N(),a=[{id:"native",sym:n.sym,name:coinName(n),bal:S.bal,raw:S.bal==null||S.balW==null?null:S.balW,img:netLogo(S.net),dec:18}];if(n.tzt)a.push({id:"tzt",sym:"TZT",name:t("tzName"),bal:S.tzt,raw:S.tzt==null||S.tztW==null?null:S.tztW,img:LOGO,addr:n.tzt,dec:18});if(n.tzv)a.push({id:"tzv",sym:"TZV",name:"Tazvera",bal:S.tzv,raw:S.tzv==null||S.tzvW==null?null:S.tzvW,img:TZVLOGO,addr:n.tzv,dec:18});
+function tokens(){var n=N();if(n.kind==="solana")return solTokens();var a=[{id:"native",sym:n.sym,name:coinName(n),bal:S.bal,raw:S.bal==null||S.balW==null?null:S.balW,img:netLogo(S.net),dec:18}];if(n.tzt)a.push({id:"tzt",sym:"TZT",name:t("tzName"),bal:S.tzt,raw:S.tzt==null||S.tztW==null?null:S.tztW,img:LOGO,addr:n.tzt,dec:18});if(n.tzv)a.push({id:"tzv",sym:"TZV",name:"Tazvera",bal:S.tzv,raw:S.tzv==null||S.tzvW==null?null:S.tzvW,img:TZVLOGO,addr:n.tzv,dec:18});
  (S.cust||[]).forEach(function(c){var L=listedToken(c.addr,n.chainId);a.push({id:"c:"+c.addr.toLowerCase(),sym:L?L.symbol:(c.symbol||"TOKEN"),name:L?L.name:(c.symbol||"Token"),bal:c.bal,raw:c.raw==null?null:c.raw,img:L?"app/assets/tokens/"+c.addr.toLowerCase()+".png":(c.img||""),addr:c.addr,dec:tokDec(c.dec),custom:true,listed:!!L})});return a}
 function customs(){var l=ls("customTokens",[]);if(!Array.isArray(l))return[];var n=N();return l.map(function(x){return typeof x==="string"?{addr:x,symbol:"TOKEN"}:x}).filter(function(x){return x&&(!x.net||x.net===S.net)&&/^0x[0-9a-fA-F]{40}$/.test(x.addr||"")&&!(n.tzt&&x.addr.toLowerCase()===n.tzt.toLowerCase())&&!(n.tzv&&x.addr.toLowerCase()===n.tzv.toLowerCase())})}
 async function loadCustoms(){var n=N(),out=[];for(var c of customs()){try{var d="0x70a08231"+S.addr.slice(2).toLowerCase().padStart(64,"0");var r=await rpc(n.rpc,"eth_call",[{to:c.addr,data:d},"latest"]);if(!r||r==="0x")continue;var dec=(typeof c.decimals==="number"&&Math.floor(c.decimals)===c.decimals&&c.decimals>=0&&c.decimals<=36)?c.decimals:null;try{var dr=await rpc(n.rpc,"eth_call",[{to:c.addr,data:"0x313ce567"},"latest"]);if(dr&&dr!=="0x"){var dd=parseInt(dr,16);if(dd>=0&&dd<=36)dec=dd}}catch(e){}if(dec==null)continue;out.push({addr:c.addr,symbol:c.symbol,dec:dec,raw:BigInt(r),bal:Number(BigInt(r))/Math.pow(10,dec),img:""})}catch(e){}}S.cust=out}
-function homeHTML(){var n=N(),px=dpx(),tot=(S.bal!=null&&px!=null&&!n.test)?S.bal*px:null;
+function homeHTML(){var n=N(),px=dpx(),tot=n.kind==="solana"?solTotal():((S.bal!=null&&px!=null&&!n.test)?S.bal*px:null);
  /* if we cannot reach the node, show the last balance we saw instead of a bare dash */
  var lastB=null;try{var pv=ls("v2_bal_"+S.net+"_"+String(S.addr).toLowerCase(),null);if(pv&&pv.bal!=null)lastB=pv}catch(e){}
  /* big line is always money; the coin quantity goes on the line below */

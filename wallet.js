@@ -18,7 +18,7 @@ var NETS={"0x38":{id:56,r:["https://bsc-rpc.publicnode.com"]},"0x1":{id:1,r:["ht
 /* Real and test networks come from networks.js (window.NETS), so one list serves the picker and the wallet. Shardeum Mainnet is off unless the user turned the mainnet beta on in About (cp3_mainnet_beta = "1"). The same default as the app (beta() in 00-config.js), so a dApp cannot reach a network the app hides (M14). The local table above is only the fallback used before networks.js has loaded. */
 function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[k0];return n}for(var k in src){var c=src[k];if(!c||!c.chainId)continue;if(k=="shardeum"){try{if(localStorage.getItem("cp3_mainnet_beta")!=="1")continue}catch(e){continue}}n[String(c.chainId).toLowerCase()]={id:c.dec,r:[c.rpc].concat(c.alt||[])}}return n}
 /* ONE source for the chain: the network the screen shows (S.net, set by the picker or by a dApp switch). No second copy. */
-function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
+function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];if(n&&n.kind==="solana"){try{k=localStorage.getItem("v2net_evm")||"shardeum"}catch(e){k="shardeum"}n=window.NETS&&window.NETS[k]}return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
 var RI=0;
 /* every RPC call gives up after 15 s; ethers waits 5 minutes by default, so a hung node blocked a send (M10) */
 function prov(){var n=nets()[curChain()]||NETS["0x1fb7"];var rq=new E.FetchRequest(n.r[RI%n.r.length]);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}

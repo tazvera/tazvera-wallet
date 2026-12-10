@@ -31,6 +31,7 @@ function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .n
 /* ----- network health ----- */
 S.nh=S.nh||"";
 async function checkNet(){if(!S.addr)return;var n=N(),t0=Date.now(),st;
+ if(n.kind==="solana"){if(S.nh!=="ok"){S.nh="ok";if(safeRerender())render()}return}
  /* never open on a red warning: show "connecting" until a real answer arrives */
  if(S.nh!=="ok"&&S.nh!=="slow"){if(S.nh!=="trying"){S.nh="trying";if(safeRerender())render()}}
  try{await Promise.race([rpcFast(n.rpc,"eth_blockNumber",[],4000),new Promise(function(_,rj){setTimeout(function(){rj(new Error("slow"))},14000)})]);st=(Date.now()-t0)<2500?"ok":"slow"}catch(e){st=(Date.now()-t0)>=13900?"slow":"down"}
@@ -73,7 +74,7 @@ function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":
  sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>')+emptyCard()+(secRows()+pwRow()?'<div class="sec"><b>'+esc(t("chkT"))+'</b></div><div class="card">'+secRows()+pwRow()+'</div>':''))}
 
 /* ----- token detail ----- */
-function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
+function tokDetail(id){if(solGo())return;var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
  var val=(k.id==="native"&&dpx()&&!n.test&&k.bal!=null)?money(k.bal*dpx()):"";
  var hist=txs().filter(function(x){return String(x.symbol||n.sym).toUpperCase()===String(k.sym).toUpperCase()}).slice(0,8);
  var extra=k.id==="tzt"?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("getTzt"))+'</button>':(k.id==="native"&&S.net==="shardeum")?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("add",18)+esc(t("addShm"))+'</button>':(k.id==="native"&&n.test&&!n.tzt)?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("testCoins"))+'</button>':'';
