@@ -1,4 +1,4 @@
-/* Shardeum mainnet: 12 community tokens shown by default, marked "Not verified", no logo, no letter, not in the verified list. */
+/* Shardeum mainnet: 5 community tokens shown by default (9 hidden), marked "Not verified", no logo, no letter, not in the verified list. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -14,12 +14,18 @@ const core = read("app/js/02-core.js");
 const line = /^var EXTRA_UNVERIFIED_LIST=(.*);$/m.exec(cfg);
 assert.ok(line, "EXTRA_UNVERIFIED_LIST is defined");
 const list = JSON.parse(line[1])["0x1fb6"];
+const hiddenLine = /^var EXTRA_UNVERIFIED_HIDDEN=(.*);$/m.exec(cfg);
+assert.ok(hiddenLine, "EXTRA_UNVERIFIED_HIDDEN is defined");
+const hidden = JSON.parse(hiddenLine[1])["0x1fb6"];
 
-test("the unverified Shardeum mainnet tokens (14 from explorer page 1), 18 decimals, unique addresses", () => {
-  assert.equal(list.length, 14);
-  const addrs = list.map((t) => t.address.toLowerCase());
+test("shown by default: the top 5 by holders; the other 9 are hidden; 18 decimals, unique addresses", () => {
+  assert.equal(list.length, 5);
+  assert.equal(hidden.length, 9);
+  assert.deepEqual(list.map((t) => t.symbol), ["TRUMP", "12", "CAT", "DOGESHM", "SPCX"]);
+  const all = list.concat(hidden);
+  const addrs = all.map((t) => t.address.toLowerCase());
   assert.equal(new Set(addrs).size, 14, "no duplicates");
-  for (const t of list) {
+  for (const t of all) {
     assert.match(t.address, /^0x[0-9a-fA-F]{40}$/);
     assert.equal(t.decimals, 18);
     assert.equal(typeof t.symbol, "string");
@@ -28,7 +34,7 @@ test("the unverified Shardeum mainnet tokens (14 from explorer page 1), 18 decim
 
 test("none of them is in the verified list or the Trust Wallet list", () => {
   const verified = JSON.parse(/^var EXTRA_TOKEN_LIST=(.*);$/m.exec(cfg)[1])["0x1fb6"].map((t) => t.address.toLowerCase());
-  for (const t of list) assert.ok(!verified.includes(t.address.toLowerCase()), t.symbol);
+  for (const t of list.concat(hidden)) assert.ok(!verified.includes(t.address.toLowerCase()), t.symbol);
 });
 
 test("the list is merged by customs() on one line, verified entries first, duplicates removed", () => {
