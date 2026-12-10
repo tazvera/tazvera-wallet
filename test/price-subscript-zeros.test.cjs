@@ -54,3 +54,32 @@ test("the Shardeum row reads its own price, not the active network's coin (S.inr
 test("when the Shardeum price arrives, the Explore screen is drawn again", () => {
   assert.match(core, /S\.shm=q;if\(S\.tab==="exp"&&typeof render==="function"\)render\(\);/);
 });
+
+// money() without a unit (₹ or $ amounts: prices, totals, rows) uses the same rule; a unit (token quantity) does not change.
+function loadMoney(currency) {
+  const src = core.slice(core.indexOf("function money(n,unit)"), core.indexOf("\n", core.indexOf("return unit===\"\"?q:q+\" \"+unit}")));
+  const ctx = { curC: () => currency, pxMoney: (p) => inrOrUsdPx(p, currency) };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  return ctx.money;
+}
+// the real pxMoney from 02-core.js, for the same currency
+function inrOrUsdPx(p, currency) {
+  const src = core.slice(core.indexOf("function pxMoney(p)"), core.indexOf("function money(n,unit)"));
+  const ctx = { curC: () => currency, money: (n) => loadMoney(currency)(n) };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  return ctx.pxMoney(p);
+}
+test("money() with no unit: 0 is 0.00, tiny amounts get the subscript, 1 and above are unchanged", () => {
+  const m = loadMoney("inr");
+  assert.equal(m(0), "₹ 0.00");
+  assert.equal(m(0.000005), "₹ 0.0₅5");
+  assert.equal(m(0.00000614), "₹ 0.0₅614");
+  assert.equal(m(1234.5), "₹ 1,234.50");
+});
+test("money() with a unit (token quantity) keeps its own rule", () => {
+  const m = loadMoney("inr");
+  assert.equal(m(0.5, "PYTH"), "0.50 PYTH");
+  assert.equal(m(0.000005, "PYTH"), "0.000005 PYTH");
+});
