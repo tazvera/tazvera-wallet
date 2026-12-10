@@ -54,7 +54,7 @@ test("header, copy and share use the Solana address on Solana, never the 0x one"
 
 test("a Solana row without a logo shows no letter icon", () => {
   const core = read("app/js/02-core.js");
-  assert.match(core, /\(k\.sol\?'':'<b style="font-size:13px">'/);
+  assert.match(core, /\(k\.sol\|\|k\.noLetter\?'':'<b style="font-size:13px">'/);
 });
 
 test("the header picture is drawn for a Solana address, and the header shows no letter on Solana", () => {

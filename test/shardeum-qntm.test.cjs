@@ -56,7 +56,7 @@ test("a listed Shardeum token with no price shows 0.00 in its row (not a dash) a
 test("the network's listed tokens load with the network, without the user adding them", () => {
   const core = read("app/js/02-core.js");
   assert.match(core, /var listed=\(EXTRA_TOKEN_LIST\[n\.chainId\]\|\|\[\]\)\.map\(/);
-  assert.match(core, /return listed\.concat\(l\)\.map\(/);
+  assert.match(core, /return listed\.concat\(unv,l\)\.map\(/);
   assert.match(core, /all\.findIndex\(function\(y\)\{return y&&y\.addr&&y\.addr\.toLowerCase\(\)===x\.addr\.toLowerCase\(\)\}\)===i/);
 });
 
