@@ -78,9 +78,9 @@ test("confirm sheet shows the network Solana and the fee on its own row", () => 
   assert.doesNotMatch(sol, /gas/i);
 });
 
-test("receive: the card has Share next to Copy, and both use the Solana address", () => {
-  assert.match(sol, /data-solshare="'\+esc\(a\)\+'"/);
-  assert.match(sol, /document\.addEventListener\("click",function\(e\)\{\s*var el=e\.target\.closest\?e\.target\.closest\("\[data-solshare\]"\)/);
+test("receive: the Solana card has Copy only (share sends text, not a code)", () => {
+  assert.doesNotMatch(sol, /data-solshare/);
+  assert.match(sol, /data-solcopy="'\+esc\(a\)\+'">/);
 });
 
 test("receive: the copy label is short (one line on a phone)", () => {
