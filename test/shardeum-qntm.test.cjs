@@ -54,3 +54,21 @@ test("the network's listed tokens load with the network, without the user adding
   assert.match(core, /return listed\.concat\(l\)\.map\(/);
   assert.match(core, /all\.findIndex\(function\(y\)\{return y&&y\.addr&&y\.addr\.toLowerCase\(\)===x\.addr\.toLowerCase\(\)\}\)===i/);
 });
+
+/* STM (Shantum) on Shardeum mainnet: same automatic listing as QNTM. */
+const STM = "0x3fe5fbba8034762fdd8d3d3b3dd7e788b9a12f04";
+test("STM (Shantum) is listed on Shardeum mainnet with symbol and 18 decimals", () => {
+  const t = ctx.listedToken(STM, "0x1fb6");
+  assert.ok(t, "found by address on 0x1fb6");
+  assert.equal(t.symbol, "STM");
+  assert.equal(t.name, "Shantum");
+  assert.equal(t.decimals, 18);
+  assert.equal(ctx.listedToken(STM, "0x1fb7"), null);
+});
+
+test("STM logo file exists and is a 256x256 PNG", () => {
+  const buf = fs.readFileSync(path.join(root, "app/assets/tokens/" + STM + ".png"));
+  assert.equal(buf.slice(1, 4).toString(), "PNG");
+  assert.equal(buf.readUInt32BE(16), 400, "width");
+  assert.equal(buf.readUInt32BE(20), 400, "height");
+});
