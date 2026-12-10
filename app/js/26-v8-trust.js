@@ -22,8 +22,9 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"असत्यापि
  exitT:"Tazvera बंद करें?",exitS:"आपका वॉलेट इसी फ़ोन में सुरक्षित रहेगा।",exitY:"बंद करें",exitN:"रुकें"});
 
 /* ----- token badges ----- */
-function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||!!k.listed)}
-function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub">⚠ '+esc(t("unv"))+'</span>';return ""}
+/* Shardeum mainnet: only TZV (and the native token) get the green tick; QNTM and STM show the amber warning like the others */
+function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||(!!k.listed&&S.net!=="shardeum"))}
+function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
 function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .nav")&&!$("sheet").classList.contains("on")}
