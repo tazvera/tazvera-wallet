@@ -33,12 +33,12 @@ function solNow(){
 }
 function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
-  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
+  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><div class="two" style="margin-top:10px"><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button><button class="b2 w" data-solshare="'+esc(a)+'">'+ic("share",19)+esc(t("share"))+'</button></div></div>';
 }
 Object.assign(L.en,{solBal:"Balance",solUsdcNote:"A USDC account needs about 0.002 SOL the first time. Keep a little SOL in this wallet to receive and send USDC.",solUsdcSolWarn:"There is no SOL in this wallet. USDC needs SOL for its account and for sending. Add some SOL first."});
 Object.assign(L.hi,{solBal:"बैलेंस",solUsdcNote:"USDC अकाउंट पहली बार खुलने में लगभग 0.002 SOL लगता है। USDC पाने और भेजने के लिए इस वॉलेट में थोड़ा SOL रखें।",solUsdcSolWarn:"इस वॉलेट में SOL नहीं है। USDC के अकाउंट और भेजने के लिए SOL चाहिए। पहले थोड़ा SOL डालें।"});
-Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address and send",solOnly:"Check the address before you send. A sent transaction cannot be undone.",solSendSoon:"Send",solTo:"To (Solana address)",solToPh:"Paste the address",solAmt:"Amount (SOL)",solSend:"Send SOL",solBadAddr:"This is not a valid Solana address.",solSelf:"This is your own address.",solBadAmt:"Enter an amount in SOL, like 0.01.",solNoBal:"Balance is not loaded yet. Try again in a moment.",solNoFunds:"Not enough balance. Keep a little for the fee.",solPinSub:"Enter your PIN to send",solFail:"Could not send. Nothing was sent.",solSent:"Sent. Waiting for confirmation…",solConfirmed:"Confirmed",solFailedTx:"The network rejected this transaction.",solPending:"Still pending. Check the link below.",solView:"View on Solscan"});
-Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भेजना",solOnly:"भेजने से पहले पता जाँच लें। भेजा गया लेन-देन वापस नहीं होता।",solSendSoon:"भेजें",solTo:"किसे (Solana पता)",solToPh:"पता यहाँ चिपकाएँ",solAmt:"रकम (SOL)",solSend:"SOL भेजें",solBadAddr:"यह सही Solana पता नहीं है।",solSelf:"यह आपका ही पता है।",solBadAmt:"SOL में रकम लिखें, जैसे 0.01।",solNoBal:"बैलेंस अभी लोड नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।",solNoFunds:"बैलेंस काफ़ी नहीं है। फ़ीस के लिए थोड़ा बचाकर रखें।",solPinSub:"भेजने के लिए PIN डालें",solFail:"भेजा नहीं जा सका। कुछ भी नहीं भेजा गया।",solSent:"भेज दिया गया। पुष्टि का इंतज़ार है…",solConfirmed:"पक्का हो गया",solFailedTx:"नेटवर्क ने यह लेन-देन ठुकरा दिया।",solPending:"अभी लंबित है। नीचे का लिंक देखें।",solView:"Solscan पर देखें"});
+Object.assign(L.en,{solNetT:"Solana (SOL)",solRowNote:"Address and send",solOnly:"Check the address before you send. A sent transaction cannot be undone.",solSendSoon:"Send",solTo:"To (Solana address)",solToPh:"Paste the address",solAmt:"Amount (SOL)",solSend:"Send SOL",solBadAddr:"This is not a Solana address.",solSelf:"This is your own address.",solBadAmt:"Enter an amount in SOL, like 0.01.",solNoBal:"Balance is not loaded yet. Try again in a moment.",solNoFunds:"Not enough balance. Keep a little for the fee.",solPinSub:"Enter your PIN to send",solFail:"Could not send. Nothing was sent.",solSent:"Sent. Waiting for confirmation…",solConfirmed:"Confirmed",solFailedTx:"The network rejected this transaction.",solPending:"Still pending. Check the link below.",solView:"View on Solscan"});
+Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भेजना",solOnly:"भेजने से पहले पता जाँच लें। भेजा गया लेन-देन वापस नहीं होता।",solSendSoon:"भेजें",solTo:"किसे (Solana पता)",solToPh:"पता यहाँ चिपकाएँ",solAmt:"रकम (SOL)",solSend:"SOL भेजें",solBadAddr:"यह Solana पता नहीं है।",solSelf:"यह आपका ही पता है।",solBadAmt:"SOL में रकम लिखें, जैसे 0.01।",solNoBal:"बैलेंस अभी लोड नहीं हुआ। थोड़ी देर बाद फिर कोशिश करें।",solNoFunds:"बैलेंस काफ़ी नहीं है। फ़ीस के लिए थोड़ा बचाकर रखें।",solPinSub:"भेजने के लिए PIN डालें",solFail:"भेजा नहीं जा सका। कुछ भी नहीं भेजा गया।",solSent:"भेज दिया गया। पुष्टि का इंतज़ार है…",solConfirmed:"पक्का हो गया",solFailedTx:"नेटवर्क ने यह लेन-देन ठुकरा दिया।",solPending:"अभी लंबित है। नीचे का लिंक देखें।",solView:"Solscan पर देखें"});
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
@@ -63,6 +63,7 @@ function solUsdcBalance(a){
     solTokBase.USDC=u.base;el.textContent=money(u.sum,"USDC");
     /* the listed tokens: matched by mint; no balance means 0.00 */
     SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d){var x=by[k.mint];d.textContent=money(x?x.sum:0,k.symbol)}});
+    solCheckForm();
   })
     .catch(function(){el.textContent="\u2014";SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d)d.textContent="\u2014"})});
 }
@@ -80,90 +81,91 @@ function solBalance(a){
   solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
   solUsdcBalance(a);
   /* same request as sending: solApi always puts net:SOL_NET in the body */
-  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
+  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
     .catch(function(){el.textContent="\u2014"});
 }
 function solSheet(){
-  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">\u2014</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">\u2014</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
+  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">—</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
     solListHTML()+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+SOL_TOKENS.map(function(k){return '<option value="'+k.sym+'">'+k.sym+'</option>'}).join("")+'</select></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
-    '<div style="margin-top:10px"><label id="solAmtLbl" style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solAmt"))+'</label><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
+    '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><label id="solAmtLbl" style="font-size:13px;color:var(--mu)">'+esc(t("solAmt"))+'</label><button id="solMax" type="button" style="background:none;border:0;color:var(--green);font:inherit;font-weight:600;cursor:pointer">'+esc(t("solMax"))+'</button></div><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
     '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
-    '<button class="btnw" id="solGo" style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
+    '<button class="btnw" id="solGo" disabled style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
-  var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.value+")";var e=document.getElementById("solErr");if(e)e.textContent=""};
+  var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.value+")";solCheckForm()};
+  var to=document.getElementById("solTo");if(to)to.oninput=solCheckForm;
+  var am=document.getElementById("solAmt");if(am)am.oninput=solCheckForm;
+  var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var s2=document.getElementById("solAmt"),k=document.getElementById("solTok");if(s2){s2.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
   solNow().then(function(a){
     var b=document.getElementById("solBody");if(!b)return;
     b.innerHTML=solCardHTML(a);
     solBalance(a);
     if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   });
+  solCheckForm();
 }
 var SOL_INP="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--tx);font:inherit;font-size:15px";
-/* Send: validate, PIN, sign in the bundle, send through /api/solana, then wait for confirmation. */
+/* Send (SOL and USDC): the form checks as you type and keeps Send off until it is valid.
+   Send opens the confirm sheet (address, amount, network, fee), then the PIN, then it signs and sends. */
+var SOL_FEE_LAM=5000;
+function solUnitStr(b,dec){var p=BigInt(10)**BigInt(dec);var w=(b/p).toString(),f=(b%p).toString().padStart(dec,"0").replace(/0+$/,"");return f?w+"."+f:w}
+function solAmtBase(sym,amtS){var tk=solToken(sym);return tk?solDecToBase(amtS,tk.dec):null}
+/* the most that can be sent: SOL keeps a little for the fee; USDC sends the whole balance */
+function solMaxStr(sym){
+  if(sym==="SOL"){if(solLamports===null)return "";var l=solLamports-SOL_FEE_LAM;return l>0?solUnitStr(BigInt(l),9):""}
+  if(solTokBase[sym]===undefined)return "";var tk=solToken(sym);return tk?solUnitStr(solTokBase[sym],tk.dec):"";
+}
+function solCheckForm(){
+  var go=document.getElementById("solGo");if(!go)return;
+  var to=((document.getElementById("solTo")||{}).value||"").trim(),amtS=((document.getElementById("solAmt")||{}).value||"").trim(),sym=(document.getElementById("solTok")||{}).value||"SOL";
+  var msg="",ok=false,addrOk=SOL_RE.test(to)&&to!==solAddr;
+  if(to.length>=32&&!SOL_RE.test(to))msg=t("solBadAddr");
+  else if(to&&to===solAddr)msg=t("solSelf");
+  else if(to&&amtS){
+    var base=solAmtBase(sym,amtS);
+    if(!base)msg=t(sym==="SOL"?"solBadAmt":"solBadAmtTok");
+    else if(solLamports===null||(sym!=="SOL"&&solTokBase[sym]===undefined))msg=t("solNoBal");
+    else if(sym==="SOL"){var lam=BigInt(base);if(lam>BigInt(solLamports))msg=t("solOverBal");else if(lam+BigInt(SOL_FEE_LAM)>BigInt(solLamports))msg=t("solNoFunds");else ok=true}
+    else{if(BigInt(base)>solTokBase[sym])msg=t("solOverBal");else if(solLamports<SOL_ATA_RESERVE)msg=t("solNoRent");else ok=true}
+  }
+  go.disabled=!(ok&&addrOk);go.style.opacity=go.disabled?".45":"";
+  var e=document.getElementById("solErr");if(e)e.textContent=msg;
+}
 function solSendClick(){
-  var to=(document.getElementById("solTo").value||"").trim(), amtS=(document.getElementById("solAmt").value||"").trim();
-  var err=function(m){var e=document.getElementById("solErr");if(e)e.textContent=m};
-  var tokSym=(document.getElementById("solTok")||{}).value||"SOL";
-  if(tokSym!=="SOL")return solTokSend(to,amtS,tokSym);
+  solCheckForm();
+  var go=document.getElementById("solGo");if(!go||go.disabled)return;
+  var to=document.getElementById("solTo").value.trim(),amtS=document.getElementById("solAmt").value.trim(),sym=document.getElementById("solTok").value||"SOL";
   solLoad().then(function(sol){
-    if(!sol.isValidSolanaAddress(to))return err(t("solBadAddr"));
-    if(to===solAddr)return err(t("solSelf"));
-    if(!/^\d+(\.\d{1,9})?$/.test(amtS)||!(Number(amtS)>0))return err(t("solBadAmt"));
-    if(solLamports===null)return err(t("solNoBal"));
-    var amt=Number(amtS), lam=Math.round(amt*1e9);
-    if(lam+5000>solLamports)return err(t("solNoFunds"));
-    err("");
+    if(!sol.isValidSolanaAddress(to)){var e=document.getElementById("solErr");if(e)e.textContent=t("solBadAddr");return}
+    solConfirmSheet(sym,to,amtS);
+  });
+}
+function solConfirmSheet(sym,to,amtS){
+  var tk=solToken(sym),base=solAmtBase(sym,amtS);
+  var rows='<div class="kv"><div><span>'+esc(t("solTo"))+'</span><b style="word-break:break-all">'+esc(to)+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solAmtG"))+'</span><b>'+esc(amtS)+' '+esc(sym)+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solNetRow"))+'</span><b>'+esc(t("solNetVal"))+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solFeeRow"))+'</span><b>'+esc(solUnitStr(BigInt(SOL_FEE_LAM),9))+' SOL</b></div></div>'+
+    (sym==="SOL"?'':'<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solRentRow"))+'</span><b>~0.002 SOL</b></div></div><small style="display:block;margin-top:10px;color:var(--mu)">'+esc(t("solRentNote"))+'</small>');
+  sheet('<div class="grab"></div><div class="sht">'+esc(t("solConfT"))+'</div>'+rows+'<button class="btnw" id="solConfOk" style="margin-top:12px;width:100%">'+esc(t("solConfirm"))+'</button>');
+  var ok=document.getElementById("solConfOk");if(!ok)return;
+  ok.onclick=function(){
     askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
       try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
       var sig;
       try{
         var bh=await solApi("getLatestBlockhash",[]);
-        var tx=CPW.solSign("sol",{toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash});
+        var tx=sym==="SOL"
+          ?CPW.solSign("sol",{toAddress:to,amountSol:Number(amtS),recentBlockhash:bh.value.blockhash})
+          :CPW.solSign("spl",{toAddress:to,mintAddress:tk.mint[SOL_NET],amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
         sig=await solApi("sendTransaction",[tx]);
       }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
       closeSheet();setTimeout(function(){solShowSent(sig)},0);
     });
-  });
-}
-/* USDC send: the same steps as SOL (address, amount, SOL for the account and fee, confirmation, PIN). */
-function solTokSend(to,amtS,sym){
-  var err=function(m){var e=document.getElementById("solErr");if(e)e.textContent=m};
-  var tk=solToken(sym);if(!tk||!tk.mint)return err(t("solFail"));
-  var mint=tk.mint[SOL_NET];
-  solLoad().then(function(sol){
-    if(!sol.isValidSolanaAddress(to))return err(t("solBadAddr"));
-    if(to===solAddr)return err(t("solSelf"));
-    var base=solDecToBase(amtS,tk.dec);
-    if(!base)return err(t("solBadAmtTok"));
-    if(solTokBase[sym]===undefined)return err(t("solNoBal"));
-    if(BigInt(base)>solTokBase[sym])return err(t("solNoTokFunds"));
-    if(solLamports===null)return err(t("solNoBal"));
-    if(solLamports<SOL_ATA_RESERVE)return err(t("solNoRent"));
-    err("");
-    sheet('<div class="grab"></div><div class="sht">'+esc(t("solConfT"))+'</div>'+
-      '<div class="kv"><div><span>'+esc(t("solTo"))+'</span><b style="word-break:break-all">'+esc(to)+'</b></div></div>'+
-      '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solAmtG"))+'</span><b>'+esc(amtS)+' '+esc(sym)+'</b></div></div>'+
-      '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solFeeT"))+'</span><b>~0.002 SOL</b></div></div>'+
-      '<small style="display:block;margin-top:10px;color:var(--mu)">'+esc(t("solRentNote"))+'</small>'+
-      '<button class="btnw" id="solConfOk" style="margin-top:12px;width:100%">'+esc(t("solConfirm"))+'</button>');
-    var ok=document.getElementById("solConfOk");if(!ok)return;
-    ok.onclick=function(){
-      askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
-        try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
-        var sig;
-        try{
-          var bh=await solApi("getLatestBlockhash",[]);
-          var tx=CPW.solSign("spl",{toAddress:to,mintAddress:mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
-          sig=await solApi("sendTransaction",[tx]);
-        }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
-        closeSheet();setTimeout(function(){solShowSent(sig)},0);
-      });
-    };
-  });
+  };
 }
 /* Shows the signature and polls its status (a few times, then stops and points to Solscan). */
 function solShowSent(sig){
@@ -211,3 +213,44 @@ function solHomeLoad(){
 }
 /* Total of the rows that have a price (SOL, USDC). Listed tokens without a price are left out of the total. */
 function solTotal(){var sum=0,any=false;tokens().forEach(function(k){var p=rowPx(k);if(p==null||k.bal==null)return;sum+=k.bal*p;any=true});return any?sum:null}
+
+/* Receive: share the address (the system share sheet, or copy where there is none). */
+document.addEventListener("click",function(e){
+  var el=e.target.closest?e.target.closest("[data-solshare]"):null;if(!el)return;
+  var a=el.getAttribute("data-solshare");if(!a)return;
+  if(navigator.share){navigator.share({text:a}).catch(function(){})}else{try{navigator.clipboard.writeText(a);toast(t("solCopied"))}catch(x){}}
+});
+Object.assign(L.en,{solMax:"Max",solOverBal:"Amount is more than your balance.",solNetRow:"Network",solNetVal:"Solana",solFeeRow:"Network fee",solRentRow:"USDC account (if the recipient has none)"});
+Object.assign(L.hi,{solMax:"अधिकतम",solOverBal:"रकम आपके बैलेंस से ज़्यादा है।",solNetRow:"नेटवर्क",solNetVal:"Solana",solFeeRow:"नेटवर्क फ़ीस",solRentRow:"USDC खाता (अगर प्राप्तकर्ता के पास नहीं है)"});
+/* History: the latest 10 signatures of this wallet, each transaction read once (cached by signature).
+   Rows show the change for this wallet: SOL without the fee we paid, and USDC. Shape matches the EVM rows. */
+var SOL_TX_CACHE={};
+function solTxUrl(h){return "https://solscan.io/tx/"+encodeURIComponent(h)+(SOL_NET==="devnet"?"?cluster=devnet":"")}
+function solTxRows(tx,addr,s){
+  var meta=tx&&tx.meta;if(!meta)return [];
+  var keys=((tx.transaction&&tx.transaction.message&&tx.transaction.message.accountKeys)||[]).map(function(k){return typeof k==="string"?k:((k&&k.pubkey)||"")});
+  var i=keys.indexOf(addr),rows=[];
+  var base={hash:s.signature,time:(s.blockTime||0)*1000,net:"solana",ok:!meta.err};
+  if(i>=0&&meta.preBalances&&meta.postBalances){
+    var d=(meta.postBalances[i]||0)-(meta.preBalances[i]||0);if(i===0)d+=(meta.fee||0);/* the fee payer paid the fee: not part of the transfer */
+    if(d!==0)rows.push(Object.assign({},base,{type:d<0?"out":"in",amt:solUnitStr(BigInt(Math.abs(d)),9),symbol:"SOL"}));
+  }
+  var um=solToken("USDC").mint[SOL_NET];
+  var held=function(list){var v=0;(list||[]).forEach(function(x){if(x&&x.owner===addr&&x.mint===um){var u=x.uiTokenAmount||{};v+=Number(u.uiAmountString||u.uiAmount||0)}});return v};
+  var du=held(meta.postTokenBalances)-held(meta.preTokenBalances);
+  if(Math.abs(du)>1e-9)rows.push(Object.assign({},base,{type:du<0?"out":"in",amt:String(Math.abs(du)),symbol:"USDC"}));
+  if(!rows.length&&meta.err)rows.push(Object.assign({},base,{type:"out",amt:"0",symbol:"SOL"}));
+  return rows;
+}
+function solLoadHistory(){
+  return solNow().then(function(a){
+    if(!a)return;
+    return solApi("getSignaturesForAddress",[a]).then(function(list){
+      var sigs=(Array.isArray(list)?list:[]).slice(0,10);
+      return Promise.all(sigs.map(function(s){
+        var c=SOL_TX_CACHE[s.signature];if(c)return c;
+        return solApi("getTransaction",[s.signature]).then(function(tx){var rows=solTxRows(tx,a,s);SOL_TX_CACHE[s.signature]=rows;return rows}).catch(function(){return []});
+      })).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
+    });
+  }).catch(function(){});
+}
