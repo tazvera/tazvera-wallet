@@ -18,7 +18,7 @@ const byId = new Map(chains.map((c) => [c.chainId, c]));
 
 let bad = 0, ok = 0;
 for (const [key, n] of Object.entries(NETS)) {
-  if (n.test || SKIP.has(key)) continue;
+  if (n.test || SKIP.has(key) || n.kind === "solana") continue; // Solana is not an EVM chain: no chainid to check
   const problems = [];
   if (!verifiedRpc.has(n.rpc)) problems.push("RPC not in verified list");
   const c = byId.get(Number(n.dec));
