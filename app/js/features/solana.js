@@ -176,8 +176,36 @@ function solShowSent(sig){
   }).catch(function(){var el=document.getElementById("solSt");if(el)el.textContent=t("solPending")})})();
 }
 window.tzSolSheet=solSheet;
-document.addEventListener("click",function(e){var p=e.target.closest?e.target.closest("[data-solpick]"):null;if(!p)return;closeSheet();setTimeout(solSheet,0)});
 document.addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest("[data-solcopy]"):null;if(!el)return;
   try{navigator.clipboard.writeText(el.getAttribute("data-solcopy"));toast(t("solCopied"))}catch(x){}
 });
+
+/* ---- Solana as a network (NETS "solana", kind "solana"). Home shows SOL, USDC and the listed tokens.
+   Balances come from /api/solana only. Prices are not wired yet: Solana rows show no value. ---- */
+window.SOL_HOME=null;
+function solGo(){if(N().kind!=="solana"||typeof window.tzSolSheet!=="function")return false;window.tzSolSheet();return true}
+function solTokens(){
+  var H=window.SOL_HOME||{},um=solToken("USDC").mint[SOL_NET],tk=H.tok||{};
+  var a=[{id:"native",sym:"SOL",name:"Solana",bal:H.SOL==null?null:H.SOL,raw:null,img:"app/browser/layout/logos/coins/solana.png",dec:9,sol:true,listed:true},
+         {id:"sol:"+um,sym:"USDC",name:"USD Coin",bal:tk[um]==null?null:tk[um],raw:null,img:"app/browser/layout/logos/coins/usdc.png",addr:um,dec:6,sol:true,listed:true}];
+  SOL_TOKEN_LIST.forEach(function(k){a.push({id:"sol:"+k.mint,sym:k.symbol,name:k.name,bal:tk[k.mint]==null?null:tk[k.mint],raw:null,img:k.logo||"",addr:k.mint,dec:k.decimals,sol:true,listed:true})});
+  return a;
+}
+/* one balance call and one token-account call; a locked wallet or a failure shows dashes */
+function solHomeLoad(){
+  var H=window.SOL_HOME||(window.SOL_HOME={tok:{}}),mk=typeof loadMk==="function"?loadMk():null;
+  return solNow().then(function(a){
+    if(!a){H.SOL=null;H.tok={};return}
+    return Promise.all([solApi("getBalance",[a]),solApi("getTokenAccountsByOwner",[a])]).then(function(r){
+      var lp=r[0]&&r[0].value;H.SOL=(typeof lp==="number"&&isFinite(lp))?lp/1e9:null;
+      var by=solSumByMint(r[1]),tok={};
+      SOL_TOKEN_LIST.forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
+      var um=solToken("USDC").mint[SOL_NET];tok[um]=by[um]?by[um].sum:0;H.tok=tok;
+    });
+  }).then(function(){S.balErr=false},function(){S.balErr=true}).then(function(){return mk}).catch(function(){}).then(function(){
+    if(S.net==="solana"&&S.tab==="home"&&typeof render==="function")render();
+  });
+}
+/* Total of the rows that have a price (SOL, USDC). Listed tokens without a price are left out of the total. */
+function solTotal(){var sum=0,any=false;tokens().forEach(function(k){var p=rowPx(k);if(p==null||k.bal==null)return;sum+=k.bal*p;any=true});return any?sum:null}

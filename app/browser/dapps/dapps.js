@@ -10,7 +10,7 @@ function dappsLoad(){
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
  }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
 }
-function dappChainKeys(){return ["all"].concat(Object.keys(NETS).filter(function(k){return !NETS[k].test&&!NETS[k].beta}))}
+function dappChainKeys(){return ["all"].concat(Object.keys(NETS).filter(function(k){return !NETS[k].test&&!NETS[k].beta&&NETS[k].kind!=="solana"}))}
 function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
 function dappChainName(v){return v==="bsc"?"BNB Smart Chain":v==="shardeum"?"Shardeum":"All"}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
