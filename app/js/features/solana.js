@@ -33,7 +33,7 @@ function solNow(){
 }
 function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
-  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><div class="two" style="margin-top:10px"><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button><button class="b2 w" data-solshare="'+esc(a)+'">'+ic("share",19)+esc(t("share"))+'</button></div></div>';
+  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
 }
 Object.assign(L.en,{solBal:"Balance",solUsdcNote:"A USDC account needs about 0.002 SOL the first time. Keep a little SOL in this wallet to receive and send USDC.",solUsdcSolWarn:"There is no SOL in this wallet. USDC needs SOL for its account and for sending. Add some SOL first."});
 Object.assign(L.hi,{solBal:"बैलेंस",solUsdcNote:"USDC अकाउंट पहली बार खुलने में लगभग 0.002 SOL लगता है। USDC पाने और भेजने के लिए इस वॉलेट में थोड़ा SOL रखें।",solUsdcSolWarn:"इस वॉलेट में SOL नहीं है। USDC के अकाउंट और भेजने के लिए SOL चाहिए। पहले थोड़ा SOL डालें।"});
@@ -214,12 +214,6 @@ function solHomeLoad(){
 /* Total of the rows that have a price (SOL, USDC). Listed tokens without a price are left out of the total. */
 function solTotal(){var sum=0,any=false;tokens().forEach(function(k){var p=rowPx(k);if(p==null||k.bal==null)return;sum+=k.bal*p;any=true});return any?sum:null}
 
-/* Receive: share the address (the system share sheet, or copy where there is none). */
-document.addEventListener("click",function(e){
-  var el=e.target.closest?e.target.closest("[data-solshare]"):null;if(!el)return;
-  var a=el.getAttribute("data-solshare");if(!a)return;
-  if(navigator.share){navigator.share({text:a}).catch(function(){})}else{try{navigator.clipboard.writeText(a);toast(t("solCopied"))}catch(x){}}
-});
 Object.assign(L.en,{solMax:"Max",solOverBal:"Amount is more than your balance.",solNetRow:"Network",solNetVal:"Solana",solFeeRow:"Network fee",solRentRow:"USDC account (if the recipient has none)"});
 Object.assign(L.hi,{solMax:"अधिकतम",solOverBal:"रकम आपके बैलेंस से ज़्यादा है।",solNetRow:"नेटवर्क",solNetVal:"Solana",solFeeRow:"नेटवर्क फ़ीस",solRentRow:"USDC खाता (अगर प्राप्तकर्ता के पास नहीं है)"});
 /* History: the latest 10 signatures of this wallet, each transaction read once (cached by signature).
