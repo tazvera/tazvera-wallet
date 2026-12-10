@@ -18,7 +18,7 @@ const list = JSON.parse(line[1])["0x1fb6"];
 test("the unverified Shardeum mainnet tokens (14 from explorer page 1), 18 decimals, unique addresses", () => {
   assert.equal(list.length, 14);
   const addrs = list.map((t) => t.address.toLowerCase());
-  assert.equal(new Set(addrs).size, 12, "no duplicates");
+  assert.equal(new Set(addrs).size, 14, "no duplicates");
   for (const t of list) {
     assert.match(t.address, /^0x[0-9a-fA-F]{40}$/);
     assert.equal(t.decimals, 18);
