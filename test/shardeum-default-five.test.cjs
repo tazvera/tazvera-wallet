@@ -33,3 +33,10 @@ test("the hidden tokens are not refused as duplicates when they are added (only 
   assert.ok(m, "the built-in duplicate check is found");
   assert.ok(!/HIDDEN/.test(m[0]), "the built-in duplicate check does not include the hidden list");
 });
+
+test("the shown five are fixed by name and address in the script, not picked by holders", () => {
+  const script = read("scripts/build-shardeum-token-list.py");
+  assert.ok(!/SHOW_TOP/.test(script), "no holders-based cut-off");
+  const names = [...script.matchAll(/\("([^"]+)", "0x[0-9a-fA-F]{40}"\)/g)].map((m) => m[1]);
+  assert.deepEqual(names, ["TRUMP", "12", "CAT", "DOGESHM", "SPCX"]);
+});
