@@ -56,3 +56,14 @@ test("a Solana row without a logo shows no letter icon", () => {
   const core = read("app/js/02-core.js");
   assert.match(core, /\(k\.sol\?'':'<b style="font-size:13px">'/);
 });
+
+test("the header picture is drawn for a Solana address, and the header shows no letter on Solana", () => {
+  const src = read("app/js/03-identicon.js");
+  const ctx = {};
+  vm.runInNewContext(src + ";this.identicon=identicon;", ctx);
+  const sol = ctx.identicon("HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk", "100%");
+  assert.match(sol, /^<svg/);
+  assert.notEqual(sol, ctx.identicon("HAgk14JpMQLgt6rVgv7cBQFJWFto5Dqxi472uT3DKpqk".toLowerCase(), "100%"), "case matters for Solana");
+  assert.equal(ctx.identicon("not an address", "100%"), "");
+  assert.match(read("app/js/02-core.js"), /n\.kind==="solana"\?\(identicon\(ca,"100%"\)\|\|""\)/);
+});
