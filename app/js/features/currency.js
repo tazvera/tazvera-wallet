@@ -12,7 +12,7 @@ var TOKEN_PRICE_ID={USDT:"tether",USDC:"usd-coin",CAKE:"pancakeswap-token",DOT:"
 /* Price of one balance row in the current currency. The native coin uses dpx(); other listed tokens use the
    market table by symbol. 0 when the table has no price for it. null for tokens we do not price (TZT, TZV). */
 function rowPx(k){if(!k)return null;if(k.sol){var sid=TOKEN_PRICE_ID[k.sym]||NATIVE_PRICE_ID[k.sym],sm=sid&&S.mk&&S.mk[sid],sp=sm&&sm[curC()];return sp>0?sp:null}if(k.id==="native")return dpx();if(k.id==="tzt"||k.id==="tzv")return null;
- var id=TOKEN_PRICE_ID[k.sym]||NATIVE_PRICE_ID[k.sym];if(!id&&S.net==="shardeum"&&k.listed)return null;var m=id&&S.mk&&S.mk[id];var p=m&&m[curC()];return (p>0)?p:0}
+ var id=TOKEN_PRICE_ID[k.sym]||NATIVE_PRICE_ID[k.sym];var m=id&&S.mk&&S.mk[id];var p=m&&m[curC()];return (p>0)?p:0}
 function npx(){var n=N(),c=curC();if(!n)return null;if(n.sym==="SHM")return dpx();var id=NATIVE_PRICE_ID[n.sym];var m=S.mk&&S.mk[id];var p=m&&m[c];return (p>0)?p:null}
 document.addEventListener("click",function(e){if(!e.target.closest("[data-curset]"))return;
  choose(t("curT"),[["inr",t("curInr")],["usd",t("curUsd")]],curC(),function(v){rawSet("tz_cur",v==="usd"?"usd":null);S.mkt=0;if(typeof loadMk==="function")loadMk();render();toast(t("curNote"))})});
