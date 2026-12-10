@@ -21,7 +21,7 @@ Object.assign(L.en,{
  wcConnected:"Relay: connected",
  wcFailed:"Relay: not connected",wcSessNone:"Session: none",wcSessOn:"Session: active",
  wcNoBundle:"WalletConnect: bundle did not load",
- wcNoRelay:"WalletConnect: relay unreachable",
+ wcNoRelay:"WalletConnect: relay unreachable",wcMore:"+%n more",
  wcInitFail:"WalletConnect: init failed",
  wcAskT:"Connection request",
  wcAskS:"This site wants to connect to your wallet. It will see your address and the networks below. It cannot move money or sign anything without asking you again.",
@@ -48,7 +48,7 @@ Object.assign(L.hi,{
  wcConnected:"रिले: जुड़ गया",
  wcFailed:"रिले: नहीं जुड़ा",wcSessNone:"सेशन: कोई नहीं",wcSessOn:"सेशन: सक्रिय",
  wcNoBundle:"WalletConnect: bundle did not load",
- wcNoRelay:"WalletConnect: relay unreachable",
+ wcNoRelay:"WalletConnect: relay unreachable",wcMore:"+%n और",
  wcInitFail:"WalletConnect: init failed",
  wcAskT:"कनेक्शन की माँग",
  wcAskS:"यह साइट आपके वॉलेट से जुड़ना चाहती है। उसे आपका पता और नीचे की नेटवर्क सूची दिखेगी। आपसे दोबारा पूछे बिना वह पैसा नहीं भेज सकती और कुछ साइन नहीं कर सकती।",
@@ -314,7 +314,10 @@ function wcOnProposal(ev){
   var ns = wcBuildNamespaces(p, CPW.address());
   if(!ns){ wcReject(id, "Unsupported request"); toast(wcRefuseMsg()); return }
   var vf = wcVerify(p);
-  var rows = ns.eip155.chains.map(function(c){ return '<div class="srow kvrow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' }).join("");
+  /* a long network list would push Connect off the screen: the first 3 show, the rest open with <details> */
+  var chainRow = function(c){ return '<div class="srow kvrow"><span>'+esc(t("sgChain"))+'</span><b>'+esc(wcChainName(c))+'</b></div>' };
+  var allCh = ns.eip155.chains, rows = allCh.slice(0, 3).map(chainRow).join("");
+  if(allCh.length > 3) rows += '<details class="wcmore"><summary>'+esc(t("wcMore").replace("%n", String(allCh.length - 3)))+'</summary>'+allCh.slice(3).map(chainRow).join("")+'</details>';
   var origin = '<div class="srow kvrow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
     '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
   var claim = '<div class="srow kvrow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
@@ -331,7 +334,7 @@ function wcOnProposal(ev){
     : '<div class="sgwarn"><b>'+esc(t("wcVerNo"))+'</b></div>';
   sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+badge+origin+claim+rows+
     '<div class="note2">'+esc(t("wcAskS"))+'</div>'+
-    '<div class="sgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
+    '<div class="sgb wcsgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
   $("wcNo").onclick = function(){ wcReject(id); closeSheet() };
   $("wcOk").onclick = function(){
     var btn = $("wcOk");

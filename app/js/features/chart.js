@@ -14,7 +14,7 @@ async function chData(sym,days){if(!CHID[sym])return null;var key=sym+"|"+days+"
 function chMode(){return raw("tz_chmode","line")==="candle"?"candle":"line"}
 
 /* ----- drawing ----- */
-var CW=340,CHH=210,PL=50,PR=8,PT=14,PB=24;
+var CW=340,CHH=210,PL=50,PR=8,PT=14,CHB=24;
 /* the left margin grows with the longest price label, so no label is cut off */
 function chSetPL(rg){var w=Math.max(axFmt(rg.lo).length,axFmt(rg.hi).length);PL=Math.min(92,Math.max(50,Math.ceil(w*6.6)+10))}
 var CHM=null; /* the chart on screen: its points and positions, used by the touch readout */
@@ -30,21 +30,21 @@ function chFrame(days,rg,xs,ts){var g='',n=xs.length;
   g+='<line x1="'+PL+'" x2="'+(CW-PR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/>';
   g+='<text x="'+(PL-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="11" style="fill:var(--mu)">'+esc(axFmt(v))+'</text>'}
  var ticks=[0,1,2,3];ticks.forEach(function(t){var i=Math.round(t*(n-1)/3),x=xs[i],anc=t===0?"start":t===3?"end":"middle";
-  g+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+PT+'" y2="'+(CHH-PB)+'" style="stroke:var(--line)" stroke-width="1" stroke-dasharray="2 4"/>';
+  g+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+PT+'" y2="'+(CHH-CHB)+'" style="stroke:var(--line)" stroke-width="1" stroke-dasharray="2 4"/>';
   g+='<text x="'+x.toFixed(1)+'" y="'+(CHH-7)+'" text-anchor="'+anc+'" font-size="11" style="fill:var(--mu)">'+esc(chTime(ts[i],days,false))+'</text>'});
  return g}
-function CHY(v,rg){return PT+(1-(v-rg.lo)/((rg.hi-rg.lo)||1))*(CHH-PT-PB)}
+function CHY(v,rg){return PT+(1-(v-rg.lo)/((rg.hi-rg.lo)||1))*(CHH-PT-CHB)}
 /* label for a high or low point; placed above (high) or below (low) and kept inside the chart */
 function chMark(x,y,v,isHigh){var up=isHigh?y-7:y+13,anc="middle",xx=x;if(xx<PL+22){anc="start";xx=PL}else if(xx>CW-PR-22){anc="end";xx=CW-PR}
- if(isHigh&&up<PT+8)up=y+13;if(!isHigh&&up>CHH-PB-2)up=y-7;
+ if(isHigh&&up<PT+8)up=y+13;if(!isHigh&&up>CHH-CHB-2)up=y-7;
  return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.8" style="fill:var(--tx)"/><text x="'+xx.toFixed(1)+'" y="'+up.toFixed(1)+'" text-anchor="'+anc+'" font-size="11" font-weight="600" style="fill:var(--tx)">'+esc(axFmt(v))+'</text>'}
-function chCross(){return '<g id="chx" style="display:none"><line id="chxl" x1="0" x2="0" y1="'+PT+'" y2="'+(CHH-PB)+'" style="stroke:var(--mu)" stroke-width="1"/><circle id="chxd" cx="0" cy="0" r="4" style="fill:var(--card);stroke:var(--tx)" stroke-width="2"/></g>'}
+function chCross(){return '<g id="chx" style="display:none"><line id="chxl" x1="0" x2="0" y1="'+PT+'" y2="'+(CHH-CHB)+'" style="stroke:var(--mu)" stroke-width="1"/><circle id="chxd" cx="0" cy="0" r="4" style="fill:var(--card);stroke:var(--tx)" stroke-width="2"/></g>'}
 function chLineSVG(p,days,label,startV){
  var ts=p.map(function(q){return q[0]}),ys=p.map(function(q){return q[1]}),x0=ts[0],x1=ts[ts.length-1];
  var rg=chRange(ys);if(!rg)return null;chSetPL(rg);
  var xs=ts.map(function(t){return PL+(t-x0)/((x1-x0)||1)*(CW-PL-PR)}),yy=ys.map(function(v){return CHY(v,rg)});
  var up=ys[ys.length-1]>=(isFinite(startV)?startV:ys[0]),col=up?"var(--chUp)":"var(--chDn)";
- var line=xs.map(function(x,i){return (i?"L":"M")+x.toFixed(1)+" "+yy[i].toFixed(1)}).join(" "),base=CHH-PB;
+ var line=xs.map(function(x,i){return (i?"L":"M")+x.toFixed(1)+" "+yy[i].toFixed(1)}).join(" "),base=CHH-CHB;
  var area=line+" L"+xs[xs.length-1].toFixed(1)+" "+base+" L"+xs[0].toFixed(1)+" "+base+" Z";
  var hi=0,lo=0;ys.forEach(function(v,i){if(v>ys[hi])hi=i;if(v<ys[lo])lo=i});
  var last=xs.length-1;

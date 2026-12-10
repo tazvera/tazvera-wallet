@@ -10,6 +10,10 @@ Object.assign(L.hi, { brAcc: "खाता" });
   var KEY = "tz_dapp_sites";
   /* read-only chain queries: answered by the in-app provider, never signed */
   var READ_RPC = ["eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas"];
+  /* read-only queries the in-app provider does not answer: sent as plain JSON-RPC to the current network's RPC */
+  var RAW_RPC = ["eth_getTransactionReceipt", "eth_getTransactionByHash"];
+  /* every method the Android provider (android/app/.../provider.js READ_ONLY) may send must be answered here.
+     bridge-covers-provider.test.cjs checks that the two lists match. */
 
   function approvedSites() {
     try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
@@ -22,6 +26,34 @@ Object.assign(L.hi, { brAcc: "खाता" });
     } catch (e) {}
   }
   function isApproved(site) { return approvedSites().indexOf(site) >= 0; }
+
+  /* the RPC address of the network the wallet is on now (the same list the wallet uses) */
+  function currentRpcs() {
+    var want = String(CPW.chainHex()).toLowerCase(), list = window.NETS || {};
+    for (var k in list) {
+      if (list[k] && String(list[k].chainId).toLowerCase() === want) return [list[k].rpc].concat(list[k].alt || []).filter(Boolean);
+    }
+    return [];
+  }
+  /* a plain JSON-RPC read, 15 s per address; a node that fails or times out hands over to the next one */
+  function rawRead(m, p, done) {
+    var urls = currentRpcs();
+    if (!urls.length) return done({ code: 4900, message: "Wallet is not ready" });
+    var body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: m, params: p });
+    (function tryAt(i) {
+      if (i >= urls.length) return done({ code: -32603, message: "Request failed" });
+      var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 15000);
+      fetch(urls[i], { method: "POST", headers: { "content-type": "application/json" }, body: body, signal: c.signal })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(timer);
+          if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
+          if (!j || j.result === undefined) return tryAt(i + 1);
+          done(null, j.result);
+        })
+        .catch(function () { clearTimeout(timer); tryAt(i + 1); });
+    })(0);
+  }
 
   /* the answer goes back to the shell, which passes it to the dApp page that asked */
   function answer(id, err, res) {
@@ -50,6 +82,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
     if (typeof CPW === "undefined" || !CPW.has()) return bad(4100, "No wallet on this device yet");
     if (m === "eth_chainId") return ok(CPW.chainHex());
     if (m === "eth_accounts") return ok(CPW.unlocked() && isApproved(site) ? [CPW.address()] : []);
+    if (m === "net_version") return ok(String(parseInt(CPW.chainHex(), 16)));
 
     if (m === "eth_requestAccounts") {
       return unlockThen(function () {
@@ -85,6 +118,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
         bad((e && e.code) || -32603, String((e && e.message) || "Request failed"));
       });
     }
+    if (RAW_RPC.indexOf(m) >= 0) return rawRead(m, p, function (err, res) { err ? bad(err.code, err.message) : ok(res); });
     return bad(4200, "Unsupported method");
   }
 

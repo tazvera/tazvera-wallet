@@ -11,11 +11,10 @@ function solLoad(){if(window.TAZVERA_SOL)return Promise.resolve(window.TAZVERA_S
 /* called by wallet.js after create, import and unlock: derives once and keeps only the public address */
 window.tzSolRemember=function(w){
   try{
-    if(!w||!w.mnemonic||!w.address)return;
-    var seed=String(w.mnemonic.computeSeed()).replace(/^0x/,"");
-    if(seed.length!==128)return;
-    solLoad().then(function(sol){
-      var a=sol.solanaAddress(seed);
+    if(!w||!w.address)return;
+    solLoad().then(function(){
+      if(CPW.address().toLowerCase()!==String(w.address).toLowerCase())return;
+      var a=CPW.solAddress();
       if(!SOL_RE.test(a))return;
       localStorage.setItem(solKey(w.address),a);
       if(S.tab==="recv"&&typeof render==="function")render();
@@ -24,10 +23,8 @@ window.tzSolRemember=function(w){
 };
 /* The one place a Solana address is derived and shown. The address comes from the words of the unlocked wallet, never from a saved copy alone. */
 function solNow(){
-  return solLoad().then(function(sol){
-    var seed=CPW.solSeed();
-    if(!seed)return "";
-    var a=sol.solanaAddress(seed);
+  return solLoad().then(function(){
+    var a=CPW.solAddress();
     if(!SOL_RE.test(a))return "";
     var key=solKey(CPW.address());
     try{ if(localStorage.getItem(key)!==a){ localStorage.removeItem(key); localStorage.setItem(key,a) } }catch(e){}
@@ -45,7 +42,7 @@ Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भे�
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
-var SOL_NET="devnet", SOL_TAG="TEST · devnet", solLamports=null, solAddr=""; /* TEST BUILD ONLY: never merge this line to main */
+var SOL_NET="mainnet", SOL_TAG="", solLamports=null, solAddr="";
 function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
 /* USDC: sum of the token accounts of this owner (USDC mint only, see api/solana.js). */
 Object.assign(L.en,{solBadAmtTok:"Enter a valid amount (up to 6 decimals for USDC).",solAmtG:"Amount",solTokT:"Token",solNoTokFunds:"Not enough USDC",solNoRent:"Keep at least 0.0021 SOL: a USDC account needs about 0.002 SOL plus the fee.",solConfT:"Confirm",solFeeT:"Fee and account",solConfirm:"Confirm and enter PIN",solRentNote:"If the recipient has no USDC account yet, about 0.002 SOL from your SOL pays for it."});
@@ -58,7 +55,7 @@ function solToken(sym){for(var i=0;i<SOL_TOKENS.length;i++)if(SOL_TOKENS[i].sym=
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
-  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0,base=BigInt(0);((r&&r.value)||[]).forEach(function(x){var ta=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info&&x.account.data.parsed.info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))base+=BigInt(ta.amount)});solTokBase.USDC=base;el.textContent=money(sum,"USDC")})
+  solApi("getTokenAccountsByOwner",[a]).then(function(r){var sum=0,base=BigInt(0),um=solToken("USDC").mint[SOL_NET];((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||info.mint!==um)return;var ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))base+=BigInt(ta.amount)});solTokBase.USDC=base;el.textContent=money(sum,"USDC")})
     .catch(function(){el.textContent="\u2014"});
 }
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
@@ -111,12 +108,10 @@ function solSendClick(){
     err("");
     askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
       try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
-      var seed=CPW.solSeed();if(!seed)return fail(t("solFail"));
       var sig;
       try{
         var bh=await solApi("getLatestBlockhash",[]);
-        sol.unlockSolana(seed);
-        var tx;try{tx=sol.buildAndSignSolTransfer({toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash})}finally{sol.lockSolana()}
+        var tx=CPW.solSign("sol",{toAddress:to,amountSol:amt,recentBlockhash:bh.value.blockhash});
         sig=await solApi("sendTransaction",[tx]);
       }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
       closeSheet();setTimeout(function(){solShowSent(sig)},0);
@@ -148,12 +143,10 @@ function solTokSend(to,amtS,sym){
     ok.onclick=function(){
       askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
         try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}
-        var seed=CPW.solSeed();if(!seed)return fail(t("solFail"));
         var sig;
         try{
           var bh=await solApi("getLatestBlockhash",[]);
-          sol.unlockSolana(seed);
-          var tx;try{tx=sol.buildAndSignSplTransfer({toAddress:to,mintAddress:mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash})}finally{sol.lockSolana()}
+          var tx=CPW.solSign("spl",{toAddress:to,mintAddress:mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
           sig=await solApi("sendTransaction",[tx]);
         }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
         closeSheet();setTimeout(function(){solShowSent(sig)},0);

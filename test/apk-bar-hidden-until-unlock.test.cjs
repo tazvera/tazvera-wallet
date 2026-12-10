@@ -9,7 +9,7 @@ const js = read("app/js/features/apk-top-bar.js");
 const java = read("android/app/src/main/java/app/tazvera/shell/MainActivity.java");
 
 test("the page tells the shell whether the wallet is open, on every render", () => {
-  assert.match(js, /TazveraApp\.setBarShown\(!!\(window\.CPW&&CPW\.unlocked&&CPW\.unlocked\(\)\)\)/);
+  assert.match(js, /setBarShown\(!lockShowing\(\)/); // superseded by android-bar-follows-screen.test.cjs
 });
 
 test("the native bar starts hidden and shows only through setBarShown", () => {

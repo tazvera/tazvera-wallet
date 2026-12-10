@@ -60,7 +60,10 @@ function loadMoney(cur) {
   const fn = core.slice(i, core.indexOf("\nfunction ", i));
   const ctx = { curC: () => cur, isFinite, Number, NaN };
   vm.createContext(ctx);
-  vm.runInContext(fn + ";this.money=money;", ctx);
+  // money() uses pxMoney() for amounts under 1 (no unit), so load it too
+  const pi = core.indexOf("function pxMoney(");
+  const px = pi < 0 ? "" : core.slice(pi, core.indexOf("\nfunction ", pi));
+  vm.runInContext(px + "\n" + fn + ";this.money=money;", ctx);
   return ctx.money;
 }
 const inr = loadMoney("inr");

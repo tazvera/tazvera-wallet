@@ -104,6 +104,8 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .b2.g{background:var(--green);color:var(--greenTx)}
 .b2.w{background:var(--card);border:1px solid var(--line)}
 
+.recvact{position:sticky;bottom:0;z-index:2;background:var(--bg);padding:10px 0 14px}
+.recvact .two{margin:0 20px}
 .tip{margin:14px 22px 0;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);font-weight:500;line-height:1.5}
 
 .flt{display:flex;gap:8px;padding:14px 20px 4px}
@@ -314,6 +316,10 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 /* bottom bar: only the main tabs, see-through */
 .noscroll{overflow:hidden}
 .sheet{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+/* the shared sheet frame (sheetFrame in 30-render-boot.js): title and buttons fixed, the middle scrolls */
+.sheet:not(.pinlock){display:flex;flex-direction:column;overflow:hidden}
+.sheet:not(.pinlock)>.shb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -20px;padding:0 20px}
+.sheet:not(.pinlock)>.sgb,.sheet:not(.pinlock)>.tda,.sheet:not(.pinlock)>.bar,.sheet:not(.pinlock)>.two,.sheet:not(.pinlock)>button.btn,.sheet:not(.pinlock)>button.btnw{flex:none;background:var(--card);padding-top:10px}
 /* PIN sheets: no scrolling; the sheet is only as tall as its content */
 .sheet.pinlock{overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 .shx{position:absolute;left:16px;top:14px;z-index:2}
@@ -546,6 +552,9 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .sgwarn b{color:#4CF07A;font-size:12px;display:block}
 .sgwarn span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--mu)}
 .sgb{display:flex;gap:10px;margin-top:14px}
+/* the Connect / Reject row of a connection request stays on screen while the sheet scrolls */
+.sheet .sgb.wcsgb{position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;margin-bottom:-4px;z-index:2}
+.wcmore{margin:6px 0}.wcmore summary{cursor:pointer;color:var(--mu);font-size:14px;padding:8px 0}
 .sgb .btn,.sgb .btnw{flex:1;margin:0}
 .sgfine{margin-top:10px;text-align:center;font-size:12px;color:var(--mu);line-height:1.5}
 
