@@ -82,3 +82,8 @@ test("receive: the card has Share next to Copy, and both use the Solana address"
   assert.match(sol, /data-solshare="'\+esc\(a\)\+'"/);
   assert.match(sol, /document\.addEventListener\("click",function\(e\)\{\s*var el=e\.target\.closest\?e\.target\.closest\("\[data-solshare\]"\)/);
 });
+
+test("receive: the copy label is short (one line on a phone)", () => {
+  assert.match(sol, /solCopy:"Copy address"/);
+  assert.match(sol, /solCopy:"पता कॉपी करें"/);
+});
