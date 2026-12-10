@@ -15,8 +15,8 @@ const line = /^var EXTRA_UNVERIFIED_LIST=(.*);$/m.exec(cfg);
 assert.ok(line, "EXTRA_UNVERIFIED_LIST is defined");
 const list = JSON.parse(line[1])["0x1fb6"];
 
-test("12 unverified Shardeum mainnet tokens, 18 decimals, unique addresses", () => {
-  assert.equal(list.length, 12);
+test("the unverified Shardeum mainnet tokens (14 from explorer page 1), 18 decimals, unique addresses", () => {
+  assert.equal(list.length, 14);
   const addrs = list.map((t) => t.address.toLowerCase());
   assert.equal(new Set(addrs).size, 12, "no duplicates");
   for (const t of list) {
