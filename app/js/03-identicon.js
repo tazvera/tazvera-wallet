@@ -23,8 +23,11 @@ function idRand(seed){
 var ID_HUES=[145,215,275,25,178,330,245,42,85,0];
 /* the picture as SVG markup; "" when the address is not a valid 20-byte address */
 function identicon(addr, size){
-  var a = String(addr || "").toLowerCase().replace(/^0x/, "");
-  if(!/^[0-9a-f]{40}$/.test(a)) return "";
+  /* a Solana address (base58, case matters) is drawn from its own text */
+  var raw = String(addr || "");
+  var sol = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(raw);
+  var a = sol ? raw : raw.toLowerCase().replace(/^0x/, "");
+  if(!sol && !/^[0-9a-f]{40}$/.test(a)) return "";
   var rnd = idRand(idHash(a));
   var hue = ID_HUES[Math.floor(rnd() * ID_HUES.length)];
   var bg = "hsl(" + hue + ",70%,93%)";
