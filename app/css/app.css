@@ -127,6 +127,7 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;width:100%;text-align:left;background:var(--soft);color:var(--tx);margin-top:8px;border:1px solid transparent}
 .opt b{color:var(--tx)}
 .opt .m b{font-size:15px}
+.opt .nb{font-style:normal;font-size:12px;font-weight:700;color:var(--mu);border:1px dashed currentColor;border-radius:8px;padding:1px 6px;margin-left:6px}
 .opt .tick{color:var(--green)}
 .opt[data-ch]{border-color:var(--line)}
 .opt:has(.tick){background:var(--pill);border-color:var(--green)}
