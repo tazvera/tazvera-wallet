@@ -42,7 +42,7 @@ Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भे�
 /* Opened from the network list only. Solana is not an EVM network: NETS, the balance and the send flow are not used. */
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
-var SOL_NET="mainnet", SOL_TAG="", solLamports=null, solAddr="";
+var SOL_NET="devnet", SOL_TAG="TEST · devnet", solLamports=null, solAddr=""; /* TEST BUILD ONLY: never merge this line to main */
 function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
 /* USDC: sum of the token accounts of this owner (USDC mint only, see api/solana.js). */
 Object.assign(L.en,{solBadAmtTok:"Enter a valid amount (up to 6 decimals for USDC).",solAmtG:"Amount",solTokT:"Token",solNoTokFunds:"Not enough USDC",solNoRent:"Keep at least 0.0021 SOL: a USDC account needs about 0.002 SOL plus the fee.",solConfT:"Confirm",solFeeT:"Fee and account",solConfirm:"Confirm and enter PIN",solRentNote:"If the recipient has no USDC account yet, about 0.002 SOL from your SOL pays for it."});
