@@ -4,7 +4,7 @@ var E=window.ethers;
 /* If the ethers library did not load, the app still runs: the wallet says it is empty and locked, and any real action fails with a clear message (M2). */
 if(!E){var NOENG="The wallet engine did not load. Reload the app and try again.";var fail=function(){return Promise.reject({code:-32603,message:NOENG})};window.CPW={has:function(){return false},unlocked:function(){return false},address:function(){return""},lock:function(){},remove:function(){},chainHex:function(){return"0x1fb6"},create:fail,imp:fail,unlock:fail,phrase:fail,unlockKs:fail,verifyPin:fail,approveTransaction:function(){throw{code:-32603,message:NOENG}},quoteFee:fail,sendApproved:fail,signTypedData:fail,signMessage:fail};window.tazveraProvider={isCpWallet:true,request:fail,on:function(){},removeListener:function(){}};return}
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
-function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
+function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||"",String(t.nonce==null?"":t.nonce)].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
 /* Shardeum: the price at approval goes stale within minutes. A send uses the higher of the approved price and the current price x buf/10,
    so it is not left underpriced in the mempool. Only a current price above 3 times the approved one asks for a new approval (null). */
@@ -49,7 +49,7 @@ if(m==="eth_accounts")return W?[W.address]:[];
 inSync();if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 case"eth_requestAccounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:BigInt(pm.gl)});return r.hash}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?undefined:BigInt(t.nonce)});return r.hash}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
