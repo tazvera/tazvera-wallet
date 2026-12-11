@@ -8,3 +8,6 @@
 .nav .nv{min-width:0!important;gap:4px!important}
 .nav .nv span{font-size:12px!important;white-space:nowrap!important}
 .nav .nv-extra,.nav .nv-ai{display:none!important}
+
+/* Welcome / create / restore screens have no bottom bar, so they do not need the 140px bottom space. */
+#app:has(> .wel){padding-bottom:env(safe-area-inset-bottom,0px)}
