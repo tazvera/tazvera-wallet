@@ -75,6 +75,7 @@ function pinPad2(amtTxt,ok){var pin="";function dots(){return '<div class="dots"
 function toHex(v){return "0x"+BigInt(v).toString(16)}
 async function doSend(amtTxt){var n=N(),k=curTok(),to=S.snd.to,prov=window.tazveraProvider;sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("sending"))+'</div></div>',true);
  try{var wei=ethers.parseUnits(String(S.snd.amt),tokDec(k.dec));
+  if(k.id==="native"&&S.snd.fee!=null&&S.snd.fee>parseFloat(S.snd.amt)){throw Object.assign(new Error("The network fee is more than the amount you are sending. Nothing was sent."),{appSide:true})}
   if(k.id!=="native"&&!/^0x[0-9a-fA-F]{40}$/.test(k.addr||""))throw new Error(t("eTok"));
   var tx=k.id==="native"?{from:S.addr,to:to,value:toHex(wei)}:{from:S.addr,to:k.addr,value:"0x0",data:"0xa9059cbb"+to.slice(2).toLowerCase().padStart(64,"0")+BigInt(wei).toString(16).padStart(64,"0")};
   if(S.mode==="inapp"){if(!CPW||typeof CPW.approveTransaction!=="function")throw Object.assign(new Error("Transaction approval is unavailable. Nothing was sent."),{appSide:true});if(!S.snd.gasP||!S.snd.gasL){await estFee()}if(!S.snd.gasP||!S.snd.gasL){var fe=new Error("Fee is not ready. Nothing was sent.");fe.appSide=true;throw fe};CPW.approveTransaction(tx,{gasPrice:S.snd.gasP,gasLimit:S.snd.gasL})}
