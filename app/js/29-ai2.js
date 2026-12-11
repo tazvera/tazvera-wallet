@@ -9,7 +9,7 @@
 
 /* ---- a friendlier, polished assistant icon ---- */
 function aiRobot(k){return AI_SVG.replace(/tzaiG/g,"tzaiG"+k)}
-var AI_SVG='<svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--tx)"><path d="M32 13V9.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="7" r="3" stroke="currentColor" stroke-width="2.4"/><rect x="11" y="13" width="42" height="40" rx="17" stroke="currentColor" stroke-width="2.6"/><path d="M6 28v8M58 28v8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g class="tzEyes"><rect class="tzEye" x="20.5" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/><rect class="tzEye" x="37" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/></g></svg>';
+var AI_SVG='<svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--tx)"><rect x="11" y="13" width="42" height="40" rx="17" stroke="currentColor" stroke-width="2.6"/><path d="M6 28v8M58 28v8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g class="tzEyes"><rect class="tzEye" x="20.5" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/><rect class="tzEye" x="37" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/></g></svg>';
 
 Object.assign(AI_TX.en,{online:"Ready to help",hist:"History",newc:"New chat",noHist:"No saved chats yet.",clearAll:"Delete all chats",clearQ:"Delete all saved chats on this phone?",
  note2:"Information, not advice. AI can make mistakes. Never type your 12 words, PIN or private key.",
