@@ -137,7 +137,7 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:500;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86%;text-align:center}
 .toast.on{opacity:1}
 
-.wel{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12vh 28px 40px;text-align:center;background:#fff}
+.wel{box-sizing:border-box;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12vh 28px 40px;text-align:center;background:#fff}
 html[data-theme=dark] .wel{background:#000}
 
 .wel img{width:134px;height:134px;border-radius:34px;box-shadow:0 22px 55px rgba(0,0,0,.45)}
