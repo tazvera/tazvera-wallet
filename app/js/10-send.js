@@ -26,7 +26,7 @@ function feeWarnLow(){if(!lowFee())return"";var n=N(),f=S.snd.fee;var link=S.net
 function ffee(f){if(f==null)return"…";return money(f,"")}
 function rsOK(){var n=N();return !n.test&&S.inr>0&&S.snd.tok==="native"&&curC()==="inr"}
 function amtInr(){var n=N(),a=parseFloat(S.snd.amt);var px=npx();if(n.test||!px||!a||S.snd.tok!=="native")return"";return (S.snd.cur==="inr"&&rsOK())?"= "+money(parseFloat(a),n.sym):"≈ "+money(a*px)}
-function feeTxt(){var n=N();if(S.snd.fee==null)return"…";var f=S.snd.fee;if(!n.test&&npx())return"≈ "+money(f*npx())+" ("+ffee(f)+" "+n.sym+")";return"≈ "+ffee(f)+" "+n.sym}
+function feeTxt(){var n=N();if(S.snd.fee==null)return"…";var f=S.snd.fee;if(!n.test&&npx())return t("upTo")+" ≈ "+money(f*npx())+" ("+ffee(f)+" "+n.sym+")";return t("upTo")+" ≈ "+ffee(f)+" "+n.sym}
 async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null;try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[]));var gas=null;
  try{var to=/^0x[0-9a-fA-F]{40}$/.test(S.snd.to)?S.snd.to:S.addr;var wei=amtWei(S.snd.amt,tokDec(k.dec))||0n;var tx=k.id==="native"?{from:S.addr,to:to,value:"0x"+wei.toString(16)}:{from:S.addr,to:k.addr,data:"0xa9059cbb"+to.slice(2).toLowerCase().padStart(64,"0")+wei.toString(16).padStart(64,"0")};var g=BigInt(await rpc(n.rpc,"eth_estimateGas",[tx]));if(g>0n)gas=g*12n/10n}catch(e){}
  if(fq!==S.snd.feeSeq)return; /* a newer estimate replaced this one */

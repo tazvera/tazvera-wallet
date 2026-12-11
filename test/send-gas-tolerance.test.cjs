@@ -1,5 +1,6 @@
-/* Shardeum sends: the gas is re-quoted at send time. A re-quote within 20% of the approved price and limit
-   is the same approval, and the approved numbers are what goes out. Run: node --test test/send-gas-tolerance.test.cjs */
+/* Shardeum sends: gas is re-quoted at send time. The send uses the higher of the approved and the current value,
+   so it is never cheaper than approved. Only a current value above 3 times the approved one asks for a new approval.
+   Run: node --test test/send-gas-tolerance.test.cjs */
 "use strict";
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,39 +11,48 @@ const vm = require("node:vm");
 const ROOT = path.join(__dirname, "..");
 const wallet = fs.readFileSync(path.join(ROOT, "wallet.js"), "utf8");
 
-function loadGasClose() {
-  const i = wallet.indexOf("function gasClose(");
-  assert.ok(i > 0, "gasClose is defined in wallet.js");
+function loadGasPick() {
+  const i = wallet.indexOf("function gasPick(");
+  assert.ok(i > 0, "gasPick is defined in wallet.js");
   const j = wallet.indexOf("\nfunction ", i + 10);
   const ctx = {};
   vm.createContext(ctx);
-  vm.runInContext(wallet.slice(i, j) + ";this.gasClose=gasClose;", ctx);
-  return ctx.gasClose;
+  vm.runInContext(wallet.slice(i, j) + ";this.gasPick=gasPick;", ctx);
+  return ctx.gasPick;
 }
-const gasClose = loadGasClose();
+const gasPick = loadGasPick();
+const B = BigInt;
 
-test("a re-quote 10% up or down is still the same approval", () => {
-  assert.equal(gasClose("110000000000", "100000000000"), true);
-  assert.equal(gasClose("90000000000", "100000000000"), true);
-  assert.equal(gasClose("100000000000", "100000000000"), true);
+test("50% higher now: sent at the current value", () => {
+  assert.equal(gasPick(B(100), B(150)), 150n);
 });
 
-test("a re-quote more than 20% away needs a new approval", () => {
-  assert.equal(gasClose("125000000000", "100000000000"), false);
-  assert.equal(gasClose("70000000000", "100000000000"), false);
+test("100% higher now: sent at the current value", () => {
+  assert.equal(gasPick(B(100), B(200)), 200n);
 });
 
-test("exactly 20% is allowed; zero approved is never allowed", () => {
-  assert.equal(gasClose("120000000000", "100000000000"), true);
-  assert.equal(gasClose("1", "0"), false);
+test("400% higher now (5 times): asks for a new approval", () => {
+  assert.equal(gasPick(B(100), B(500)), null);
 });
 
-test("the approval keeps the approved price and limit", () => {
-  assert.match(wallet, /SEND_PERMIT=\{base:txKey\(tx,""\),gp:gp,gl:gl,until:Date\.now\(\)\+30000\}/);
+test("exactly 3 times is still sent; above it is not", () => {
+  assert.equal(gasPick(B(100), B(300)), 300n);
+  assert.equal(gasPick(B(100), B(301)), null);
 });
 
-test("the send checks price and limit with gasClose and sends the approved numbers", () => {
-  assert.match(wallet, /!gasClose\(gs\[0\],pm\.gp\)\|\|!gasClose\(gs\[1\],pm\.gl\)/);
-  assert.match(wallet, /gasPrice:BigInt\(pm\.gp\),gasLimit:BigInt\(pm\.gl\)/);
-  assert.ok(!/pm\.key!==/.test(wallet), "the old exact-match check is gone");
+test("lower now: sent at the approved value, never below it", () => {
+  assert.equal(gasPick(B(100), B(80)), 100n);
+  assert.equal(gasPick(B(100), B(100)), 100n);
+});
+
+test("the send uses gasPick for price and limit, and sends those values", () => {
+  assert.match(wallet, /var gp=gasPick\(BigInt\(pm\.gp\),BigInt\(gs\[0\]\)\),gl=gasPick\(BigInt\(pm\.gl\),BigInt\(gs\[1\]\)\)/);
+  assert.match(wallet, /gasPrice:gp,gasLimit:gl/);
+  assert.ok(!/gasClose|20 percent/.test(wallet), "the old 20 percent check is gone");
+});
+
+test("the fee is shown as up to", () => {
+  const send = fs.readFileSync(path.join(ROOT, "app/js/10-send.js"), "utf8");
+  assert.match(send, /return t\("upTo"\)\+" ≈ "\+money\(f\*npx\(\)\)/);
+  assert.match(send, /return t\("upTo"\)\+" ≈ "\+ffee\(f\)\+" "\+n\.sym\}/);
 });
