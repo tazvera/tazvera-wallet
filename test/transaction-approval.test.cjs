@@ -6,7 +6,8 @@ const vm=require("node:vm");
 const address="0x1111111111111111111111111111111111111111";
 const recipient="0x2222222222222222222222222222222222222222";
 let sends=0;
-const fakeWallet={address,connect(){return{sendTransaction:async tx=>{sends++;return{hash:"0xabc"}}}}};
+let lastSent=null;
+const fakeWallet={address,connect(){return{sendTransaction:async tx=>{sends++;lastSent=tx;return{hash:"0xabc"}}}}};
 let gasNow={gp:1n,est:21000n}; // what the RPC quotes right now; tests change it
 class FakeProvider{async send(method){if(method==="eth_gasPrice")return "0x"+gasNow.gp.toString(16);throw new Error("unexpected RPC")}async estimateGas(){return gasNow.est}}
 const store={};
@@ -66,31 +67,52 @@ test("approval expires after its short validity window",async()=>{
  assert.equal(sends,1);
 });
 
-test("the approved fee is the one on screen: a different price at send time is refused",async()=>{
+test("a higher price at send time is sent at that higher price (never below the approved one)",async()=>{
  await ctx.CPW.unlockKs("{}", "pw",address);
- // The RPC already quotes 2 while the screen still shows 1. Approval must use the screen's 1, not fetch its own.
- gasNow={gp:2n,est:21000n};
+ gasNow={gp:2n,est:21000n}; // 2x the screen's 1: within 3x
  ctx.CPW.approveTransaction(tx,screenGas);
  const before=sends;
  try {
-   await assert.rejects(send(),hasMessage("Approve the transaction again"));
-   assert.equal(sends,before);
-   // the screen now shows the new price; approving that sends
-   ctx.CPW.approveTransaction(tx,{gasPrice:"2",gasLimit:"25200"});
    assert.equal(await send(),"0xabc");
    assert.equal(sends,before+1);
+   assert.equal(BigInt(lastSent.gasPrice),2n);
+   assert.equal(BigInt(lastSent.gasLimit),25200n);
  } finally { gasNow={gp:1n,est:21000n}; }
 });
 
-test("a different gas limit at send time is refused",async()=>{
+test("a lower price at send time is sent at the approved price, not the lower one",async()=>{
  await ctx.CPW.unlockKs("{}", "pw",address);
+ ctx.CPW.approveTransaction(tx,{gasPrice:"2",gasLimit:"25200"});
  gasNow={gp:1n,est:21000n};
+ const before=sends;
+ try {
+   await send();
+   assert.equal(sends,before+1);
+   assert.equal(BigInt(lastSent.gasPrice),2n);
+ } finally { gasNow={gp:1n,est:21000n}; }
+});
+
+test("a price more than 3 times the approved one asks for a new approval, and nothing is sent",async()=>{
+ await ctx.CPW.unlockKs("{}", "pw",address);
+ gasNow={gp:5n,est:21000n}; // 5x the screen's 1
  ctx.CPW.approveTransaction(tx,screenGas);
- gasNow={gp:1n,est:30000n}; // estimate went up after the screen showed 25200
  const before=sends;
  try {
    await assert.rejects(send(),hasMessage("Approve the transaction again"));
    assert.equal(sends,before);
+ } finally { gasNow={gp:1n,est:21000n}; }
+});
+
+test("a higher gas limit at send time (2.4x the approved, under 3x) is sent at the fresh limit",async()=>{
+ await ctx.CPW.unlockKs("{}", "pw",address);
+ gasNow={gp:1n,est:21000n};
+ ctx.CPW.approveTransaction(tx,screenGas);
+ gasNow={gp:1n,est:50400n}; // fresh limit 60480 is 2.4x the screen's 25200
+ const before=sends;
+ try {
+   await send();
+   assert.equal(sends,before+1);
+   assert.equal(BigInt(lastSent.gasLimit),60480n);
  } finally { gasNow={gp:1n,est:21000n}; }
 });
 
