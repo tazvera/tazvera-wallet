@@ -36,6 +36,9 @@ async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1
 function readSend(){var a=$("sTo"),b=$("sAmt");if(a)S.snd.to=a.value.trim();if(b){var v=b.value.replace(/,/g,"").trim();if(S.snd.cur==="inr"&&rsOK()){S.snd.rs=v;var r=parseFloat(v);S.snd.amt=r>0?String(Math.round(r/S.inr*1e8)/1e8):""}else S.snd.amt=v.charAt(0)==="."?"0"+v:v}}
 function feeHigh(){var a=parseFloat(S.snd.amt);return S.snd.tok==="native"&&S.snd.fee>0&&a>0&&S.snd.fee>a}
 /* amount text -> exact smallest units; null if it is not a clean positive number with at most "dec" decimals */
+/* The node refused with "insufficient funds". Its own check counts the PENDING state (pending sends hold part of the balance),
+   so the number comes from the pending balance, not the latest one. If that cannot be read, say so without a number. */
+async function shortMsg(n,k){try{var pb=BigInt(await rpc(n.rpc,"eth_getBalance",[S.addr,"pending"]));var w=(k.id==="native"?(amtWei(S.snd.amt,tokDec(k.dec))||0n):0n);var need=(S.snd.feeW||0n)+w;var miss=need-pb;if(miss>0n)return t("eFee").replace("%s",n.sym).replace("%f",money(Number(miss)/1e18,"")).replace("%s",n.sym)}catch(e){}return t("ePending").replace("%s",n.sym)}
 function amtWei(v,dec){v=String(v==null?"":v).trim();if(!/^(\d+(\.\d*)?|\.\d+)$/.test(v))return null;if(((v.split(".")[1])||"").length>dec)return null;try{var w=ethers.parseUnits(v.charAt(0)==="."?"0"+v:v,dec);return w>0n?w:null}catch(e){return null}}
 function validate(){var n=N(),k=curTok(),to=S.snd.to,dec=tokDec(k.dec);
  if(!/^0x[0-9a-fA-F]{40}$/.test(to))return t("eAddr");
@@ -86,5 +89,5 @@ async function doSend(amtTxt){var n=N(),k=curTok(),to=S.snd.to,prov=window.tazve
   sheet(stepsHTML("wait",amtTxt,toN,hash),true);var watch={};SEND_WATCH=watch;
   /* the result sheet is redrawn only while it is still open and this is still the latest send; a closed sheet stays closed (M43) */
   if(hash){trackTx(hash,net0,function(st){if(SEND_WATCH===watch&&$("sheet").classList.contains("on")){sheet(stepsHTML(st,amtTxt,toN,hash),true);bindOk()}load()})}else{sheet(stepsHTML("slow",amtTxt,toN,hash),true);bindOk()}}
- catch(e){if(raw("tz_pinsend","1")!=="0"&&S.mode==="inapp"){try{CPW.lock()}catch(_){}}var m=(e&&(e.shortMessage||e.message))||String(e);if(/insufficient funds/i.test(m))m=t("eFee").replace("%s",n.sym).replace("%f","?").replace("%s",n.sym);if(/user (rejected|denied)/i.test(m))m=t("cancelled");
+ catch(e){if(raw("tz_pinsend","1")!=="0"&&S.mode==="inapp"){try{CPW.lock()}catch(_){}}var m=(e&&(e.shortMessage||e.message))||String(e);if(/insufficient funds/i.test(m))m=await shortMsg(n,k);if(/user (rejected|denied)/i.test(m))m=t("cancelled");
   sheet('<div class="grab"></div><div class="done"><div class="ok2" style="background:var(--redSoft);color:var(--red)">'+ic("x",34,2.4)+'</div><h3>'+esc(t("failT"))+'</h3><p>'+esc(m).slice(0,180)+'</p><div style="margin-top:18px"><button class="btnw" id="dOk">'+esc(t("doneB"))+'</button></div></div>',true);$("dOk").onclick=closeSheet}}
