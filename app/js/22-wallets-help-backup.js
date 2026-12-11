@@ -102,7 +102,7 @@ async function speedUp(hash){var x=txsAll().find(function(y){return y.hash&&y.ha
  }catch(e){toast(t("nodeRefused").replace("%m",(e&&(e.shortMessage||e.message))||String(e)))}}
 async function speedSend(p){var prov=window.tazveraProvider;var tx={from:p.from,to:p.to,value:p.value,data:p.data,nonce:p.nonce};
  try{CPW.approveTransaction(tx,{gasPrice:p.gasPrice,gasLimit:p.gasLimit});var hash=await prov.request({method:"eth_sendTransaction",params:[tx]});
-  var list=txsAll();list.unshift({type:"out",amt:String(Number(BigInt(p.value))/1e18),symbol:p.sym,hash:hash||"",time:Date.now(),net:p.net,st:"pending"});lss("txs",list.slice(0,300));toast(t("speedSent"));render();load()}
+  var list=txsAll();list.unshift({type:"out",amt:String(Number(BigInt(p.value))/1e18),symbol:p.sym,hash:hash||"",time:Date.now(),net:p.net||S.net,st:"pending"});lss("txs",list.slice(0,300));toast(t("speedSent"));render();load()}
  catch(e){toast(t("nodeRefused").replace("%m",(e&&(e.shortMessage||e.message))||String(e)))}}
 function stepsHTML(stage,amtTxt,toName,hash){var n=N();var steps=[[t("st1"),1],[t("st2"),1],[t("st3"),stage==="wait"||stage==="slow"?2:1],[stage==="fail"?t("st4f"):t("st4"),stage==="ok"?1:stage==="fail"?4:0]];
  var head=stage==="ok"?'<div class="ok2">'+ic("check",38,2.6)+'</div><h3>'+esc(t("doneT"))+'</h3>':stage==="fail"?'<div class="ok2" style="background:var(--redSoft);color:var(--red)">'+ic("x",34,2.4)+'</div><h3>'+esc(t("failT"))+'</h3>':'<div class="ok2" style="background:#E7F6EE;color:var(--tx)">'+ic("act",34)+'</div><h3>'+esc(stage==="slow"?t("slowT"):t("confT"))+'</h3>';
