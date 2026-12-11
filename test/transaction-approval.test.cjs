@@ -7,9 +7,9 @@ const address="0x1111111111111111111111111111111111111111";
 const recipient="0x2222222222222222222222222222222222222222";
 let sends=0;
 let lastSent=null;
-const fakeWallet={address,connect(){return{sendTransaction:async tx=>{sends++;lastSent=tx;return{hash:"0xabc"}}}}};
+const fakeWallet={address,connect(){return{populateTransaction:async tx=>{lastSent=tx;return tx},signTransaction:async()=>"0x02raw"}}};
 let gasNow={gp:1n,est:21000n}; // what the RPC quotes right now; tests change it
-class FakeProvider{async send(method){if(method==="eth_gasPrice")return "0x"+gasNow.gp.toString(16);throw new Error("unexpected RPC")}async estimateGas(){return gasNow.est}}
+class FakeProvider{async send(method){if(method==="eth_gasPrice")return "0x"+gasNow.gp.toString(16);if(method==="eth_sendRawTransaction"){sends++;return "0xabc"}throw new Error("unexpected RPC")}async estimateGas(){return gasNow.est}}
 const store={};
 // the stored keystore must be this wallet (the app drops an unlocked wallet whose keystore is a different one)
 store["cp3_inapp_keystore"]=JSON.stringify({address:address.slice(2)});

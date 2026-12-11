@@ -8,6 +8,10 @@ function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLow
 function clearSendPermit(){SEND_PERMIT=null}
 /* Shardeum: the price at approval goes stale within minutes. A send uses the higher of the approved price and the current price x buf/10,
    so it is not left underpriced in the mempool. Only a current price above 3 times the approved one asks for a new approval (null). */
+/* Broadcast the SAME signed bytes to each RPC of the network, in order. A second copy of the same bytes has the same hash, so a retry cannot send twice. Only transport failures (timeout, server, network) move on to the next RPC; a node's answer (for example "insufficient funds") is returned as it is. */
+function provAt(url){var n=nets()[curChain()]||NETS["0x1fb7"];var rq=new E.FetchRequest(url);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
+function transportErr(e){return !!e&&/^(TIMEOUT|SERVER_ERROR|NETWORK_ERROR)$/.test(String(e.code||""))}
+async function broadcastRaw(raw){var urls=(nets()[curChain()]||NETS["0x1fb7"]).r,want=null;try{want=E.Transaction.from(raw).hash}catch(e){}var last=null;for(var i=0;i<urls.length;i++){try{var h=await provAt(urls[i]).send("eth_sendRawTransaction",[raw]);if(want&&String(h).toLowerCase()!==String(want).toLowerCase())throw{code:-32603,message:"The node returned a different transaction hash."};return h}catch(e){last=e;if(!transportErr(e))throw e}}throw last}
 function gasPick(ap,cp,buf){if(cp>ap*3n)return null;var t=cp*buf/10n;return t>ap?t:ap}
 /* The private key is never written to browser storage. A refresh asks for the PIN again. keepS only stamps the activity time; clearS removes the key that older versions left in sessionStorage. */
 function keepS(){try{if(W)sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
@@ -49,7 +53,7 @@ if(m==="eth_accounts")return W?[W.address]:[];
 inSync();if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 case"eth_requestAccounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?undefined:BigInt(t.nonce)});return r.hash}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var sg=W.connect(prov());var pop=await sg.populateTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?undefined:BigInt(t.nonce)});var raw=await sg.signTransaction(pop);return await broadcastRaw(raw)}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
