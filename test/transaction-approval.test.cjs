@@ -67,17 +67,40 @@ test("approval expires after its short validity window",async()=>{
  assert.equal(sends,1);
 });
 
-test("the send uses the approved price and limit, even when the network moved (no re-quote at send time)",async()=>{
- await ctx.CPW.unlockKs("{}", "pw",address);
- gasNow={gp:5n,est:50400n}; // network moved a lot after the screen showed 1 and 25200
- ctx.CPW.approveTransaction(tx,screenGas);
- const before=sends;
- try {
-   assert.equal(await send(),"0xabc");
-   assert.equal(sends,before+1);
-   assert.equal(BigInt(lastSent.gasPrice),1n);
-   assert.equal(BigInt(lastSent.gasLimit),25200n);
- } finally { gasNow={gp:1n,est:21000n}; }
+test("the send uses the current price x 1.3 when it is above the approved one", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  gasNow = { gp: 2000n, est: 21000n }; // the network moved up after the screen showed 1000
+  ctx.CPW.approveTransaction(tx, { gasPrice: "1000", gasLimit: "25200" });
+  const before = sends;
+  try {
+    assert.equal(await send(), "0xabc");
+    assert.equal(sends, before + 1);
+    assert.equal(BigInt(lastSent.gasPrice), 2600n);
+    assert.equal(BigInt(lastSent.gasLimit), 25200n);
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
+});
+
+test("a lower current price never sends below the approved price", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  gasNow = { gp: 500n, est: 21000n };
+  ctx.CPW.approveTransaction(tx, { gasPrice: "1000", gasLimit: "25200" });
+  const before = sends;
+  try {
+    await send();
+    assert.equal(sends, before + 1);
+    assert.equal(BigInt(lastSent.gasPrice), 1000n);
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
+});
+
+test("a current price above 3 times the approved one asks for a new approval, and nothing is sent", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  gasNow = { gp: 5000n, est: 21000n };
+  ctx.CPW.approveTransaction(tx, { gasPrice: "1000", gasLimit: "25200" });
+  const before = sends;
+  try {
+    await assert.rejects(send(), hasMessage("Approve the transaction again"));
+    assert.equal(sends, before);
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
 });
 
 test("a send with no fresh approval is still refused",async()=>{
