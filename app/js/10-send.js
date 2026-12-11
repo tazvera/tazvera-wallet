@@ -79,6 +79,7 @@ async function doSend(amtTxt){var n=N(),k=curTok(),to=S.snd.to,prov=window.tazve
   var tx=k.id==="native"?{from:S.addr,to:to,value:toHex(wei)}:{from:S.addr,to:k.addr,value:"0x0",data:"0xa9059cbb"+to.slice(2).toLowerCase().padStart(64,"0")+BigInt(wei).toString(16).padStart(64,"0")};
   if(S.mode==="inapp"){if(!CPW||typeof CPW.approveTransaction!=="function")throw new Error("Transaction approval is unavailable. Nothing was sent.");if(!S.snd.gasP||!S.snd.gasL)throw new Error("Fee is not ready. Nothing was sent.");CPW.approveTransaction(tx,{gasPrice:S.snd.gasP,gasLimit:S.snd.gasL})}
   var hash=await prov.request({method:"eth_sendTransaction",params:[tx]});
+  if(hash&&S.mode==="inapp"){try{diagProbe(hash,n.rpc)}catch(e){}}
   var list=txsAll();list.unshift({type:"out",amt:String(S.snd.amt),symbol:k.sym,hash:hash||"",time:Date.now(),net:S.net,st:"pending"});lss("txs",list.slice(0,300));
   var sl=sentList();if(sl.indexOf(to.toLowerCase())<0){sl.unshift(to.toLowerCase());rawSet("tz_sent_to",JSON.stringify(sl.slice(0,500)))}
   if(raw("tz_pinsend","1")!=="0"&&S.mode==="inapp"){try{CPW.lock()}catch(e){}}
