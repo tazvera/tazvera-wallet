@@ -32,7 +32,7 @@ async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1
  if(fq!==S.snd.feeSeq)return; /* a newer estimate replaced this one */
  /* no estimate: no fee and no send. A guessed limit (21,000 or 65,000) can run out of gas and still cost the fee. */
  if(gas==null)throw new Error("fee estimate failed");
- S.snd.feeW=gp*gas;S.snd.fee=Number(gp*gas)/1e18;S.snd.gasP=gp.toString();S.snd.gasL=gas.toString()}catch(e){if(fq!==S.snd.feeSeq)return;S.snd.fee=null;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null}var el=$("sFee");if(el)el.textContent=feeTxt();var w=$("sWarn");if(w)w.innerHTML=feeWarn();var cb=document.querySelector("[data-cont]");if(cb)cb.disabled=lowFee()}
+ var bp=gp*13n/10n; /* price + 30% buffer: Shardeum prices move and a pending tx at the old price can get stuck */ S.snd.feeW=bp*gas;S.snd.fee=Number(bp*gas)/1e18;S.snd.gasP=bp.toString();S.snd.gasL=gas.toString()}catch(e){if(fq!==S.snd.feeSeq)return;S.snd.fee=null;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null}var el=$("sFee");if(el)el.textContent=feeTxt();var w=$("sWarn");if(w)w.innerHTML=feeWarn();var cb=document.querySelector("[data-cont]");if(cb)cb.disabled=lowFee()}
 function readSend(){var a=$("sTo"),b=$("sAmt");if(a)S.snd.to=a.value.trim();if(b){var v=b.value.replace(/,/g,"").trim();if(S.snd.cur==="inr"&&rsOK()){S.snd.rs=v;var r=parseFloat(v);S.snd.amt=r>0?String(Math.round(r/S.inr*1e8)/1e8):""}else S.snd.amt=v.charAt(0)==="."?"0"+v:v}}
 function feeHigh(){var a=parseFloat(S.snd.amt);return S.snd.tok==="native"&&S.snd.fee>0&&a>0&&S.snd.fee>a}
 /* amount text -> exact smallest units; null if it is not a clean positive number with at most "dec" decimals */
