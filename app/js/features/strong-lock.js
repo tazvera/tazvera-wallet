@@ -3,10 +3,10 @@
 /* Strong lock: a long password instead of the PIN. / मज़बूत ताला (पासवर्ड)। */
 /* ----- Version 9: strong lock (a long password instead of the 6-digit PIN) ----- */
 Object.assign(L.en,{lockSP:"Enter your password to open",slT:"Strong lock",slOn:"Password",slOff:"6-digit PIN",passT:"Enter your password",passGo:"Unlock",passOk:"OK",
- slInfo:"A long password is much harder to guess than a 6-digit PIN. Recommended if you keep real money in Tazvera. It replaces your PIN everywhere.",
+ slInfo:"A long password is much harder to guess than a 6-digit PIN. Recommended if you keep funds in Tazvera. It replaces your PIN everywhere.",
  slNew:"New password (at least 10 characters)",slNew2:"Type the password again",slSet:"Use this password",slDone:"Strong lock is on",slBack:"Go back to a 6-digit PIN",slBackDone:"Back to the 6-digit PIN",slCur:"Enter your current PIN",slCurP:"Enter your current password",slTick:"I wrote this password on paper"});
 Object.assign(L.hi,{lockSP:"खोलने के लिए पासवर्ड डालिए",slT:"मज़बूत ताला",slOn:"पासवर्ड",slOff:"6 अंकों का PIN",passT:"अपना पासवर्ड डालिए",passGo:"खोलें",passOk:"ठीक",
- slInfo:"लंबा पासवर्ड 6 अंकों के PIN से कहीं ज़्यादा मुश्किल से टूटता है। Tazvera में असली पैसा रखते हों, तो यही अच्छा। यह हर जगह PIN की जगह लेगा।",
+ slInfo:"लंबा पासवर्ड 6 अंकों के PIN से कहीं ज़्यादा मुश्किल से टूटता है। Tazvera में रकम रखते हों, तो यही अच्छा। यह हर जगह PIN की जगह लेगा।",
  slNew:"नया पासवर्ड (कम से कम 10 अक्षर)",slNew2:"पासवर्ड दोबारा लिखिए",slSet:"यही पासवर्ड रखें",slDone:"मज़बूत ताला चालू",slBack:"वापस 6 अंकों का PIN",slBackDone:"फिर से 6 अंकों का PIN",slCur:"अपना अभी का PIN डालिए",slCurP:"अपना अभी का पासवर्ड डालिए",slTick:"मैंने यह पासवर्ड काग़ज़ पर लिख लिया"});
 function passOn(){return raw("tz_lockmode","")==="pass"}
 Object.assign(L.en,{pwNudge:"For safety, set a long password: Settings, then Strong lock."});
