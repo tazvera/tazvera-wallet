@@ -128,3 +128,17 @@ test("a locked wallet does not reveal its address",async()=>{
  await ctx.CPW.unlockKs("{}", "pw",address);
  assert.equal(JSON.stringify(await ctx.tazveraProvider.request({method:"eth_accounts"})),JSON.stringify([address]));
 });
+
+test("a speed-up keeps the nonce: the approval is bound to it and the send uses it", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  gasNow = { gp: 1n, est: 21000n };
+  const withNonce = { ...tx, nonce: "0x5" };
+  ctx.CPW.approveTransaction(withNonce, { gasPrice: "2000", gasLimit: "25200" });
+  const before = sends;
+  await send(withNonce);
+  assert.equal(sends, before + 1);
+  assert.equal(lastSent.nonce, 5n);
+  // the same transaction with another nonce is not covered by that approval
+  ctx.CPW.approveTransaction(withNonce, { gasPrice: "2000", gasLimit: "25200" });
+  await assert.rejects(send({ ...tx, nonce: "0x6" }), hasMessage("fresh approval"));
+});
