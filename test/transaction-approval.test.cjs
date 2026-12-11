@@ -67,53 +67,26 @@ test("approval expires after its short validity window",async()=>{
  assert.equal(sends,1);
 });
 
-test("a higher price at send time is sent at that higher price (never below the approved one)",async()=>{
+test("the send uses the approved price and limit, even when the network moved (no re-quote at send time)",async()=>{
  await ctx.CPW.unlockKs("{}", "pw",address);
- gasNow={gp:2n,est:21000n}; // 2x the screen's 1: within 3x
+ gasNow={gp:5n,est:50400n}; // network moved a lot after the screen showed 1 and 25200
  ctx.CPW.approveTransaction(tx,screenGas);
  const before=sends;
  try {
    assert.equal(await send(),"0xabc");
    assert.equal(sends,before+1);
-   assert.equal(BigInt(lastSent.gasPrice),2n);
+   assert.equal(BigInt(lastSent.gasPrice),1n);
    assert.equal(BigInt(lastSent.gasLimit),25200n);
  } finally { gasNow={gp:1n,est:21000n}; }
 });
 
-test("a lower price at send time is sent at the approved price, not the lower one",async()=>{
+test("a send with no fresh approval is still refused",async()=>{
  await ctx.CPW.unlockKs("{}", "pw",address);
- ctx.CPW.approveTransaction(tx,{gasPrice:"2",gasLimit:"25200"});
- gasNow={gp:1n,est:21000n};
- const before=sends;
- try {
-   await send();
-   assert.equal(sends,before+1);
-   assert.equal(BigInt(lastSent.gasPrice),2n);
- } finally { gasNow={gp:1n,est:21000n}; }
-});
-
-test("a price more than 3 times the approved one asks for a new approval, and nothing is sent",async()=>{
- await ctx.CPW.unlockKs("{}", "pw",address);
- gasNow={gp:5n,est:21000n}; // 5x the screen's 1
  ctx.CPW.approveTransaction(tx,screenGas);
+ await send();
  const before=sends;
- try {
-   await assert.rejects(send(),hasMessage("Approve the transaction again"));
-   assert.equal(sends,before);
- } finally { gasNow={gp:1n,est:21000n}; }
-});
-
-test("a higher gas limit at send time (2.4x the approved, under 3x) is sent at the fresh limit",async()=>{
- await ctx.CPW.unlockKs("{}", "pw",address);
- gasNow={gp:1n,est:21000n};
- ctx.CPW.approveTransaction(tx,screenGas);
- gasNow={gp:1n,est:50400n}; // fresh limit 60480 is 2.4x the screen's 25200
- const before=sends;
- try {
-   await send();
-   assert.equal(sends,before+1);
-   assert.equal(BigInt(lastSent.gasLimit),60480n);
- } finally { gasNow={gp:1n,est:21000n}; }
+ await assert.rejects(send(),hasMessage("fresh approval"));
+ assert.equal(sends,before);
 });
 
 test("approval without fee details is refused",async()=>{
