@@ -4,10 +4,10 @@
 /* ----- Version 8.1: no-internet messages, phone colours, PIN countdown, Mainnet first-time check ----- */
 Object.assign(L.en,{balErr:"⟳ Could not load balance · Try again",eOffline:"No internet. Connect and try again.",eNoBal:"Balance not loaded yet. Please wait a moment.",
  backOn:"Internet is back",pinNow:"You can try your PIN again now.",
- mnT:"Mainnet",mn1:"Shardeum Mainnet uses real money. A payment cannot be undone, not even by Tazvera.",mn2:"Check the address twice before every send.",mn3:"Start with a small amount.",mnTick:"I understand this is real money",mnGo:"Switch to Mainnet",realTag:"Real money"});
+ mnT:"Mainnet",mn1:"Shardeum Mainnet is the live network. A payment cannot be undone, not even by Tazvera.",mn2:"Check the address twice before every send.",mn3:"Start with a small amount.",mnTick:"I understand that payments on this network cannot be undone",mnGo:"Switch to Mainnet"});
 Object.assign(L.hi,{balErr:"⟳ बैलेंस नहीं मिला · फिर कोशिश करें",eOffline:"इंटरनेट नहीं है। जुड़कर फिर कोशिश कीजिए।",eNoBal:"बैलेंस अभी लोड नहीं हुआ। एक पल रुकिए।",
  backOn:"इंटरनेट वापस आ गया",pinNow:"अब आप फिर PIN डाल सकते हैं।",
- mnT:"मेननेट",mn1:"Shardeum Mainnet पर असली पैसा होता है। भेजा हुआ पैसा वापस नहीं होता, Tazvera भी नहीं लौटा सकता।",mn2:"हर बार भेजने से पहले पता दो बार जाँचिए।",mn3:"शुरुआत छोटी रकम से कीजिए।",mnTick:"मैं समझता/समझती हूँ कि यह असली पैसा है",mnGo:"Mainnet चालू करें",realTag:"असली पैसा"});
+ mnT:"मेननेट",mn1:"Shardeum Mainnet लाइव नेटवर्क है। भेजा हुआ पैसा वापस नहीं होता, Tazvera भी नहीं लौटा सकता।",mn2:"हर बार भेजने से पहले पता दो बार जाँचिए।",mn3:"शुरुआत छोटी रकम से कीजिए।",mnTick:"मैं समझता/समझती हूँ कि इस नेटवर्क पर भेजा हुआ पैसा वापस नहीं होता",mnGo:"Mainnet चालू करें"});
 /* balance: try again, and refresh by itself when the internet comes back */
 document.addEventListener("click",function(e){var el=e.target.closest("[data-reload]");if(!el)return;S.balErr=false;render();load();checkNet()});
 window.addEventListener("online",function(){if(!S.addr)return;toast(t("backOn"));S.balErr=false;load();checkNet()});
@@ -18,7 +18,7 @@ window.addEventListener("offline",function(){S.nh="down";if(safeRerender())rende
  theme()})();
 /* wrong-PIN wait: live countdown on any PIN screen */
 var pinWasWaiting=false;setInterval(function(){var w=pinWait(),el=document.querySelector(".ps.e");if(w>0){pinWasWaiting=true;if(el)el.textContent=t("pinBad")}else if(pinWasWaiting){pinWasWaiting=false;if(el){el.textContent=t("pinNow");el.classList.remove("e")}}},1000);
-/* Mainnet: shown openly, with a one-time "real money" check before the first switch */
+/* Mainnet: shown openly, with a one-time live-network check before the first switch */
 function mainnetSheet(){var ok=false;sheet('<div class="grab"></div><div class="sht">'+esc(t("mnT"))+'</div><div class="riskl" style="margin:6px 0 0">'+[["warn","mn1"],["shield","mn2"],["lock","mn3"]].map(function(r){return '<div class="rki"><span>'+ic(r[0],22)+'</span><p>'+esc(t(r[1]))+'</p></div>'}).join("")+'</div><label class="tick" style="margin:16px 2px 0;color:var(--tx)"><input type="checkbox" id="mnOk">'+esc(t("mnTick"))+'</label><div style="margin-top:14px"><button class="btn" id="mnGo" disabled>'+esc(t("mnGo"))+'</button></div>');
  $("mnOk").onchange=function(){ok=this.checked;$("mnGo").disabled=!ok};
  $("mnGo").onclick=function(){if(!ok)return;rawSet("tz_mn_ok","1");S.net="shardeum";lss("v2net",S.net);netReset();S.snd.tok="native";closeSheet();render();load();checkNet()}}
