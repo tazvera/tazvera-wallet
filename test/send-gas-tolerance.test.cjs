@@ -23,32 +23,42 @@ function loadGasPick() {
 const gasPick = loadGasPick();
 const B = BigInt;
 
-test("50% higher now: sent at the current value", () => {
-  assert.equal(gasPick(B(100), B(150)), 150n);
+test("the price carries a 30% buffer on top of the current price", () => {
+  assert.equal(gasPick(B(100), B(100), 13n), 130n);
+  assert.equal(gasPick(B(2300000000000000), B(2300000000000000), 13n), 2990000000000000n);
 });
 
-test("100% higher now: sent at the current value", () => {
-  assert.equal(gasPick(B(100), B(200)), 200n);
+test("50% higher now: sent at current x 1.3", () => {
+  assert.equal(gasPick(B(100), B(150), 13n), 195n);
+});
+
+test("100% higher now: sent at current x 1.3", () => {
+  assert.equal(gasPick(B(100), B(200), 13n), 260n);
 });
 
 test("400% higher now (5 times): asks for a new approval", () => {
-  assert.equal(gasPick(B(100), B(500)), null);
+  assert.equal(gasPick(B(100), B(500), 13n), null);
 });
 
 test("exactly 3 times is still sent; above it is not", () => {
-  assert.equal(gasPick(B(100), B(300)), 300n);
-  assert.equal(gasPick(B(100), B(301)), null);
+  assert.equal(gasPick(B(100), B(300), 13n), 390n);
+  assert.equal(gasPick(B(100), B(301), 13n), null);
 });
 
-test("lower now: sent at the approved value, never below it", () => {
-  assert.equal(gasPick(B(100), B(80)), 100n);
-  assert.equal(gasPick(B(100), B(100)), 100n);
+test("lower now: never below the approved price", () => {
+  assert.equal(gasPick(B(100), B(50), 13n), 100n);
 });
 
-test("the send uses gasPick for price and limit, and sends those values", () => {
-  assert.match(wallet, /var gp=gasPick\(BigInt\(pm\.gp\),BigInt\(gs\[0\]\)\),gl=gasPick\(BigInt\(pm\.gl\),BigInt\(gs\[1\]\)\)/);
+test("the gas limit gets no buffer", () => {
+  assert.equal(gasPick(B(25200), B(25200), 10n), 25200n);
+});
+
+test("the send uses gasPick with the price buffer and the shown fee uses the same buffer", () => {
+  assert.match(wallet, /gasPick\(BigInt\(pm\.gp\),BigInt\(gs\[0\]\),13n\),gl=gasPick\(BigInt\(pm\.gl\),BigInt\(gs\[1\]\),10n\)/);
   assert.match(wallet, /gasPrice:gp,gasLimit:gl/);
-  assert.ok(!/gasClose|20 percent/.test(wallet), "the old 20 percent check is gone");
+  const send = fs.readFileSync(path.join(ROOT, "app/js/10-send.js"), "utf8");
+  assert.match(send, /var bp=gp\*13n\/10n;/);
+  assert.match(send, /S\.snd\.gasP=bp\.toString\(\)/);
 });
 
 test("the fee is shown as up to", () => {

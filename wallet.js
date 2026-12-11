@@ -6,9 +6,9 @@ if(!E){var NOENG="The wallet engine did not load. Reload the app and try again."
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||""].join("|")}
 function clearSendPermit(){SEND_PERMIT=null}
-/* Gas on Shardeum moves between approval and send. The send uses the higher of the approved and the current value, so it is never cheaper than approved.
-   Only a current value above 3 times the approved one asks for a new approval (null). */
-function gasPick(ap,cp){if(cp>ap*3n)return null;return cp>ap?cp:ap}
+/* Gas on Shardeum moves between approval and send. The send uses max(approved, current x buf/10), so it is never cheaper than approved.
+   The price gets a 30% buffer (buf 13); the limit gets none (buf 10). Only a current value above 3 times the approved one asks for a new approval (null). */
+function gasPick(ap,cp,buf){if(cp>ap*3n)return null;var t=cp*buf/10n;return t>ap?t:ap}
 /* The private key is never written to browser storage. A refresh asks for the PIN again. keepS only stamps the activity time; clearS removes the key that older versions left in sessionStorage. */
 function keepS(){try{if(W)sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
 function clearS(){try{sessionStorage.removeItem("tz_sess")}catch(e){}}
@@ -49,7 +49,7 @@ if(m==="eth_accounts")return W?[W.address]:[];
 inSync();if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 case"eth_requestAccounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var g=await gasFor(t),gs=g.split("|");var gp=gasPick(BigInt(pm.gp),BigInt(gs[0])),gl=gasPick(BigInt(pm.gl),BigInt(gs[1]));if(gp===null||gl===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:gl});return r.hash}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var g=await gasFor(t),gs=g.split("|");var gp=gasPick(BigInt(pm.gp),BigInt(gs[0]),13n),gl=gasPick(BigInt(pm.gl),BigInt(gs[1]),10n);if(gp===null||gl===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var r=await W.connect(prov()).sendTransaction({to:t.to,data:t.data,value:t.value,type:0,gasPrice:gp,gasLimit:gl});return r.hash}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
