@@ -22,8 +22,7 @@ var TM=(function(){
      row("bell",t("notif"),'data-bell="1"',annUnread()?'<span class="mdot"></span>':'')+
      row("info",t("aboutT"),'data-about="1"')+
      row("life",t("helpC"),'data-tab="helpc"')+
-   '</div>'+
-   '<div class="mcard mlock">'+row("lock",t("menuLock"),'data-lock="1"')+'</div>';
+   '</div>';
  }
  function ensure(){
   if(root) return root;
