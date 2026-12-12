@@ -15,7 +15,7 @@ test("prov() and provAt() do not fall back to testnet", () => {
 test("netFor returns the chosen mainnet with its chain ID, and refuses an unknown chain", () => {
   const m = wsrc.match(/function netFor\(k\)\{[^\n]*\}/);
   assert.ok(m, "netFor not found");
-  const NETS = { "0x1fb6": { dec: 8118, rpc: "https://api.shardeum.org", alt: ["https://rpc.shardeum.org"] } };
+  const NETS = { shardeum: { chainId: "0x1fb6", dec: 8118, rpc: "https://api.shardeum.org", alt: ["https://rpc.shardeum.org"] } };
   const nets = () => ({}); // the mainnet flag is off: nets() leaves mainnet out
   const netFor = new Function("nets", "NETS", m[0] + ";return netFor;")(nets, NETS);
   const n = netFor("0x1fb6");
