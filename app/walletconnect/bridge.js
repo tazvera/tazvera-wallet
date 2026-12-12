@@ -29,11 +29,8 @@ Object.assign(L.hi, { brAcc: "खाता" });
 
   /* the RPC address of the network the wallet is on now (the same list the wallet uses) */
   function currentRpcs() {
-    var want = String(CPW.chainHex()).toLowerCase(), list = window.NETS || {};
-    for (var k in list) {
-      if (list[k] && String(list[k].chainId).toLowerCase() === want) return [list[k].rpc].concat(list[k].alt || []).filter(Boolean);
-    }
-    return [];
+    var r = NetworkRegistry.resolve(String(CPW.chainHex()).toLowerCase());
+    return r ? r.rpcs.filter(Boolean) : [];
   }
   /* a plain JSON-RPC read, 15 s per address; a node that fails or times out hands over to the next one */
   function rawRead(m, p, done) {
@@ -98,10 +95,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
     if (!isApproved(site)) return bad(4100, "Connect the site first");
 
     if (m === "wallet_switchEthereumChain") {
-      var want = String(p[0] && p[0].chainId || "").toLowerCase(), net = null, list = window.NETS || {};
-      Object.keys(list).forEach(function (k) {
-        if (String(list[k].chainId).toLowerCase() === want) net = list[k];
-      });
+      var want = String(p[0] && p[0].chainId || "").toLowerCase(), net = NetworkRegistry.resolve(want);
       if (!net) return bad(4902, "This network is not in the Tazvera wallet");
       return wcConfirmSheet(t("wcNetT"), site, [[t("wcNetT"), net.name]], "", function () {
         window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] })

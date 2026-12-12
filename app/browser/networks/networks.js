@@ -55,7 +55,7 @@ var NetworkRegistry=(function(){
     if(src[k]&&src[k].chainId){key=k;n=src[k]}
     else{for(var i=0;i<keys().length;i++){var c=src[keys()[i]];if(c&&String(c.chainId).toLowerCase()===want){key=keys()[i];n=c;break}}}
     if(!n||!n.dec||!n.rpc)return null;
-    return {key:key,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""};
+    return {key:key,name:n.name||key,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""};
   }
   return {resolve:resolve,keys:keys};
 })();
