@@ -44,7 +44,8 @@ test("each provider method gets a real answer from the bridge, not 4200", async 
     fetch: async (url, init) => { fetched.push({ url, body: JSON.parse(init.body) }); return { json: async () => ({ jsonrpc: "2.0", id: 1, result: null }) }; },
     sessionStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
     CPW: { has: () => true, unlocked: () => true, address: () => ADDR, chainHex: () => "0x38", unlock: async () => {} },
-    askPin: () => {}, wcConfirmSheet: () => {}, wcAskSign: () => {}, wcAskTx: () => {}
+    askPin: () => {}, wcConfirmSheet: () => {}, wcAskSign: () => {}, wcAskTx: () => {},
+    NetworkRegistry: { resolve: (k) => { const x = Object.values(win.NETS).find((n) => n.chainId.toLowerCase() === String(k).toLowerCase()); return x ? { name: "BNB Smart Chain", chainId: x.chainId.toLowerCase(), rpcs: [x.rpc].concat(x.alt || []) } : null } }
   });
   vm.runInContext(bridgeSrc, ctx);
   const handle = win.tazBridgeFromNative;
