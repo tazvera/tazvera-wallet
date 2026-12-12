@@ -86,6 +86,43 @@ function notify(title,body){if(!notifOn())return;try{if(window.Notification&&Not
 function setTxSt(hash,st){var l=txsAll(),ch=false;l.forEach(function(x){if(x.hash&&x.hash.toLowerCase()===String(hash).toLowerCase()&&x.st!==st){x.st=st;ch=true}});if(ch)lss("txs",l)}
 async function receipt(net,hash){var n=NETS[net];if(!n)return null;var urls=[n.rpc].concat(n.alt||[]);for(var u of urls){try{var r=await rpc(u,"eth_getTransactionReceipt",[hash]);if(!r)continue;return r.status==="0x1"?"ok":(r.status==="0x0"?"fail":null)}catch(e){}}return null}
 async function txStatus(net,hash,time){var st=await receipt(net,hash);if(st)return st;var n=NETS[net];if(!n)return null;var urls=[n.rpc].concat(n.alt||[]),seenAny=false;for(var u of urls){try{var tx=await rpc(u,"eth_getTransactionByHash",[hash]);if(tx)return null;seenAny=true}catch(e){}}if(!seenAny)return null;return Date.now()-(time||0)>10*6e4?"dropped":null}
+/* Activity row tap: a transaction sheet like MetaMask's. The app's record (amount, time, status) shows at once;
+   the chain adds block, gas limit, gas used, gas price, fee and nonce when the node answers. */
+function txSheet(hash){var n=N(),h=String(hash||"").toLowerCase();var x=txs().find(function(y){return y.hash&&y.hash.toLowerCase()===h});if(!x)return false;
+ var inn=/in|receiv|faucet|get|claim/i.test(String(x.type||""))&&!/out|sent|send/i.test(String(x.type||""));
+ var stTxt=x.st==="fail"||x.ok===false?"Failed":x.st==="pending"?"Pending":x.st==="dropped"?"Dropped":"Success";
+ var dt=new Date(x.time||Date.now());var when=dt.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" "+dt.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+ var ex=n.exp?n.exp+"/tx/"+x.hash:"";
+ var kv=function(k,v){return '<div><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'};
+ sheet('<div class="grab"></div><div class="sht">Transaction</div>'
+  +'<div class="note2">'+esc(n.name||"")+' · '+esc(stTxt)+'</div>'
+  +'<div class="kv">'+kv("Amount",(inn?"+":"−")+money(parseFloat(x.amt),"")+" "+(x.symbol||""))+kv("Date",when)+'<div><span>Hash</span><b style="word-break:break-all;font-size:12px">'+esc(x.hash||"")+'</b></div></div>'
+  +'<div id="txDet" class="kv">'+kv("Chain details","Loading…")+'</div>'
+  +(ex?'<div style="margin-top:12px"><a class="b2 g" href="'+esc(ex)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Open in explorer</a></div>':''));
+ if(x.hash&&/^0x[0-9a-fA-F]{64}$/.test(x.hash))txChainDetail(n,x.hash);
+ else{var b=$("txDet");if(b)b.innerHTML=kv("Chain details","Not an EVM transaction hash")}
+ return true}
+/* try the main RPC, then the backup RPCs: the first node that answers wins */
+async function rpcAny(n,m,p){var l=[n.rpc].concat(n.alt||[]),e=null;for(var i=0;i<l.length;i++){try{return await rpc(l[i],m,p)}catch(x){e=x}}throw e||new Error("no rpc")}
+async function txChainDetail(n,hash){var box=$("txDet");if(!box)return;var kv=function(k,v){return '<div><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'};
+ try{var tx=await rpcAny(n,"eth_getTransactionByHash",[hash]);var r=tx?await rpcAny(n,"eth_getTransactionReceipt",[hash]):null;
+  var b=$("txDet");if(!b)return;
+  if(!tx){b.innerHTML=kv("Chain","Not found on the node yet");return}
+  var big=function(h){try{return BigInt(h||"0x0")}catch(e){return 0n}};
+  var gp=big(r&&r.effectiveGasPrice||tx.gasPrice),used=r?big(r.gasUsed):null;
+  var rows=[
+   ["Status",r?(r.status==="0x1"?"Success":"Failed"):"Not mined yet"],
+   ["Block",r&&r.blockNumber?String(parseInt(r.blockNumber,16)):"—"],
+   ["Type",String(parseInt(tx.type||"0x0",16))],
+   ["Nonce",String(parseInt(tx.nonce||"0x0",16))],
+   ["Gas limit",big(tx.gas).toString()],
+   ["Gas used",used!==null?used.toString():"—"],
+   ["Gas price",(gp/1000000000n).toString()+" Gwei"],
+   ["Fee",used!==null?ethers.formatUnits(used*gp,18)+" SHM":"—"],
+   ["From",tx.from||"—"],
+   ["To",tx.to||"—"]];
+  b.innerHTML=rows.map(function(p){return kv(p[0],p[1])}).join("");
+ }catch(e){var c=$("txDet");if(c)c.innerHTML=kv("Chain details","Not reachable right now. Try again in a moment.")}}
 async function trackTx(hash,net,onStep){var t0=Date.now();while(Date.now()-t0<90000){var st=await receipt(net,hash);if(st){setTxSt(hash,st);if(st==="ok"&&typeof tzSound==="function")tzSound("ok");onStep&&onStep(st);return st}await new Promise(function(r){setTimeout(r,2500)})}onStep&&onStep("slow");return "slow"}
 async function checkPending(){var l=txsAll().filter(function(x){return x.st==="pending"&&x.hash&&x.net});for(var x of l){var st=await txStatus(x.net,x.hash,x.time);if(st)setTxSt(x.hash,st)}if(l.length&&(S.tab==="home"||S.tab==="act"))render()}
 /* The speed-up price: at least 10% above the old price (the network needs that to replace it) and at least the current price x 1.3. */
