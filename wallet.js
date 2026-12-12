@@ -9,7 +9,9 @@ function clearSendPermit(){SEND_PERMIT=null}
 /* Shardeum: the price at approval goes stale within minutes. A send uses the higher of the approved price and the current price x buf/10,
    so it is not left underpriced in the mempool. Only a current price above 3 times the approved one asks for a new approval (null). */
 /* Broadcast the SAME signed bytes to each RPC of the network, in order. A second copy of the same bytes has the same hash, so a retry cannot send twice. Only transport failures (timeout, server, network) move on to the next RPC; a node's answer (for example "insufficient funds") is returned as it is. */
-function provAt(url){var n=nets()[curChain()]||NETS["0x1fb7"];var rq=new E.FetchRequest(url);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
+function provAt(url){var n=netFor(curChain());var rq=new E.FetchRequest(url);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
+/* The network the user chose. Never falls back to testnet: a mainnet send signed with the testnet chain ID is refused by the node. */
+function netFor(k){var n=nets()[k];if(n)return n;var c=NETS[k];if(!c||!c.dec)throw new Error("Network is not available. Nothing was sent.");return {id:c.dec,r:[c.rpc].concat(c.alt||[])}}
 function transportErr(e){return !!e&&/^(TIMEOUT|SERVER_ERROR|NETWORK_ERROR)$/.test(String(e.code||""))}
 async function broadcastRaw(raw){var urls=(nets()[curChain()]||NETS["0x1fb7"]).r,want=null;try{want=E.Transaction.from(raw).hash}catch(e){}var last=null;for(var i=0;i<urls.length;i++){try{var h=await provAt(urls[i]).send("eth_sendRawTransaction",[raw]);if(want&&String(h).toLowerCase()!==String(want).toLowerCase())throw{code:-32603,message:"The node returned a different transaction hash."};return h}catch(e){last=e;if(!transportErr(e))throw e}}throw last}
 function gasPick(ap,cp,buf){if(cp>ap*3n)return null;var t=cp*buf/10n;return t>ap?t:ap}
@@ -28,7 +30,7 @@ function nets(){var src=window.NETS,n={};if(!src){for(var k0 in NETS)n[k0]=NETS[
 function curChain(){var k=typeof S!=="undefined"&&S&&S.net,n=k&&window.NETS&&window.NETS[k];if(n&&n.kind==="solana"){try{k=localStorage.getItem("v2net_evm")||"shardeum"}catch(e){k="shardeum"}n=window.NETS&&window.NETS[k]}return n&&n.chainId?String(n.chainId).toLowerCase():"0x1fb6"}
 var RI=0;
 /* every RPC call gives up after 15 s; ethers waits 5 minutes by default, so a hung node blocked a send (M10) */
-function prov(){var n=nets()[curChain()]||NETS["0x1fb7"];var rq=new E.FetchRequest(n.r[RI%n.r.length]);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
+function prov(){var n=netFor(curChain());var rq=new E.FetchRequest(n.r[RI%n.r.length]);rq.timeout=15000;return new E.JsonRpcProvider(rq,n.id,{staticNetwork:true})}
 async function tryP(f){try{return await f(prov())}catch(e){if((nets()[curChain()]||NETS["0x1fb7"]).r.length>1){RI++;return await f(prov())}throw e}}
 function setChain(c){c=String(c||"").toLowerCase();var list=window.NETS||{},key="";for(var k in list){if(list[k]&&String(list[k].chainId).toLowerCase()===c)key=k}
 if(!key||!nets()[c])throw{code:4902,message:"This network is not available in the Tazvera wallet."};
