@@ -23,3 +23,10 @@ test("mainnet chain 0x1fb6 resolves to 8118 even if the network table lookup mis
   const line = src.split("\n").find((l) => l.startsWith("function netFor(k)"));
   assert.match(line, /\(!c\|\|!c\.dec\)&&String\(k\)\.toLowerCase\(\)==="0x1fb6"\)return \{id:8118,/);
 });
+
+test("broadcast never falls back to the testnet list", () => {
+  const b = src.split("\n").find((l) => l.startsWith("async function broadcastRaw(raw)"));
+  assert.ok(b, "broadcastRaw found");
+  assert.doesNotMatch(b, /0x1fb7/);
+  assert.match(b, /netFor\(curChain\(\)\)\.r/);
+});
