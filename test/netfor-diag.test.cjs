@@ -18,3 +18,8 @@ test("the signed-transaction diagnostic reports the chainId from the signed byte
   assert.match(src, /\[diag: chainId "\+dx\.chainId\+", sender "\+dx\.from/);
   assert.match(src, /nonce "\+dx\.nonce\+", type/);
 });
+
+test("mainnet chain 0x1fb6 resolves to 8118 even if the network table lookup misses", () => {
+  const line = src.split("\n").find((l) => l.startsWith("function netFor(k)"));
+  assert.match(line, /\(!c\|\|!c\.dec\)&&String\(k\)\.toLowerCase\(\)==="0x1fb6"\)return \{id:8118,/);
+});
