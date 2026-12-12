@@ -10,7 +10,7 @@ test("netFor error names the chain it was asked for and the known chains (error 
   assert.ok(line, "netFor found");
   assert.match(line, /Network is not available\. Nothing was sent\./);
   assert.match(line, /\[diag: asked for chain "\+String\(k\)/);
-  assert.match(line, /known "\+ks\.join\(","\)/);
+  assert.match(line, /known "\+NetworkRegistry\.keys\(\)\.join\(","\)/);
 });
 
 test("the signed-transaction diagnostic reports the chainId from the signed bytes, not the config", () => {
@@ -19,11 +19,12 @@ test("the signed-transaction diagnostic reports the chainId from the signed byte
   assert.match(src, /nonce "\+dx\.nonce\+", type/);
 });
 
-test("mainnet chain 0x1fb6 resolves to 8118 even if the network table lookup misses", () => {
-  const line = src.split("\n").find((l) => l.startsWith("function netFor(k)"));
-  assert.match(line, /\(!c\|\|!c\.dec\)&&String\(k\)\.toLowerCase\(\)==="0x1fb6"\)return \{id:8118,/);
+test("mainnet chain 0x1fb6 resolves through the registry to 8118, with its RPC list", () => {
+  const reg = fs.readFileSync(path.join(__dirname, "..", "app", "browser", "networks", "networks.js"), "utf8");
+  assert.match(reg, /"shardeum":\{name:"Shardeum Mainnet",chainId:"0x1fb6",dec:8118/);
+  assert.match(reg, /var NetworkRegistry=/);
+  assert.match(src, /var r=NetworkRegistry\.resolve\(k\)/);
 });
-
 test("broadcast never falls back to the testnet list", () => {
   const b = src.split("\n").find((l) => l.startsWith("async function broadcastRaw(raw)"));
   assert.ok(b, "broadcastRaw found");

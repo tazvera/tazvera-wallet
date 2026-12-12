@@ -16,8 +16,8 @@ test("netFor returns the chosen mainnet with its chain ID, and refuses an unknow
   const m = wsrc.match(/function netFor\(k\)\{[^\n]*\}/);
   assert.ok(m, "netFor not found");
   const NETS = { shardeum: { chainId: "0x1fb6", dec: 8118, rpc: "https://api.shardeum.org", alt: ["https://rpc.shardeum.org"] } };
-  const nets = () => ({}); // the mainnet flag is off: nets() leaves mainnet out
-  const netFor = new Function("nets", "NETS", m[0] + ";return netFor;")(nets, NETS);
+  const NetworkRegistry = { keys: () => Object.keys(NETS), resolve: (k) => { const n = NETS[k] || Object.values(NETS).find((x) => x.chainId === String(k).toLowerCase()); return n && { id: n.dec, rpcs: [n.rpc].concat(n.alt || []) } || null } };
+  const netFor = new Function("NetworkRegistry", m[0] + ";return netFor;")(NetworkRegistry);
   const n = netFor("0x1fb6");
   assert.equal(n.id, 8118);
   assert.deepEqual(n.r, ["https://api.shardeum.org", "https://rpc.shardeum.org"]);
