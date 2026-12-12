@@ -57,5 +57,6 @@ var NetworkRegistry=(function(){
     if(!n||!n.dec||!n.rpc)return null;
     return {key:key,name:n.name||key,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""};
   }
-  return {resolve:resolve,keys:keys};
+  function byDecimal(dec){var src=all(),ks=keys();for(var i=0;i<ks.length;i++){var n=src[ks[i]];if(n&&n.dec===dec&&n.chainId)return {key:ks[i],name:n.name||ks[i],test:!!n.test,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""}}return null}
+  return {resolve:resolve,keys:keys,byDecimal:byDecimal};
 })();
