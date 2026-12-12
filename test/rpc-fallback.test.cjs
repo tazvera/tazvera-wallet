@@ -33,7 +33,7 @@ test("a node's own refusal is returned at once, never retried",async()=>{
 });
 test("a hash the node returns that does not match the signed bytes is refused",async()=>{
   const {ctx}=make(()=>"0x"+"11".repeat(32));
-  ctx.E.Transaction={from:()=>({hash:"0x"+"22".repeat(32)})};
+  ctx.E.Transaction={from:()=>({hash:"0x"+"22".repeat(32),chainId:ctx.netFor(ctx.curChain()).id})};
   await assert.rejects(ctx.broadcastRaw("0x02raw"),e=>String(e&&e.message).includes("different transaction hash"));
 });
 test("the send path signs once and broadcasts the signed bytes, not a re-signed copy",()=>{

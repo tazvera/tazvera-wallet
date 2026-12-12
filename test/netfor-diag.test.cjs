@@ -30,3 +30,10 @@ test("broadcast never falls back to the testnet list", () => {
   assert.doesNotMatch(b, /0x1fb7/);
   assert.match(b, /netFor\(curChain\(\)\)\.r/);
 });
+
+test("broadcast refuses a signed transaction whose chain ID is not the chosen network", () => {
+  const b = src.split("\n").find((l) => l.startsWith("async function broadcastRaw(raw)"));
+  assert.match(b, /Number\(gotId\)!==Number\(expId\)/);
+  assert.match(b, /Nothing was sent\./);
+  assert.ok(b.indexOf("Number(gotId)") < b.indexOf("var urls="), "the check runs before any RPC call");
+});
