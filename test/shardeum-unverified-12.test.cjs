@@ -41,7 +41,7 @@ test("the list is merged by customs() on one line, verified entries first, dupli
   const custom = /^function customs\(\).*$/m.exec(core);
   assert.ok(custom, "customs() is on one line");
   assert.match(custom[0], /EXTRA_UNVERIFIED_LIST\[n\.chainId\]/);
-  assert.match(custom[0], /listed\.concat\(unv,l\)/);
+  assert.match(custom[0], /listed\.concat\(unv,top,l\)/);
 });
 
 test("unverified tokens: no verified mark, no letter, no logo file", () => {

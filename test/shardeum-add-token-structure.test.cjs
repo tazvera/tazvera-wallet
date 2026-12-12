@@ -19,7 +19,7 @@ test("symbol and decimals come from the chain (symbol() and decimals() calls)", 
 });
 
 test("a token already in a built-in list, or already saved, is refused as duplicate", () => {
-  assert.match(add, /EXTRA_TOKEN_LIST\[n\.chainId\]\|\|\[\],EXTRA_UNVERIFIED_LIST\[n\.chainId\]\|\|\[\],TOKEN_LIST\[n\.chainId\]\|\|\[\]/);
+  assert.match(add, /EXTRA_TOKEN_LIST\[n\.chainId\]\|\|\[\],EXTRA_UNVERIFIED_LIST\[n\.chainId\]\|\|\[\]/);
   assert.match(add, /if\(inList\|\|l\.some\(/);
 });
 
