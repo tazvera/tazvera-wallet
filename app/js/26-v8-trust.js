@@ -23,7 +23,7 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"असत्यापि
 
 /* ----- token badges ----- */
 /* Shardeum mainnet: only TZV (and the native token) get the green tick; QNTM and STM show the amber warning like the others */
-function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||(!!k.listed&&S.net!=="shardeum"))}
+function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||(!!k.listed&&S.net!=="shardeum"&&!(k.sol&&k.id!=="native"&&!k.ver)))}
 function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
