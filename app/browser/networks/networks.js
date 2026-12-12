@@ -43,3 +43,19 @@ function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("net
   h+='<div id="nList" style="max-height:58vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
  /* search filters the rows already on screen; nothing is sent or stored */
  var box=document.getElementById("nSearch");if(box)box.oninput=function(){var q=box.value.trim().toLowerCase();document.querySelectorAll("#nList .opt").forEach(function(b){b.style.display=(!q||String(b.getAttribute("data-q")).indexOf(q)>=0)?"":"none"})}}
+
+/* NetworkRegistry: the one place that turns a network (by key or by chain ID) into its chain ID, RPC list and explorer.
+   wallet.js, the dApp bridge and the Send path all read from here, so they cannot disagree about a network. */
+var NetworkRegistry=(function(){
+  function all(){return (typeof window!=="undefined"&&window.NETS)||{}}
+  function keys(){return Object.keys(all())}
+  function resolve(k){
+    if(k==null||k==="")return null;
+    var src=all(),key=null,n=null,want=String(k).toLowerCase();
+    if(src[k]&&src[k].chainId){key=k;n=src[k]}
+    else{for(var i=0;i<keys().length;i++){var c=src[keys()[i]];if(c&&String(c.chainId).toLowerCase()===want){key=keys()[i];n=c;break}}}
+    if(!n||!n.dec||!n.rpc)return null;
+    return {key:key,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""};
+  }
+  return {resolve:resolve,keys:keys};
+})();

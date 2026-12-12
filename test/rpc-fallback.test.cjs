@@ -14,6 +14,7 @@ function make(behaviour){
   const calls=[];
   class P{constructor(rq){this.url=rq.url}async send(m,p){calls.push({url:this.url,m,raw:p[0]});return behaviour(this.url,p[0])}}
   const ctx={E:{FetchRequest:class{constructor(u){this.url=u}},JsonRpcProvider:P},NETS:{shardeum:{}},
+    NetworkRegistry:{resolve:()=>({key:"shardeum",chainId:"0x1fb6",id:8118,rpcs:["https://api.shardeum.org","https://partner-api.shardeum.org"],explorer:""}),keys:()=>["shardeum"]},
     nets:()=>({"0x1fb6":{id:8118,r:["https://api.shardeum.org","https://partner-api.shardeum.org"]}}),
     curChain:()=>"0x1fb6",Promise,console,BigInt,String};
   vm.createContext(ctx);vm.runInContext(helpers,ctx);
