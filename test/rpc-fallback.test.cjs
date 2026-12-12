@@ -37,7 +37,7 @@ test("a hash the node returns that does not match the signed bytes is refused",a
   await assert.rejects(ctx.broadcastRaw("0x02raw"),e=>String(e&&e.message).includes("different transaction hash"));
 });
 test("the send path signs once and broadcasts the signed bytes, not a re-signed copy",()=>{
-  const m=wsrc.match(/var sg=W\.connect\(prov\(\)\);var pop=await sg\.populateTransaction\(\{[^]*?\}\);var raw=await sg\.signTransaction\(pop\);return await broadcastRaw\(raw\)\}/);
+  const m=wsrc.match(/var sg=W\.connect\(prov\(\)\);var pop=await sg\.populateTransaction\(\{[^]*?\}\);var raw=await sg\.signTransaction\(pop\);try\{return await broadcastRaw\(raw\)\}[^]*?\}\}/);
   assert.ok(m,"send path not found");
   assert.ok(!/sendTransaction\(/.test(m[0]));
 });
