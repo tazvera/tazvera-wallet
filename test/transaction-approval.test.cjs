@@ -75,7 +75,7 @@ test("the send uses the current price x 1.3 when it is above the approved one", 
   try {
     assert.equal(await send(), "0xabc");
     assert.equal(sends, before + 1);
-    assert.equal(BigInt(lastSent.gasPrice), 2600n);
+    assert.equal(BigInt(lastSent.maxFeePerGas ?? lastSent.gasPrice), 2600n);
     assert.equal(BigInt(lastSent.gasLimit), 25200n);
   } finally { gasNow = { gp: 1n, est: 21000n }; }
 });
@@ -88,7 +88,7 @@ test("a lower current price never sends below the approved price", async () => {
   try {
     await send();
     assert.equal(sends, before + 1);
-    assert.equal(BigInt(lastSent.gasPrice), 1000n);
+    assert.equal(BigInt(lastSent.maxFeePerGas ?? lastSent.gasPrice), 1000n);
   } finally { gasNow = { gp: 1n, est: 21000n }; }
 });
 
