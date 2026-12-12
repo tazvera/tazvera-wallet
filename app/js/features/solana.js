@@ -193,7 +193,7 @@ function solTokens(){
   var H=window.SOL_HOME||{},um=solToken("USDC").mint[SOL_NET],tk=H.tok||{};
   var a=[{id:"native",sym:"SOL",name:"Solana",bal:H.SOL==null?null:H.SOL,raw:null,img:"app/browser/layout/logos/coins/solana.png",dec:9,sol:true,listed:true},
          {id:"sol:"+um,sym:"USDC",name:"USD Coin",bal:tk[um]==null?null:tk[um],raw:null,img:"app/browser/layout/logos/coins/usdc.png",addr:um,dec:6,sol:true,listed:true,ver:false}];
-  SOL_TOKEN_LIST.forEach(function(k){a.push({id:"sol:"+k.mint,sym:k.symbol,name:k.name,bal:tk[k.mint]==null?null:tk[k.mint],raw:null,img:k.logo||"",addr:k.mint,dec:k.decimals,sol:true,listed:true,ver:!!k.cmcId})});
+  shownSolana().forEach(function(k){a.push({id:"sol:"+k.mint,sym:k.symbol,name:k.name,bal:tk[k.mint]==null?null:tk[k.mint],raw:null,img:k.logo||"",addr:k.mint,dec:k.decimals,sol:true,listed:true,ver:!!k.cmcId})});
   return a;
 }
 /* one balance call and one token-account call; a locked wallet or a failure shows dashes */

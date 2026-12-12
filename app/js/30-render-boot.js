@@ -64,7 +64,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.tool){tool(d.tool);return}
  if(d.csv){csv();return}
  if(d.addtok){if(solGo())return;addTokSheet();return}
- if(d.mantok){if(solGo())return;manageTokSheet();return}
+ if(d.mantok){manageTokSheet(N().kind==="solana"?"solana":"bsc");return}
  if(d.fourth){fourth();return}
  if(d.speed){speedUp(d.speed);return}
  if(d.tx){if(N().kind==="solana"){window.open(solTxUrl(d.tx),"_blank","noopener");return}if(txSheet(d.tx))return;var ex=N().exp;if(ex)window.open(ex+"/tx/"+d.tx,"_blank","noopener");return}
