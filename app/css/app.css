@@ -194,7 +194,7 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 .fee{display:flex;justify-content:space-between;margin:12px 22px 0;font-size:13.5px;color:var(--mu);font-weight:500;gap:10px}
 .fee b{color:var(--tx);font-weight:600;text-align:right}
 
-.err{margin:10px 22px 0;color:var(--red);font-size:13.5px;font-weight:600;min-height:20px}
+.err{margin:10px 22px 0;color:var(--chDn);font-size:13.5px;font-weight:600;min-height:20px}
 
 .bar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:400px;bottom:calc(22px + env(safe-area-inset-bottom,0));z-index:15}
 
