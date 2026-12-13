@@ -144,6 +144,9 @@ html[data-theme=dark] .wel{background:#000}
 .wel h1{font-size:32px;line-height:1.15;margin:30px 0 0;font-weight:700;letter-spacing:-1px}
 .wel h1 em{font-style:normal;color:var(--green)}
 .wel p{font-size:12.5px;color:var(--mu);line-height:1.5;margin:12px 0 0;font-weight:500;max-width:300px}
+/* welcome: the second button needs a clear edge and a readable surface (scoped here, other screens unchanged) */
+.wel .btnw{background:#FFFFFF;border:1.5px solid #AEB8C4;color:var(--tx);box-shadow:none}
+html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;color:var(--tx)}
 /* the name settles in: it starts wide and blurred, then tightens into place */
 .brandmark{color:#fff;font-size:34px;font-weight:600;letter-spacing:.30em;text-indent:.30em;
   margin:28px 0 0;animation:brandIn 1.15s cubic-bezier(.22,.61,.36,1) both}
