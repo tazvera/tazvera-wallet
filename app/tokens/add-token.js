@@ -30,8 +30,26 @@ function manageTokSheet(pick){
   if(pick)MT_KEY=pick;var n=N();var nets=mtNets();
   var chips=nets.map(function(c){var sel=c.key===MT_KEY;return '<button type="button" data-mtnet="'+c.key+'" aria-pressed="'+(sel?"true":"false")+'" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid '+(sel?'var(--green)':'var(--line)')+';background:'+(sel?'var(--pill)':'transparent')+';color:var(--tx);font-weight:600;font-size:14px;white-space:nowrap">'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" style="width:18px;height:18px;border-radius:50%">':chainIcon(c.chainKey||"bsc",18))+esc(c.name)+'</button>'}).join("");
   var rows=mtRows(MT_KEY).map(function(r,i){return '<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)">'+mtLogo(r.img,r.sym)+'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:15px;color:var(--tx)">'+esc(r.sym)+'</div><div style="font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(r.name)+'</div></div><button type="button" role="switch" aria-checked="'+(r.on?"true":"false")+'" data-mttok="'+i+'" aria-label="'+esc(r.sym)+'" style="position:relative;width:46px;height:28px;border-radius:14px;border:0;background:'+(r.on?'var(--green)':'var(--line)')+';flex-shrink:0"><span style="position:absolute;top:3px;left:'+(r.on?"21px":"3px")+';width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s"></span></button></div>'}).join("");
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("manTok"))+'</div><div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;margin:0 -4px">'+chips+'</div><div style="max-height:60vh;overflow-y:auto">'+(rows||'<div class="note2">'+esc(t("manTokNote"))+'</div>')+'</div><div class="note2" style="margin-top:10px">'+esc(t("manTokNote"))+'</div>');
+  sheet('<div class="grab"></div><div class="sht">'+esc(t("manTok"))+'</div>'+mtTopHTML()+'<div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0 8px;margin:0 -4px">'+chips+'</div><div style="max-height:60vh;overflow-y:auto">'+(rows||'<div class="note2">'+esc(t("manTokNote"))+'</div>')+'</div><div class="note2" style="margin-top:10px">'+esc(t("manTokNote"))+'</div>');
   document.querySelectorAll("[data-mtnet]").forEach(function(b){b.onclick=function(){manageTokSheet(b.getAttribute("data-mtnet"))}});
   var rowsNow=mtRows(MT_KEY);
   document.querySelectorAll("[data-mttok]").forEach(function(b){b.onclick=function(){var r=rowsNow[Number(b.getAttribute("data-mttok"))];if(!r)return;if(MT_KEY==="solana"){setShownFor("solana",SOL_TOKEN_LIST,r.addr,!r.on)}else{setShownFor(r.chain,TOKEN_LIST[r.chain],r.addr,!r.on)}load();manageTokSheet()}});
+}
+/* Manage tokens, top row: a card for every token that is on (all networks), with its logo, symbol, network and price when we have one. */
+function mtTopHTML(){
+  var mk=S.mk||{},C=curC(),CH=C+"_24h_change";
+  var items=[];
+  shownBuiltins("0x38").forEach(function(x){items.push({sym:x.symbol,img:"app/assets/tokens/"+tokAddr(x)+".png",chain:"BNB"})});
+  shownBuiltins("0x1").forEach(function(x){items.push({sym:x.symbol,img:"app/assets/tokens/"+tokAddr(x)+".png",chain:"Ethereum"})});
+  shownSolana().forEach(function(x){items.push({sym:x.symbol,img:x.logo||"",chain:"Solana"})});
+  if(!items.length)return '<div class="note2" style="padding:8px 0 12px">'+esc(t("manTokNote"))+'</div>';
+  var cards=items.map(function(it){
+    var m=null;TOP20.forEach(function(x){if(!m&&x[2]===it.sym&&mk[x[0]])m=mk[x[0]]});
+    var p=m&&m[C],ch=m&&m[CH];
+    return '<div style="flex:0 0 auto;width:150px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)">'+
+      '<div style="display:flex;align-items:center;gap:8px">'+mtLogo(it.img,it.sym)+'<div style="min-width:0"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)">'+esc(it.sym)+'</b><small style="color:var(--mu);font-size:11px">'+esc(it.chain)+'</small></div></div>'+
+      '<div style="margin-top:10px;font-weight:700;font-size:15px;color:var(--tx)">'+(p?esc(pxMoney(p)):"—")+'</div>'+
+      '<small class="'+(ch==null?"":(ch>=0?"up2":"dn2"))+'" style="font-size:12px">'+(ch==null?"":(ch>=0?"+":"")+money(ch,"%"))+'</small></div>';
+  }).join("");
+  return '<div style="display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px;margin:0 -4px;scrollbar-width:none">'+cards+'</div>';
 }
