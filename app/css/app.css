@@ -303,13 +303,14 @@ textarea.w12{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .warn3 a{color:var(--green);text-decoration:none;font-weight:700}
 .cc2 img{width:22px;height:22px;border-radius:50%}
-.card{background:none;border:0;box-shadow:none;margin:0 8px;padding:0;border-radius:0}
+.card{background:none;border:0;box-shadow:none;margin:0 20px;padding:0;border-radius:0}
+.card>.it{padding-left:0;padding-right:0}
 
 .a span{border:0;box-shadow:none;background:var(--card);border-radius:50%}
 .a.p span{background:var(--tx);color:var(--bg);box-shadow:0 6px 16px rgba(0,0,0,.22)}
 
 .sec b{font-size:17px}
-.sec{padding-top:22px}
+.sec{padding-top:22px;padding-left:20px;padding-right:20px}
 .it{padding:12px 14px}
 .hd .ib{border:0;box-shadow:none}
 
@@ -502,7 +503,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 /* ---------- home header: the three round buttons, made consistent (2026-11-17) ---------- */
 /* scan, news and settings were 42px squares with an 8px gap, and the wallet name block was
    loose. Now: one size, one gap, a quiet background, and a press that answers. */
-.hd{padding:14px 18px 0!important}
+.hd{padding:14px 20px 0!important}
 .hd>div:last-child{gap:10px!important;align-items:center}
 .hd .ib{width:40px!important;height:40px!important;border-radius:13px!important;background:var(--soft)!important;
   border:1px solid var(--line)!important;box-shadow:none!important;color:var(--tx)!important;
