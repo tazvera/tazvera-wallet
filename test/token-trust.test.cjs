@@ -40,5 +40,7 @@ test("an unknown symbol is not a lookalike", () => {
 });
 
 test("the lookalike message exists in English and Hindi", () => {
-  assert.ok(ctx.L.en.tokLook && ctx.L.hi.tokLook);
+  const pin = fs.readFileSync(path.join(ROOT, "app/js/features/pin-change-wallets.js"), "utf8");
+  assert.match(pin, /Object\.assign\(L\.en,\{tokLook:/);
+  assert.match(pin, /Object\.assign\(L\.hi,\{tokLook:/);
 });

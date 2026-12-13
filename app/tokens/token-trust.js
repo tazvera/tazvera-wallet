@@ -27,7 +27,3 @@ var TokenTrust=(function(){
     }
   };
 })();
-if(typeof L!=="undefined"){
-  L.en.tokLook="This symbol belongs to a verified token (%s), and this address is not that token. Not added.";
-  L.hi.tokLook="यह symbol एक सत्यापित टोकन (%s) का है, और यह पता वह टोकन नहीं है। जोड़ा नहीं गया।";
-}
