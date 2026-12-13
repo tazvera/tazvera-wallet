@@ -19,10 +19,11 @@ function setShownFor(key,list,addr,on){var m=ls("tokShown",{});if(!m||typeof m!=
 
 /* Manage tokens: a row of network chips on top, then one line per token: logo, symbol and name, and an On/Off switch. */
 var MT_KEY="bsc";
-function mtNets(){return [{key:"bsc",name:"BNB Smart Chain",logo:null,chainKey:"bsc"},{key:"solana",name:"Solana",logo:"app/browser/layout/logos/coins/solana.png"}]}
+function mtNets(){return [{key:"bsc",name:"BNB Smart Chain",logo:null,chainKey:"bsc"},{key:"ethereum",name:"Ethereum",logo:"app/browser/layout/logos/chains/ethereum.svg"},{key:"solana",name:"Solana",logo:"app/browser/layout/logos/coins/solana.png"}]}
 function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);return (SOL_TOKEN_LIST||[]).map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:SOL_TOKEN_LIST}})}
-  var list=(TOKEN_LIST&&TOKEN_LIST[key==="bsc"?"0x38":key])||[];var sh=shownBuiltins(key==="bsc"?"0x38":key).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:key==="bsc"?"0x38":key}})
+  var ck=key==="bsc"?"0x38":key==="ethereum"?"0x1":key;
+  var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}})
 }
 function mtLogo(img,sym){return img?'<img src="'+esc(img)+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'<span style="width:30px;height:30px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--mu)">'+esc(String(sym).slice(0,1))+'</span>'}
 function manageTokSheet(pick){
