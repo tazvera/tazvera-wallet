@@ -55,8 +55,8 @@ test("the same symbol on another mint is never counted for a listed token", () =
   bundled().forEach((t) => assert.equal(by[t.mint], undefined, t.symbol));
 });
 
-test("the screen has one row per listed token, with no logo image, and the price slot", () => {
-  assert.match(sol, /function solListHTML\(\)\{return SOL_TOKEN_LIST\.map/);
+test("the screen has one row per shown token (like the other networks), with no logo image, and the price slot", () => {
+  assert.match(sol, /function solListHTML\(\)\{return shownSolana\(\)\.map/);
   const fn = sol.slice(sol.indexOf("function solListHTML()"), sol.indexOf("\n", sol.indexOf("function solListHTML()")));
   assert.doesNotMatch(fn, /<img/, "no logo image in the row");
   assert.match(fn, /\\u2014|—/, "price placeholder");

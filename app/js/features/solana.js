@@ -62,13 +62,13 @@ function solUsdcBalance(a){
     var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
     solTokBase.USDC=u.base;el.textContent=money(u.sum,"USDC");
     /* the listed tokens: matched by mint; no balance means 0.00 */
-    SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d){var x=by[k.mint];d.textContent=money(x?x.sum:0,k.symbol)}});
+    shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d){var x=by[k.mint];d.textContent=money(x?x.sum:0,k.symbol)}});
     solCheckForm();
   })
-    .catch(function(){el.textContent="\u2014";SOL_TOKEN_LIST.forEach(function(k){var d=document.getElementById(solListRowId(k.symbol));if(d)d.textContent="\u2014"})});
+    .catch(function(){el.textContent="\u2014";shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.textContent="\u2014"})});
 }
 /* one row per listed token: symbol, balance, and a price slot that stays "—" until a price source is set (cmcId is null) */
-function solListHTML(){return SOL_TOKEN_LIST.map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.symbol)+'">\u2014</b></div></div>'}).join("")}
+function solListHTML(){return shownSolana().map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.mint)+'">\u2014</b></div></div>'}).join("")}
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
 function solUsdcNoteNow(){
   var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
