@@ -25,6 +25,12 @@ test("each logo is a PNG file", () => {
   }
 });
 
-test("the CMC id is still separate: logos do not make a token verified", () => {
-  for (const t of tokens) assert.equal(t.cmcId, null, t.symbol + " cmcId should stay null until checked");
+// CMC ids supplied by Dattu's brother (contract match on the CMC page). Only these 12; the rest stay null.
+const CMC = { PYTH: 28177, JUP: 29210, RAY: 8526, ORCA: 11165, JTO: 28541, BONK: 23095, WIF: 28752, GIGA: 30063, MEW: 30126, FIDA: 7978, STEP: 9443, INF: 12760 };
+
+test("only the 12 supplied CMC ids are set; the other 28 stay null", () => {
+  for (const t of tokens) {
+    if (CMC[t.symbol] !== undefined) assert.equal(t.cmcId, CMC[t.symbol], t.symbol + " cmcId");
+    else assert.equal(t.cmcId, null, t.symbol + " cmcId should stay null");
+  }
 });
