@@ -1,4 +1,5 @@
-/* Tazvera wallet · the welcome screen shows the Tazvera mark above the headline (the .wel img style was already there).
+/* Tazvera wallet · the welcome screen has no logo (decided in ae859c6: the app logo is on the splash and About only).
+   The headline block sits in the middle of the space above the buttons, so no empty gap shows.
    Run: node --test test/welcome-logo.test.cjs */
 "use strict";
 const { test } = require("node:test");
@@ -7,19 +8,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.join(__dirname, "..");
 const onb = fs.readFileSync(path.join(root, "app/js/13-lock-onboarding.js"), "utf8");
-const cfg = fs.readFileSync(path.join(root, "app/js/00-config.js"), "utf8");
+const css = fs.readFileSync(path.join(root, "app/css/app.css"), "utf8");
+const welLine = onb.split("\n").find((l) => l.includes("function welHTML()"));
 
-test("welHTML starts with the app mark image", () => {
-  const line = onb.split("\n").find((l) => l.includes("function welHTML()"));
-  assert.ok(line, "welHTML found");
-  assert.match(line, /function welHTML\(\)\{return '<div class="wel"><img src="'\+LOGO\+'" alt="">/);
+test("welHTML has no logo image", () => {
+  assert.ok(welLine, "welHTML found");
+  assert.doesNotMatch(welLine, /<img/);
 });
 
-test("LOGO points to the real Tazvera icon file", () => {
-  assert.match(cfg, /LOGO="\/icon-192\.png"/);
-  assert.ok(fs.existsSync(path.join(root, "icon-192.png")));
-});
-
-test("the welcome image style is still defined", () => {
-  assert.match(fs.readFileSync(path.join(root, "app/css/app.css"), "utf8"), /\.wel img\{width:134px;height:134px;border-radius:34px/);
+test("the headline and text are wrapped in a centred block", () => {
+  assert.match(welLine, /<div class="wel-hero"><h1>/);
+  assert.match(welLine, /<\/h1><p>.*<\/p><\/div><div style="margin-top:auto/);
+  assert.match(css, /\.wel-hero\{flex:1;display:flex;flex-direction:column;justify-content:center\}/);
 });
