@@ -1,8 +1,8 @@
 /* Tazvera wallet · styles · MIT License */
-:root{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#5B6370;color-scheme:light}
-html[data-theme=light]{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#5B6370;color-scheme:light}
+:root{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#111114;color-scheme:light}
+html[data-theme=light]{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C62828;--card:#F5F5F7;--tx:#111114;--mu:#4A515C;--line:#E8ECF2;--soft:#F1F4F8;--green:#008055;--greenTx:#fff;--pill:#E7F6EE;--red:#000000;--redSoft:#EEF1EE;--hero1:#F5F5F7;--hero2:#F5F5F7;--hero3:#F5F5F7;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);--nav:rgba(255,255,255,.78);--navB:rgba(0,0,0,.08);--navI:#111114;color-scheme:light}
 
-html[data-theme=dark]{--bg:#0B0B0D;--chUp:#4CF07A;--chDn:#FF6B6B;--alert:#C62828;--card:#141416;--tx:#F5F5F7;--mu:#8C96A8;--line:#2A2A2E;--soft:#1C1C1F;--green:#37DE64;--greenTx:#06210F;--pill:rgba(55,222,100,.14);--red:#4CF07A;--redSoft:rgba(76,240,122,.12);--hero1:#141416;--hero2:#141416;--hero3:#141416;--sh:none;--nav:rgba(28,34,44,.78);--navB:rgba(255,255,255,.08);--navI:#8C96A8;color-scheme:dark}
+html[data-theme=dark]{--bg:#0B0B0D;--chUp:#4CF07A;--chDn:#FF6B6B;--alert:#C62828;--card:#141416;--tx:#F5F5F7;--mu:#8C96A8;--line:#2A2A2E;--soft:#1C1C1F;--green:#37DE64;--greenTx:#06210F;--pill:rgba(55,222,100,.14);--red:#4CF07A;--redSoft:rgba(76,240,122,.12);--hero1:#141416;--hero2:#141416;--hero3:#141416;--sh:none;--nav:rgba(28,34,44,.78);--navB:rgba(255,255,255,.08);--navI:#FFFFFF;color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Inter", "Noto Sans Devanagari",system-ui,sans-serif}
@@ -692,3 +692,10 @@ html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{backgro
 .tzEye{transform-box:fill-box;transform-origin:center;animation:tzBlink 5s infinite}
 @keyframes tzLook{0%,100%{transform:translate(0,0)}18%{transform:translate(-2.5px,0)}36%{transform:translate(2.5px,-1px)}54%{transform:translate(0,1px)}72%{transform:translate(-1.5px,-0.5px)}88%{transform:translate(0,0)}}
 @keyframes tzBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+
+/* Home contrast: bottom bar icons and labels are black (light) or white (dark); the balance card has a clear edge; action icons are heavier. */
+.nav .nv{color:var(--navI)}
+html[data-theme=light] .nav{background:#FFFFFF!important}
+html[data-theme=light] .hero{background:#FFFFFF;border:1px solid #DDE2E8}
+html[data-theme=dark] .hero{border:1px solid #2A2A2E}
+.acts .a svg{stroke-width:2.4}
