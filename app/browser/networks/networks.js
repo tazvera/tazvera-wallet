@@ -47,16 +47,17 @@ function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("net
 /* NetworkRegistry: the one place that turns a network (by key or by chain ID) into its chain ID, RPC list and explorer.
    wallet.js, the dApp bridge and the Send path all read from here, so they cannot disagree about a network. */
 var NetworkRegistry=(function(){
-  function all(){return (typeof window!=="undefined"&&window.NETS)||{}}
-  function keys(){return Object.keys(all())}
+  function all0(){return (typeof window!=="undefined"&&window.NETS)||{}}
+  function keys(){return Object.keys(all0())}
   function resolve(k){
     if(k==null||k==="")return null;
-    var src=all(),key=null,n=null,want=String(k).toLowerCase();
+    var src=all0(),key=null,n=null,want=String(k).toLowerCase();
     if(src[k]&&src[k].chainId){key=k;n=src[k]}
     else{for(var i=0;i<keys().length;i++){var c=src[keys()[i]];if(c&&String(c.chainId).toLowerCase()===want){key=keys()[i];n=c;break}}}
     if(!n||!n.dec||!n.rpc)return null;
     return {key:key,name:n.name||key,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""};
   }
-  function byDecimal(dec){var src=all(),ks=keys();for(var i=0;i<ks.length;i++){var n=src[ks[i]];if(n&&n.dec===dec&&n.chainId)return {key:ks[i],name:n.name||ks[i],test:!!n.test,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""}}return null}
-  return {resolve:resolve,keys:keys,byDecimal:byDecimal};
+  function byDecimal(dec){var src=all0(),ks=keys();for(var i=0;i<ks.length;i++){var n=src[ks[i]];if(n&&n.dec===dec&&n.chainId)return {key:ks[i],name:n.name||ks[i],test:!!n.test,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""}}return null}
+  function all(){var src=all0(),out=[];keys().forEach(function(k){var n=src[k];if(!n||!n.dec||!n.rpc)return;out.push({key:k,name:n.name||k,sym:n.sym||"",test:!!n.test,beta:!!n.beta,kind:n.kind||"evm",chainId:String(n.chainId||"").toLowerCase(),id:n.dec,rpc:n.rpc,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""})});return out}
+  return {resolve:resolve,keys:keys,byDecimal:byDecimal,all:all};
 })();

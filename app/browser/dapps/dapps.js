@@ -10,12 +10,12 @@ function dappsLoad(){
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
  }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
 }
-function dappChainKeys(){return ["all"].concat(Object.keys(NETS).filter(function(k){return !NETS[k].test&&!NETS[k].beta&&NETS[k].kind!=="solana"}))}
+function dappChainKeys(){return ["all"].concat(NetworkRegistry.all().filter(function(n){return !n.test&&!n.beta&&n.kind!=="solana"}).map(function(n){return n.key}))}
 function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
 function dappChainName(v){return v==="bsc"?"BNB Smart Chain":v==="shardeum"?"Shardeum":"All"}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
 /* network names and icons. The button shows only the icon; the list shows icon + name + count. */
-function chainName(v){return v==="all"?"All networks":(NETS[v]&&NETS[v].name)||v}
+function chainName(v){var r=v==="all"?null:NetworkRegistry.resolve(v);return v==="all"?"All networks":(r&&r.name)||v}
 /* Chain logos, in this order: a file in logos/chains/ (if one is added), then the default (Shardeum: app/img/shm.png;
    BNB Smart Chain: CoinGecko's BNB icon). If neither loads, the circle shows the chain's first letter (B, S). */
 var CHAIN_LOGO={},CHAIN_TRY={};
