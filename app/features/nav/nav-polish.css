@@ -7,3 +7,6 @@
 .nav .nv.on svg{background:rgba(50,224,96,.16)!important;color:var(--green)!important}
 .nav .nv:active svg{transform:scale(.94)}
 .nav .nv svg{transition:transform .15s ease,background .2s ease}
+
+/* Same icon box for every item, so all labels sit on one line. The active pill used to be 34px and the rest 22px. */
+.nav .nv svg{width:34px;height:34px;padding:6px;box-sizing:border-box}
