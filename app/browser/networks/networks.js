@@ -59,5 +59,6 @@ var NetworkRegistry=(function(){
   }
   function byDecimal(dec){var src=all0(),ks=keys();for(var i=0;i<ks.length;i++){var n=src[ks[i]];if(n&&n.dec===dec&&n.chainId)return {key:ks[i],name:n.name||ks[i],test:!!n.test,chainId:String(n.chainId).toLowerCase(),id:n.dec,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""}}return null}
   function all(){var src=all0(),out=[];keys().forEach(function(k){var n=src[k];if(!n||!n.dec||!n.rpc)return;out.push({key:k,name:n.name||k,sym:n.sym||"",test:!!n.test,beta:!!n.beta,kind:n.kind||"evm",chainId:String(n.chainId||"").toLowerCase(),id:n.dec,rpc:n.rpc,rpcs:[n.rpc].concat(n.alt||[]),explorer:n.exp||""})});return out}
-  return {resolve:resolve,keys:keys,byDecimal:byDecimal,all:all};
+  function explorerOf(k){var n=all0()[k];return n&&n.exp?String(n.exp):""}
+  return {resolve:resolve,keys:keys,byDecimal:byDecimal,all:all,explorerOf:explorerOf};
 })();
