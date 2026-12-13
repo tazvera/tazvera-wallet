@@ -20,7 +20,7 @@ function setup(wallets,activeId,currentKeystore,failAddress){
    return{address:m[1],encrypt:async next=>"enc:"+m[1]+":"+next};
   }}}
  };
- vm.createContext(ctx);vm.runInContext(source,ctx);
+ ctx.window=ctx;vm.createContext(ctx);vm.runInContext(require("fs").readFileSync(require("path").join(__dirname,"..","app","crypto","keystore.js"),"utf8"),ctx);vm.runInContext(source,ctx);
  return{ctx,state};
 }
 test("all wallets are re-encrypted before one atomic save",async()=>{

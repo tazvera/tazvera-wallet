@@ -1,0 +1,21 @@
+/* Tazvera wallet · app/crypto/keystore.js · MIT License · https://github.com/tazvera/tazvera-wallet */
+/* The one door for locking and unlocking a wallet key. The file format is the standard Ethereum
+   keystore (version 3) that ethers writes, so old keystores still open and nothing about the
+   algorithm changes here. Every caller uses this module; none calls ethers' keystore functions directly. */
+(function () {
+  "use strict";
+  function eth() {
+    if (!window.ethers) throw new Error("ethers is not loaded");
+    return window.ethers;
+  }
+  window.TzKeystore = {
+    /* lock a wallet object (keeps its mnemonic, as before) */
+    seal: function (wallet, secret) { return wallet.encrypt(secret); },
+    /* lock a bare key (no mnemonic), with optional scrypt settings */
+    sealKey: function (address, privateKey, secret, opts) {
+      return eth().encryptKeystoreJson({ address: address, privateKey: privateKey }, secret, opts);
+    },
+    /* unlock a keystore JSON; rejects on a wrong secret */
+    open: function (json, secret) { return eth().Wallet.fromEncryptedJson(json, secret); }
+  };
+})();

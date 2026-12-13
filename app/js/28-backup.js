@@ -43,7 +43,7 @@ function wbkPwSheet(pin){
  go.onclick=function(){if(go.disabled)return;var pw=p1.value;p1.value=p2.value="";wbkBuild(pin,pw)}}
 async function wbkBuild(pin,pw){var l=wList(),out=[];
  try{for(var i=0;i<l.length;i++){sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("wbkWork"))+'</div><div class="ps">'+(i+1)+' / '+l.length+'</div></div>',true);
-   var w=await ethers.Wallet.fromEncryptedJson(l[i].ks,pin);out.push({name:l[i].name,addr:w.address,ks:await w.encrypt(pw)})}
+   var w=await TzKeystore.open(l[i].ks,pin);out.push({name:l[i].name,addr:w.address,ks:await TzKeystore.seal(w,pw)})}
   var day=new Date().toISOString().slice(0,10),name="tazvera-wallet-backup-"+day+".json",o={app:"Tazvera",type:WBK_TYPE,v:1,time:new Date().toISOString(),note:"Locked with your backup password (standard Ethereum keystore). Keep it private.",wallets:out};
   out.forEach(function(x){try{wbkMark(x.addr)}catch(e){}});
   var b=new Blob([JSON.stringify(o,null,1)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);
@@ -59,7 +59,7 @@ function wbkPwAsk(o){
  '<div class="lbl2" style="margin:14px 2px 6px">'+esc(t("wbkPw"))+'</div><div class="box inp" style="margin:0"><input id="wbR" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div><div class="err" id="wbRE" style="margin:8px 2px 0"></div>'+
  '<div style="margin-top:14px"><button class="btn" id="wbRGo">'+esc(t("wbkOpen"))+'</button></div>');
  $("wbRGo").onclick=async function(){var pw=$("wbR").value,btn=this;if(!pw)return;btn.disabled=true;btn.textContent=t("wbkOpening");var ws=[];
-  try{for(var i=0;i<o.wallets.length;i++){var w=await ethers.Wallet.fromEncryptedJson(o.wallets[i].ks,pw);ws.push({name:String(o.wallets[i].name||"").slice(0,30),w:w})}}
+  try{for(var i=0;i<o.wallets.length;i++){var w=await TzKeystore.open(o.wallets[i].ks,pw);ws.push({name:String(o.wallets[i].name||"").slice(0,30),w:w})}}
   catch(e){btn.disabled=false;btn.textContent=t("wbkOpen");$("wbRE").textContent=t("wbkWrong");return}
   $("wbR").value="";closeSheet();
   if(S.addr&&S.mode==="inapp"){askPin(t("pinT"),t("samePin"),async function(pin,fail){try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}await wbkSave(ws,pin,false)})}
@@ -67,7 +67,7 @@ function wbkPwAsk(o){
 async function wbkSave(ws,pin,fresh){
  var busy='<div class="wel"><h1 style="font-size:20px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
  try{try{wSyncActive()}catch(e){}var l=fresh?[]:wList(),have={},added=0,first=null;l.forEach(function(x){have[String(x.addr).toLowerCase()]=1});
-  for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await ws[i].w.encrypt(pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
+  for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await TzKeystore.seal(ws[i].w,pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
   if(!added){if(!fresh)closeSheet();toast(t("wbkNone"));if(fresh)render();return}
   wSave(l);var act=fresh?l[0]:first;rawSet("cp3_inapp_keystore",act.ks);rawSet("cp3_v2_active",act.id);
   await CPW.unlock(pin);try{sessionStorage.setItem("v2_unl","1")}catch(e){}S.addr=CPW.address();S.mode="inapp";netReset();S.tab="home";

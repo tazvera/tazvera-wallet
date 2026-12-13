@@ -13,6 +13,7 @@ function load() {
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.window.crypto = ctx.crypto; vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, "ethers.min.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, "app/solana/tazvera-solana.js"), "utf8"), ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, "app/crypto/keystore.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, "wallet.js"), "utf8"), ctx);
   return ctx;
 }

@@ -6,14 +6,14 @@ async function pinRelockAll(oldPin,newPin,previousActiveKeystore){
  var l=wList(),cur=raw("cp3_inapp_keystore",""),act=wActive(),next=l.map(function(x){return Object.assign({},x)});
  try{
   if(!act||!cur)throw new Error("Active wallet is missing.");
-  var activeNext=await ethers.Wallet.fromEncryptedJson(cur,newPin);
+  var activeNext=await TzKeystore.open(cur,newPin);
   if(act.addr&&activeNext.address.toLowerCase()!==String(act.addr).toLowerCase())throw new Error("Active wallet address mismatch.");
   var found=false;
   for(var i=0;i<next.length;i++){
    if(next[i].id===act.id){next[i].ks=cur;next[i].addr=activeNext.address;found=true;continue}
-   var w=await ethers.Wallet.fromEncryptedJson(next[i].ks,oldPin);
+   var w=await TzKeystore.open(next[i].ks,oldPin);
    if(next[i].addr&&w.address.toLowerCase()!==String(next[i].addr).toLowerCase())throw new Error("Wallet address mismatch.");
-   next[i].ks=await w.encrypt(newPin);
+   next[i].ks=await TzKeystore.seal(w,newPin);
    next[i].addr=w.address;
   }
   if(!found)throw new Error("Active wallet is not in the wallet list.");
