@@ -21,6 +21,7 @@ function load(ls, ss) {
   const ctx = vm.createContext({ console, localStorage: ls, sessionStorage: ss, setTimeout: () => 0, btoa, atob, Date, TextEncoder, TextDecoder, crypto: require("node:crypto").webcrypto });
   ctx.window = ctx;
   vm.runInContext(read("ethers.min.js"), ctx);
+  vm.runInContext(read("app/crypto/keystore.js"), ctx);
   vm.runInContext(read("wallet.js"), ctx);
   return ctx;
 }
