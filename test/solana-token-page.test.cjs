@@ -39,3 +39,8 @@ test("Receive on Solana (token page and Receive tab) uses the receive-only sheet
   assert.match(read("app/js/26-v8-trust.js"), /if\(d\.tkrecv&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolRecv\(/);
   assert.match(read("app/js/30-render-boot.js"), /N\(\)\.kind==="solana"&&\(d\.go==="recv"\|\|d\.go==="req"\)\)\{tzSolRecv\("SOL"\)/);
 });
+
+test("USDC appears once on the Solana home list (the built-in row only)", () => {
+  const src = read("app/js/features/solana.js");
+  assert.match(src, /if\(k\.mint===um\)return;\/\* USDC is already the row above \*\//);
+});
