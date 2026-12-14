@@ -80,7 +80,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.wnew){createFlow();return}
  if(d.wimp){importFlow();return}
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;S.setSub="";render();window.scrollTo(0,0);return}
- if(d.go){if((d.go==="send"||d.go==="recv"||d.go==="req")&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
+ if(d.go){if(N().kind==="solana"&&(d.go==="recv"||d.go==="req")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
  if(d.pick){S.net=d.pick;lss("v2net",S.net);if(NETS[S.net].kind!=="solana"){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
  if(d.copy){if(solCurAddr())copyText(solCurAddr());return}

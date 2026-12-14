@@ -253,3 +253,16 @@ function solLoadHistory(){
     });
   }).catch(function(){});
 }
+
+/* Receive only (Solana): the token's logo and name, then its QR, address and copy button. No balance, list or send form. */
+function solRecvSheet(sym){
+  var all=tokens(),k=all.find(function(x){return x.sym===(sym||"SOL")})||all[0];
+  if(!k)return;
+  sheet('<div class="grab"></div><div class="tdh"><span class="ci big">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b></div><small>'+esc(k.sym+" · Solana")+'</small></div></div><div id="solBody" style="margin-top:14px"></div>');
+  solNow().then(function(a){
+    var b=document.getElementById("solBody");if(!b)return;
+    b.innerHTML=solCardHTML(a);
+    if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
+  });
+}
+window.tzSolRecv=solRecvSheet;
