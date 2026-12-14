@@ -11,7 +11,7 @@ vm.createContext(ctx);
 vm.runInContext(src + ";this.NETS=NETS;this.netLogo=netLogo;", ctx);
 
 const keys = Object.keys(ctx.NETS).sort();
-assert.equal(keys.length, 20, "20 networks: " + keys.join(", "));
+assert.equal(keys.length, 21, "21 networks (20 EVM and Solana, plus Bitcoin): " + keys.join(", "));
 for (const removed of ["aurora", "metis", "kava", "astar", "rootstock", "kaia", "iotex", "fuse", "core", "sonic", "fantom"]) {
   assert.ok(!ctx.NETS[removed], removed + " is removed");
 }
