@@ -14,17 +14,17 @@ test("tokDetail no longer returns early to the Solana sheet", () => {
   assert.ok(!/solGo\(\)/.test(line), "tokDetail must not call solGo()");
 });
 
-test("Solana Send is only offered for SOL and USDC", () => {
-  const src = read("app/js/26-v8-trust.js");
-  assert.match(src, /var solSend=n\.kind!=="solana"\|\|k\.sym==="SOL"\|\|k\.sym==="USDC";/);
+test("Send is offered for every Solana token (the send form lists all listed tokens)", () => {
+  assert.doesNotMatch(read("app/js/26-v8-trust.js"), /solSend/);
+  assert.match(read("app/js/features/solana.js"), /function solSendOptions\(pick\)/);
 });
 
 test("Send and Receive on Solana route to the Solana sheet with the token picked", () => {
   const src = read("app/js/26-v8-trust.js");
-  assert.match(src, /if\(d\.tksend&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolSheet\(solSymOf\(d\.tksend\)\);return\}/);
+  assert.match(src, /if\(d\.tksend&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolSheet\(solKeyOf\(d\.tksend\)\);return\}/);
   const sol = read("app/js/features/solana.js");
   assert.match(sol, /function solSheet\(pick\)\{/);
-  assert.match(sol, /\(k\.sym===pick\?' selected':''\)/);
+  assert.match(sol, /solSendOptions\(pick\)/);
   assert.match(sol, /window\.tzSolSheet=function\(pick\)\{solSheet\(typeof pick==="string"\?pick:""\)\}/);
 });
 

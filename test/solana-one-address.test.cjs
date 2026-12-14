@@ -21,7 +21,7 @@ test("the Solana address is rendered in one function only (the Solana sheet)", (
   const shows = files.filter((f) => /class="sola"/.test(read(f)));
   assert.deepEqual(shows, ["app/js/features/solana.js"]);
   assert.equal((solana.match(/function solCardHTML\(/g) || []).length, 1);
-  assert.equal((solana.match(/solCardHTML\(/g) || []).length, 2, "defined once, called once from solSheet");
+  assert.equal((solana.match(/solCardHTML\(/g) || []).length, 3, "the definition, then one call from solSheet and one from the receive-only solRecvSheet");
 });
 
 test("a saved Solana address is never read back for display", () => {
