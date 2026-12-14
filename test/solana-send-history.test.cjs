@@ -15,9 +15,9 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, BigInt, console };
+const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
 
 test("amounts print without floating point: lamports and USDC base units", () => {
   assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
@@ -62,7 +62,7 @@ test("proxy: history methods are read-only and check their input", () => {
 test("send: Max keeps the fee for SOL and sends the whole token balance for USDC", () => {
   assert.match(sol, /var SOL_FEE_LAM=5000;/);
   assert.match(sol, /return l>0\?solUnitStr\(BigInt\(l\),9\):""/);
-  assert.match(sol, /if\(solTokBase\[sym\]===undefined\)return "";var tk=solToken\(sym\);return tk\?solUnitStr\(solTokBase\[sym\],tk\.dec\):""/);
+  assert.match(sol, /if\(solTokBase\[sym\]===undefined\)return "";var tk=solKeyTok\(sym\);return tk\?solUnitStr\(solTokBase\[sym\],tk\.dec\):""/);
 });
 
 test("send: the form keeps Send off until it is valid, with the Solana messages", () => {

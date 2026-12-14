@@ -51,6 +51,22 @@ Object.assign(L.hi,{solBadAmtTok:"सही रकम लिखें (USDC क�
 var SOL_TOKENS=[{sym:"SOL",dec:9},{sym:"USDC",dec:6,mint:{mainnet:"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",devnet:"4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"}}];
 var SOL_ATA_RESERVE=2100000, solTokBase={};
 function solToken(sym){for(var i=0;i<SOL_TOKENS.length;i++)if(SOL_TOKENS[i].sym===sym)return SOL_TOKENS[i];return null}
+/* The send form keys a token by: "SOL", "USDC", or the mint address of any listed Solana token. */
+function solKeyTok(key){
+  if(key==="SOL")return {sym:"SOL",dec:9,mint:null};
+  if(key==="USDC"){var u=solToken("USDC");return {sym:"USDC",dec:u.dec,mint:u.mint[SOL_NET]}}
+  var k=solAllTokens().find(function(x){return x.mint===key});
+  return k?{sym:k.symbol,dec:k.decimals,mint:k.mint}:null;
+}
+/* home row id <-> send key */
+function solIdOf(key){return key==="SOL"?"native":"sol:"+(key==="USDC"?solToken("USDC").mint[SOL_NET]:key)}
+function solKeyOf(id){if(id==="native")return "SOL";var m=String(id).replace(/^sol:/,"");return m===solToken("USDC").mint[SOL_NET]?"USDC":m}
+/* the Send token list: SOL, USDC, then every listed token (value = key, label = symbol) */
+function solSendOptions(pick){
+  var usdc=solToken("USDC").mint[SOL_NET],o=[{v:"SOL",l:"SOL"},{v:"USDC",l:"USDC"}];
+  shownSolana().forEach(function(k){if(k.mint!==usdc)o.push({v:k.mint,l:k.symbol})});
+  return o.map(function(x){return '<option value="'+esc(x.v)+'"'+(x.v===pick?' selected':'')+'>'+esc(x.l)+'</option>'}).join("");
+}
 /* "12.5" with 6 decimals -> "12500000" (base units, no float); null if not a valid amount */
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
 /* The token accounts of an owner, summed per mint: { mint: {sum, base} }. The page reads every token it shows from one call. */
@@ -62,7 +78,7 @@ function solUsdcBalance(a){
     var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
     solTokBase.USDC=u.base;el.textContent=money(u.sum,"USDC");
     /* the listed tokens: matched by mint; no balance means 0.00 */
-    shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d){var x=by[k.mint];d.textContent=money(x?x.sum:0,k.symbol)}});
+    shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.textContent=money(x?x.sum:0,k.symbol)});
     solCheckForm();
   })
     .catch(function(){el.textContent="\u2014";shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.textContent="\u2014"})});
@@ -89,15 +105,15 @@ function solSheet(pick){
     '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">—</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
     solListHTML()+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
-    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+SOL_TOKENS.map(function(k){return '<option value="'+k.sym+'"'+(k.sym===pick?' selected':'')+'>'+k.sym+'</option>'}).join("")+'</select></div>'+
+    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+solSendOptions(pick)+'</select></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
     '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><label id="solAmtLbl" style="font-size:13px;color:var(--mu)">'+esc(t("solAmt"))+'</label><button id="solMax" type="button" style="background:none;border:0;color:var(--green);font:inherit;font-weight:600;cursor:pointer">'+esc(t("solMax"))+'</button></div><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
     '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
     '<button class="btnw" id="solGo" disabled style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
-  var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.value+")";solCheckForm()};
+  var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.options[tokSel.selectedIndex].text+")";solCheckForm()};
   /* opened from a token's own page: that token is the one picked */
-  if(tokSel&&pick&&pick!=="SOL"){var l0=document.getElementById("solAmtLbl");if(l0)l0.textContent=t("solAmtG")+" ("+pick+")"}
+  if(tokSel&&pick&&pick!=="SOL"){tokSel.value=pick;var l0=document.getElementById("solAmtLbl");if(l0)l0.textContent=t("solAmtG")+" ("+tokSel.options[tokSel.selectedIndex].text+")"}
   var to=document.getElementById("solTo");if(to)to.oninput=solCheckForm;
   var am=document.getElementById("solAmt");if(am)am.oninput=solCheckForm;
   var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var s2=document.getElementById("solAmt"),k=document.getElementById("solTok");if(s2){s2.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
@@ -114,11 +130,11 @@ var SOL_INP="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bo
    Send opens the confirm sheet (address, amount, network, fee), then the PIN, then it signs and sends. */
 var SOL_FEE_LAM=5000;
 function solUnitStr(b,dec){var p=BigInt(10)**BigInt(dec);var w=(b/p).toString(),f=(b%p).toString().padStart(dec,"0").replace(/0+$/,"");return f?w+"."+f:w}
-function solAmtBase(sym,amtS){var tk=solToken(sym);return tk?solDecToBase(amtS,tk.dec):null}
+function solAmtBase(sym,amtS){var tk=solKeyTok(sym);return tk?solDecToBase(amtS,tk.dec):null}
 /* the most that can be sent: SOL keeps a little for the fee; USDC sends the whole balance */
 function solMaxStr(sym){
   if(sym==="SOL"){if(solLamports===null)return "";var l=solLamports-SOL_FEE_LAM;return l>0?solUnitStr(BigInt(l),9):""}
-  if(solTokBase[sym]===undefined)return "";var tk=solToken(sym);return tk?solUnitStr(solTokBase[sym],tk.dec):"";
+  if(solTokBase[sym]===undefined)return "";var tk=solKeyTok(sym);return tk?solUnitStr(solTokBase[sym],tk.dec):"";
 }
 function solCheckForm(){
   var go=document.getElementById("solGo");if(!go)return;
@@ -146,9 +162,9 @@ function solSendClick(){
   });
 }
 function solConfirmSheet(sym,to,amtS){
-  var tk=solToken(sym),base=solAmtBase(sym,amtS);
+  var tk=solKeyTok(sym),base=solAmtBase(sym,amtS);
   var rows='<div class="kv"><div><span>'+esc(t("solTo"))+'</span><b style="word-break:break-all">'+esc(to)+'</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solAmtG"))+'</span><b>'+esc(amtS)+' '+esc(sym)+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solAmtG"))+'</span><b>'+esc(amtS)+' '+esc(tk?tk.sym:sym)+'</b></div></div>'+
     '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solNetRow"))+'</span><b>'+esc(t("solNetVal"))+'</b></div></div>'+
     '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solFeeRow"))+'</span><b>'+esc(solUnitStr(BigInt(SOL_FEE_LAM),9))+' SOL</b></div></div>'+
     (sym==="SOL"?'':'<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solRentRow"))+'</span><b>~0.002 SOL</b></div></div><small style="display:block;margin-top:10px;color:var(--mu)">'+esc(t("solRentNote"))+'</small>');
@@ -162,7 +178,7 @@ function solConfirmSheet(sym,to,amtS){
         var bh=await solApi("getLatestBlockhash",[]);
         var tx=sym==="SOL"
           ?CPW.solSign("sol",{toAddress:to,amountSol:Number(amtS),recentBlockhash:bh.value.blockhash})
-          :CPW.solSign("spl",{toAddress:to,mintAddress:tk.mint[SOL_NET],amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
+          :CPW.solSign("spl",{toAddress:to,mintAddress:tk.mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
         sig=await solApi("sendTransaction",[tx]);
       }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
       closeSheet();setTimeout(function(){solShowSent(sig)},0);
@@ -181,8 +197,7 @@ function solShowSent(sig){
 }
 /* a symbol from the token page (SOL, USDC); anything else opens the sheet with SOL picked */
 window.tzSolSheet=function(pick){solSheet(typeof pick==="string"?pick:"")};
-/* the symbol of a Solana home row id ("native", "sol:<mint>") */
-function solSymOf(id){var k=tokens().find(function(x){return x.id===id});return k?k.sym:"SOL"}
+
 document.addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest("[data-solcopy]"):null;if(!el)return;
   try{navigator.clipboard.writeText(el.getAttribute("data-solcopy"));toast(t("solCopied"))}catch(x){}
@@ -256,7 +271,7 @@ function solLoadHistory(){
 
 /* Receive only (Solana): the token's logo and name, then its QR, address and copy button. No balance, list or send form. */
 function solRecvSheet(sym){
-  var all=tokens(),k=all.find(function(x){return x.sym===(sym||"SOL")})||all[0];
+  var all=tokens(),k=all.find(function(x){return x.id===solIdOf(sym||"SOL")})||all[0];
   if(!k)return;
   sheet('<div class="grab"></div><div class="tdh"><span class="ci big">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b></div><small>'+esc(k.sym+" · Solana")+'</small></div></div><div id="solBody" style="margin-top:14px"></div>');
   solNow().then(function(a){
