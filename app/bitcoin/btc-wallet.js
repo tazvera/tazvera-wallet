@@ -17,7 +17,7 @@ function btcLib(){
 }
 /* the receive address (index 0) from the unlocked seed; "" when the wallet is locked */
 function btcAddrNow(){
-  return btcLib().then(function(lib){var seed=solSeedHex();if(!seed)return "";return lib.btcAddress(seed,0)});
+  return btcLib().then(function(){return (typeof CPW!=="undefined"&&CPW.btcAddress)?CPW.btcAddress():""});
 }
 /* one balance call; a locked wallet or a failure shows a dash */
 function btcHomeLoad(){
@@ -39,7 +39,7 @@ function btcRecvSheet(){
   btcAddrNow().then(function(a){
     var b=document.getElementById("btcBody");if(!b)return;
     if(!a){b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>';return}
-    b.innerHTML='<div class="sol"><div class="qr"><div id="btcqr"></div></div><div class="sol btca">'+esc(a)+'</div><small class="soln">'+esc(t("btcNote"))+'</small><button class="b2 g" data-btccopy="'+esc(a)+'">'+ic("copy",19)+esc(t("btcCopy"))+'</button></div>';
+    b.innerHTML='<div class="sol"><div class="qr"><div id="btcqr"></div></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("btcNote"))+'</small><button class="b2 g" data-btccopy="'+esc(a)+'">'+ic("copy",19)+esc(t("btcCopy"))+'</button></div>';
     if(window.QRCode){try{new QRCode(document.getElementById("btcqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   }).catch(function(){var b=document.getElementById("btcBody");if(b)b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>'});
 }
