@@ -1,0 +1,11 @@
+{
+  "name": "tazvera-btc-build",
+  "private": true,
+  "description": "Builds the Bitcoin address and transaction bundle in CI. Not shipped as a package.",
+  "dependencies": {
+    "bitcoinjs-lib": "7.0.5"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
