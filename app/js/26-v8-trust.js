@@ -75,7 +75,9 @@ function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":
  sheet('<div class="grab"></div><div class="sht">'+esc(t("annT"))+'</div>'+(ANN.length?ANN.slice().sort(function(a,b){return b.id-a.id}).map(function(a){var x=annLines(a,L2);return '<div class="annc"><small>'+esc(a.d||"")+'</small><b>'+esc(x[0])+'</b><p>'+esc(x[1])+'</p></div>'}).join(""):'<div class="empty">'+esc(t("annNone"))+'</div>')+emptyCard()+(secRows()+pwRow()?'<div class="sec"><b>'+esc(t("chkT"))+'</b></div><div class="card">'+secRows()+pwRow()+'</div>':''))}
 
 /* ----- token detail ----- */
-function tokDetail(id){if(solGo())return;var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
+function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
+ /* Solana: only SOL and USDC can be sent from the Solana sheet for now; other listed tokens show balance and receive */
+ var solSend=n.kind!=="solana"||k.sym==="SOL"||k.sym==="USDC";
  var val=(k.id==="native"&&dpx()&&!n.test&&k.bal!=null)?money(k.bal*dpx()):"";
  var hist=txs().filter(function(x){return String(x.symbol||n.sym).toUpperCase()===String(k.sym).toUpperCase()}).slice(0,8);
  var extra=k.id==="tzt"?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("getTzt"))+'</button>':(k.id==="native"&&S.net==="shardeum")?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("add",18)+esc(t("addShm"))+'</button>':(k.id==="native"&&n.test&&!n.tzt)?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("testCoins"))+'</button>':'';
@@ -83,7 +85,7 @@ function tokDetail(id){if(solGo())return;var k=tokens().find(function(x){return 
  '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":esc(money(k.bal,k.sym)))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':'')+'</div>'+
  (isVer(k)?'':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
  (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button></b></div></div>':'')+
- (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts"><button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button><button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
+ (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts">'+(solSend?'<button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button>':'')+'<button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
  (k.id==="tzv"&&typeof lockBox==="function"?lockBox():'')+
  '<div class="day" style="margin:18px 0 6px">'+esc(t("tdHist"))+'</div>'+(hist.length?'<div class="card" style="margin:0">'+hist.map(rowTx).join("")+'</div>':'<div class="empty">'+esc(t("tdNoHist"))+'</div>'))}
 
@@ -112,6 +114,7 @@ setInterval(exitArm,1500);
 document.addEventListener("click",function(e){var el=e.target.closest("[data-tokd],[data-bell],[data-tksend],[data-tkrecv],[data-tkcopy],[data-exy],[data-exn]");if(!el)return;var d=el.dataset;
  if(d.tokd){tokDetail(d.tokd);return}
  if(d.bell){bellSheet();return}
+ if((d.tksend||d.tkrecv)&&N().kind==="solana"){closeSheet();tzSolSheet(solSymOf(d.tksend||d.tkrecv));return}
  if(d.tksend){closeSheet();S.snd.tok=d.tksend;S.snd.fee=null;S.snd.feeW=null;S.tab="send";H.page=true;hPush();render();window.scrollTo(0,0);estFee();return}
  if(d.tkrecv){closeSheet();if(typeof RCV==="object")RCV.tok=d.tkrecv;S.tab="recv";H.page=true;hPush();render();window.scrollTo(0,0);return}
  if(d.tkcopy){copyText(d.tkcopy);return}

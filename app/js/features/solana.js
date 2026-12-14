@@ -84,18 +84,20 @@ function solBalance(a){
   solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
     .catch(function(){el.textContent="\u2014"});
 }
-function solSheet(){
+function solSheet(pick){
   sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
     '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">—</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
     solListHTML()+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
-    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+SOL_TOKENS.map(function(k){return '<option value="'+k.sym+'">'+k.sym+'</option>'}).join("")+'</select></div>'+
+    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+SOL_TOKENS.map(function(k){return '<option value="'+k.sym+'"'+(k.sym===pick?' selected':'')+'>'+k.sym+'</option>'}).join("")+'</select></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
     '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><label id="solAmtLbl" style="font-size:13px;color:var(--mu)">'+esc(t("solAmt"))+'</label><button id="solMax" type="button" style="background:none;border:0;color:var(--green);font:inherit;font-weight:600;cursor:pointer">'+esc(t("solMax"))+'</button></div><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
     '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
     '<button class="btnw" id="solGo" disabled style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
   var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.value+")";solCheckForm()};
+  /* opened from a token's own page: that token is the one picked */
+  if(tokSel&&pick&&pick!=="SOL"){var l0=document.getElementById("solAmtLbl");if(l0)l0.textContent=t("solAmtG")+" ("+pick+")"}
   var to=document.getElementById("solTo");if(to)to.oninput=solCheckForm;
   var am=document.getElementById("solAmt");if(am)am.oninput=solCheckForm;
   var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var s2=document.getElementById("solAmt"),k=document.getElementById("solTok");if(s2){s2.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
@@ -177,7 +179,10 @@ function solShowSent(sig){
     if(n<20)setTimeout(poll,2000);else el.textContent=t("solPending");
   }).catch(function(){var el=document.getElementById("solSt");if(el)el.textContent=t("solPending")})})();
 }
-window.tzSolSheet=solSheet;
+/* a symbol from the token page (SOL, USDC); anything else opens the sheet with SOL picked */
+window.tzSolSheet=function(pick){solSheet(typeof pick==="string"?pick:"")};
+/* the symbol of a Solana home row id ("native", "sol:<mint>") */
+function solSymOf(id){var k=tokens().find(function(x){return x.id===id});return k?k.sym:"SOL"}
 document.addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest("[data-solcopy]"):null;if(!el)return;
   try{navigator.clipboard.writeText(el.getAttribute("data-solcopy"));toast(t("solCopied"))}catch(x){}
