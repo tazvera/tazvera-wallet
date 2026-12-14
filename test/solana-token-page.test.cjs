@@ -21,9 +21,21 @@ test("Solana Send is only offered for SOL and USDC", () => {
 
 test("Send and Receive on Solana route to the Solana sheet with the token picked", () => {
   const src = read("app/js/26-v8-trust.js");
-  assert.match(src, /if\(\(d\.tksend\|\|d\.tkrecv\)&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolSheet\(solSymOf\(d\.tksend\|\|d\.tkrecv\)\);return\}/);
+  assert.match(src, /if\(d\.tksend&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolSheet\(solSymOf\(d\.tksend\)\);return\}/);
   const sol = read("app/js/features/solana.js");
   assert.match(sol, /function solSheet\(pick\)\{/);
   assert.match(sol, /\(k\.sym===pick\?' selected':''\)/);
   assert.match(sol, /window\.tzSolSheet=function\(pick\)\{solSheet\(typeof pick==="string"\?pick:""\)\}/);
+});
+
+test("Solana Receive shows only logo, name, QR and copy (solRecvSheet)", () => {
+  const sol = read("app/js/features/solana.js");
+  const m = sol.match(/function solRecvSheet\(sym\)\{[\s\S]*?\n\}/);
+  assert.ok(m, "solRecvSheet exists");
+  assert.ok(!/solListHTML|solUsdc|solTo|solAmt|solBal/.test(m[0]), "no list, balance or send form");
+  assert.match(m[0], /solCardHTML\(a\)/);
+});
+test("Receive on Solana (token page and Receive tab) uses the receive-only sheet", () => {
+  assert.match(read("app/js/26-v8-trust.js"), /if\(d\.tkrecv&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolRecv\(/);
+  assert.match(read("app/js/30-render-boot.js"), /N\(\)\.kind==="solana"&&\(d\.go==="recv"\|\|d\.go==="req"\)\)\{tzSolRecv\("SOL"\)/);
 });

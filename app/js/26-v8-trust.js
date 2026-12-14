@@ -114,7 +114,8 @@ setInterval(exitArm,1500);
 document.addEventListener("click",function(e){var el=e.target.closest("[data-tokd],[data-bell],[data-tksend],[data-tkrecv],[data-tkcopy],[data-exy],[data-exn]");if(!el)return;var d=el.dataset;
  if(d.tokd){tokDetail(d.tokd);return}
  if(d.bell){bellSheet();return}
- if((d.tksend||d.tkrecv)&&N().kind==="solana"){closeSheet();tzSolSheet(solSymOf(d.tksend||d.tkrecv));return}
+ if(d.tkrecv&&N().kind==="solana"){closeSheet();tzSolRecv(solSymOf(d.tkrecv));return}
+ if(d.tksend&&N().kind==="solana"){closeSheet();tzSolSheet(solSymOf(d.tksend));return}
  if(d.tksend){closeSheet();S.snd.tok=d.tksend;S.snd.fee=null;S.snd.feeW=null;S.tab="send";H.page=true;hPush();render();window.scrollTo(0,0);estFee();return}
  if(d.tkrecv){closeSheet();if(typeof RCV==="object")RCV.tok=d.tkrecv;S.tab="recv";H.page=true;hPush();render();window.scrollTo(0,0);return}
  if(d.tkcopy){copyText(d.tkcopy);return}
