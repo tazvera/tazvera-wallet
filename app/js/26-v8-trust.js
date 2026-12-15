@@ -32,7 +32,7 @@ function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .n
 /* ----- network health ----- */
 S.nh=S.nh||"";
 async function checkNet(){if(!S.addr)return;var n=N(),t0=Date.now(),st;
- if(n.kind==="solana"||n.kind==="bitcoin"){if(S.nh!=="ok"){S.nh="ok";if(safeRerender())render()}return}
+ if(n.kind==="solana"||n.kind==="bitcoin"||n.kind==="tron"){if(S.nh!=="ok"){S.nh="ok";if(safeRerender())render()}return}
  /* never open on a red warning: show "connecting" until a real answer arrives */
  if(S.nh!=="ok"&&S.nh!=="slow"){if(S.nh!=="trying"){S.nh="trying";if(safeRerender())render()}}
  try{await Promise.race([rpcFast(n.rpc,"eth_blockNumber",[],4000),new Promise(function(_,rj){setTimeout(function(){rj(new Error("slow"))},14000)})]);st=(Date.now()-t0)<2500?"ok":"slow"}catch(e){st=(Date.now()-t0)>=13900?"slow":"down"}
@@ -115,8 +115,8 @@ setInterval(exitArm,1500);
 document.addEventListener("click",function(e){var el=e.target.closest("[data-tokd],[data-bell],[data-tksend],[data-tkrecv],[data-tkcopy],[data-exy],[data-exn]");if(!el)return;var d=el.dataset;
  if(d.tokd){tokDetail(d.tokd);return}
  if(d.bell){bellSheet();return}
- if(d.tksend&&N().kind==="bitcoin"){closeSheet();btcSendSheet();return}
- if(d.tkrecv&&N().kind==="bitcoin"){closeSheet();btcRecvSheet();return}
+ if(d.tksend&&N().kind==="bitcoin"){closeSheet();btcSendSheet();return}if(d.tksend&&N().kind==="tron"){closeSheet();toast(t("tronSendSoon"));return}
+ if(d.tkrecv&&N().kind==="bitcoin"){closeSheet();btcRecvSheet();return}if(d.tkrecv&&N().kind==="tron"){closeSheet();tronRecvSheet();return}
  if(d.tkrecv&&N().kind==="solana"){closeSheet();tzSolRecv(solKeyOf(d.tkrecv));return}
  if(d.tksend&&N().kind==="solana"){closeSheet();tzSolSheet(solKeyOf(d.tksend));return}
  if(d.tksend){closeSheet();S.snd.tok=d.tksend;S.snd.fee=null;S.snd.feeW=null;S.tab="send";H.page=true;hPush();render();window.scrollTo(0,0);estFee();return}

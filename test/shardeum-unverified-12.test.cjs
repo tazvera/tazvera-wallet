@@ -53,7 +53,7 @@ test("unverified tokens: no verified mark, no letter, no logo file", () => {
 });
 
 test("the total balance does not include these tokens (EVM total is the native balance only)", () => {
-  assert.match(core, /tot=n\.kind==="solana"\?solTotal\(\):n\.kind==="bitcoin"\?btcTotal\(\):\(\(S\.bal!=null&&px!=null&&!n\.test\)\?S\.bal\*px:null\)/);
+  assert.match(core, /tot=n\.kind==="solana"\?solTotal\(\):n\.kind==="bitcoin"\?btcTotal\(\):(?:n\.kind==="tron"\?tronTotal\(\):)?\(\(S\.bal!=null&&px!=null&&!n\.test\)\?S\.bal\*px:null\)/);
 });
 
 test("the unverified badge is an amber warning icon only, no word on the row", () => {
