@@ -33,6 +33,8 @@ function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   return (n&&n.sym)||""}
 /* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
 var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
+/* the native coin row shows the coin's own logo: ETH is the Ethereum logo on every ETH-gas network (Arbitrum, Base, ...), not the network logo */
+function nativeLogo(){var n=N();var y=String(n&&n.sym||"").toLowerCase();if(y==="eth"||y==="sepoliaeth")return "app/browser/layout/logos/chains/ethereum.svg";return netLogo(S.net)}
 function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="solana")return "app/browser/layout/logos/coins/solana.png";if(k==="bitcoin")return "app/browser/layout/logos/coins/bitcoin.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}
 
 /* the network picker */
