@@ -273,7 +273,9 @@ module.exports = async function handler(req, res) {
   if (!(await guard.check(req, res, "market", { perIp: 60, windowSec: 600, daily: Number(process.env.MARKET_DAILY_MAX) || 20000 }))) return;
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=900");
-  const [ku, mx, ga, cg, rate, cmc] = await Promise.all([fromKucoin(), fromMexc(), fromGate(), fromCoinGecko(), usdInr(), fromCmc()]);
+  /* ?src=alt: the second price source, the same exchanges and CoinGecko without CoinMarketCap (used when the first one fails) */
+  const alt = String((req.query && req.query.src) || "") === "alt";
+  const [ku, mx, ga, cg, rate, cmc] = await Promise.all([fromKucoin(), fromMexc(), fromGate(), fromCoinGecko(), usdInr(), alt ? Promise.resolve({}) : fromCmc()]);
   const out = shape([ku, mx, ga], cg, rate, cmc);
   if (!Object.keys(out).length) { res.status(502).json({ error: "no_data" }); return; }
   res.status(200).json(out);

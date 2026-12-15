@@ -230,7 +230,7 @@ function solHomeLoad(){
       SOL_TOKEN_LIST.forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
       var um=solToken("USDC").mint[SOL_NET];tok[um]=by[um]?by[um].sum:0;H.tok=tok;
     });
-  }).then(function(){S.balErr=false;S.balDone=true},function(){S.balErr=true;S.balDone=true}).then(function(){return mk}).catch(function(){}).then(function(){
+  }).then(function(){S.balErr=false;S.balDone=true},function(){S.balErr=true;S.balDone=true}).catch(function(){}).then(function(){
     if(S.net==="solana"&&S.tab==="home"&&typeof render==="function")render();
   });
 }
