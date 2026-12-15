@@ -112,6 +112,11 @@ test("Tron is kept out of the EVM-only tools and the dApp list", () => {
   assert.match(dapps, /n\.kind!=="tron"/, "dApp list skips Tron");
 });
 
+test("the network RPC check skips Tron (not an EVM chain)", () => {
+  const chk = fs.readFileSync(path.join(root, "scripts/check-networks.mjs"), "utf8");
+  assert.match(chk, /n\.kind === "tron"\) continue;/);
+});
+
 test("the Tron build is reproducible from the locked versions (CI rebuilds and compares)", () => {
   const wf = fs.readFileSync(path.join(root, ".github/workflows/tron-build.yml"), "utf8");
   assert.match(wf, /npm ci/);
