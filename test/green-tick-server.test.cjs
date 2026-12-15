@@ -22,6 +22,10 @@ test("tvState: native, TZT and TZV are never flagged; no answer yet means no fla
 
 test("the server answer comes through TokenVerdict in token-trust.js", () => {
   assert.match(tt, /\/api\/tokenverify\?chain=/);
-  assert.match(tt, /j\?!!j\.verified:null/);
+  assert.match(tt, /if\(j\.verified\)return true/);
   assert.match(src, /TokenVerdict\.ask\(c,k\.addr\)/);
+});
+
+test("a failed check never shows the warning: only address_not_listed does", () => {
+  assert.match(tt, /reason===\"address_not_listed\"\?false:null/);
 });
