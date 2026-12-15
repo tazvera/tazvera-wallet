@@ -27,3 +27,12 @@ var TokenTrust=(function(){
     }
   };
 })();
+
+/* Asks the server for the green tick verdict (api/tokenverify.js). Resolves true / false, or null when the server cannot be reached (then the caller asks again later). */
+var TokenVerdict=(function(){
+  function ask(chain,addr){
+    return fetch("/api/tokenverify?chain="+encodeURIComponent(chain)+"&address="+encodeURIComponent(addr),{cache:"no-store"})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){return j?!!j.verified:null}).catch(function(){return null});
+  }
+  return {ask:ask};
+})();

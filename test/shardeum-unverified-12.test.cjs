@@ -48,7 +48,9 @@ test("unverified tokens: no verified mark, no letter, no logo file", () => {
   assert.match(core, /noLetter:!!c\.unv/);
   assert.match(core, /\(k\.sol\|\|k\.noLetter\?'':'<b style="font-size:13px">'/);
   const v = fs.readFileSync(path.join(root, "app/js/26-v8-trust.js"), "utf8");
-  assert.match(v, /function isVer\(k\)\{return !!k&&\(k\.id==="native"\|\|k\.id==="tzt"\|\|k\.id==="tzv"\|\|\(!!k\.listed&&S\.net!=="shardeum"&&!\(k\.sol&&k\.id!=="native"&&!k\.ver\)\)\)\}/);
+  assert.match(v, /function isVer\(k\)\{if\(!k\)return false;if\(k\.id==='native'\|\|k\.id==='tzt'\|\|k\.id==='tzv'\)return true;/);
+  assert.match(v, /return !!TV\[key\]\}/);
+  assert.doesNotMatch(v, /0x1fb6/, "Shardeum has no server verdict, so no tick there");
   for (const t of list) assert.ok(!fs.existsSync(path.join(root, "app/assets/tokens/" + t.address.toLowerCase() + ".png")), t.symbol);
 });
 
@@ -65,5 +67,5 @@ test("the unverified badge is an amber warning icon only, no word on the row", (
 
 test("on Shardeum only TZV and the native token get the green tick; listed QNTM/STM do not", () => {
   const v = read("app/js/26-v8-trust.js");
-  assert.match(v, /\(!!k\.listed&&S\.net!=="shardeum"&&!\(k\.sol&&k\.id!=="native"&&!k\.ver\)\)/);
+  assert.doesNotMatch(v, /!!k\.listed/, "the hand-written listed flag no longer gives the tick");
 });
