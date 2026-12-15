@@ -84,5 +84,26 @@ test("verifyToken: a CMC error is never a tick", async () => {
   const f = fakeFetch([["/coins/solana/contract/", cgUsdt]], []);
   const r = await tv._verifyToken("solana", USDT_SOL, "k", f, 1);
   assert.strictEqual(r.verified, false);
-  assert.strictEqual(r.reason, "no_quote");
+  assert.strictEqual(r.reason, "upstream", "a CMC failure is not an answer");
+});
+
+test("verifyToken: an upstream failure is not cached, the next try asks again", async () => {
+  tv._clear();
+  let n = 0;
+  const f = async () => { n++; throw new Error("network down"); };
+  const a = await tv._verifyToken("solana", USDT_SOL, "k", f, 1);
+  const b = await tv._verifyToken("solana", USDT_SOL, "k", f, 2);
+  assert.strictEqual(a.reason, "upstream");
+  assert.strictEqual(b.reason, "upstream");
+  assert.strictEqual(n, 2, "no cache for an upstream error");
+});
+
+test("verifyToken: CoinGecko 404 (no such coin on that chain) is cached as a real answer", async () => {
+  tv._clear();
+  let n = 0;
+  const f = async () => { n++; return { ok: false, status: 404, json: async () => ({}) }; };
+  await tv._verifyToken("solana", USDT_SOL, "k", f, 1);
+  const b = await tv._verifyToken("solana", USDT_SOL, "k", f, 2);
+  assert.strictEqual(b.reason, "address_not_listed");
+  assert.strictEqual(n, 1, "404 is cached");
 });

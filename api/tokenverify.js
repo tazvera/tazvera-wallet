@@ -26,10 +26,14 @@ function sameAddress(chain, a, b) {
   return chain === "solana" || chain === "tron" ? x === y : x.toLowerCase() === y.toLowerCase();
 }
 
+/* returns { status, data }: status is the HTTP code, or 0 when the request itself failed (network, timeout, bad JSON) */
 async function getJson(fetchImpl, url, headers) {
-  const r = await fetchImpl(url, { signal: AbortSignal.timeout(6000), headers: Object.assign({ Accept: "application/json" }, headers || {}) });
-  if (!r.ok) return null;
-  try { return await r.json(); } catch (e) { return null; }
+  let r;
+  try { r = await fetchImpl(url, { signal: AbortSignal.timeout(6000), headers: Object.assign({ Accept: "application/json" }, headers || {}) }); }
+  catch (e) { return { status: 0, data: null }; }
+  let j = null;
+  try { j = await r.json(); } catch (e) { return { status: 0, data: null }; }
+  return { status: r.status, data: r.ok ? j : null };
 }
 
 /* pure: decide from the CoinGecko coin (cg) and the CoinMarketCap quote record (q). Exported for tests. */
@@ -58,12 +62,15 @@ async function verifyToken(chain, address, cmcKey, fetchImpl, now) {
   const platform = CG_PLATFORM[chain];
   if (!platform) return { verified: false, reason: "chain_not_supported" };
 
-  const cgRaw = await getJson(f, CG + "/coins/" + platform + "/contract/" + encodeURIComponent(address));
-  const cg = cgRaw && cgRaw.id ? cgRaw : null;
+  const cgRes = await getJson(f, CG + "/coins/" + platform + "/contract/" + encodeURIComponent(address));
+  /* a failed request is not an answer: return "upstream" and do NOT cache it, so the next try asks again */
+  if (cgRes.status !== 404 && cgRes.status !== 200) return { verified: false, reason: "upstream" };
+  const cg = cgRes.status === 200 && cgRes.data && cgRes.data.id ? cgRes.data : null;
   let q = null;
   if (cg) {
     const qr = await getJson(f, CMC + "/v1/cryptocurrency/quotes/latest?slug=" + encodeURIComponent(cg.id) + "&convert=USD", { "X-CMC_PRO_API_KEY": cmcKey });
-    const data = qr && qr.data ? qr.data : null;
+    if (qr.status !== 200) return { verified: false, reason: "upstream" };
+    const data = qr.data && qr.data.data ? qr.data.data : null;
     q = data ? Object.values(data)[0] || null : null;
   }
   const res = decide(chain, address, cg, q);
