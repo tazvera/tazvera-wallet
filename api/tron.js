@@ -30,6 +30,14 @@ function tronBody(addr) {
   return raw.subarray(1, 21).toString("hex");
 }
 function validAddr(a) { return tronBody(a) !== null; }
+/* the most a transfer may burn for energy and bandwidth, in sun (50 TRX) */
+const TRANSFER_FEE_LIMIT_SUN = 50000000;
+/* the node sends its refusal reason as hex text */
+function decodeReason(m) {
+  if (typeof m !== "string") return "";
+  if (!/^(?:[0-9a-fA-F]{2})+$/.test(m)) return m.slice(0, 200);
+  return Buffer.from(m, "hex").toString("utf8").slice(0, 200);
+}
 function addrParam(a) { return "0".repeat(24) + tronBody(a); }
 
 /* one read-only contract call; null when the chain says no or the answer is missing */
@@ -115,6 +123,65 @@ module.exports = async function handler(req, res) {
       const raw = decodeUint(await callConst(upstream, c, "balanceOf(address)", addrParam(addr)));
       if (raw === null) { res.status(422).json({ error: "unreadable" }); return; }
       res.status(200).json({ raw: raw.toString() });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
+  /* builds an unsigned TRC-20 transfer; the wallet checks it and signs it on the phone. Nothing is broadcast here. */
+  if (action === "tokenbuild") {
+    const from = body.from, c = body.contract, to = body.to, amount = body.amount;
+    if (!validAddr(from) || !validAddr(c) || !validAddr(to)) { res.status(400).json({ error: "bad_address" }); return; }
+    if (typeof amount !== "string" || !/^[1-9][0-9]{0,38}$/.test(amount)) { res.status(400).json({ error: "bad_amount" }); return; }
+    const amtHex = BigInt(amount).toString(16).padStart(64, "0");
+    try {
+      const r = await upstream(BASE + "/wallet/triggersmartcontract", {
+        method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ owner_address: from, contract_address: c, function_selector: "transfer(address,uint256)", parameter: addrParam(to) + amtHex, fee_limit: TRANSFER_FEE_LIMIT_SUN, call_value: 0, visible: true }),
+      });
+      if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
+      const j = await r.json();
+      if (!j || !j.result || j.result.result !== true || !j.transaction || typeof j.transaction.txID !== "string") {
+        res.status(422).json({ error: "rejected", reason: decodeReason(j && j.result && j.result.message) }); return;
+      }
+      res.status(200).json({ transaction: j.transaction, energyUsed: Number(j.energy_used || 0) });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
+  /* broadcasts one signed transaction. The id must be the hash of its raw data, or it is refused before it is sent. */
+  if (action === "broadcast") {
+    const tx = body.transaction, sig = body.signature;
+    if (!tx || typeof tx !== "object" || !/^[0-9a-f]{64}$/.test(tx.txID || "") || typeof tx.raw_data_hex !== "string" || !/^(?:[0-9a-f]{2}){1,10000}$/.test(tx.raw_data_hex) || !tx.raw_data || typeof tx.raw_data !== "object") { res.status(400).json({ error: "bad_transaction" }); return; }
+    if (crypto.createHash("sha256").update(Buffer.from(tx.raw_data_hex, "hex")).digest("hex") !== tx.txID) { res.status(400).json({ error: "bad_transaction" }); return; }
+    if (!Array.isArray(sig) || sig.length !== 1 || !/^[0-9a-f]{130}$/.test(sig[0])) { res.status(400).json({ error: "bad_signature" }); return; }
+    try {
+      const r = await upstream(BASE + "/wallet/broadcasttransaction", {
+        method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ txID: tx.txID, raw_data: tx.raw_data, raw_data_hex: tx.raw_data_hex, signature: sig, visible: true }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!j) { res.status(502).json({ error: "upstream" }); return; }
+      if (j.result === true) { res.status(200).json({ txid: tx.txID }); return; }
+      res.status(400).json({ error: "rejected", reason: decodeReason(j.message) });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
+  /* one transaction: known to the network, confirmed, and whether it failed on chain */
+  if (action === "txinfo") {
+    const id = body.txid;
+    if (!/^[0-9a-f]{64}$/.test(id || "")) { res.status(400).json({ error: "bad_txid" }); return; }
+    try {
+      const r = await upstream(BASE + "/wallet/gettransactioninfobyid", {
+        method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ value: id, visible: true }),
+      });
+      if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
+      const j = await r.json();
+      if (!j || typeof j !== "object") { res.status(502).json({ error: "upstream" }); return; }
+      if (!j.id) { res.status(200).json({ known: false, confirmed: false, failed: false }); return; }
+      const failed = !!(j.receipt && j.receipt.result && j.receipt.result !== "SUCCESS");
+      res.status(200).json({ known: true, confirmed: typeof j.blockNumber === "number", failed });
     } catch (e) { res.status(502).json({ error: "upstream" }); }
     return;
   }
