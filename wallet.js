@@ -22,15 +22,16 @@ function pendList(){try{var a=JSON.parse(localStorage.getItem(PEND_KEY)||"[]");r
 function pendSave(a){try{localStorage.setItem(PEND_KEY,JSON.stringify(a.slice(-50)))}catch(e){}}
 function pendDone(hash){var h=String(hash||"").toLowerCase();pendSave(pendList().filter(function(x){return String(x.hash).toLowerCase()!==h}))}
 /* broadcastRaw, but the signed transaction is stored first and removed only when the network has it or refuses it for good */
-async function broadcastTracked(raw){var tx=null;try{tx=E.Transaction.from(raw)}catch(e){}if(!tx||!tx.hash)return broadcastRaw(raw);var rec={hash:tx.hash,raw:raw,chain:curChain(),from:tx.from,nonce:String(tx.nonce),t:Date.now()};
+async function broadcastTracked(raw){var tx=null;try{tx=E.Transaction.from(raw)}catch(e){}if(!tx||!tx.hash)return broadcastRaw(raw);var rec={hash:tx.hash,raw:raw,chain:curChain(),from:tx.from,nonce:String(tx.nonce),to:tx.to||"",value:String(tx.value||0),data:tx.data||"0x",t:Date.now()};
  pendDone(rec.hash);pendSave(pendList().concat([rec]));
  try{var h=await broadcastRaw(raw);pendDone(rec.hash);return h}catch(e){if(!transportErr(e))pendDone(rec.hash);throw e}}
 /* on unlock: every stored signed transaction of this chain is checked; sent again only when the network does not have it yet */
+function pendInfo(rec){return{hash:rec.hash,to:rec.to,value:rec.value,data:rec.data,time:rec.t}}
 async function pendRecover(){if(!W)return;var a=pendList();if(!a.length)return;var keep=[],cur=curChain();
  for(var i=0;i<a.length;i++){var rec=a[i];if(rec.chain!==cur){keep.push(rec);continue}
   if(Date.now()-rec.t>864e5){continue}
-  try{var got=await prov().send("eth_getTransactionByHash",[rec.hash]);if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:{hash:rec.hash}}));continue}
-   await broadcastRaw(rec.raw);window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:{hash:rec.hash}}))}
+  try{var got=await prov().send("eth_getTransactionByHash",[rec.hash]);if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));continue}
+   await broadcastRaw(rec.raw);window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}))}
   catch(e){var m=String((e&&(e.shortMessage||e.message))||e);if(transportErr(e)||/already known|known transaction|in the mempool/i.test(m))keep.push(rec)}
  }
  pendSave(keep);}
