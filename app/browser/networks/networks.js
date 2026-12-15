@@ -40,12 +40,14 @@ function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-cha
 /* the network picker */
 function netSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("netT"))+'</div><input id="nSearch" class="inp" type="search" autocomplete="off" spellcheck="false" placeholder="'+esc(t("searchNet"))+'" style="margin:0 0 8px">';
  function opt(k,n){return '<button class="opt" data-pick="'+k+'" data-q="'+esc((n.name+" "+n.sym+" "+n.chainId+" "+k).toLowerCase())+'"><span class="ci">'+(netLogo(k)?'<img src="'+netLogo(k)+'" alt="">':'<b>'+esc(String(n.sym||"").slice(0,2))+'</b>')+'</span><div class="m"><b>'+esc(n.name)+'</b><small>'+esc(n.sym)+(n.badge?'<em class="nb">'+esc(n.badge)+'</em>':"")+'</small></div>'+(S.net===k?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}
+ /* All networks: a selectable row like the others, with the check mark while the all view is on; search filters it too */
+ var allOnNow=ls("v2view","")==="all";
+ var allRow='<button class="opt" data-pick="all" data-q="'+esc(("all networks total mainnet "+t("allRowName")).toLowerCase())+'"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("allRowName"))+'</b><small>'+esc(t("allRowSub"))+'</small></div>'+(allOnNow?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>';
  /* two groups only: test networks (fake money) and real-money networks, each with its own heading */
  var tests="",reals="";
  Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.beta)return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
- h+='<button class="opt" data-pick="all"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("allNet"))+'</b><small>'+esc(t("allTap"))+'</small></div></button>';
  h+='<button class="opt" data-nodes="1"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("nodesRow"))+'</b><small>'+esc(N().name)+'</small></div></button>';
-  h+='<div id="nList" style="max-height:58vh;overflow-y:auto"><div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
+  h+='<div id="nList" style="max-height:58vh;overflow-y:auto">'+allRow+'<div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
  /* search filters the rows already on screen; nothing is sent or stored */
  var box=document.getElementById("nSearch");if(box)box.oninput=function(){var q=box.value.trim().toLowerCase();document.querySelectorAll("#nList .opt").forEach(function(b){b.style.display=(!q||String(b.getAttribute("data-q")).indexOf(q)>=0)?"":"none"})}}
 
