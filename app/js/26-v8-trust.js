@@ -23,7 +23,14 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"असत्यापि
 
 /* ----- token badges ----- */
 /* Shardeum mainnet: only TZV (and the native token) get the green tick; QNTM and STM show the amber warning like the others */
-function isVer(k){return !!k&&(k.id==="native"||k.id==="tzt"||k.id==="tzv"||(!!k.listed&&S.net!=="shardeum"&&!(k.sol&&k.id!=="native"&&!k.ver)))}
+/* The green tick comes from the server (api/tokenverify.js: CoinMarketCap address + price + volume), never from a hand list.
+   Native coins and Tazvera's own TZT/TZV keep their tick. Until the server answers, a token shows as unverified. */
+var TV={};
+function tvChain(){var n=N();if(n.kind==='solana')return 'solana';if(n.kind==='tron')return 'tron';var m={'0x1':'ethereum','0x38':'bsc','0xa4b1':'arbitrum'};return m[n.chainId]||null}
+function tvKey(k){var c=tvChain();return c&&k&&k.addr?c+':'+String(k.addr).toLowerCase():''}
+function tvAsk(k){var key=tvKey(k);if(!key||(key in TV)||TV['_p'+key])return;TV['_p'+key]=1;var c=tvChain();
+  TokenVerdict.ask(c,k.addr).then(function(v){delete TV['_p'+key];if(v===null)return;TV[key]=v;if(safeRerender())render()})}
+function isVer(k){if(!k)return false;if(k.id==='native'||k.id==='tzt'||k.id==='tzv')return true;var key=tvKey(k);if(key&&!(key in TV))tvAsk(k);return !!TV[key]}
 function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
