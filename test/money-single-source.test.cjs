@@ -11,7 +11,8 @@ const vm = require("vm");
 const ROOT = path.join(__dirname, "..");
 const CORE = "app/js/02-core.js";
 /* chart.js uses toFixed only for SVG coordinates (geometry, not display). */
-const GEOMETRY_ONLY = new Set(["app/js/features/chart.js"]);
+/* tazvera-btc.js is the generated Bitcoin library (bitcoinjs). Its own internal messages use toFixed; the app never shows those numbers. */
+const GEOMETRY_ONLY = new Set(["app/js/features/chart.js", "app/bitcoin/tazvera-btc.js"]);
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
