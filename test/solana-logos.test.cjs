@@ -25,10 +25,10 @@ test("each logo is a PNG file", () => {
   }
 });
 
-// CMC ids supplied by Dattu's brother (contract match on the CMC page). Only these 12; the rest stay null.
-const CMC = { PYTH: 28177, JUP: 29210, RAY: 8526, ORCA: 11165, JTO: 28541, BONK: 23095, WIF: 28752, GIGA: 30063, MEW: 30126, FIDA: 7978, STEP: 9443, INF: 12760 };
+// CMC ids from the supplied CSV (mint matched). WBTC has no id and stays null.
+const CMC = { PYTH: 28177, JUP: 29210, RAY: 8526, USDC: 3408, USDT: 825, PYUSD: 27772, USDG: 33793, ORCA: 11165, JTO: 28541, JITOSOL: 22533, MNDE: 13803, BSOL: 28862, JLP: 28853, DRIFT: 31278, HNT: 5665, MOBILE: 24600, GRASS: 32956, NOS: 16612, BONK: 23095, WIF: 28752, POPCAT: 28782, PENGU: 34466, TRUMP: 35336, FARTCOIN: 33597, MEW: 30126, PNUT: 33788, BOME: 29870, GOAT: 33440, GIGA: 30063, WEN: 29175, INF: 12760, SHDW: 16868, ATLAS: 11212, POLIS: 11213, SAMO: 9721, FIDA: 7978, STEP: 9443, AUDIO: 7455, C98: 10903 };
 
-test("only the 12 supplied CMC ids are set; the other 28 stay null", () => {
+test("only the supplied CMC ids are set; WBTC and any token without an id stay null", () => {
   for (const t of tokens) {
     if (CMC[t.symbol] !== undefined) assert.equal(t.cmcId, CMC[t.symbol], t.symbol + " cmcId");
     else assert.equal(t.cmcId, null, t.symbol + " cmcId should stay null");
