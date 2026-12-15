@@ -4,24 +4,24 @@ const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "app/js/26-v8-trust.js"), "utf8");
+const tt = fs.readFileSync(path.join(__dirname, "..", "app/tokens/token-trust.js"), "utf8");
 
-test("the green tick no longer reads the hand-written listed flag", () => {
-  const line = src.split("\n").find(l => l.startsWith("function isVer(k)"));
-  assert.ok(line, "isVer exists");
-  assert.ok(!/listed|\.ver\b|cmcId/.test(line), "isVer must not use listed/ver flags");
-  assert.match(line, /TV\[key\]/, "isVer reads the server verdict");
+test("there is no green tick any more: no vb badge is drawn", () => {
+  assert.doesNotMatch(src, /class="vb"/);
 });
 
-test("the verdict comes from /api/tokenverify and only verified:true gives the tick", () => {
-  const tt = fs.readFileSync(path.join(__dirname, "..", "app/tokens/token-trust.js"), "utf8");
+test("the warning shows only for a token the server says is not listed", () => {
+  assert.match(src, /function notListed\(k\)\{return tvState\(k\)===\x27no\x27\}/);
+  assert.match(src, /function tokBadge\(k\)\{if\(notListed\(k\)\)/);
+});
+
+test("tvState: native, TZT and TZV are never flagged; no answer yet means no flag", () => {
+  assert.match(src, /if\(k\.id===\x27native\x27\|\|k\.id===\x27tzt\x27\|\|k\.id===\x27tzv\x27\)return \x27ok\x27/);
+  assert.match(src, /if\(!\(key in TV\)\)\{tvAsk\(k\);return null\}/);
+});
+
+test("the server answer comes through TokenVerdict in token-trust.js", () => {
   assert.match(tt, /\/api\/tokenverify\?chain=/);
   assert.match(tt, /j\?!!j\.verified:null/);
   assert.match(src, /TokenVerdict\.ask\(c,k\.addr\)/);
-});
-
-test("native coins and TZT/TZV keep their tick", () => {
-  const line = src.split("\n").find(l => l.startsWith("function isVer(k)"));
-  assert.match(line, /'native'/);
-  assert.match(line, /'tzt'/);
-  assert.match(line, /'tzv'/);
 });

@@ -30,8 +30,10 @@ function tvChain(){var n=N();if(n.kind==='solana')return 'solana';if(n.kind==='t
 function tvKey(k){var c=tvChain();return c&&k&&k.addr?c+':'+String(k.addr).toLowerCase():''}
 function tvAsk(k){var key=tvKey(k);if(!key||(key in TV)||TV['_p'+key])return;TV['_p'+key]=1;var c=tvChain();
   TokenVerdict.ask(c,k.addr).then(function(v){delete TV['_p'+key];if(v===null)return;TV[key]=v;if(safeRerender())render()})}
-function isVer(k){if(!k)return false;if(k.id==='native'||k.id==='tzt'||k.id==='tzv')return true;var key=tvKey(k);if(key&&!(key in TV))tvAsk(k);return !!TV[key]}
-function tokBadge(k){if(isVer(k))return ' <span class="vb" title="'+esc(t("verified"))+'">'+ic("check",10,3.2)+'</span>';if(k&&k.custom)return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
+/* Badges: no green tick anywhere. A warning shows only for a token that no exchange lists (the server says so). Until the server answers, or for a coin without one, nothing shows. */
+function tvState(k){if(!k)return null;if(k.id==='native'||k.id==='tzt'||k.id==='tzv')return 'ok';var key=tvKey(k);if(!key)return k.custom?'no':null;if(!(key in TV)){tvAsk(k);return null}return TV[key]?'ok':'no'}
+function notListed(k){return tvState(k)==='no'}
+function tokBadge(k){if(notListed(k))return ' <span class="ub" title="'+esc(t("unv"))+'" aria-label="'+esc(t("unv"))+'">⚠</span>';return ""}
 
 /* ----- safe re-render: only on the main Home screen, never over the lock screen ----- */
 function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .nav")&&!$("sheet").classList.contains("on")}
@@ -89,9 +91,9 @@ function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)
  var valBtn=(k.id==="native"&&!n.test&&k.bal!=null&&!dpx()&&pxExpect(k))?pxSlot():"";
  var hist=txs().filter(function(x){return String(x.symbol||n.sym).toUpperCase()===String(k.sym).toUpperCase()}).slice(0,8);
  var extra=k.id==="tzt"?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("getTzt"))+'</button>':(k.id==="native"&&S.net==="shardeum")?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("add",18)+esc(t("addShm"))+'</button>':(k.id==="native"&&n.test&&!n.tzt)?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("testCoins"))+'</button>':'';
- sheet('<div class="grab"></div><div class="tdh"><span class="ci big'+(isVer(k)?'':' unv')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b>'+tokBadge(k)+'</div><small>'+esc(k.sym+" · "+n.name)+'</small></div></div>'+
+ sheet('<div class="grab"></div><div class="tdh"><span class="ci big'+(notListed(k)?' unv':'')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b>'+tokBadge(k)+'</div><small>'+esc(k.sym+" · "+n.name)+'</small></div></div>'+
  '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":balCell(k.bal,k.sym))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':(valBtn&&!S.hide?'<span>'+valBtn+'</span>':''))+'</div>'+
- (isVer(k)?'':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
+ (notListed(k)?'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>':'')+
  (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button></b></div></div>':'')+
  (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts">'+'<button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button>'+'<button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
  (k.id==="tzv"&&typeof lockBox==="function"?lockBox():'')+
