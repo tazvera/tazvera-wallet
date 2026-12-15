@@ -93,6 +93,6 @@ document.addEventListener("click",function(e){
 });
 
 if(typeof L!=="undefined"){
-  Object.assign(L.en,{allNet:"Total, all networks",allTap:"Tap a network to open it.",allList:"Networks",allNoWallet:"Unlock the wallet to see all networks.",allUnv:"Not verified"});
-  Object.assign(L.hi,{allNet:"कुल, सभी नेटवर्क",allTap:"किसी नेटवर्क पर दबाएँ, वह खुल जाएगा।",allList:"नेटवर्क",allNoWallet:"सभी नेटवर्क देखने के लिए वॉलेट खोलें।",allUnv:"सत्यापित नहीं"});
+  Object.assign(L.en,{allNet:"Total, all networks",allTap:"Tap a network to open it.",allList:"Networks",allNoWallet:"Unlock the wallet to see all networks.",allUnv:"Not verified",allRowName:"All",allRowSub:"Total of every mainnet"});
+  Object.assign(L.hi,{allNet:"कुल, सभी नेटवर्क",allTap:"किसी नेटवर्क पर दबाएँ, वह खुल जाएगा।",allList:"नेटवर्क",allNoWallet:"सभी नेटवर्क देखने के लिए वॉलेट खोलें।",allUnv:"सत्यापित नहीं",allRowName:"सभी",allRowSub:"सभी मेननेट का कुल"});
 }
