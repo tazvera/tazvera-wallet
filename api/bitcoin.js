@@ -5,6 +5,7 @@
      utxo      the coins of one address, for building a transaction (read only)
      fees      the current fee rates in sat/vByte (read only)
      broadcast sends one signed transaction (hex) to the network; the server does not sign anything
+     status    whether one transaction (txid) is confirmed (read only)
    The bitcoin address is checked before it is used in a URL, so the server only calls blockstream with a real address. */
 const guard = require("../lib/guard");
 
@@ -98,6 +99,20 @@ module.exports = async function handler(req, res) {
     if (r.ok) { res.status(502).json({ error: "upstream" }); return; }
     /* the network refused the transaction: say why, briefly */
     res.status(400).json({ error: "rejected", reason: text.slice(0, 120) });
+    return;
+  }
+
+  if (action === "status") {
+    const txid = body.txid;
+    if (typeof txid !== "string" || !TXID.test(txid)) { res.status(400).json({ error: "bad_txid" }); return; }
+    let data;
+    try {
+      const r = await upstream(BASE + "/tx/" + txid + "/status");
+      if (r.status === 404) { res.status(200).json({ confirmed: false, known: false }); return; }
+      if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
+      data = await r.json();
+    } catch (e) { res.status(502).json({ error: "upstream" }); return; }
+    res.status(200).json({ confirmed: !!(data && data.confirmed), known: true });
     return;
   }
 

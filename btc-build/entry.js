@@ -36,9 +36,8 @@ function vsize(nIn, nOut) { return 11 + nIn * 68 + nOut * 31; }
 function deriveKey(seedHex, chain, index) { return bip32.fromSeed(seedBytes(seedHex)).derivePath("m/84'/0'/0'/" + chain + "/" + index); }
 function txidOf(s) { if (typeof s !== 'string' || !/^[0-9a-fA-F]{64}$/.test(s)) throw new Error('Invalid txid'); return s.toLowerCase(); }
 
-/* utxos: [{txid, vout, value (sat), index (receive index of the address that holds it)}]
-   returns {hex, txid, fee, change, inputs}; throws when the amount and fee cannot be covered */
-function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
+/* The coin selection and the fee. Used by the send preview (no seed needed) and by buildSend (which then signs). */
+function planSend({ utxos, to, amount, feeRate }) {
   if (!isValidBtcAddress(to)) throw new Error('Invalid address');
   if (!Number.isSafeInteger(amount) || amount < DUST) throw new Error('Amount too small');
   if (!Number.isSafeInteger(feeRate) || feeRate < 1 || feeRate > 1000) throw new Error('Invalid fee rate');
@@ -49,7 +48,6 @@ function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
     if (!Number.isSafeInteger(u.index) || u.index < 0) throw new Error('Invalid coin');
     return { txid: txidOf(u.txid), vout: u.vout, value: u.value, index: u.index };
   }).sort((a, b) => b.value - a.value);
-  const chg = Number.isSafeInteger(changeIndex) && changeIndex >= 0 ? changeIndex : 0;
 
   const picked = []; let total = 0, fee = 0, change = 0, done = false;
   for (const c of coins) {
@@ -64,6 +62,14 @@ function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
     if (total >= amount + feeNoChange) { change = 0; fee = total - amount; done = true; break; }
   }
   if (!done) throw new Error('Not enough balance for the amount and fee');
+  return { picked, fee, change, total };
+}
+
+/* utxos: [{txid, vout, value (sat), index (receive index of the address that holds it)}]
+   returns {hex, txid, fee, change, inputs}; throws when the amount and fee cannot be covered */
+function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
+  const chg = Number.isSafeInteger(changeIndex) && changeIndex >= 0 ? changeIndex : 0;
+  const { picked, fee, change } = planSend({ utxos, to, amount, feeRate });
 
   const psbt = new btc.Psbt({ network: btc.networks.bitcoin });
   const keys = [];
@@ -84,5 +90,5 @@ function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
   return { hex: tx.toHex(), txid: tx.getId(), fee, change, inputs: picked.length };
 }
 
-if (typeof window !== 'undefined') window.TAZVERA_BTC = { btcAddress, isValidBtcAddress, buildSend };
-export { btcAddress, isValidBtcAddress, buildSend };
+if (typeof window !== 'undefined') window.TAZVERA_BTC = { btcAddress, isValidBtcAddress, planSend, buildSend };
+export { btcAddress, isValidBtcAddress, planSend, buildSend };

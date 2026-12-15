@@ -21,6 +21,7 @@ function btcAddrNow(){
 }
 /* one balance call; a locked wallet or a failure shows a dash */
 function btcHomeLoad(){
+  if(typeof btcResendPending==="function")btcResendPending();if(typeof btcCheckRows==="function")btcCheckRows();
   return btcAddrNow().then(function(a){
     BTC_STATE.addr=a;
     if(!a){BTC_STATE.sats=null;return}
