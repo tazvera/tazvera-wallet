@@ -38,6 +38,12 @@ async function getJson(fetchImpl, url, headers) {
 
 /* pure: decide from the CoinGecko coin (cg) and the CoinMarketCap quote record (q). Exported for tests. */
 function decide(chain, address, cg, q) {
+  const r = decideCore(chain, address, cg, q);
+  const cap = Number(q && q.quote && q.quote.USD && q.quote.USD.market_cap);
+  r.marketCap = cap > 0 ? cap : null;
+  return r;
+}
+function decideCore(chain, address, cg, q) {
   const key = CG_PLATFORM[chain];
   if (!key) return { verified: false, reason: "chain_not_supported" };
   const addrOk = !!(cg && cg.platforms && sameAddress(chain, cg.platforms[key], address));

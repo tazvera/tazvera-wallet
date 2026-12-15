@@ -28,8 +28,11 @@ Object.assign(L.hi,{ver:"सत्यापित",unv:"असत्यापि
 var TV={};
 function tvChain(){var n=N();if(n.kind==='solana')return 'solana';if(n.kind==='tron')return 'tron';var m={'0x1':'ethereum','0x38':'bsc','0xa4b1':'arbitrum'};return m[n.chainId]||null}
 function tvKey(k){var c=tvChain();return c&&k&&k.addr?c+':'+String(k.addr).toLowerCase():''}
+var TVCAP={};
 function tvAsk(k){var key=tvKey(k);if(!key||(key in TV)||TV['_p'+key])return;TV['_p'+key]=1;var c=tvChain();
-  TokenVerdict.ask(c,k.addr).then(function(v){delete TV['_p'+key];if(v===null)return;TV[key]=v;if(safeRerender())render()})}
+  TokenVerdict.ask(c,k.addr).then(function(v){delete TV['_p'+key];if(v===null)return;TV[key]=v.listed;TVCAP[key]=v.cap;if(safeRerender())render()})}
+/* market cap used to order a token list: the native coin from /api/marketcap, a token from its verdict; null when unknown */
+function capOfTok(k){if(!k)return null;if(k.id==='native'){var v=NATCAP[k.sym];return v>0?v:null}var key=tvKey(k);return key&&TVCAP[key]>0?TVCAP[key]:null}
 /* Badges: no green tick anywhere. A warning shows only for a token that no exchange lists (the server says so). Until the server answers, or for a coin without one, nothing shows. */
 function tvState(k){if(!k)return null;if(k.id==='native'||k.id==='tzt'||k.id==='tzv')return 'ok';var key=tvKey(k);if(!key)return k.custom?'no':null;if(!(key in TV)){tvAsk(k);return null}return TV[key]?'ok':'no'}
 function notListed(k){return tvState(k)==='no'}

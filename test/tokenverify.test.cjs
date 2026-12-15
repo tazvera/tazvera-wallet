@@ -11,7 +11,7 @@ const cgUsdt = { id: "tether", symbol: "usdt", platforms: { ethereum: USDT_ETH, 
 const good = { symbol: "USDT", quote: { USD: { price: 1.0, volume_24h: 5e9 } } };
 
 test("USDT on Solana is verified when CoinGecko lists it there and CMC quotes it", () => {
-  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, cgUsdt, good), { verified: true, reason: "ok" });
+  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, cgUsdt, good), { verified: true, reason: "ok", marketCap: null });
 });
 test("USDT on Ethereum is verified the same way", () => {
   assert.strictEqual(tv._decide("ethereum", USDT_ETH, cgUsdt, good).verified, true);
