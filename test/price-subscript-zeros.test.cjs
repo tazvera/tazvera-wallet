@@ -43,7 +43,7 @@ test("zero, 1 and above use money(), and a missing price is not 0.00", () => {
 });
 
 test("Explore's market rows use pxMoney for the price", () => {
-  assert.match(explore, /\(p\?esc\(pxMoney\(p\)\):"—"\)/);
+  assert.match(explore, /\(p\?esc\(pxMoney\(p\)\):pxSlot\(\)\)/);
 });
 
 test("the Shardeum row reads its own price, not the active network's coin (S.inr is ETH on Ethereum)", () => {

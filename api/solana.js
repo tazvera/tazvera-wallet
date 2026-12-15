@@ -18,6 +18,7 @@ const ALLOWED = {
   getTokenAccountsByOwner: { params: 1 }, // [owner]: all SPL token accounts of that owner
   getSignaturesForAddress: { params: 1 }, // [address]: the latest signatures (history), at most 10
   getTransaction: { params: 1 },    // [signature]: one parsed transaction, for the history
+  getMintInfo: { params: 1 },       // [mint]: decimals of one classic SPL token mint (answers only {decimals})
 };
 /* the classic SPL Token program: every token account of an owner is listed under it */
 const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
@@ -70,6 +71,9 @@ module.exports = async function handler(req, res) {
     const list = params[0];
     if (!Array.isArray(list) || list.length !== 1 || typeof list[0] !== "string" || !SIG.test(list[0])) { res.status(400).json({ error: "bad_signature" }); return; }
     rpcParams = [list, { searchTransactionHistory: false }];
+  } else if (body.method === "getMintInfo") {
+    if (typeof params[0] !== "string" || !ADDR.test(params[0])) { res.status(400).json({ error: "bad_address" }); return; }
+    rpcParams = [params[0], { encoding: "jsonParsed", commitment: "confirmed" }];
   }
 
   try {
@@ -82,6 +86,15 @@ module.exports = async function handler(req, res) {
     const j = await r.json();
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
     res.setHeader("Cache-Control", "no-store");
+    if (body.method === "getMintInfo") {
+      /* only the decimals of a classic SPL mint leave the server; anything else is "not a mint" */
+      const v = j.result && j.result.value;
+      const p = v && v.data && v.data.parsed;
+      const dec = p && p.type === "mint" && v.owner === SPL_TOKEN_PROGRAM && p.info ? p.info.decimals : null;
+      if (!Number.isInteger(dec) || dec < 0 || dec > 36) { res.status(404).json({ error: "not_a_mint" }); return; }
+      res.status(200).json({ result: { decimals: dec } });
+      return;
+    }
     res.status(200).json({ result: j.result });
   } catch (e) {
     res.status(502).json({ error: "rpc_unreachable" });

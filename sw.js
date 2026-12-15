@@ -3,7 +3,7 @@
    (and saved for next time); only when offline does it fall back to the saved copy.
    Never stores /api/ answers or anything from other websites. Keys and wallet data are not touched here. */
 "use strict";
-var CACHE = "tazvera-v9-400";
+var CACHE = "tazvera-v9-446";
 var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/logo.svg", "/ethers.min.js", "/wallet.js", "/app/crypto/keystore.js", "/qrcode.min.js", "/jsqr.js",
   "/app/fonts/fonts.css", "/app/css/app.css", "/app/features/settings/settings-shared.css",
   "/app/layout/mobile.css", "/app/features/shell/shell-desktop.css", "/app/features/nav/nav-desktop.css", "/app/features/nav/nav-polish.css", "/app/features/home/home-desktop.css", "/app/features/home/home-mobile.css", "/app/features/send/send-desktop.css", "/app/features/receive/receive-desktop.css", "/app/features/request/request-desktop.css", "/app/features/activity/activity-desktop.css", "/app/features/explore/explore-desktop.css", "/app/features/learn/learn-desktop.css", "/app/features/security/security-desktop.css", "/app/features/browser/browser-desktop.css", "/app/features/browser/browser-mobile.css", "/app/browser/layout/logos/chains/shardeum.png", "/app/browser/layout/logos/chains/bnb-chain.png", "/app/features/browser/dapps-mobile.css", "/app/features/browser/dapps-desktop.css", "/app/features/import/phrase-boxes.css",
@@ -13,9 +13,9 @@ var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifes
   "/app/fonts/NotoSansDevanagari-Regular.woff2", "/app/fonts/NotoSansDevanagari-SemiBold.woff2",
   "/app/fonts/IBMPlexMono-Regular.woff2",
   "/app/splash/splash.css", "/app/splash/splash.js", "/app/browser/networks/networks.js",
-  "/app/js/00-config.js", "/app/js/01-i18n.js", "/app/js/02-core.js", "/app/js/03-identicon.js", "/app/js/10-send.js", "/app/js/11-scan.js", "/app/js/12-request.js",
+  "/app/js/00-config.js", "/app/js/01-i18n.js", "/app/js/02-core.js", "/app/js/03-identicon.js", "/app/js/10-send.js", "/app/chains/evm.js", "/app/tokens/token-trust.js", "/app/solana/custom-mints.js", "/app/bitcoin/btc-wallet.js", "/app/js/11-scan.js", "/app/js/12-request.js",
   "/app/js/13-lock-onboarding.js", "/app/js/20-faucet-security.js", "/app/js/21-tools.js", "/app/js/22-wallets-help-backup.js",
-  "/app/js/23-back-button.js", "/app/js/24-explore.js", "/app/js/25-settings.js", "/app/js/26-v8-trust.js", "/app/js/features/session-and-copy.js", "/app/js/features/pin-wait.js", "/app/js/features/offline-theme-mainnet.js", "/app/js/features/qr-network-privacy.js", "/app/js/features/bottom-bar-assistant-icon.js", "/app/js/features/backup-check.js", "/app/js/features/idle-lock.js", "/app/js/features/pin-change-wallets.js", "/app/js/features/send-safety.js", "/app/js/features/currency.js", "/app/js/features/chart.js", "/app/js/features/quiz.js", "/app/js/features/phrase-boxes.js",
+  "/app/js/23-back-button.js", "/app/js/24-explore.js", "/app/js/25-settings.js", "/app/js/26-v8-trust.js", "/app/js/features/session-and-copy.js", "/app/js/features/pin-wait.js", "/app/js/features/offline-theme-mainnet.js", "/app/js/features/qr-network-privacy.js", "/app/js/features/bottom-bar-assistant-icon.js", "/app/js/features/backup-check.js", "/app/js/features/idle-lock.js", "/app/js/features/pin-change-wallets.js", "/app/js/features/send-safety.js", "/app/js/features/pending-history.js", "/app/bitcoin/btc-send.js", "/app/tron/tron-wallet.js", "/app/tron/tron-tokens.js", "/app/tron/tron-send.js", "/app/js/features/currency.js", "/app/js/features/chart.js", "/app/js/features/quiz.js", "/app/js/features/phrase-boxes.js",
   "/app/js/features/top-menu.js",
   "/app/js/features/apk-top-bar.js", "/app/js/features/device-key.js", "/app/js/features/wc-sites.js", "/app/js/features/node-status.js", "/app/js/features/diag-log.js", "/app/js/features/strong-lock.js", "/app/js/features/device-key-consent.js", "/app/js/features/lock-screen-fingerprint.js", "/app/js/features/sounds.js", "/app/js/features/haptics.js", "/app/js/features/nav-tick.js", "/app/js/features/solana.js",
   "/app/tokens/add-token.js",

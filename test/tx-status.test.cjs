@@ -55,7 +55,7 @@ test("a node error is not a verdict: null, never dropped", async () => {
 });
 
 test("pending entries are checked for as long as they are pending (no 7-day cut-off)", () => {
-  assert.match(hw, /async function checkPending\(\)\{var l=txsAll\(\)\.filter\(function\(x\)\{return x\.st==="pending"&&x\.hash&&x\.net\}\)/);
+  assert.match(hw, /async function checkPending\(\)\{var l=txsAll\(\)\.filter\(function\(x\)\{return x\.st==="pending"&&x\.hash&&x\.net&&x\.net!=="bitcoin"&&x\.net!=="tron"\}\)/);
 });
 
 test("the send error shows the node's own message, with no guessed text and no question mark", () => {

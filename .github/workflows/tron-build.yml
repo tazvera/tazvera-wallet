@@ -1,0 +1,38 @@
+name: tron-build
+# Rebuilds the Tron address bundle from the locked npm versions and checks that it matches the committed file.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tron-build/**"
+      - "app/tron/**"
+      - ".github/workflows/tron-build.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Install the locked versions
+        working-directory: tron-build
+        run: npm ci --no-audit --no-fund
+      - name: Build the bundle
+        working-directory: tron-build
+        run: node build.mjs
+      - name: The committed bundle must match the rebuild
+        run: |
+          a=$(sha256sum tron-build/tazvera-tron.js | cut -d' ' -f1)
+          b=$(sha256sum app/tron/tazvera-tron.js | cut -d' ' -f1)
+          echo "rebuilt:   $a"
+          echo "committed: $b"
+          if [ "$a" != "$b" ]; then echo "::error::app/tron/tazvera-tron.js does not match the rebuild"; exit 1; fi
+      - name: Address vector (BIP44 test phrase)
+        run: node tron-build/test-vector.cjs
+      - name: Signing matches tronweb, and the transfer checks (token and native)
+        run: |
+          node tron-build/test-sign.cjs
+          node tron-build/test-native.cjs

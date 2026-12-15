@@ -1,0 +1,51 @@
+symbol,name,contract_address,cmc_id,logo_url
+USDT,Tether USDt,0xdac17f958d2ee523a2206206994597c13d831ec7,825,https://s2.coinmarketcap.com/static/img/coins/200x200/825.png
+USDC,USDC,0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48,3408,https://s2.coinmarketcap.com/static/img/coins/200x200/3408.png
+LINK,Chainlink,0x514910771af9ca656af840dff83e8264ecf986ca,1975,https://s2.coinmarketcap.com/static/img/coins/200x200/1975.png
+UNI,Uniswap,0x1f9840a85d5af5bf1d1762f925bdaddc4201f984,7083,https://s2.coinmarketcap.com/static/img/coins/200x200/7083.png
+AAVE,Aave,0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9,7278,https://s2.coinmarketcap.com/static/img/coins/200x200/7278.png
+DAI,Dai,0x6b175474e89094c44da98b954eedeac495271d0f,4943,https://s2.coinmarketcap.com/static/img/coins/200x200/4943.png
+PEPE,Pepe,0x6982508145454ce325ddbe47a25d4ec3d2311933,24478,https://s2.coinmarketcap.com/static/img/coins/200x200/24478.png
+SHIB,Shiba Inu,0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce,5994,https://s2.coinmarketcap.com/static/img/coins/200x200/5994.png
+POL,Polygon (prev. MATIC),0x455e53cbb86018ac2b8092fdcd39d8444affc3f6,28321,https://s2.coinmarketcap.com/static/img/coins/200x200/28321.png
+GT,GateToken,0xe66747a101bff2dba3697199dcce5b743b454759,4269,https://s2.coinmarketcap.com/static/img/coins/200x200/4269.png
+LEO,UNUS SED LEO,0x2af5d2ad76741191d15dfe7bf6ac92d4bd912ca3,3957,https://s2.coinmarketcap.com/static/img/coins/200x200/3957.png
+USDe,Ethena USDe,0x4c9edd5852cd905f086c759e8383e09bff1e68b3,29470,https://s2.coinmarketcap.com/static/img/coins/200x200/29470.png
+RLUSD,Ripple USD,0x8292bb45bf1ee4d140127049757c2e0ff06317ed,34387,https://s2.coinmarketcap.com/static/img/coins/200x200/34387.png
+XAUt,Tether Gold,0x68749665FF8D2d112Fa859AA293F07A622782F38,5176,https://s2.coinmarketcap.com/static/img/coins/200x200/5176.png
+USDG,Global Dollar,0xe343167631d89B6Ffc58B88d6b7fB0228795491D,33793,https://s2.coinmarketcap.com/static/img/coins/200x200/33793.png
+PYUSD,PayPal USD,0x6c3ea9036406852006290770bedfcaba0e23a0e8,27772,https://s2.coinmarketcap.com/static/img/coins/200x200/27772.png
+PAXG,PAX Gold,0x45804880de22913dafe09f4980848ece6ecbaf78,4705,https://s2.coinmarketcap.com/static/img/coins/200x200/4705.png
+QNT,Quant,0x4a220e6096b25eadb88358cb44068a3248254675,3155,https://s2.coinmarketcap.com/static/img/coins/200x200/3155.png
+ENA,Ethena,0x57e114B691Db790C35207b2e685D4A43181e6061,30171,https://s2.coinmarketcap.com/static/img/coins/200x200/30171.png
+ONDO,Ondo,0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3,21159,https://s2.coinmarketcap.com/static/img/coins/200x200/21159.png
+SKY,Sky,0x56072C95FAA701256059aa122697B133aDEd9279,33038,https://s2.coinmarketcap.com/static/img/coins/200x200/33038.png
+WLD,Worldcoin,0x163f8c2467924be0ae7b5347228cabf260318753,13502,https://s2.coinmarketcap.com/static/img/coins/200x200/13502.png
+MKR,Maker,0x9f8f72aa9304c8b593d555f12ef6589cc3a579a2,1518,https://s2.coinmarketcap.com/static/img/coins/200x200/1518.png
+LDO,Lido DAO,0x5a98fcbea516cf06857215779fd812ca3bef1b32,8000,https://s2.coinmarketcap.com/static/img/coins/200x200/8000.png
+CRV,Curve DAO Token,0xD533a949740bb3306d119CC777fa900bA034cd52,6538,https://s2.coinmarketcap.com/static/img/coins/200x200/6538.png
+COMP,Compound,0xc00e94cb662c3520282e6f5717214004a7f26888,5692,https://s2.coinmarketcap.com/static/img/coins/200x200/5692.png
+SNX,Synthetix,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,2586,https://s2.coinmarketcap.com/static/img/coins/200x200/2586.png
+GRT,The Graph,0xc944e90c64b2c07662a292be6244bdf05cda44a7,6719,https://s2.coinmarketcap.com/static/img/coins/200x200/6719.png
+SAND,The Sandbox,0x3845badAde8e6dFF049820680d1F14bD3903a5d0,6210,https://s2.coinmarketcap.com/static/img/coins/200x200/6210.png
+MANA,Decentraland,0x0f5d2fb29fb7d3cfee444a200298f468908cc942,1966,https://s2.coinmarketcap.com/static/img/coins/200x200/1966.png
+APE,ApeCoin,0x4d224452801aced8b2f0aebe155379bb5d594381,18876,https://s2.coinmarketcap.com/static/img/coins/200x200/18876.png
+ENS,Ethereum Name Service,0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72,13855,https://s2.coinmarketcap.com/static/img/coins/200x200/13855.png
+1INCH,1inch,0x111111111117dc0aa78b770fa6a738034120c302,8104,https://s2.coinmarketcap.com/static/img/coins/200x200/8104.png
+SUSHI,SushiSwap,0x6b3595068778dd592e39a122f4f5a5cf09c90fe2,6758,https://s2.coinmarketcap.com/static/img/coins/200x200/6758.png
+YFI,Yearn,0x0bc529c00c6401aef6d220be8c6ea1667f6ad93e,5864,https://s2.coinmarketcap.com/static/img/coins/200x200/5864.png
+BAL,Balancer,0xba100000625a3754423978a60c9317c58a424e3D,5728,https://s2.coinmarketcap.com/static/img/coins/200x200/5728.png
+LRC,Loopring,0xbbbbca6a901c926f240b89eacb641d8aec7aeafd,1934,https://s2.coinmarketcap.com/static/img/coins/200x200/1934.png
+AXS,Axie Infinity,0xbb0e17ef65f82ab018d8edd776e8dd940327b28b,6783,https://s2.coinmarketcap.com/static/img/coins/200x200/6783.png
+GALA,Gala,0xd1d2Eb1B1e90B638588728b4130137D262C87cae,7080,https://s2.coinmarketcap.com/static/img/coins/200x200/7080.png
+CHZ,Chiliz,0x3506424f91fd33084466f402d5d97f05f8e3b4af,4066,https://s2.coinmarketcap.com/static/img/coins/200x200/4066.png
+BAT,Basic Attention Token,0x0d8775f648430679a709e98d2b0cb6250d2887ef,1697,https://s2.coinmarketcap.com/static/img/coins/200x200/1697.png
+ZRX,0x Protocol,0xe41d2489571d322189246dafa5ebde1f4699f498,1896,https://s2.coinmarketcap.com/static/img/coins/200x200/1896.png
+KNC,Kyber Network Crystal v2,0xdeFA4e8a7bcBA345F687a2f1456F5Edd9CE97202,9444,https://s2.coinmarketcap.com/static/img/coins/200x200/9444.png
+LPT,Livepeer,0x58b6a8a3302369daec383334672404ee733ab239,3640,https://s2.coinmarketcap.com/static/img/coins/200x200/3640.png
+ANKR,Ankr,0x8290333cef9e6d528dd5618fb97a76f268f3edd4,3783,https://s2.coinmarketcap.com/static/img/coins/200x200/3783.png
+STORJ,Storj,0xb64ef51c888972c908cfacf59b47c1afbc0ab8ac,1772,https://s2.coinmarketcap.com/static/img/coins/200x200/1772.png
+IMX,Immutable,0xf57e7e7c23978c3caec3c3548e3d615c346e79ff,10603,https://s2.coinmarketcap.com/static/img/coins/200x200/10603.png
+MASK,Mask Network,0x69af81e73a73b40adf4f3d4223cd9b1ece623074,8536,https://s2.coinmarketcap.com/static/img/coins/200x200/8536.png
+GNO,Gnosis,0x6810e776880c02933d47db1b9fc05908e5386b96,1659,https://s2.coinmarketcap.com/static/img/coins/200x200/1659.png
+TUSD,TrueUSD,0x0000000000085d4780B73119b644AE5ecd22b376,2563,https://s2.coinmarketcap.com/static/img/coins/200x200/2563.png
