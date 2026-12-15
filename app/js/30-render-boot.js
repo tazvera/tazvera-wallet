@@ -63,7 +63,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.notif){notifToggle();return}
  if(d.tool){tool(d.tool);return}
  if(d.csv){csv();return}
- if(d.addtok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="tron"){toast(t("tronNoTokens"));return}if(N().kind==="solana"){solAddSheet();return}addTokSheet();return}
+ if(d.addtok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="tron"){addTronTokenSheet();return}if(N().kind==="solana"){solAddSheet();return}addTokSheet();return}
  if(d.mantok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="tron"){toast(t("tronNoTokens"));return}manageTokSheet(N().kind==="solana"?"solana":"bsc");return}
  if(d.fourth){fourth();return}
  if(d.speed){speedUp(d.speed);return}

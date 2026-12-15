@@ -1,15 +1,65 @@
 /* Tazvera wallet · api/tron.js · MIT License
    Vercel serverless function: a read-only proxy to the Tron data service (TronGrid).
    Actions (POST JSON, the default is "balance"):
-     balance   the TRX balance of one address, in sun (1 TRX = 1,000,000 sun). Read only.
-   The server signs and broadcasts nothing. The Tron address is checked before it is used in a URL. */
+     balance     the TRX balance of one address, in sun (1 TRX = 1,000,000 sun)
+     tokeninfo   the symbol, name and decimals of one TRC-20 contract, read from the chain
+     tokenbalance the raw balance of one TRC-20 contract for one address
+   Nothing is signed or broadcast here. Addresses are checked (base58 with checksum) before they are used.
+   A token that cannot be read from the chain returns "unreadable": the app does not add it. */
+const crypto = require("crypto");
 const guard = require("../lib/guard");
 
 const BASE = process.env.TRON_DATA_URL || "https://api.trongrid.io";
-/* mainnet base58: starts with T, 34 characters, no 0, O, I or l */
+/* a public address used only as the "owner" of read-only calls (it holds nothing and signs nothing) */
+const CALL_OWNER = "T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb";
 const TRON_ADDR = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+const ALPH = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-function validAddr(a) { return typeof a === "string" && TRON_ADDR.test(a); }
+/* base58 with the Tron checksum: returns the 20 address bytes as hex, or null */
+function tronBody(addr) {
+  if (typeof addr !== "string" || !TRON_ADDR.test(addr)) return null;
+  let n = 0n;
+  for (const c of addr) n = n * 58n + BigInt(ALPH.indexOf(c));
+  let hex = n.toString(16);
+  if (hex.length % 2) hex = "0" + hex;
+  const raw = Buffer.from(hex, "hex");
+  if (raw.length !== 25 || raw[0] !== 0x41) return null;
+  const payload = raw.subarray(0, 21);
+  const sum = crypto.createHash("sha256").update(crypto.createHash("sha256").update(payload).digest()).digest().subarray(0, 4);
+  if (!sum.equals(raw.subarray(21))) return null;
+  return raw.subarray(1, 21).toString("hex");
+}
+function validAddr(a) { return tronBody(a) !== null; }
+function addrParam(a) { return "0".repeat(24) + tronBody(a); }
+
+/* one read-only contract call; null when the chain says no or the answer is missing */
+async function callConst(upstream, contract, selector, parameter) {
+  const r = await upstream(BASE + "/wallet/triggerconstantcontract", {
+    method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ owner_address: CALL_OWNER, contract_address: contract, function_selector: selector, parameter: parameter || "", visible: true }),
+  });
+  if (!r.ok) throw new Error("upstream");
+  const j = await r.json();
+  if (!j || !j.result || j.result.result !== true || !Array.isArray(j.constant_result) || typeof j.constant_result[0] !== "string") return null;
+  return j.constant_result[0];
+}
+function decodeUint(hex) {
+  if (typeof hex !== "string" || !/^[0-9a-fA-F]{1,64}$/.test(hex)) return null;
+  return BigInt("0x" + hex);
+}
+/* an ABI string: offset, length, bytes */
+function decodeString(hex) {
+  if (typeof hex !== "string" || hex.length < 128 || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+  const off = Number(BigInt("0x" + hex.slice(0, 64)));
+  if (!Number.isSafeInteger(off) || off < 0 || off * 2 + 64 > hex.length) return null;
+  const len = Number(BigInt("0x" + hex.slice(off * 2, off * 2 + 64)));
+  if (!Number.isSafeInteger(len) || len < 0 || len > 200) return null;
+  const data = hex.slice(off * 2 + 64, off * 2 + 64 + len * 2);
+  if (data.length !== len * 2) return null;
+  return Buffer.from(data, "hex").toString("utf8");
+}
+const SYMBOL = /^[A-Za-z0-9][A-Za-z0-9 .+\-$]{0,19}$/;
+const NAME = /^[\x20-\x7e]{1,60}$/;
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
@@ -21,14 +71,18 @@ module.exports = async function handler(req, res) {
   if (!body || typeof body !== "object") { res.status(400).json({ error: "bad_request" }); return; }
   const action = body.action === undefined ? "balance" : body.action;
 
+  const upstream = async (url, init) => {
+    const headers = Object.assign({ accept: "application/json" }, (init && init.headers) || {});
+    if (process.env.TRONGRID_API_KEY) headers["TRON-PRO-API-KEY"] = process.env.TRONGRID_API_KEY;
+    return fetch(url, Object.assign({}, init || {}, { headers, signal: AbortSignal.timeout(8000) }));
+  };
+
   if (action === "balance") {
     const addr = body.address;
     if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
-    const headers = { accept: "application/json" };
-    if (process.env.TRONGRID_API_KEY) headers["TRON-PRO-API-KEY"] = process.env.TRONGRID_API_KEY;
     let data;
     try {
-      const r = await fetch(BASE + "/v1/accounts/" + addr, { headers, signal: AbortSignal.timeout(8000) });
+      const r = await upstream(BASE + "/v1/accounts/" + addr);
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       data = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
@@ -41,5 +95,32 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  if (action === "tokeninfo") {
+    const c = body.contract;
+    if (!validAddr(c)) { res.status(400).json({ error: "bad_address" }); return; }
+    try {
+      const sym = decodeString(await callConst(upstream, c, "symbol()", ""));
+      const name = decodeString(await callConst(upstream, c, "name()", ""));
+      const dec = decodeUint(await callConst(upstream, c, "decimals()", ""));
+      if (!sym || !SYMBOL.test(sym) || !name || !NAME.test(name) || dec === null || dec > 36n) { res.status(422).json({ error: "unreadable" }); return; }
+      res.status(200).json({ symbol: sym, name, decimals: Number(dec) });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
+  if (action === "tokenbalance") {
+    const addr = body.address, c = body.contract;
+    if (!validAddr(addr) || !validAddr(c)) { res.status(400).json({ error: "bad_address" }); return; }
+    try {
+      const raw = decodeUint(await callConst(upstream, c, "balanceOf(address)", addrParam(addr)));
+      if (raw === null) { res.status(422).json({ error: "unreadable" }); return; }
+      res.status(200).json({ raw: raw.toString() });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
   res.status(400).json({ error: "bad_action" });
 };
+module.exports.tronBody = tronBody;
+module.exports.decodeString = decodeString;
+module.exports.decodeUint = decodeUint;

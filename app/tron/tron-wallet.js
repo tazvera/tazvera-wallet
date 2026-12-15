@@ -19,21 +19,28 @@ function tronLib(){
 function tronAddrNow(){
   return tronLib().then(function(){return (typeof CPW!=="undefined"&&CPW.tronAddress)?CPW.tronAddress():""});
 }
-/* one balance call; a locked wallet or a failure shows a dash */
+/* the balances: TRX (one call), then each added token (one call each). A failure shows a dash for that row only. */
 function tronHomeLoad(){
   /* the prices are not loaded by the EVM path for this network: ask for them here */
   if(typeof loadMk==="function")loadMk().catch(function(){});
   return tronAddrNow().then(function(a){
     TRON_STATE.addr=a;
-    if(!a){TRON_STATE.sun=null;return}
-    return fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"balance",address:a}),signal:AbortSignal.timeout(15000)})
+    if(!a){TRON_STATE.sun=null;TRON_STATE.tok={};return}
+    var nat=fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"balance",address:a}),signal:AbortSignal.timeout(15000)})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
       .then(function(j){TRON_STATE.sun=Number(j.sun);S.balErr=false});
+    var toks={};
+    var each=tronCustoms().map(function(c){return fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"tokenbalance",address:a,contract:c.addr}),signal:AbortSignal.timeout(15000)})
+      .then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.raw!=null)toks[c.addr.toLowerCase()]={raw:String(j.raw)}}).catch(function(){})});
+    return Promise.all([nat].concat(each)).then(function(){TRON_STATE.tok=toks});
   }).catch(function(){TRON_STATE.sun=null;S.balErr=true}).then(function(){S.balDone=true;if(N().kind==="tron"&&safeRerender())render()});
 }
-/* the one home row: TRX, its balance in whole TRX (1 TRX = 1,000,000 sun) */
+/* the home rows: TRX, then the added TRC-20 tokens of this network */
 function tronTokens(){
-  return [{id:"native",sym:"TRX",name:"Tron",bal:TRON_STATE.sun==null?null:TRON_STATE.sun/1e6,raw:null,img:netLogo("tron"),dec:6,trx:true,listed:true}];
+  var rows=[{id:"native",sym:"TRX",name:"Tron",bal:TRON_STATE.sun==null?null:TRON_STATE.sun/1e6,raw:null,img:netLogo("tron"),dec:6,trx:true,listed:true}];
+  tronCustoms().forEach(function(c){var k=c.addr.toLowerCase(),r=(TRON_STATE.tok||{})[k];var raw=r&&r.raw!=null?r.raw:null;
+    rows.push({id:"c:"+k,sym:String(c.symbol||"TOKEN"),name:String(c.name||c.symbol||"Token"),bal:raw==null?null:Number(raw)/Math.pow(10,Number(c.decimals)||0),raw:raw,img:"",addr:c.addr,dec:Number(c.decimals)||0,custom:true,listed:false,noLetter:true})});
+  return rows;
 }
 /* the home total for Tron: the balance times the TRX price; 0 when the balance is 0; a dash while unknown */
 function tronTotal(){var r=tronTokens()[0];if(!r||r.bal==null)return null;if(r.bal===0)return 0;var p=rowPx(r);return p>0?r.bal*p:null}
