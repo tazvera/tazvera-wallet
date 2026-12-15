@@ -6,34 +6,39 @@ const ROOT = path.join(__dirname, "..");
 const tv = require(path.join(ROOT, "api/tokenverify.js"));
 
 const USDT_SOL = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
-const info = { id: 825, contract_address: [{ contract_address: USDT_SOL, platform: { name: "Solana" } }] };
-const good = { quote: { USD: { price: 1.0, volume_24h: 5e9 } } };
+const USDT_ETH = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+const cgUsdt = { id: "tether", symbol: "usdt", platforms: { ethereum: USDT_ETH, solana: USDT_SOL } };
+const good = { symbol: "USDT", quote: { USD: { price: 1.0, volume_24h: 5e9 } } };
 
-test("listed address with price and volume is verified", () => {
-  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, info, good), { verified: true, reason: "ok" });
+test("USDT on Solana is verified when CoinGecko lists it there and CMC quotes it", () => {
+  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, cgUsdt, good), { verified: true, reason: "ok" });
 });
-test("same address on another chain is not verified", () => {
-  assert.strictEqual(tv._decide("ethereum", USDT_SOL, info, good).verified, false);
+test("USDT on Ethereum is verified the same way", () => {
+  assert.strictEqual(tv._decide("ethereum", USDT_ETH, cgUsdt, good).verified, true);
+});
+test("an address that CoinGecko does not list on that chain is refused", () => {
+  assert.strictEqual(tv._decide("bsc", USDT_ETH, cgUsdt, good).reason, "address_not_listed");
+  assert.strictEqual(tv._decide("solana", "Fake1111111111111111111111111111111111111", cgUsdt, good).reason, "address_not_listed");
 });
 test("EVM addresses match ignoring case, Solana does not", () => {
-  const evm = { id: 1, contract_address: [{ contract_address: "0xAbC0000000000000000000000000000000000001", platform: { name: "Ethereum" } }] };
-  assert.strictEqual(tv._decide("ethereum", "0xabc0000000000000000000000000000000000001", evm, good).verified, true);
-  assert.strictEqual(tv._decide("solana", USDT_SOL.toLowerCase(), info, good).verified, false);
+  assert.strictEqual(tv._decide("ethereum", USDT_ETH.toLowerCase(), cgUsdt, good).verified, true);
+  assert.strictEqual(tv._decide("solana", USDT_SOL.toLowerCase(), cgUsdt, good).verified, false);
 });
-test("zero price is refused even when the address is listed", () => {
-  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, info, { quote: { USD: { price: 0, volume_24h: 1 } } }), { verified: false, reason: "no_price" });
+test("no CMC quote for the same coin means no tick", () => {
+  assert.strictEqual(tv._decide("solana", USDT_SOL, cgUsdt, null).reason, "no_quote");
+  assert.strictEqual(tv._decide("solana", USDT_SOL, cgUsdt, { symbol: "BTC", quote: { USD: { price: 1, volume_24h: 1 } } }).reason, "no_quote");
+});
+test("zero price is refused", () => {
+  assert.strictEqual(tv._decide("solana", USDT_SOL, cgUsdt, { symbol: "USDT", quote: { USD: { price: 0, volume_24h: 1 } } }).reason, "no_price");
 });
 test("zero volume is refused", () => {
-  assert.deepStrictEqual(tv._decide("solana", USDT_SOL, info, { quote: { USD: { price: 1, volume_24h: 0 } } }), { verified: false, reason: "no_volume" });
-});
-test("no quote at all is refused", () => {
-  assert.strictEqual(tv._decide("solana", USDT_SOL, info, null).verified, false);
+  assert.strictEqual(tv._decide("solana", USDT_SOL, cgUsdt, { symbol: "USDT", quote: { USD: { price: 1, volume_24h: 0 } } }).reason, "no_volume");
 });
 test("unknown chain is refused", () => {
-  assert.strictEqual(tv._decide("shardeum", USDT_SOL, info, good).reason, "chain_not_supported");
+  assert.strictEqual(tv._decide("shardeum", USDT_SOL, cgUsdt, good).reason, "chain_not_supported");
 });
 
-test("verifyToken: no key means no tick, and no network call", async () => {
+test("verifyToken: no CMC key means no tick and no network call", async () => {
   tv._clear();
   let called = false;
   const r = await tv._verifyToken("solana", USDT_SOL, "", async () => { called = true; return {}; });
@@ -41,24 +46,43 @@ test("verifyToken: no key means no tick, and no network call", async () => {
   assert.strictEqual(called, false);
 });
 
-test("verifyToken: asks CMC twice and caches the answer", async () => {
-  tv._clear();
-  let n = 0;
-  const fake = async (url) => {
-    n++;
-    if (url.includes("/info")) return { ok: true, status: 200, json: async () => ({ data: { "825": info } }) };
-    return { ok: true, status: 200, json: async () => ({ data: { "825": good } }) };
+function fakeFetch(routes, calls) {
+  return async (url) => {
+    calls.push(url);
+    for (const [needle, body] of routes) {
+      if (url.includes(needle)) return { ok: true, status: 200, json: async () => body };
+    }
+    return { ok: false, status: 404, json: async () => ({}) };
   };
-  const a = await tv._verifyToken("solana", USDT_SOL, "k", fake, 1000);
-  const b = await tv._verifyToken("solana", USDT_SOL, "k", fake, 2000);
+}
+
+test("verifyToken: CoinGecko by address, then CMC by slug; cached after that", async () => {
+  tv._clear();
+  const calls = [];
+  const f = fakeFetch([
+    ["/coins/solana/contract/", cgUsdt],
+    ["quotes/latest?slug=tether", { data: { "825": good } }],
+  ], calls);
+  const a = await tv._verifyToken("solana", USDT_SOL, "k", f, 1000);
+  const b = await tv._verifyToken("solana", USDT_SOL, "k", f, 2000);
   assert.strictEqual(a.verified, true);
   assert.deepStrictEqual(b, a);
-  assert.strictEqual(n, 2, "second call must come from cache");
+  assert.strictEqual(calls.length, 2, "second answer must come from cache");
+  assert.ok(calls[0].includes("api.coingecko.com/api/v3/coins/solana/contract/"));
+});
+
+test("verifyToken: an address CoinGecko does not know is never a tick", async () => {
+  tv._clear();
+  const calls = [];
+  const r = await tv._verifyToken("solana", "Fake1111111111111111111111111111111111111", "k", fakeFetch([], calls), 1);
+  assert.strictEqual(r.verified, false);
+  assert.strictEqual(r.reason, "address_not_listed");
 });
 
 test("verifyToken: a CMC error is never a tick", async () => {
   tv._clear();
-  const fake = async () => ({ ok: false, status: 401, json: async () => ({}) });
-  const r = await tv._verifyToken("solana", "NotAMint1111111111111111111111111111111", "k", fake, 1);
+  const f = fakeFetch([["/coins/solana/contract/", cgUsdt]], []);
+  const r = await tv._verifyToken("solana", USDT_SOL, "k", f, 1);
   assert.strictEqual(r.verified, false);
+  assert.strictEqual(r.reason, "no_quote");
 });

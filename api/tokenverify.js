@@ -2,21 +2,23 @@
 "use strict";
 const guard = require("../lib/guard");
 
-/* Green tick rule, decided by the server from CoinMarketCap and never by a hand-written list.
+/* Green tick rule, decided by the server and never by a hand-written list.
 
    A token is verified only when ALL of these hold:
-   1. CoinMarketCap knows a token with this exact contract address on this exact chain
-      (the info record lists the address under the platform of the chain).
-   2. CoinMarketCap has a live quote for it with a price above 0 and a 24h volume above 0.
-   Anything else is "unverified" (no tick). Results are cached for 6 hours so the CMC credits last.
-   The CMC key stays in the server environment (CMC_API_KEY) and is never sent to the phone or logged. */
+   1. CoinGecko has a coin with this exact contract address on this exact chain. CoinGecko lists every
+      chain a token lives on (USDT on Ethereum AND Solana, for example), which CoinMarketCap does not.
+   2. CoinMarketCap has a live quote for the SAME coin (looked up by its CoinGecko id as the slug), with
+      the same symbol, a price above 0 and a 24h volume above 0.
+   Anything else is "unverified" (no tick). Results are cached for 6 hours so the API credits last.
+   The keys stay in the server environment (CMC_API_KEY) and are never sent to the phone or logged. */
 
 const CMC = "https://pro-api.coinmarketcap.com";
+const CG = "https://api.coingecko.com/api/v3";
 const TTL_MS = 6 * 60 * 60 * 1000;
 const cache = new Map();
 
-/* CMC platform name for each of our chains. Checked against the real key on first deploy (see the PR notes). */
-const PLATFORM = { ethereum: "Ethereum", bsc: "BNB", solana: "Solana", tron: "Tron", arbitrum: "Arbitrum" };
+/* our chain name -> CoinGecko asset platform id (used in the contract lookup and in the coin's platforms map) */
+const CG_PLATFORM = { ethereum: "ethereum", bsc: "binance-smart-chain", solana: "solana", tron: "tron", arbitrum: "arbitrum-one" };
 
 function sameAddress(chain, a, b) {
   const x = String(a || "").trim(), y = String(b || "").trim();
@@ -24,47 +26,47 @@ function sameAddress(chain, a, b) {
   return chain === "solana" || chain === "tron" ? x === y : x.toLowerCase() === y.toLowerCase();
 }
 
-async function getJson(fetchImpl, url, key) {
-  const r = await fetchImpl(url, { signal: AbortSignal.timeout(6000), headers: { Accept: "application/json", "X-CMC_PRO_API_KEY": key } });
-  let j = null;
-  try { j = await r.json(); } catch (e) { j = null; }
-  return { ok: r.ok, status: r.status, data: (j && j.data) || null };
+async function getJson(fetchImpl, url, headers) {
+  const r = await fetchImpl(url, { signal: AbortSignal.timeout(6000), headers: Object.assign({ Accept: "application/json" }, headers || {}) });
+  if (!r.ok) return null;
+  try { return await r.json(); } catch (e) { return null; }
 }
 
-/* pure: given the CMC info record and the quote record, decide. Exported for tests. */
-function decide(chain, address, info, quote) {
-  const want = PLATFORM[chain];
-  if (!want) return { verified: false, reason: "chain_not_supported" };
-  const list = info && Array.isArray(info.contract_address) ? info.contract_address : [];
-  const hit = list.some(function (c) {
-    const pn = c && c.platform && c.platform.name;
-    return pn === want && sameAddress(chain, c.contract_address, address);
-  });
-  if (!hit) return { verified: false, reason: "address_not_listed" };
-  const price = Number(quote && quote.quote && quote.quote.USD && quote.quote.USD.price);
-  const vol = Number(quote && quote.quote && quote.quote.USD && quote.quote.USD.volume_24h);
-  if (!(price > 0)) return { verified: false, reason: "no_price" };
-  if (!(vol > 0)) return { verified: false, reason: "no_volume" };
+/* pure: decide from the CoinGecko coin (cg) and the CoinMarketCap quote record (q). Exported for tests. */
+function decide(chain, address, cg, q) {
+  const key = CG_PLATFORM[chain];
+  if (!key) return { verified: false, reason: "chain_not_supported" };
+  const addrOk = !!(cg && cg.platforms && sameAddress(chain, cg.platforms[key], address));
+  if (!addrOk) return { verified: false, reason: "address_not_listed" };
+  const sym = (s) => String(s || "").toUpperCase();
+  if (!q || sym(q.symbol) !== sym(cg.symbol)) return { verified: false, reason: "no_quote" };
+  const usd = q.quote && q.quote.USD ? q.quote.USD : {};
+  if (!(Number(usd.price) > 0)) return { verified: false, reason: "no_price" };
+  if (!(Number(usd.volume_24h) > 0)) return { verified: false, reason: "no_volume" };
   return { verified: true, reason: "ok" };
 }
 
-/* Asks CMC, then decides. fetchImpl is injected so the tests can run with no network and no key. */
-async function verifyToken(chain, address, key, fetchImpl, now) {
+/* Asks CoinGecko (who has the address) and CoinMarketCap (price and volume), then decides.
+   fetchImpl is injected so the tests can run with no network and no keys. */
+async function verifyToken(chain, address, cmcKey, fetchImpl, now) {
   const f = fetchImpl || fetch;
   const t = now || Date.now();
   const ck = chain + ":" + String(address).toLowerCase();
   const hit = cache.get(ck);
   if (hit && t - hit.at < TTL_MS) return hit.res;
-  if (!key) return { verified: false, reason: "no_key" };
-  const info = await getJson(f, CMC + "/v2/cryptocurrency/info?address=" + encodeURIComponent(address), key);
-  if (!info.ok || !info.data) return { verified: false, reason: "not_found" };
-  const rec = Object.values(info.data)[0] || null;
-  let quote = null;
-  if (rec && rec.id) {
-    const q = await getJson(f, CMC + "/v2/cryptocurrency/quotes/latest?id=" + encodeURIComponent(rec.id) + "&convert=USD", key);
-    quote = q.ok && q.data ? Object.values(q.data)[0] : null;
+  if (!cmcKey) return { verified: false, reason: "no_key" };
+  const platform = CG_PLATFORM[chain];
+  if (!platform) return { verified: false, reason: "chain_not_supported" };
+
+  const cgRaw = await getJson(f, CG + "/coins/" + platform + "/contract/" + encodeURIComponent(address));
+  const cg = cgRaw && cgRaw.id ? cgRaw : null;
+  let q = null;
+  if (cg) {
+    const qr = await getJson(f, CMC + "/v1/cryptocurrency/quotes/latest?slug=" + encodeURIComponent(cg.id) + "&convert=USD", { "X-CMC_PRO_API_KEY": cmcKey });
+    const data = qr && qr.data ? qr.data : null;
+    q = data ? Object.values(data)[0] || null : null;
   }
-  const res = decide(chain, address, rec, quote);
+  const res = decide(chain, address, cg, q);
   cache.set(ck, { at: t, res: res });
   return res;
 }
@@ -74,7 +76,7 @@ module.exports = async function handler(req, res) {
   if (!(await guard.check(req, res, "tokenverify", { perIp: 120, windowSec: 600, daily: Number(process.env.TOKENVERIFY_DAILY_MAX) || 5000 }))) return;
   const chain = String((req.query && req.query.chain) || "").toLowerCase();
   const address = String((req.query && req.query.address) || "").trim();
-  if (!PLATFORM[chain] || !/^[A-Za-z0-9]{20,64}$/.test(address)) { res.status(400).json({ error: "bad_input" }); return; }
+  if (!CG_PLATFORM[chain] || !/^[A-Za-z0-9]{20,64}$/.test(address)) { res.status(400).json({ error: "bad_input" }); return; }
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "private, max-age=600");
   try {
