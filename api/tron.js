@@ -148,6 +148,24 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  /* builds an unsigned native TRX transfer (amount in sun). The wallet checks it and signs it on the phone. Nothing is broadcast here. */
+  if (action === "nativebuild") {
+    const from = body.from, to = body.to, amount = body.amount;
+    if (!validAddr(from) || !validAddr(to)) { res.status(400).json({ error: "bad_address" }); return; }
+    if (typeof amount !== "string" || !/^[1-9][0-9]{0,17}$/.test(amount) || BigInt(amount) > BigInt(Number.MAX_SAFE_INTEGER)) { res.status(400).json({ error: "bad_amount" }); return; }
+    try {
+      const r = await upstream(BASE + "/wallet/createtransaction", {
+        method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ owner_address: from, to_address: to, amount: Number(amount), visible: true }),
+      });
+      const j = await r.json().catch(() => null);
+      if (!j) { res.status(502).json({ error: "upstream" }); return; }
+      if (!j.txID || typeof j.raw_data_hex !== "string") { res.status(422).json({ error: "rejected", reason: String(j.Error || "").slice(0, 200) }); return; }
+      res.status(200).json({ transaction: { txID: j.txID, raw_data_hex: j.raw_data_hex, raw_data: j.raw_data } });
+    } catch (e) { res.status(502).json({ error: "upstream" }); }
+    return;
+  }
+
   /* broadcasts one signed transaction. The id must be the hash of its raw data, or it is refused before it is sent. */
   if (action === "broadcast") {
     const tx = body.transaction, sig = body.signature;

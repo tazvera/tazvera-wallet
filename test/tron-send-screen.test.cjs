@@ -33,6 +33,7 @@ function makeCtx(opts = {}) {
     tronAddrNow: async () => FROM,
     tronTokens: () => [{ id: "c:x", sym: "USDT", dec: 6, raw: "5000000000", addr: USDT }],
     TRON_STATE: { addr: FROM, sun: 100000000 },
+    TAZVERA_TRON: { isValidTronAddress: (x) => /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(x) },
     window: {},
     CPW: {
       verifyPin: async (p) => { log.push("verifyPin:" + p); if (opts.pinWrong) throw new Error("bad"); },
@@ -43,7 +44,7 @@ function makeCtx(opts = {}) {
     fetch: async (url, init) => {
       const b = JSON.parse(init.body);
       log.push("api:" + b.action + (b.action === "broadcast" ? "@pending=" + (ls.tz_tron_pending ? "yes" : "no") : ""));
-      if (b.action === "tokenbuild") {
+      if (b.action === "tokenbuild" || b.action === "nativebuild") {
         if (opts.build422) return { ok: false, status: 422, json: async () => ({ error: "rejected" }) };
         return { ok: true, status: 200, json: async () => ({ transaction: { txID: TXID, raw_data_hex: RAW, raw_data: {} }, energyUsed: 1 }) };
       }
@@ -179,4 +180,44 @@ test("a confirmed failure on the network marks the row failed", async () => {
   ctx.tronCheckRows();
   await flush();
   assert.equal(store.txs[0].st, "fail");
+});
+
+/* ---- TRX (native) send ---- */
+
+function fakeDoc() {
+  const els = {};
+  return { getElementById(id) { return els[id] || (els[id] = { value: "", textContent: "", onclick: null, innerHTML: "" }); } };
+}
+
+test("a TRX send builds a native transfer, approves it with no contract, and broadcasts it", async () => {
+  const { ctx, log, store } = makeCtx();
+  const seen = [];
+  const orig = ctx.CPW.tronApprove;
+  ctx.CPW.tronApprove = (d) => { seen.push(d.contract); orig(d); };
+  ctx.tronPinStep({ native: true, contract: "", sym: "TRX", dec: 6, to: TO, amount: "1000000", amountTxt: "1" });
+  await flush();
+  assert.ok(log.includes("api:nativebuild"));
+  assert.ok(!log.includes("api:tokenbuild"));
+  assert.deepEqual(seen, [""]);
+  assert.ok(log.includes("api:broadcast@pending=yes"));
+  assert.equal(store.txs[0].symbol, "TRX");
+  assert.equal(store.txs[0].amt, "1");
+});
+
+test("TRX: the form keeps 1 TRX back for the fee, and the amount is checked before review", async () => {
+  const { ctx } = makeCtx();
+  const doc = fakeDoc();
+  const sheets = [];
+  ctx.document = doc;
+  ctx.sheet = (h) => sheets.push(h);
+  ctx.tronSendSheet("native");
+  doc.getElementById("trTo").value = TO;
+  doc.getElementById("trAmt").value = "99.5";
+  doc.getElementById("trGo").onclick();
+  assert.equal(doc.getElementById("trE2").textContent, "trNativeLow");
+  assert.equal(sheets.length, 1, "no review yet");
+  doc.getElementById("trAmt").value = "99";
+  doc.getElementById("trGo").onclick();
+  assert.equal(doc.getElementById("trE2").textContent, "");
+  assert.equal(sheets.length, 2, "review opened");
 });
