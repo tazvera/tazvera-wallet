@@ -46,7 +46,7 @@ test("a listed Shardeum token with no price shows 0.00 in its row (not a dash) a
   const cur = read("app/js/features/currency.js");
   assert.doesNotMatch(cur, /if\(!id&&S\.net==="shardeum"&&k\.listed\)return null;/);
   const core = read("app/js/02-core.js");
-  assert.match(core, /rp===null\?"":/);
+  assert.match(core, /rp===null\?\(pxExpect\(k\)/);
   assert.doesNotMatch(core, /\\u2014":""\)/);
   // the home total is the native balance times the native price only: tokens never add to it
   assert.match(core, /tot=n\.kind==="solana"\?solTotal\(\):n\.kind==="bitcoin"\?btcTotal\(\):\(\(S\.bal!=null&&px!=null&&!n\.test\)\?S\.bal\*px:null\)/);
