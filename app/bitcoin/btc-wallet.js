@@ -26,20 +26,22 @@ function btcHomeLoad(){
     if(!a){BTC_STATE.sats=null;return}
     return fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address:a}),signal:AbortSignal.timeout(15000)})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
-      .then(function(j){BTC_STATE.sats=Number(j.sats)});
-  }).catch(function(){BTC_STATE.sats=null}).then(function(){if(N().kind==="bitcoin"&&safeRerender())render()});
+      .then(function(j){BTC_STATE.sats=Number(j.sats);S.balErr=false});
+  }).catch(function(){BTC_STATE.sats=null;S.balErr=true}).then(function(){if(N().kind==="bitcoin"&&safeRerender())render()});
 }
 /* the one home row: BTC, its balance in whole bitcoin */
 function btcTokens(){
   return [{id:"native",sym:"BTC",name:"Bitcoin",bal:BTC_STATE.sats==null?null:BTC_STATE.sats/1e8,raw:null,img:netLogo("bitcoin"),dec:8,btc:true,listed:true}];
 }
+/* the home total for Bitcoin: the balance times the BTC price; 0 when the balance is 0; a dash while unknown */
+function btcTotal(){var r=btcTokens()[0];if(!r||r.bal==null)return null;if(r.bal===0)return 0;var p=rowPx(r);return p>0?r.bal*p:null}
 /* Receive: the logo, the name, the QR, the address and a copy button. Nothing else. */
 function btcRecvSheet(){
   sheet('<div class="grab"></div><div class="tdh"><span class="ci big"><img src="'+netLogo("bitcoin")+'" alt=""></span><div><div class="nm"><b>Bitcoin</b></div><small>BTC · Bitcoin</small></div></div><div id="btcBody" style="margin-top:14px"><small class="soln">'+esc(t("btcLoading"))+'</small></div>');
   btcAddrNow().then(function(a){
     var b=document.getElementById("btcBody");if(!b)return;
     if(!a){b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>';return}
-    b.innerHTML='<div class="sol"><div class="qr"><div id="btcqr"></div></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("btcNote"))+'</small><button class="b2 g" data-btccopy="'+esc(a)+'">'+ic("copy",19)+esc(t("btcCopy"))+'</button></div>';
+    b.innerHTML='<div class="sol"><div class="qr"><div id="btcqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("btcNote"))+'</small><button class="b2 g" data-btccopy="'+esc(a)+'">'+ic("copy",19)+esc(t("btcCopy"))+'</button></div>';
     if(window.QRCode){try{new QRCode(document.getElementById("btcqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   }).catch(function(){var b=document.getElementById("btcBody");if(b)b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>'});
 }
