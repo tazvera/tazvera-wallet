@@ -1,7 +1,7 @@
 /* Tazvera wallet · 30-render-boot.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
 /* ---------- common ---------- */
-function soonHTML(){return homeHTML()}
+function soonHTML(){if(typeof allOn==="function"&&allOn())return allHomeHTML();return homeHTML()}
 
 function render(){var h;if(window.tzLog)tzLog("screen: "+S.tab+(S.mode?" ("+S.mode+")":""));if(!S.addr){if(window.tzLog)tzLog("screen: welcome");$("app").innerHTML=welHTML();return}
  var m={home:homeHTML,act:actHTML,recv:recvHTML,send:sendHTML,exp:expHTML,set:setHTML,req:reqHTML,chk:chkHTML,helpc:helpHTML,dapps:dappsHTML}[S.tab]||homeHTML;h=m();
@@ -82,7 +82,8 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;S.setSub="";render();window.scrollTo(0,0);return}
  if(d.go){if(N().kind==="bitcoin"){if(d.go==="recv"||d.go==="req"){btcRecvSheet();return}if(d.go==="send"){btcSendSheet();return}}if(N().kind==="tron"){if(d.go==="recv"||d.go==="req"){tronRecvSheet();return}if(d.go==="send"){tronSendSheet("native");return}}if(N().kind==="solana"&&(d.go==="recv"||d.go==="req")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
- if(d.pick){S.net=d.pick;lss("v2net",S.net);if(!NETS[S.net].kind){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
+ if(d.pick==="all"){lss("v2view","all");ALLV.rows=null;closeSheet();render();allLoad();return}
+ if(d.pick){lss("v2view","");S.net=d.pick;lss("v2net",S.net);if(!NETS[S.net].kind){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
  if(d.copy){if(solCurAddr())copyText(solCurAddr());return}
  if(d.share){var sa=solCurAddr();if(!sa)return;if(navigator.share)navigator.share({text:sa}).catch(function(){});else{copyText(sa)}return}
  if(d.hide){S.hide=!S.hide;lss("hide",S.hide);render();return}
