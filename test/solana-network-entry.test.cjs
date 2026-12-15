@@ -25,7 +25,7 @@ test("dApp chain filter is the same list as before, without Solana", () => {
   assert.ok(m, "dappChainKeys found");
   const keys = vm.runInNewContext(m[0] + ";dappChainKeys()", { NetworkRegistry: { all: () => Object.keys(NETS).filter((k) => NETS[k].dec && NETS[k].rpc).map((k) => ({ key: k, test: !!NETS[k].test, beta: !!NETS[k].beta, kind: NETS[k].kind || "evm" })) } });
   assert.ok(!keys.includes("solana"));
-  const before = Object.keys(NETS).filter((k) => !NETS[k].test && !NETS[k].beta && NETS[k].kind !== "solana" && NETS[k].kind !== "bitcoin");
+  const before = Object.keys(NETS).filter((k) => !NETS[k].test && !NETS[k].beta && NETS[k].kind !== "solana" && NETS[k].kind !== "bitcoin" && NETS[k].kind !== "tron");
   assert.equal(JSON.stringify([...keys]), JSON.stringify(["all"].concat(before)));
 });
 

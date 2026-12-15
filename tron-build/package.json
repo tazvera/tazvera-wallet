@@ -1,0 +1,14 @@
+{
+  "name": "tazvera-tron-build",
+  "private": true,
+  "description": "Builds the Tron address and balance bundle in CI. Not shipped as a package.",
+  "dependencies": {
+    "bip32": "5.0.1",
+    "tiny-secp256k1": "2.2.5",
+    "tronweb": "6.5.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "ethers": "6.17.0"
+  }
+}

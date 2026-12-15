@@ -124,7 +124,7 @@ async function txChainDetail(n,hash){var box=$("txDet");if(!box)return;var kv=fu
   b.innerHTML=rows.map(function(p){return kv(p[0],p[1])}).join("");
  }catch(e){var c=$("txDet");if(c)c.innerHTML=kv("Chain details","Not reachable right now. Try again in a moment.")}}
 async function trackTx(hash,net,onStep){var t0=Date.now();while(Date.now()-t0<90000){var st=await receipt(net,hash);if(st){setTxSt(hash,st);if(st==="ok"&&typeof tzSound==="function")tzSound("ok");onStep&&onStep(st);return st}await new Promise(function(r){setTimeout(r,2500)})}onStep&&onStep("slow");return "slow"}
-async function checkPending(){var l=txsAll().filter(function(x){return x.st==="pending"&&x.hash&&x.net&&x.net!=="bitcoin"});for(var x of l){var st=await txStatus(x.net,x.hash,x.time);if(st)setTxSt(x.hash,st)}if(l.length&&(S.tab==="home"||S.tab==="act"))render()}
+async function checkPending(){var l=txsAll().filter(function(x){return x.st==="pending"&&x.hash&&x.net&&x.net!=="bitcoin"&&x.net!=="tron"});for(var x of l){var st=await txStatus(x.net,x.hash,x.time);if(st)setTxSt(x.hash,st)}if(l.length&&(S.tab==="home"||S.tab==="act"))render()}
 /* The speed-up price: at least 10% above the old price (the network needs that to replace it) and at least the current price x 1.3. */
 function speedPrice(oldP,curP){var a=oldP*11n/10n+1n,b=curP*13n/10n;return a>b?a:b}
 /* Speed up a pending transaction: the same transaction (same nonce, to, value, data, limit) with a higher price.

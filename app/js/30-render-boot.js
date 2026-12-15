@@ -63,8 +63,8 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.notif){notifToggle();return}
  if(d.tool){tool(d.tool);return}
  if(d.csv){csv();return}
- if(d.addtok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="solana"){solAddSheet();return}addTokSheet();return}
- if(d.mantok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}manageTokSheet(N().kind==="solana"?"solana":"bsc");return}
+ if(d.addtok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="tron"){toast(t("tronNoTokens"));return}if(N().kind==="solana"){solAddSheet();return}addTokSheet();return}
+ if(d.mantok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}if(N().kind==="tron"){toast(t("tronNoTokens"));return}manageTokSheet(N().kind==="solana"?"solana":"bsc");return}
  if(d.fourth){fourth();return}
  if(d.speed){speedUp(d.speed);return}
  if(d.tx){if(N().kind==="solana"){window.open(solTxUrl(d.tx),"_blank","noopener");return}if(txSheet(d.tx))return;var ex=NetworkRegistry.explorerOf(S.net);if(ex)window.open(ex+"/tx/"+d.tx,"_blank","noopener");return}
@@ -80,7 +80,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.wnew){createFlow();return}
  if(d.wimp){importFlow();return}
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;S.setSub="";render();window.scrollTo(0,0);return}
- if(d.go){if(N().kind==="bitcoin"){if(d.go==="recv"||d.go==="req"){btcRecvSheet();return}if(d.go==="send"){btcSendSheet();return}}if(N().kind==="solana"&&(d.go==="recv"||d.go==="req")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
+ if(d.go){if(N().kind==="bitcoin"){if(d.go==="recv"||d.go==="req"){btcRecvSheet();return}if(d.go==="send"){btcSendSheet();return}}if(N().kind==="tron"){if(d.go==="recv"||d.go==="req"){tronRecvSheet();return}if(d.go==="send"){toast(t("tronSendSoon"));return}}if(N().kind==="solana"&&(d.go==="recv"||d.go==="req")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
  if(d.pick){S.net=d.pick;lss("v2net",S.net);if(!NETS[S.net].kind){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
  if(d.copy){if(solCurAddr())copyText(solCurAddr());return}
