@@ -14,6 +14,31 @@ function provAt(url){var n=netFor(curChain());var rq=new E.FetchRequest(url);rq.
 function netFor(k){var r=NetworkRegistry.resolve(k);if(!r)throw new Error("Network is not available. Nothing was sent. [diag: asked for chain "+String(k)+", known "+NetworkRegistry.keys().join(",")+"]");return {id:r.id,r:r.rpcs}}
 function transportErr(e){return !!e&&/^(TIMEOUT|SERVER_ERROR|NETWORK_ERROR)$/.test(String(e.code||""))}
 async function broadcastRaw(raw){var expId=netFor(curChain()).id;if(E.Transaction){var gotId=E.Transaction.from(raw).chainId;if(Number(gotId)!==Number(expId))throw new Error("The signed transaction is for chain "+gotId+", not "+expId+". Nothing was sent.")}var urls=netFor(curChain()).r,want=null;try{want=E.Transaction.from(raw).hash}catch(e){}var last=null;for(var i=0;i<urls.length;i++){try{var h=await provAt(urls[i]).send("eth_sendRawTransaction",[raw]);if(want&&String(h).toLowerCase()!==String(want).toLowerCase())throw{code:-32603,message:"The node returned a different transaction hash."};return h}catch(e){last=e;if(!transportErr(e))throw e}}throw last}
+/* Signed transactions are kept until the network has them (or clearly refuses them). If the app is cut off between signing and the
+   network answer, the next unlock checks the chain and sends it again if needed. A signed transaction is not a secret: it is already
+   meant for the network, and the private key and PIN are never part of it. */
+var PEND_KEY="tz_pending_tx";
+function pendList(){try{var a=JSON.parse(localStorage.getItem(PEND_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function pendSave(a){try{localStorage.setItem(PEND_KEY,JSON.stringify(a.slice(-50)))}catch(e){}}
+function pendDone(hash){var h=String(hash||"").toLowerCase();pendSave(pendList().filter(function(x){return String(x.hash).toLowerCase()!==h}))}
+/* broadcastRaw, but the signed transaction is stored first and removed only when the network has it or refuses it for good */
+async function broadcastTracked(raw){var tx=null;try{tx=E.Transaction.from(raw)}catch(e){}if(!tx||!tx.hash)return broadcastRaw(raw);var rec={hash:tx.hash,raw:raw,chain:curChain(),from:tx.from,nonce:String(tx.nonce),to:tx.to||"",value:String(tx.value||0),data:tx.data||"0x",t:Date.now()};
+ pendDone(rec.hash);pendSave(pendList().concat([rec]));
+ try{var h=await broadcastRaw(raw);pendDone(rec.hash);return h}catch(e){if(!transportErr(e))pendDone(rec.hash);throw e}}
+/* on unlock: every stored signed transaction of this chain is checked; sent again only when the network does not have it yet */
+function pendInfo(rec){return{hash:rec.hash,to:rec.to,value:rec.value,data:rec.data,time:rec.t}}
+async function pendRecover(){if(!W)return;var a=pendList();if(!a.length)return;var keep=[],cur=curChain();
+ for(var i=0;i<a.length;i++){var rec=a[i];if(rec.chain!==cur){keep.push(rec);continue}
+  if(Date.now()-rec.t>864e5){continue}
+  try{var got=await prov().send("eth_getTransactionByHash",[rec.hash]);if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));continue}
+   await broadcastRaw(rec.raw);window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}))}
+  catch(e){var m=String((e&&(e.shortMessage||e.message))||e);if(transportErr(e)||/already known|known transaction|in the mempool/i.test(m))keep.push(rec)}
+ }
+ pendSave(keep);}
+/* The nonce for a new send: the node's count including transactions it has not mined yet ("pending"), and above any signed
+   transaction of this wallet (same chain) that is still on this device, so two sends never take the same nonce. */
+async function nextNonce(addr){var n=BigInt(await prov().send("eth_getTransactionCount",[addr,"pending"]));var cur=curChain(),me=String(addr).toLowerCase();
+ pendList().forEach(function(r){if(r.chain!==cur||String(r.from).toLowerCase()!==me||r.nonce==null)return;var k=BigInt(r.nonce);if(k>=n)n=k+1n});return n}
 function gasPick(ap,cp,buf){if(cp>ap*3n)return null;var t=cp*buf/10n;return t>ap?t:ap}
 /* The private key is never written to browser storage. A refresh asks for the PIN again. keepS only stamps the activity time; clearS removes the key that older versions left in sessionStorage. */
 function keepS(){try{if(W)sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
@@ -54,7 +79,7 @@ if(m==="eth_accounts")return W?[W.address]:[];
 inSync();if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 case"eth_requestAccounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var sg=W.connect(prov());var base={to:t.to,data:t.data,value:t.value,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?BigInt(await prov().send("eth_getTransactionCount",[W.address,"latest"])):BigInt(t.nonce)};var pop=await sg.populateTransaction(Object.assign({type:2,maxFeePerGas:gp,maxPriorityFeePerGas:gp},base));var raw=await sg.signTransaction(pop);try{return await broadcastRaw(raw)}catch(e){var m=(e&&(e.shortMessage||e.message))||String(e);if(!/tx type|transaction type|unsupported (transaction )?type|not supported|eip-?1559/i.test(m)){var tg="";try{var dx=E.Transaction.from(raw);var sb=BigInt(await prov().send("eth_getBalance",[dx.from,"latest"]));tg=" [diag: chainId "+dx.chainId+", sender "+dx.from+", value "+dx.value+" wei, gas "+dx.gasLimit+", maxFee "+dx.maxFeePerGas+" wei, tip "+dx.maxPriorityFeePerGas+" wei, nonce "+dx.nonce+", type "+dx.type+", node balance of sender "+sb.toString()+" wei]"}catch(y){tg=" [diag: could not decode the signed transaction]"}throw Object.assign(new Error(m+tg),{shortMessage:m+tg,code:e&&e.code})}var pop0=await sg.populateTransaction(Object.assign({type:0,gasPrice:gp},base));var raw0=await sg.signTransaction(pop0);return await broadcastRaw(raw0)}}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var sg=W.connect(prov());var base={to:t.to,data:t.data,value:t.value,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?await nextNonce(W.address):BigInt(t.nonce)};var pop=await sg.populateTransaction(Object.assign({type:2,maxFeePerGas:gp,maxPriorityFeePerGas:gp},base));var raw=await sg.signTransaction(pop);try{return await broadcastTracked(raw)}catch(e){var m=(e&&(e.shortMessage||e.message))||String(e);if(!/tx type|transaction type|unsupported (transaction )?type|not supported|eip-?1559/i.test(m)){var tg="";try{var dx=E.Transaction.from(raw);var sb=BigInt(await prov().send("eth_getBalance",[dx.from,"latest"]));tg=" [diag: chainId "+dx.chainId+", sender "+dx.from+", value "+dx.value+" wei, gas "+dx.gasLimit+", maxFee "+dx.maxFeePerGas+" wei, tip "+dx.maxPriorityFeePerGas+" wei, nonce "+dx.nonce+", type "+dx.type+", node balance of sender "+sb.toString()+" wei]"}catch(y){tg=" [diag: could not decode the signed transaction]"}throw Object.assign(new Error(m+tg),{shortMessage:m+tg,code:e&&e.code})}var pop0=await sg.populateTransaction(Object.assign({type:0,gasPrice:gp},base));var raw0=await sg.signTransaction(pop0);return await broadcastTracked(raw0)}}
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
@@ -70,7 +95,7 @@ solSign:function(kind,p){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await TzKeystore.seal(w,pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
 imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await TzKeystore.seal(w,pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},
-unlock:async function(pin){W=await TzKeystore.open(ks(),pin);keepS();if(window.tzSolRemember)window.tzSolRemember(W)},
+unlock:async function(pin){W=await TzKeystore.open(ks(),pin);keepS();if(window.tzSolRemember)window.tzSolRemember(W);setTimeout(function(){pendRecover().catch(function(){})},0)},
 /* Always false: nothing is kept between page loads, so restoreSession locks the wallet and the PIN is asked again. Also drops an old tz_sess key left by earlier versions. */
 restore:function(){clearS();return false},
 phrase:async function(pin){var w=await TzKeystore.open(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
@@ -85,6 +110,12 @@ signMessage:async function(msg){inSync();if(!W)throw{code:4100,message:"Wallet i
 quoteFee:async function(tx){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};var g=(await gasFor(tx)).split("|");return{gasPrice:g[0],gasLimit:g[1]}},
 /* only sends a transaction that was approved just before (approveTransaction); it never approves on its own */
 sendApproved:async function(tx){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};return P.request({method:"eth_sendTransaction",params:[tx]})},
+btcApprove:function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!d||typeof d.to!=="string"||!/^[0-9]+$/.test(String(d.amount))||!/^[1-9][0-9]*$/.test(String(d.feeRate))||!Array.isArray(d.utxos)||!d.utxos.length)throw new Error("Invalid Bitcoin send details. Nothing was approved.");BTC_PERMIT={key:btcKey(d),until:Date.now()+30000};return true},
+btcSign:async function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!BTC_PERMIT||BTC_PERMIT.key!==btcKey(d)||Date.now()>BTC_PERMIT.until){BTC_PERMIT=null;throw new Error("Not approved. Nothing was signed.")}BTC_PERMIT=null;var b=window.TAZVERA_BTC,seed=solSeedHex();if(!b||!b.buildSend||!seed)throw new Error("Bitcoin engine is not loaded. Nothing was signed.");return b.buildSend({seedHex:seed,utxos:d.utxos,to:d.to,amount:Number(d.amount),feeRate:Number(d.feeRate),changeIndex:0})},
 lock:function(){W=null;clearSendPermit();clearS()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit();clearS()}};
+/* Bitcoin send: a 30-second, single-use approval for one exact send (to, amount, fee rate and the coins used). The seed is used
+   only inside btcSign and never leaves this file. */
+var BTC_PERMIT=null;
+function btcKey(d){return JSON.stringify([String(d.to),String(d.amount),String(d.feeRate),(d.utxos||[]).map(function(u){return [u.txid,u.vout,u.value,u.index].join(":")})])}
 window.tazveraProvider=P; /* used only by the Tazvera app itself; it is not exposed as window.ethereum */
 })();

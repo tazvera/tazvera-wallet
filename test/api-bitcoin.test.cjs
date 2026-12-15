@@ -25,7 +25,7 @@ beforeEach(() => {
   calls = [];
   reply = { status: 200, json: { chain_stats: { funded_txo_sum: 150000, spent_txo_sum: 50000 }, mempool_stats: { funded_txo_sum: 2000, spent_txo_sum: 500 } } };
   realFetch = global.fetch;
-  global.fetch = async (url) => { calls.push(String(url)); return { status: reply.status, ok: reply.status < 300, json: async () => reply.json }; };
+  global.fetch = async (url) => { calls.push(String(url)); return { status: reply.status, ok: reply.status < 300, json: async () => reply.json, text: async () => JSON.stringify(reply.json) }; };
 });
 afterEach(() => { global.fetch = realFetch; });
 
@@ -55,4 +55,66 @@ test("an unknown address is a 404, and an upstream failure is a 502", async () =
   assert.equal((await run({ address: ADDR })).statusCode, 404);
   reply = { status: 500, json: {} };
   assert.equal((await run({ address: ADDR })).statusCode, 502);
+});
+
+/* ---- utxo, fees, broadcast (phase 5c) ---- */
+const TXID = "ab".repeat(32);
+test("utxo: returns only clean coins, never more than 200", async () => {
+  reply = { status: 200, json: [
+    { txid: TXID, vout: 0, value: 5000, status: { confirmed: true } },
+    { txid: "nothex", vout: 0, value: 5000, status: {} },
+    { txid: TXID, vout: 1, value: 0, status: {} },
+  ] };
+  const res = await run({ action: "utxo", address: ADDR });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body.utxos, [{ txid: TXID, vout: 0, value: 5000, confirmed: true }]);
+  assert.match(calls[0], /\/address\/.+\/utxo$/);
+});
+
+test("utxo: a bad address is refused before any call", async () => {
+  const res = await run({ action: "utxo", address: "bc1qnope" });
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("fees: maps blocks to sat/vB, rounded up", async () => {
+  reply = { status: 200, json: { "1": 9.2, "3": 5.1, "6": 3.0, "12": 2.1 } };
+  const res = await run({ action: "fees" });
+  assert.deepEqual(res.body, { fast: 10, normal: 6, slow: 3 });
+});
+
+test("fees: no usable numbers is an upstream error, not a guess", async () => {
+  reply = { status: 200, json: {} };
+  const res = await run({ action: "fees" });
+  assert.equal(res.statusCode, 502);
+});
+
+test("broadcast: a valid hex goes to /tx and the txid comes back", async () => {
+  const hex = "02000000" + "00".repeat(60);
+  global.fetch = async (url, init) => { calls.push({ url: String(url), body: init && init.body, method: init && init.method }); return { ok: true, status: 200, text: async () => TXID, json: async () => ({}) }; };
+  const res = await run({ action: "broadcast", hex });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body, { txid: TXID });
+  assert.equal(calls[0].method, "POST");
+  assert.match(calls[0].url, /\/tx$/);
+});
+
+test("broadcast: a rejected transaction returns the network's short reason", async () => {
+  global.fetch = async () => ({ ok: false, status: 400, text: async () => "min relay fee not met" + " ".repeat(5), json: async () => ({}) });
+  const res = await run({ action: "broadcast", hex: "02000000" + "00".repeat(60) });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.error, "rejected");
+  assert.equal(res.body.reason, "min relay fee not met");
+});
+
+test("broadcast: anything that is not hex is refused before any call", async () => {
+  const res = await run({ action: "broadcast", hex: "zz" + "00".repeat(60) });
+  assert.equal(res.statusCode, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("an unknown action is refused", async () => {
+  const res = await run({ action: "sign", address: ADDR });
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.error, "bad_action");
 });
