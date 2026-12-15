@@ -72,19 +72,22 @@ function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim
 /* The token accounts of an owner, summed per mint: { mint: {sum, base} }. The page reads every token it shows from one call. */
 function solSumByMint(r){var out={};((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||!info.mint)return;var o=out[info.mint]||(out[info.mint]={sum:0,base:BigInt(0)}),ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")o.sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))o.base+=BigInt(ta.amount)});return out}
 function solListRowId(sym){return "solL_"+sym}
+/* a failed Solana balance: a retry line that reloads just these balances */
+function solRetryHTML(){return '<button class="bretry" data-solretry="1">'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>'}
+document.addEventListener("click",function(e){if(e.target.closest("[data-solretry]")&&solAddr)solBalance(solAddr)});
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
   solApi("getTokenAccountsByOwner",[a]).then(function(r){
     var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
-    solTokBase.USDC=u.base;el.textContent=money(u.sum,"USDC");
+    solTokBase.USDC=u.base;el.innerHTML=esc(money(u.sum,"USDC"));
     /* the listed tokens: matched by mint; no balance means 0.00 */
-    shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.textContent=money(x?x.sum:0,k.symbol)});
+    shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=esc(money(x?x.sum:0,k.symbol))});
     solCheckForm();
   })
-    .catch(function(){el.textContent="\u2014";shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.textContent="\u2014"})});
+    .catch(function(){el.innerHTML=solRetryHTML();shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=solRetryHTML()})});
 }
 /* one row per listed token: symbol, balance, and a price slot that stays "—" until a price source is set (cmcId is null) */
-function solListHTML(){return shownSolana().map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.mint)+'">\u2014</b></div></div>'}).join("")}
+function solListHTML(){return shownSolana().map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.mint)+'">'+balSpin()+'</b></div></div>'}).join("")}
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
 function solUsdcNoteNow(){
   var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
@@ -97,12 +100,12 @@ function solBalance(a){
   solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
   solUsdcBalance(a);
   /* same request as sending: solApi always puts net:SOL_NET in the body */
-  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();el.textContent=(typeof lp==="number"&&isFinite(lp))?money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:""):"\u2014"})
-    .catch(function(){el.textContent="\u2014"});
+  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();el.innerHTML=(typeof lp==="number"&&isFinite(lp))?esc(money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:"")):solRetryHTML()})
+    .catch(function(){el.innerHTML=solRetryHTML()});
 }
 function solSheet(pick){
-  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">—</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">—</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
+  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">'+balSpin()+'</b></div></div>'+
+    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">'+balSpin()+'</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
     solListHTML()+
     '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+solSendOptions(pick)+'</select></div>'+
@@ -227,7 +230,7 @@ function solHomeLoad(){
       SOL_TOKEN_LIST.forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
       var um=solToken("USDC").mint[SOL_NET];tok[um]=by[um]?by[um].sum:0;H.tok=tok;
     });
-  }).then(function(){S.balErr=false},function(){S.balErr=true}).then(function(){return mk}).catch(function(){}).then(function(){
+  }).then(function(){S.balErr=false;S.balDone=true},function(){S.balErr=true;S.balDone=true}).then(function(){return mk}).catch(function(){}).then(function(){
     if(S.net==="solana"&&S.tab==="home"&&typeof render==="function")render();
   });
 }

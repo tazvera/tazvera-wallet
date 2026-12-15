@@ -27,7 +27,7 @@ function btcHomeLoad(){
     return fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address:a}),signal:AbortSignal.timeout(15000)})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
       .then(function(j){BTC_STATE.sats=Number(j.sats);S.balErr=false});
-  }).catch(function(){BTC_STATE.sats=null;S.balErr=true}).then(function(){if(N().kind==="bitcoin"&&safeRerender())render()});
+  }).catch(function(){BTC_STATE.sats=null;S.balErr=true}).then(function(){S.balDone=true;if(N().kind==="bitcoin"&&safeRerender())render()});
 }
 /* the one home row: BTC, its balance in whole bitcoin */
 function btcTokens(){
