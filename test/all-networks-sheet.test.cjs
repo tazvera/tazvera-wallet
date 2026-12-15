@@ -11,11 +11,13 @@ const strings = fs.readFileSync(path.join(__dirname, "..", "app", "js", "feature
 
 test("the All networks row is a selectable row (data-pick=all) built like the network rows", () => {
   assert.match(sheet, /var allRow='<button class="opt" data-pick="all" data-q="/);
-  assert.match(sheet, /<b>'\+esc\(t\("allRowName"\)\)\+'<\/b><small>'\+esc\(t\("allRowSub"\)\)\+'<\/small>/);
+  assert.match(sheet, /<div class="m"><b>'\+esc\(t\("allRowName"\)\)\+'<\/b><\/div>/);
+  assert.doesNotMatch(sheet, /allRowSub"\)\)\+'<\/small>/, "the All row has no subtitle");
+  assert.doesNotMatch(sheet, /allRow\+'<div class="grp">/, "All is not above the MAINNET heading");
 });
 
-test("it is the first item of the scrollable list, so search filters it", () => {
-  assert.match(sheet, /id="nList" style="max-height:58vh;overflow-y:auto">'\+allRow\+'<div class="grp">/);
+test("it sits under the MAINNET heading, so search still filters it", () => {
+  assert.match(sheet, /'<div class="grp">'\+esc\(t\("realN"\)\)\+'<\/div>'\+allRow\+reals/);
 });
 
 test("the check mark shows while the all view is on", () => {
