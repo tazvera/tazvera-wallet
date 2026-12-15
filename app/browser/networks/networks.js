@@ -22,7 +22,7 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "cronos":{name:"Cronos",chainId:"0x19",dec:25,sym:"CRO",rpc:"https://evm.cronos.org",exp:"https://explorer.cronos.com",test:false,src:"https://chainlist.org/chain/25"},
 "opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"},
 "solana":{name:"Solana",kind:"solana",chainId:"solana",sym:"SOL",rpc:"",test:false},
-"bitcoin":{name:"Bitcoin",kind:"bitcoin",chainId:"bitcoin",sym:"BTC",rpc:"",exp:"https://blockstream.info",test:false},"tron":{name:"Tron",kind:"tron",chainId:"tron",sym:"TRX",rpc:"",exp:"",test:false}};
+"bitcoin":{name:"Bitcoin",kind:"bitcoin",chainId:"bitcoin",sym:"BTC",rpc:"",exp:"https://blockstream.info",test:false},"tron":{name:"Tron",kind:"tron",chainId:"tron",sym:"TRX",rpc:"",exp:"https://tronscan.org",test:false}};
 
 function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
