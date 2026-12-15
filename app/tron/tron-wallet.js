@@ -23,6 +23,7 @@ function tronAddrNow(){
 function tronHomeLoad(){
   /* the prices are not loaded by the EVM path for this network: ask for them here */
   if(typeof loadMk==="function")loadMk().catch(function(){});
+  tronCheckRows();
   return tronAddrNow().then(function(a){
     TRON_STATE.addr=a;
     if(!a){TRON_STATE.sun=null;TRON_STATE.tok={};return}
