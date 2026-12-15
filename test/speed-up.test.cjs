@@ -43,7 +43,7 @@ test("a Speed up button is on pending rows only, and its tap goes to speedUp, no
 
 test("the approval is bound to the nonce, and the send passes it", () => {
   assert.match(wallet, /String\(t\.nonce==null\?"":t\.nonce\)\]\.join\("\|"\)/);
-  assert.match(wallet, /nonce:t\.nonce==null\?BigInt\(await prov\(\)\.send\("eth_getTransactionCount",\[W\.address,"latest"\]\)\):BigInt\(t\.nonce\)/);
+  assert.match(wallet, /nonce:t\.nonce==null\?await nextNonce\(W\.address\):BigInt\(t\.nonce\)/);
 });
 
 test("the speed-up strings exist in English and Hindi", () => {
