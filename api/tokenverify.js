@@ -62,7 +62,8 @@ async function verifyToken(chain, address, cmcKey, fetchImpl, now) {
   const platform = CG_PLATFORM[chain];
   if (!platform) return { verified: false, reason: "chain_not_supported" };
 
-  const cgRes = await getJson(f, CG + "/coins/" + platform + "/contract/" + encodeURIComponent(address));
+  const cgKey = String(process.env.COINGECKO_API_KEY || "").trim();
+  const cgRes = await getJson(f, CG + "/coins/" + platform + "/contract/" + encodeURIComponent(address), cgKey ? { "x-cg-demo-api-key": cgKey } : null);
   /* a failed request is not an answer: return "upstream" and do NOT cache it, so the next try asks again */
   if (cgRes.status !== 404 && cgRes.status !== 200) return { verified: false, reason: "upstream" };
   const cg = cgRes.status === 200 && cgRes.data && cgRes.data.id ? cgRes.data : null;

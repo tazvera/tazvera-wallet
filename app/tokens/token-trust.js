@@ -32,7 +32,12 @@ var TokenTrust=(function(){
 var TokenVerdict=(function(){
   function ask(chain,addr){
     return fetch("/api/tokenverify?chain="+encodeURIComponent(chain)+"&address="+encodeURIComponent(addr),{cache:"no-store"})
-      .then(function(r){return r.ok?r.json():null}).then(function(j){return j?!!j.verified:null}).catch(function(){return null});
+      .then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j)return null;
+        if(j.verified)return true;
+        /* only a coin that no exchange lists gets the warning; a failed or unfinished check gets nothing */
+        return j.reason==="address_not_listed"?false:null;
+      }).catch(function(){return null});
   }
   return {ask:ask};
 })();
