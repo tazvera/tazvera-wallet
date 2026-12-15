@@ -5,7 +5,11 @@ var E=window.ethers;
 if(!E){var NOENG="The wallet engine did not load. Reload the app and try again.";var fail=function(){return Promise.reject({code:-32603,message:NOENG})};window.CPW={has:function(){return false},unlocked:function(){return false},address:function(){return""},lock:function(){},remove:function(){},chainHex:function(){return"0x1fb6"},create:fail,imp:fail,unlock:fail,phrase:fail,unlockKs:fail,verifyPin:fail,approveTransaction:function(){throw{code:-32603,message:NOENG}},quoteFee:fail,sendApproved:fail,signTypedData:fail,signMessage:fail};window.tazveraProvider={isCpWallet:true,request:fail,on:function(){},removeListener:function(){}};return}
 var KS="cp3_inapp_keystore",W=null,SEND_PERMIT=null;
 function txKey(t,g){return [curChain(),W&&W.address||"",String(t.from||"").toLowerCase(),String(t.to||"").toLowerCase(),String(t.value||"0x0").toLowerCase(),String(t.data||"0x").toLowerCase(),g||"",String(t.nonce==null?"":t.nonce)].join("|")}
-function clearSendPermit(){SEND_PERMIT=null}
+function clearSendPermit(){SEND_PERMIT=null;TRON_PERMIT=null}
+/* a Tron token transfer: a 30-second, single-use approval for one exact transfer (sender, recipient, contract, amount, id).
+   tronSign signs only after the transaction the server built has been checked against that approval; the seed never leaves this file. */
+var TRON_PERMIT=null;
+function tronKey(d){return JSON.stringify([String(d.from),String(d.to),String(d.contract),String(d.amount),String(d.txid)])}
 /* Shardeum: the price at approval goes stale within minutes. A send uses the higher of the approved price and the current price x buf/10,
    so it is not left underpriced in the mempool. Only a current price above 3 times the approved one asks for a new approval (null). */
 /* Broadcast the SAME signed bytes to each RPC of the network, in order. A second copy of the same bytes has the same hash, so a retry cannot send twice. Only transport failures (timeout, server, network) move on to the next RPC; a node's answer (for example "insufficient funds") is returned as it is. */
@@ -92,6 +96,9 @@ solAddress:function(){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol
 /* the Bitcoin receive address (BIP84, index 0): only the address leaves this file, never the seed */
 btcAddress:function(){inSync();var b=window.TAZVERA_BTC,s=solSeedHex();if(!b||!s)return"";try{return b.btcAddress(s,0)}catch(e){return""}},
 /* the Tron receive address (BIP44 coin 195, index 0): only the address leaves this file, never the seed */
+tronApprove:function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!d||typeof d.from!=="string"||typeof d.to!=="string"||typeof d.contract!=="string"||!/^[0-9]+$/.test(String(d.amount))||!/^[0-9a-f]{64}$/.test(String(d.txid||"")))throw new Error("Invalid Tron send details. Nothing was approved.");TRON_PERMIT={key:tronKey(d),until:Date.now()+30000};return true},
+/* signs the transaction id of one approved transfer, after checking that the transaction carries exactly that transfer from this wallet */
+tronSign:async function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!TRON_PERMIT||TRON_PERMIT.key!==tronKey(d)||Date.now()>TRON_PERMIT.until){TRON_PERMIT=null;throw new Error("Not approved. Nothing was signed.")}TRON_PERMIT=null;var b=window.TAZVERA_TRON,s=solSeedHex();if(!b||!b.tronSignTxid||!s)throw new Error("Tron engine is not loaded. Nothing was signed.");if(b.tronAddress(s,0)!==d.from)throw new Error("This is not the sending address. Nothing was signed.");if(!b.tronCheckTransfer({rawHex:d.rawHex,txid:d.txid,contract:d.contract,to:d.to,amount:d.amount}))throw new Error("The transaction does not match what you approved. Nothing was signed.");return b.tronSignTxid(s,0,d.txid)},
 tronAddress:function(){inSync();var b=window.TAZVERA_TRON,s=solSeedHex();if(!b||!s)return"";try{return b.tronAddress(s,0)}catch(e){return""}},
 solSign:function(kind,p){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol||!s)throw{code:4100,message:"Wallet is locked"};sol.unlockSolana(s);try{return kind==="spl"?sol.buildAndSignSplTransfer(p):sol.buildAndSignSolTransfer(p)}finally{sol.lockSolana()}},
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
