@@ -64,6 +64,8 @@ function mnGate(){if(curChain()!=="0x1fb6")return false;try{if(localStorage.getI
 window.CPW={has:function(){return!!ks()},unlocked:function(){return!!W},
 /* Solana: the seed stays inside this file. The page gets only the public address and the signed transaction. */
 solAddress:function(){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol||!s)return"";try{return sol.solanaAddress(s)}catch(e){return""}},
+/* the Bitcoin receive address (BIP84, index 0): only the address leaves this file, never the seed */
+btcAddress:function(){inSync();var b=window.TAZVERA_BTC,s=solSeedHex();if(!b||!s)return"";try{return b.btcAddress(s,0)}catch(e){return""}},
 solSign:function(kind,p){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!sol||!s)throw{code:4100,message:"Wallet is locked"};sol.unlockSolana(s);try{return kind==="spl"?sol.buildAndSignSplTransfer(p):sol.buildAndSignSolTransfer(p)}finally{sol.lockSolana()}},
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await TzKeystore.seal(w,pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
