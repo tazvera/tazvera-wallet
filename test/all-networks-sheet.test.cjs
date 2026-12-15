@@ -28,8 +28,8 @@ test("the heading-style entry (total title with the tap hint) is gone from the s
 });
 
 test("the row has its strings in English and Hindi", () => {
-  assert.match(strings, /allRowName:"All networks"/);
-  assert.match(strings, /allRowName:"सभी नेटवर्क"/);
+  assert.match(strings, /allRowName:"All"/);
+  assert.match(strings, /allRowName:"सभी"/);
   assert.match(strings, /allRowSub:"Total of every mainnet"/);
   assert.match(strings, /allRowSub:"सभी मेननेट का कुल"/);
 });
