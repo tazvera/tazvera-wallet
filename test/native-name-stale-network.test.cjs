@@ -54,3 +54,20 @@ test("load() checks the network after each read, and loadCustoms checks before i
   assert.match(core, /\[\{to:n\.tzv,data:dv\},"latest"\]\);if\(S\.net!==net0\)return;/);
   assert.match(core, /if\(S\.net!==net0\)return;S\.cust=got\.filter\(Boolean\)/);
 });
+
+test("the native row logo is the coin's own logo: ETH is the Ethereum logo on every ETH network", () => {
+  const ctx = { console, String, Number, Math, Array, Object, JSON, BigInt, SHMLOGO: "shm.png" };
+  vm.createContext(ctx);
+  const state = { net: "arbitrum" };
+  const NETS = {
+    arbitrum: { sym: "ETH", chainId: "0xa4b1" }, base: { sym: "ETH", chainId: "0x2105" },
+    ethereum: { sym: "ETH", chainId: "0x1" }, bsc: { sym: "BNB", chainId: "0x38" },
+  };
+  ctx.S = state; ctx.N = () => NETS[state.net];
+  vm.runInContext(netsSrc + "\n;globalThis.__nl=nativeLogo;", ctx);
+  const ETH = "app/browser/layout/logos/chains/ethereum.svg";
+  state.net = "arbitrum"; assert.equal(ctx.__nl(), ETH, "Arbitrum native row shows the ETH logo, not the Arbitrum mark");
+  state.net = "base"; assert.equal(ctx.__nl(), ETH);
+  state.net = "ethereum"; assert.equal(ctx.__nl(), ETH);
+  state.net = "bsc"; assert.equal(ctx.__nl(), "app/browser/layout/logos/chains/bnb-chain.png", "BNB row keeps its own logo");
+});
