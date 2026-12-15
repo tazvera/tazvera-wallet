@@ -32,3 +32,7 @@ jobs:
           if [ "$a" != "$b" ]; then echo "::error::app/tron/tazvera-tron.js does not match the rebuild"; exit 1; fi
       - name: Address vector (BIP44 test phrase)
         run: node tron-build/test-vector.cjs
+      - name: Signing matches tronweb, and the transfer checks (token and native)
+        run: |
+          node tron-build/test-sign.cjs
+          node tron-build/test-native.cjs

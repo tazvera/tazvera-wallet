@@ -47,3 +47,8 @@ test("the seed is read inside wallet.js and never returned by a Tron function", 
   const tronBlock = wallet.slice(wallet.indexOf("tronApprove:function"), wallet.indexOf("tronAddress:function") + 200);
   assert.doesNotMatch(tronBlock, /return\s+s\b|return\s+solSeedHex\(\)/);
 });
+
+test("a native TRX approval (empty contract) is checked by the native transfer check, not the token one", () => {
+  assert.match(sign, /d\.contract===""\?b\.tronCheckNative\(/);
+  assert.match(sign, /:b\.tronCheckTransfer\(/);
+});

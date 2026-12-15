@@ -115,7 +115,7 @@ setInterval(exitArm,1500);
 document.addEventListener("click",function(e){var el=e.target.closest("[data-tokd],[data-bell],[data-tksend],[data-tkrecv],[data-tkcopy],[data-exy],[data-exn]");if(!el)return;var d=el.dataset;
  if(d.tokd){tokDetail(d.tokd);return}
  if(d.bell){bellSheet();return}
- if(d.tksend&&N().kind==="bitcoin"){closeSheet();btcSendSheet();return}if(d.tksend&&N().kind==="tron"){closeSheet();if(d.tksend.indexOf("c:")===0){tronSendSheet(d.tksend);return}toast(t("tronSendSoon"));return}
+ if(d.tksend&&N().kind==="bitcoin"){closeSheet();btcSendSheet();return}if(d.tksend&&N().kind==="tron"){closeSheet();tronSendSheet(d.tksend);return}
  if(d.tkrecv&&N().kind==="bitcoin"){closeSheet();btcRecvSheet();return}if(d.tkrecv&&N().kind==="tron"){closeSheet();tronRecvSheet();return}
  if(d.tkrecv&&N().kind==="solana"){closeSheet();tzSolRecv(solKeyOf(d.tkrecv));return}
  if(d.tksend&&N().kind==="solana"){closeSheet();tzSolSheet(solKeyOf(d.tksend));return}
