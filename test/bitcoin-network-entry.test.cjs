@@ -31,7 +31,7 @@ test("Bitcoin logo comes from our coin logos", () => {
 test("the home screen and the Bitcoin screen are wired to the Bitcoin entry", () => {
   const core = read("app/js/02-core.js");
   assert.match(core, /function tokens\(\)\{var n=N\(\);if\(n\.kind==="solana"\)return solTokens\(\);if\(n\.kind==="bitcoin"\)return btcTokens\(\);/);
-  assert.match(core, /async function load\(\)\{var n=N\(\);if\(n\.kind==="bitcoin"\)\{btcHomeLoad\(\);return\}/);
+  assert.match(core, /async function load\(\)\{var n=N\(\),net0=S\.net;if\(n\.kind==="bitcoin"\)\{btcHomeLoad\(\);return\}/);
   assert.match(read("app/js/30-render-boot.js"), /if\(d\.go\)\{if\(N\(\)\.kind==="bitcoin"\)\{if\(d\.go==="recv"\|\|d\.go==="req"\)\{btcRecvSheet\(\);return\}if\(d\.go==="send"\)\{btcSendSheet\(\);return\}\}/);
 });
 

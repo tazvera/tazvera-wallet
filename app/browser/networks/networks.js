@@ -28,7 +28,8 @@ function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
   if(y==="sol")return "Solana";
   if(y==="bnb"||y==="tbnb")return "BNB";
-  if(y==="eth"||y==="sepoliaeth")return "Ethereum";
+  /* the name comes from this network's own chain id, never from another chain's symbol: ETH on Arbitrum is shown as ETH */
+  if((y==="eth"||y==="sepoliaeth")&&(n.chainId==="0x1"||n.chainId==="0xaa36a7"))return "Ethereum";
   return (n&&n.sym)||""}
 /* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
 var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
