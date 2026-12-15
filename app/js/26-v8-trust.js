@@ -78,10 +78,12 @@ function bellSheet(){lss("annSeen",annMax());render();var L2=S.lang==="hi"?"hi":
 function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)return;var n=N();
  
  var val=(k.id==="native"&&dpx()&&!n.test&&k.bal!=null)?money(k.bal*dpx()):"";
+ /* no price for the coin: a retry in place of the fiat value, never a dash */
+ var valBtn=(k.id==="native"&&!n.test&&k.bal!=null&&!dpx()&&pxExpect(k))?pxSlot():"";
  var hist=txs().filter(function(x){return String(x.symbol||n.sym).toUpperCase()===String(k.sym).toUpperCase()}).slice(0,8);
  var extra=k.id==="tzt"?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("getTzt"))+'</button>':(k.id==="native"&&S.net==="shardeum")?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("add",18)+esc(t("addShm"))+'</button>':(k.id==="native"&&n.test&&!n.tzt)?'<button class="btnw" data-fourth="1" style="margin-top:10px">'+ic("drop",18)+esc(t("testCoins"))+'</button>':'';
  sheet('<div class="grab"></div><div class="tdh"><span class="ci big'+(isVer(k)?'':' unv')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b>'+tokBadge(k)+'</div><small>'+esc(k.sym+" · "+n.name)+'</small></div></div>'+
- '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":balCell(k.bal,k.sym))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':'')+'</div>'+
+ '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":balCell(k.bal,k.sym))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':(valBtn&&!S.hide?'<span>'+valBtn+'</span>':''))+'</div>'+
  (isVer(k)?'':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
  (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button></b></div></div>':'')+
  (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts">'+(n.kind==="bitcoin"?'':'<button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button>')+'<button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
