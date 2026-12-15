@@ -40,6 +40,25 @@ function tronSignTxid(seedHex, index, txidHex) {
   return bytesToHex(sig.signature) + ((sig.recoveryId + 27).toString(16).padStart(2, '0'));
 }
 
+/* the transaction must expire within 10 minutes of this phone's clock (a stale or far-future expiry is refused).
+   A token transfer must carry a fee cap of 0 < cap <= 50 TRX; a native TRX transfer carries no fee cap.
+   Any unreadable raw data counts as a refusal. */
+const WINDOW_MS = 10 * 60 * 1000;
+const FEE_CAP_SUN = 50000000n;
+function nowOf(d) { return typeof d.nowMs === 'number' && Number.isFinite(d.nowMs) ? d.nowMs : Date.now(); }
+function timingOk(bytes, nowMs, token) {
+  try {
+    const top = fieldsOf(bytes);
+    const exp = fieldsNum(top, 8), fee = fieldsNum(top, 18);
+    if (exp.length !== 1 || exp[0].wire !== 0) return false;
+    const now = BigInt(Math.floor(nowMs)), w = BigInt(WINDOW_MS), e = exp[0].v;
+    if (e < now - w || e > now + w) return false;
+    if (!token) return fee.length === 0;
+    if (fee.length !== 1 || fee[0].wire !== 0) return false;
+    return fee[0].v > 0n && fee[0].v <= FEE_CAP_SUN;
+  } catch (e) { return false; }
+}
+
 /* the transaction the server built must match what the user approved: its id is the hash of its raw data, and the raw data
    carries exactly this transfer (the contract, the recipient and the amount in the token call). Otherwise nothing is signed. */
 function tronCheckTransfer(d) {
@@ -48,7 +67,8 @@ function tronCheckTransfer(d) {
   if (!/^[0-9]+$/.test(String(d.amount))) return false;
   const amt = BigInt(String(d.amount));
   if (amt <= 0n) return false;
-  const hash = bytesToHex(utils.crypto.SHA256(hexToBytes(d.rawHex)));
+  const bytes = hexToBytes(d.rawHex);
+  const hash = bytesToHex(utils.crypto.SHA256(bytes));
   if (hash !== d.txid) return false;
   const body = (a) => TronWeb.address.toHex(a).slice(2).toLowerCase();
   const word = (h) => h.padStart(64, '0');
@@ -56,6 +76,7 @@ function tronCheckTransfer(d) {
   const raw = d.rawHex.toLowerCase();
   /* exactly one token transfer in the transaction: a second one (to anyone) is refused */
   if (raw.split("a9059cbb").length !== 2) return false;
+  if (!timingOk(bytes, nowOf(d), true)) return false;
   return raw.includes(call) && raw.includes("41" + body(d.contract));
 }
 
@@ -120,7 +141,7 @@ function tronCheckNative(d) {
     if (amount[0].wire !== 0 || amount[0].v !== amt) return false;
     if (bytesToHex(owner[0].v) !== TronWeb.address.toHex(d.from).toLowerCase()) return false;
     if (bytesToHex(to[0].v) !== TronWeb.address.toHex(d.to).toLowerCase()) return false;
-    return true;
+    return timingOk(bytes, nowOf(d), false);
   } catch (e) { return false; }
 }
 
