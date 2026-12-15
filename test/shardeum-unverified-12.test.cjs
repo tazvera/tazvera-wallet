@@ -48,8 +48,8 @@ test("unverified tokens: no verified mark, no letter, no logo file", () => {
   assert.match(core, /noLetter:!!c\.unv/);
   assert.match(core, /\(k\.sol\|\|k\.noLetter\?'':'<b style="font-size:13px">'/);
   const v = fs.readFileSync(path.join(root, "app/js/26-v8-trust.js"), "utf8");
-  assert.match(v, /function isVer\(k\)\{if\(!k\)return false;if\(k\.id==='native'\|\|k\.id==='tzt'\|\|k\.id==='tzv'\)return true;/);
-  assert.match(v, /return !!TV\[key\]\}/);
+  assert.match(v, /function tvState\(k\)/);
+  assert.match(v, /return TV\[key\]\?'ok':'no'/);
   assert.doesNotMatch(v, /0x1fb6/, "Shardeum has no server verdict, so no tick there");
   for (const t of list) assert.ok(!fs.existsSync(path.join(root, "app/assets/tokens/" + t.address.toLowerCase() + ".png")), t.symbol);
 });
