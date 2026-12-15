@@ -32,7 +32,7 @@ function safeRerender(){return S.tab==="home"&&!!document.querySelector("#app .n
 /* ----- network health ----- */
 S.nh=S.nh||"";
 async function checkNet(){if(!S.addr)return;var n=N(),t0=Date.now(),st;
- if(n.kind==="solana"){if(S.nh!=="ok"){S.nh="ok";if(safeRerender())render()}return}
+ if(n.kind==="solana"||n.kind==="bitcoin"){if(S.nh!=="ok"){S.nh="ok";if(safeRerender())render()}return}
  /* never open on a red warning: show "connecting" until a real answer arrives */
  if(S.nh!=="ok"&&S.nh!=="slow"){if(S.nh!=="trying"){S.nh="trying";if(safeRerender())render()}}
  try{await Promise.race([rpcFast(n.rpc,"eth_blockNumber",[],4000),new Promise(function(_,rj){setTimeout(function(){rj(new Error("slow"))},14000)})]);st=(Date.now()-t0)<2500?"ok":"slow"}catch(e){st=(Date.now()-t0)>=13900?"slow":"down"}
