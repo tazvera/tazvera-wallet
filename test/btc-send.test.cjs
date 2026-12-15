@@ -59,9 +59,36 @@ test("nothing is sent before the PIN is checked", () => {
 });
 
 test("a dropped connection keeps the saved payment; a clear refusal clears it", () => {
-  assert.match(send, /if\(x\.status===400&&x\.j\.error==="rejected"\)\{btcPendingSet\(null\)/);
+  assert.match(send, /if\(x\.status===400&&x\.j\.error==="rejected"\)\{var m=String\(x\.j\.reason\|\|""\);btcPendingSet\(null\);/);
   assert.match(send, /function btcResendPending/);
-  assert.match(send, /\/already\|known\|mempool\|block chain\|conflict\|spent\//);
+  assert.match(send, /function btcIsAlreadySent/);
+  assert.match(send, /function btcIsStale/);
+  assert.match(send, /function btcIsFeeLow/);
+});
+
+test("only 'already' answers count as sent; stale coins and low fee are not success", () => {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(send.match(/function btcIsAlreadySent[^\n]*\n[^\n]*\n[^\n]*\n/)[0], ctx);
+  const sent = ctx.btcIsAlreadySent;
+  assert.equal(sent("already known"), true);
+  assert.equal(sent("txn-already-in-mempool"), true);
+  assert.equal(sent("txn-already-known"), true);
+  assert.equal(sent("Transaction already in block chain"), true);
+  assert.equal(sent("bad-txns-inputs-missingorspent"), false);
+  assert.equal(sent("min relay fee not met"), false);
+  assert.equal(sent("txn-mempool-conflict"), false);
+});
+
+test("stale coins and low fee are recognised, and not confused with each other", () => {
+  const ctx = {}; vm.createContext(ctx);
+  vm.runInContext(send.match(/function btcIsStale[^\n]*\n/)[0] + send.match(/function btcIsFeeLow[^\n]*\n/)[0], ctx);
+  assert.equal(ctx.btcIsStale("Missing inputs"), true);
+  assert.equal(ctx.btcIsStale("bad-txns-inputs-missingorspent"), true);
+  assert.equal(ctx.btcIsStale("txn-mempool-conflict"), true);
+  assert.equal(ctx.btcIsStale("min relay fee not met"), false);
+  assert.equal(ctx.btcIsFeeLow("mempool min fee not met"), true);
+  assert.equal(ctx.btcIsFeeLow("insufficient fee"), true);
+  assert.equal(ctx.btcIsFeeLow("Missing inputs"), false);
 });
 
 test("the status action exists and is read only", () => {

@@ -16,10 +16,18 @@ function btcPendingGet(){try{return JSON.parse(localStorage.getItem(BTC_PENDING_
 function btcPendingSet(p){try{if(p)localStorage.setItem(BTC_PENDING_KEY,JSON.stringify(p));else localStorage.removeItem(BTC_PENDING_KEY)}catch(e){}}
 /* one history row per txid */
 function btcRecord(txid,sats,to){var list=txsAll();if(list.some(function(x){return x.hash===txid}))return;list.unshift({type:"out",amt:btcFmtSats(sats),symbol:"BTC",hash:txid,time:Date.now(),net:"bitcoin",st:"pending",to:to});lss("txs",list.slice(0,300))}
-/* a payment that was saved but whose answer was lost: send it again. "already known" means the network has it: that is a success. */
+/* What a refusal means. Only "already" answers count as sent. Stale coins and a low fee mean nothing was sent: the coins or the fee must be chosen again. */
+function btcIsAlreadySent(m){return /already[ -]known|already[ -]in[ -]mempool|already in block chain|txn-already-known|txn-already-in-mempool/i.test(String(m||""))}
+function btcIsStale(m){return /missing inputs|missingorspent|bad-txns-inputs|spent|mempool-conflict|conflict/i.test(String(m||""))}
+function btcIsFeeLow(m){return /min relay fee|fee not met|insufficient fee|mempool min fee/i.test(String(m||""))}
+/* A saved payment whose answer was lost: send it again. Success (already sent) keeps the row; a refusal clears the saved payment. */
 function btcResendPending(){var p=btcPendingGet();if(!p||!p.hex)return;btcApi({action:"broadcast",hex:p.hex}).then(function(x){
   if(x.ok&&x.j.txid){btcRecord(p.txid,p.sats,p.to);btcPendingSet(null);render();return}
-  if(x.status===400&&x.j.error==="rejected"){var m=String(x.j.reason||"");if(/already|known|mempool|block chain|conflict|spent/i.test(m))btcRecord(p.txid,p.sats,p.to);btcPendingSet(null);render();return}
+  if(x.status===400&&x.j.error==="rejected"){var m=String(x.j.reason||"");btcPendingSet(null);
+    if(btcIsAlreadySent(m)){btcRecord(p.txid,p.sats,p.to);render();return}
+    /* stale coins or a low fee: a new signature is needed, which needs the PIN; so the send screen opens again with fresh coins and fees */
+    if(btcIsStale(m)||btcIsFeeLow(m)){toast(t(btcIsStale(m)?"btcStale":"btcFeeLow"));btcSendSheet();return}
+    toast(t("btcRejected"));return}
 }).catch(function(){})}
 /* the Bitcoin rows of the history: confirmed ones become "Success" */
 function btcCheckRows(){var rows=txsAll().filter(function(x){return x.net==="bitcoin"&&x.st==="pending"&&x.hash});rows.forEach(function(x){btcApi({action:"status",txid:x.hash}).then(function(r){if(r.ok&&r.j.confirmed){setTxSt(x.hash,"ok");render()}}).catch(function(){})})}
@@ -77,7 +85,11 @@ function btcPinStep(d){
     .then(function(r){signed=r;stage="send";btcPendingSet({hex:r.hex,txid:r.txid,to:d.to,sats:d.amount,time:Date.now()});return btcApi({action:"broadcast",hex:r.hex})})
     .then(function(x){
       if(x.ok&&x.j.txid){btcPendingSet(null);btcRecord(signed.txid,d.amount,d.to);closeSheet();toast(t("btcSent"));render();return}
-      if(x.status===400&&x.j.error==="rejected"){btcPendingSet(null);fail(t("btcRejected"));return}
+      if(x.status===400&&x.j.error==="rejected"){var m=String(x.j.reason||"");btcPendingSet(null);
+        if(btcIsAlreadySent(m)){btcRecord(signed.txid,d.amount,d.to);closeSheet();toast(t("btcSent"));render();return}
+        if(btcIsStale(m)){closeSheet();toast(t("btcStale"));btcSendSheet();return}
+        if(btcIsFeeLow(m)){closeSheet();toast(t("btcFeeLow"));btcSendSheet();return}
+        fail(t("btcRejected"));return}
       fail(t("btcNetFail"));
     }).catch(function(err){
       if(stage==="pin"){fail(t("btcPinWrong"));return}
@@ -88,6 +100,6 @@ function btcPinStep(d){
 }
 
 if(typeof L!=="undefined"){
-  Object.assign(L.en,{btcSendT:"Send Bitcoin",btcTo:"To (Bitcoin address)",btcAmt:"Amount (BTC)",btcAvail:"Available",btcFee:"Network fee",btcFee_slow:"Slow",btcFee_normal:"Normal",btcFee_fast:"Fast",btcReview:"Review",btcBadAddr:"This is not a Bitcoin address.",btcOwn:"This is your own address.",btcBadAmt:"Enter an amount in BTC (at least 0.00000546).",btcNoCoins:"Could not load your coins. Try again.",btcNoFee:"Could not load fee rates. Try again.",btcNotEnough:"Not enough balance. Keep a little for the fee.",btcLoading:"Checking…",btcWarn:"Check the address before you send. A sent payment cannot be undone.",btcWarn2:"Send only Bitcoin to this address.",btcConfirmT:"Confirm sending",btcChange:"Back to your wallet (change)",btcTotal:"Total",btcSend:"Send",btcPinT:"Enter your PIN",btcSent:"Sent. It shows as pending until the network confirms it.",btcRejected:"The network did not accept it. Nothing was sent.",btcNetFail:"Could not reach the network. The payment is saved and will be sent again only if needed. Do not send it a second time.",btcPinWrong:"Wrong PIN. Try again.",btcNoSign:"Could not sign. Nothing was sent."});
-  Object.assign(L.hi,{btcSendT:"बिटकॉइन भेजें",btcTo:"किसे (Bitcoin पता)",btcAmt:"रकम (BTC)",btcAvail:"उपलब्ध",btcFee:"नेटवर्क फीस",btcFee_slow:"धीमी",btcFee_normal:"सामान्य",btcFee_fast:"तेज़",btcReview:"जाँचें",btcBadAddr:"यह Bitcoin का पता नहीं है।",btcOwn:"यह आपका ही पता है।",btcBadAmt:"BTC में रकम लिखें (कम से कम 0.00000546)।",btcNoCoins:"आपके सिक्के नहीं आ सके। फिर कोशिश करें।",btcNoFee:"फीस की दरें नहीं आ सकीं। फिर कोशिश करें।",btcNotEnough:"बैलेंस काफ़ी नहीं है। फीस के लिए थोड़ा बचाकर रखें।",btcLoading:"जाँच हो रही है…",btcWarn:"भेजने से पहले पता जाँच लें। भेजा हुआ पैसा वापस नहीं आता।",btcWarn2:"इस पते पर सिर्फ़ Bitcoin भेजें।",btcConfirmT:"भेजना पक्का करें",btcChange:"वापस आपके वॉलेट में (बचा हुआ)",btcTotal:"कुल",btcSend:"भेजें",btcPinT:"PIN डालें",btcSent:"भेज दिया। नेटवर्क पक्का करने तक पुष्टि का इंतज़ार दिखेगा।",btcRejected:"नेटवर्क ने नहीं लिया। कुछ भी नहीं गया।",btcNetFail:"नेटवर्क तक नहीं पहुँचे। भुगतान सेव है और ज़रूरत पड़ने पर ही फिर भेजा जाएगा। दोबारा न भेजें।",btcPinWrong:"PIN ग़लत है। फिर डालें।",btcNoSign:"साइन नहीं हो सका। कुछ भी नहीं गया।"});
+  Object.assign(L.en,{btcSendT:"Send Bitcoin",btcTo:"To (Bitcoin address)",btcAmt:"Amount (BTC)",btcAvail:"Available",btcFee:"Network fee",btcFee_slow:"Slow",btcFee_normal:"Normal",btcFee_fast:"Fast",btcReview:"Review",btcBadAddr:"This is not a Bitcoin address.",btcOwn:"This is your own address.",btcBadAmt:"Enter an amount in BTC (at least 0.00000546).",btcNoCoins:"Could not load your coins. Try again.",btcNoFee:"Could not load fee rates. Try again.",btcNotEnough:"Not enough balance. Keep a little for the fee.",btcLoading:"Checking…",btcWarn:"Check the address before you send. A sent payment cannot be undone.",btcWarn2:"Send only Bitcoin to this address.",btcConfirmT:"Confirm sending",btcChange:"Back to your wallet (change)",btcTotal:"Total",btcSend:"Send",btcPinT:"Enter your PIN",btcSent:"Sent. It shows as pending until the network confirms it.",btcRejected:"The network did not accept it. Nothing was sent.",btcNetFail:"Could not reach the network. The payment is saved and will be sent again only if needed. Do not send it a second time.",btcPinWrong:"Wrong PIN. Try again.",btcNoSign:"Could not sign. Nothing was sent.",btcStale:"Your coins changed (already spent). Nothing was sent. Choose the amount again.",btcFeeLow:"The network needs a higher fee. Nothing was sent. Choose the fee again."});
+  Object.assign(L.hi,{btcSendT:"बिटकॉइन भेजें",btcTo:"किसे (Bitcoin पता)",btcAmt:"रकम (BTC)",btcAvail:"उपलब्ध",btcFee:"नेटवर्क फीस",btcFee_slow:"धीमी",btcFee_normal:"सामान्य",btcFee_fast:"तेज़",btcReview:"जाँचें",btcBadAddr:"यह Bitcoin का पता नहीं है।",btcOwn:"यह आपका ही पता है।",btcBadAmt:"BTC में रकम लिखें (कम से कम 0.00000546)।",btcNoCoins:"आपके सिक्के नहीं आ सके। फिर कोशिश करें।",btcNoFee:"फीस की दरें नहीं आ सकीं। फिर कोशिश करें।",btcNotEnough:"बैलेंस काफ़ी नहीं है। फीस के लिए थोड़ा बचाकर रखें।",btcLoading:"जाँच हो रही है…",btcWarn:"भेजने से पहले पता जाँच लें। भेजा हुआ पैसा वापस नहीं आता।",btcWarn2:"इस पते पर सिर्फ़ Bitcoin भेजें।",btcConfirmT:"भेजना पक्का करें",btcChange:"वापस आपके वॉलेट में (बचा हुआ)",btcTotal:"कुल",btcSend:"भेजें",btcPinT:"PIN डालें",btcSent:"भेज दिया। नेटवर्क पक्का करने तक पुष्टि का इंतज़ार दिखेगा।",btcRejected:"नेटवर्क ने नहीं लिया। कुछ भी नहीं गया।",btcNetFail:"नेटवर्क तक नहीं पहुँचे। भुगतान सेव है और ज़रूरत पड़ने पर ही फिर भेजा जाएगा। दोबारा न भेजें।",btcPinWrong:"PIN ग़लत है। फिर डालें।",btcNoSign:"साइन नहीं हो सका। कुछ भी नहीं गया।",btcStale:"आपके सिक्के बदल गए (पहले ही खर्च हो चुके)। कुछ भी नहीं गया। रकम फिर से चुनें।",btcFeeLow:"नेटवर्क को ज़्यादा फीस चाहिए। कुछ भी नहीं गया। फीस फिर से चुनें।"});
 }
