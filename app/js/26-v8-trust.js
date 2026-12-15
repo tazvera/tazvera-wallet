@@ -84,7 +84,7 @@ function tokDetail(id){var k=tokens().find(function(x){return x.id===id});if(!k)
  '<div class="tdb"><small>'+esc(t("tdBal"))+'</small><b>'+(S.hide?"••••":balCell(k.bal,k.sym))+'</b>'+(val&&!S.hide?'<span>'+esc(val)+'</span>':'')+'</div>'+
  (isVer(k)?'':'<div class="sc warn" style="margin-top:12px">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("tdUnvW"))+'</small></div></div>')+
  (k.addr?'<div class="kv" style="margin-top:12px"><div><span>'+esc(t("tdContract"))+'</span><b style="display:flex;gap:10px;align-items:center">'+esc(sh(k.addr))+' <button data-tkcopy="'+esc(k.addr)+'" aria-label="copy">'+ic("copy",15)+'</button></b></div></div>':'')+
- (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts">'+(n.kind==="bitcoin"?'':'<button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button>')+'<button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
+ (k.id==="native"&&S.net==="shardeum"?'<button class="btnw" data-mkc="SHM" style="margin-top:12px">'+ic("pl",18)+esc(t("chT"))+'</button>':'')+'<div class="tda tkacts">'+'<button class="btn" data-tksend="'+esc(k.id)+'">'+ic("send",18,2.1)+esc(t("send"))+'</button>'+'<button class="btnw" data-tkrecv="'+esc(k.id)+'">'+ic("recv",18)+esc(t("recv"))+'</button></div>'+extra+
  (k.id==="tzv"&&typeof lockBox==="function"?lockBox():'')+
  '<div class="day" style="margin:18px 0 6px">'+esc(t("tdHist"))+'</div>'+(hist.length?'<div class="card" style="margin:0">'+hist.map(rowTx).join("")+'</div>':'<div class="empty">'+esc(t("tdNoHist"))+'</div>'))}
 
@@ -113,7 +113,7 @@ setInterval(exitArm,1500);
 document.addEventListener("click",function(e){var el=e.target.closest("[data-tokd],[data-bell],[data-tksend],[data-tkrecv],[data-tkcopy],[data-exy],[data-exn]");if(!el)return;var d=el.dataset;
  if(d.tokd){tokDetail(d.tokd);return}
  if(d.bell){bellSheet();return}
- if(d.tksend&&N().kind==="bitcoin"){toast(t("btcSendSoon"));return}
+ if(d.tksend&&N().kind==="bitcoin"){closeSheet();btcSendSheet();return}
  if(d.tkrecv&&N().kind==="bitcoin"){closeSheet();btcRecvSheet();return}
  if(d.tkrecv&&N().kind==="solana"){closeSheet();tzSolRecv(solKeyOf(d.tkrecv));return}
  if(d.tksend&&N().kind==="solana"){closeSheet();tzSolSheet(solKeyOf(d.tksend));return}
