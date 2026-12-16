@@ -55,3 +55,22 @@ if(typeof L!=="undefined"){
   Object.assign(L.en,{btcSendSoon:"Sending Bitcoin comes in the next step.",btcNoTokens:"Bitcoin has no tokens. Only BTC.",btcLoading:"Loading the address…",btcNoAddr:"Unlock the wallet to see the Bitcoin address.",btcNote:"Send only Bitcoin to this address. Bitcoin network only.",btcCopy:"Copy",btcCopied:"Copied"});
   Object.assign(L.hi,{btcSendSoon:"बिटकॉइन भेजना अगले चरण में आएगा।",btcNoTokens:"बिटकॉइन में कोई टोकन नहीं है। सिर्फ BTC।",btcLoading:"एड्रेस लोड हो रहा है…",btcNoAddr:"बिटकॉइन एड्रेस देखने के लिए वॉलेट अनलॉक करें।",btcNote:"इस एड्रेस पर सिर्फ बिटकॉइन भेजें। सिर्फ Bitcoin नेटवर्क।",btcCopy:"कॉपी करें",btcCopied:"कॉपी हो गया"});
 }
+/* the activity rows from /api/bitcoin "history": the same shape as a saved send, so the list shows them like any other row */
+function btcTxRows(list){
+  var out=[];
+  (list||[]).forEach(function(x){
+    var net=Number(x.received)-Number(x.sent);
+    if(!net)return;
+    out.push({hash:x.txid,type:net>0?"in":"out",amt:btcFmtSats(Math.abs(net)),symbol:"BTC",time:x.confirmed?Number(x.time)*1000:Date.now(),net:"bitcoin",st:x.confirmed?"ok":"pending"});
+  });
+  return out;
+}
+/* the wallet's Bitcoin activity, kept in REMOTE like the other networks; a locked wallet or a failure leaves it empty */
+function btcLoadHistory(){
+  return btcAddrNow().then(function(a){
+    if(!a)return;
+    return fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"history",address:a}),signal:AbortSignal.timeout(15000)})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
+      .then(function(j){REMOTE.bitcoin=btcTxRows(j.txs);if(S.net==="bitcoin"&&(S.tab==="home"||S.tab==="act"))render()});
+  }).catch(function(){});
+}
