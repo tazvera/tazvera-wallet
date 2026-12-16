@@ -63,26 +63,38 @@ function allLoad(){
 }
 /* a coin amount, rounded to 6 decimals, no trailing zeros (no exponent form in this range) */
 function allFmt(v){return String(Math.round(Number(v)*1e6)/1e6)}
+/* every native coin and token of every network in one list, highest value first; rows with no value go last */
+function allAssets(rows){
+  var out=[];
+  rows.forEach(function(r){
+    var n=NETS[r.k];
+    out.push({k:r.k,net:n,sym:n.sym,name:n.name,bal:r.bal,err:!!r.err,px:allPx(r.k),img:netLogo(r.k)||"",native:true,unv:false});
+    (r.tokens||[]).forEach(function(tok){
+      out.push({k:r.k,net:n,sym:tok.symbol,name:tok.symbol,bal:tok.bal,err:!!tok.err,px:allPxTok(tok),img:tok.trusted?"app/assets/tokens/"+String(tok.addr).toLowerCase()+".png":"",unv:!tok.trusted});
+    });
+  });
+  function val(x){return x.bal!=null&&x.px!=null?x.bal*x.px:null}
+  out.sort(function(a,b){var va=val(a),vb=val(b);if(va==null||vb==null)return (va==null)-(vb==null);return vb-va});
+  return out;
+}
+/* one row, built like the home token card: logo, name and network, amount and value; a small network badge on the logo */
+function allRowHTML(x){
+  var nl=x.native?'':netLogo(x.k);
+  var logo=x.img?'<img src="'+esc(x.img)+'" alt="">':'<b style="font-size:13px">'+esc(String(x.sym||"").slice(0,1))+'</b>';
+  var badge=nl?'<img src="'+esc(nl)+'" alt="" style="position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%">':'';
+  var amt=x.bal==null?(x.err?'—':balSpin()):esc(allFmt(x.bal))+' '+esc(x.sym);
+  var val=x.bal!=null&&x.px!=null?esc(money(x.bal*x.px)):'<small class="soln">—</small>';
+  return '<div class="it"><span class="ci" style="position:relative">'+logo+badge+'</span><div class="m"><b>'+esc(x.name)+'</b><small>'+esc(x.native?x.sym:x.net.name)+(x.unv?' · '+esc(t("allUnv")):'')+'</small></div><div class="r"><b>'+amt+'</b><small>'+val+'</small></div></div>';
+}
 function allHomeHTML(){
   if(!ALLV.rows&&!ALLV.loading)allLoad();
   var rows=ALLV.rows||[];
   var tot=ALLV.rows?allTotalOf(rows,allPx):null;
-  var list=rows.map(function(r){
-    var n=NETS[r.k],p=allPx(r.k);
-    var bal=r.bal==null?(r.err?'<button class="bretry" data-allreload="1">'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>':balSpin()):esc(allFmt(r.bal))+' '+esc(n.sym);
-    var val=r.bal!=null&&p!=null?esc(money(r.bal*p)):'<small class="soln">—</small>';
-    var head='<button class="it" data-allpick="'+esc(r.k)+'" style="width:100%;text-align:left"><span class="ci">'+(netLogo(r.k)?'<img src="'+netLogo(r.k)+'" alt="">':'<b>'+esc(String(n.sym||"").slice(0,2))+'</b>')+'</span><div class="m"><b>'+esc(n.name)+'</b><small>'+esc(n.sym)+'</small></div><div style="text-align:right"><b>'+bal+'</b><div>'+val+'</div></div></button>';
-    var toks=(r.tokens||[]).map(function(tok){
-      var tp=allPxTok(tok);
-      var tb=tok.err?'—':(tok.bal==null?balSpin():esc(allFmt(tok.bal))+' '+esc(tok.symbol));
-      var tv=tok.bal!=null&&tp!=null?esc(money(tok.bal*tp)):'<small class="soln">—</small>';
-      return '<div class="it" style="padding-left:56px"><div class="m"><b>'+esc(tok.symbol)+'</b>'+(tok.trusted?'':'<small>'+esc(t("allUnv"))+'</small>')+'</div><div style="text-align:right"><b>'+tb+'</b><div>'+tv+'</div></div></div>';
-    }).join("");
-    return head+toks;
-  }).join("");
   if(!S.addr)return '<div class="hero"><div class="lb">'+esc(t("allNet"))+'</div><small class="soln">'+esc(t("allNoWallet"))+'</small></div>';
+  var retry=rows.some(function(r){return r.err})?' <button class="bretry" data-allreload="1">'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>':'';
+  var body=ALLV.rows==null?balSpin():allAssets(rows).map(allRowHTML).join("");
   return '<div class="hero"><div class="lb">'+esc(t("allNet"))+'</div><div class="amt">'+(ALLV.rows==null?balSpin():(tot==null?'—':esc(money(tot))))+'</div><small class="soln">'+esc(t("allTap"))+'</small></div>'+
-    '<div class="sec"><b>'+esc(t("allList"))+'</b></div><div class="card">'+list+'</div>';
+    '<div class="sec"><b>'+esc(t("allList"))+'</b>'+retry+'</div><div class="card">'+body+'</div>';
 }
 /* a tap on a network row: that network becomes the current one, the way the network sheet does it */
 document.addEventListener("click",function(e){
@@ -93,6 +105,6 @@ document.addEventListener("click",function(e){
 });
 
 if(typeof L!=="undefined"){
-  Object.assign(L.en,{allNet:"Total, all networks",allTap:"Tap a network to open it.",allList:"Networks",allNoWallet:"Unlock the wallet to see all networks.",allUnv:"Not verified",allRowName:"All",allRowSub:"Total of every mainnet"});
-  Object.assign(L.hi,{allNet:"कुल, सभी नेटवर्क",allTap:"किसी नेटवर्क पर दबाएँ, वह खुल जाएगा।",allList:"नेटवर्क",allNoWallet:"सभी नेटवर्क देखने के लिए वॉलेट खोलें।",allUnv:"सत्यापित नहीं",allRowName:"सभी",allRowSub:"सभी मेननेट का कुल"});
+  Object.assign(L.en,{allNet:"Total, all networks",allTap:"Every network, combined.",allList:"Assets, all networks",allNoWallet:"Unlock the wallet to see all networks.",allUnv:"Not verified",allRowName:"All",allRowSub:"Total of every mainnet"});
+  Object.assign(L.hi,{allNet:"कुल, सभी नेटवर्क",allTap:"सभी नेटवर्क मिलाकर।",allList:"सभी नेटवर्क के टोकन",allNoWallet:"सभी नेटवर्क देखने के लिए वॉलेट खोलें।",allUnv:"सत्यापित नहीं",allRowName:"सभी नेटवर्क",allRowSub:"सभी मेननेट का कुल"});
 }
