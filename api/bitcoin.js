@@ -116,6 +116,28 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  if (action === "history") {
+    const addr = body.address;
+    if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
+    let list;
+    try {
+      const r = await upstream(BASE + "/address/" + addr + "/txs");
+      if (r.status === 404) { res.status(404).json({ error: "not_found" }); return; }
+      if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
+      list = await r.json();
+    } catch (e) { res.status(502).json({ error: "upstream" }); return; }
+    /* only our own amounts leave the server: no other addresses, no scripts */
+    const txs = (Array.isArray(list) ? list : []).slice(0, 25).map(function (t) {
+      let received = 0, sent = 0;
+      (t.vout || []).forEach(function (o) { if (o && o.scriptpubkey_address === addr) received += Number(o.value) || 0; });
+      (t.vin || []).forEach(function (i) { const p = i && i.prevout; if (p && p.scriptpubkey_address === addr) sent += Number(p.value) || 0; });
+      const confirmed = !!(t.status && t.status.confirmed);
+      return { txid: t.txid, confirmed: confirmed, time: confirmed ? Number(t.status.block_time || 0) : 0, received: received, sent: sent };
+    }).filter(function (x) { return typeof x.txid === "string" && TXID.test(x.txid); });
+    res.status(200).json({ txs: txs });
+    return;
+  }
+
   res.status(400).json({ error: "bad_action" });
 };
 module.exports.BECH32 = BECH32;
