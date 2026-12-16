@@ -34,10 +34,29 @@ var TokenVerdict=(function(){
     return fetch("/api/tokenverify?chain="+encodeURIComponent(chain)+"&address="+encodeURIComponent(addr),{cache:"no-store"})
       .then(function(r){return r.ok?r.json():null}).then(function(j){
         if(!j)return null;
-        if(j.verified)return true;
-        /* only a coin that no exchange lists gets the warning; a failed or unfinished check gets nothing */
-        return j.reason==="address_not_listed"?false:null;
+        var cap=j.marketCap>0?j.marketCap:null;
+        /* listed = a coin on an exchange (no tick, no warning). not listed = the only case that gets the warning. A failed check is asked again. */
+        if(j.verified||j.reason==="no_quote"||j.reason==="no_price"||j.reason==="no_volume")return {listed:true,cap:cap};
+        if(j.reason==="address_not_listed")return {listed:false,cap:null};
+        return null;
       }).catch(function(){return null});
   }
   return {ask:ask};
 })();
+
+/* Market caps for ordering. Network coins: from /api/marketcap, refreshed at most once an hour. Tokens: from the verdict (see 26-v8-trust.js). */
+var NATCAP={};var NATCAP_T=0;
+function loadNatCaps(){
+  if(Date.now()-NATCAP_T<3600000)return;NATCAP_T=Date.now();
+  var syms=[];Object.keys(NETS).forEach(function(k){var n=NETS[k];if(n.test||n.beta||!n.sym)return;if(syms.indexOf(n.sym)<0)syms.push(n.sym)});
+  if(!syms.length)return;
+  fetch("/api/marketcap?symbols="+encodeURIComponent(syms.join(",")),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j){NATCAP_T=0;return}Object.keys(j).forEach(function(s){NATCAP[s]=j[s]});if(typeof safeRerender==="function"&&safeRerender()&&typeof render==="function")render();
+  }).catch(function(){NATCAP_T=0});
+}
+/* order by market cap, largest first; a token with no known cap goes last and keeps its own order */
+function sortByCap(list,capOf){
+  var idx=list.map(function(x,i){return {x:x,i:i,c:capOf(x)}});
+  idx.sort(function(a,b){var ca=a.c==null?-1:a.c,cb=b.c==null?-1:b.c;if(cb!==ca)return cb-ca;return a.i-b.i});
+  return idx.map(function(o){return o.x});
+}
