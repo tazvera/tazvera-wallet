@@ -59,8 +59,9 @@ test("USDT on ethereum matches by address with 6 decimals", () => {
   assert.equal(r.decimals, 6);
 });
 
-test("Manage tokens offers an Ethereum chip that reads the 0x1 list", () => {
+test("Manage tokens offers an Ethereum chip that reads the 0x1 list (chip comes from the NETS registry)", () => {
   const src = fs.readFileSync(path.join(ROOT, "app/tokens/add-token.js"), "utf8");
-  assert.match(src, /key:"ethereum"/);
-  assert.match(src, /ethereum"\?"0x1"/);
+  const nets = fs.readFileSync(path.join(ROOT, "app/browser/networks/networks.js"), "utf8");
+  assert.match(src, /ck=NETS\[key\]\.chainId/);
+  assert.match(nets, /"ethereum":\{name:"Ethereum",chainId:"0x1"/);
 });

@@ -19,10 +19,12 @@ function setShownFor(key,list,addr,on){var m=ls("tokShown",{});if(!m||typeof m!=
 
 /* Manage tokens: a row of network chips on top, then one line per token: logo, symbol and name, and an On/Off switch. */
 var MT_KEY="bsc";
-function mtNets(){return [{key:"bsc",name:"BNB Smart Chain",logo:null,chainKey:"bsc"},{key:"ethereum",name:"Ethereum",logo:"app/browser/layout/logos/chains/ethereum.svg"},{key:"solana",name:"Solana",logo:"app/browser/layout/logos/coins/solana.png"}]}
+/* Networks shown in Manage tokens come from the NETS registry: mainnets only, and only where the app has a token list (EVM) or is Solana. */
+var MT_LOGOS={ethereum:"app/browser/layout/logos/chains/ethereum.svg",solana:"app/browser/layout/logos/coins/solana.png"};
+function mtNets(){return Object.keys(NETS).filter(function(k){var n=NETS[k];if(n.test||n.beta)return false;if(k==="solana")return true;return !!(TOKEN_LIST&&TOKEN_LIST[n.chainId])}).map(function(k){return {key:k,name:NETS[k].name,logo:MT_LOGOS[k]||null,chainKey:k}})}
 function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);var all=solAllTokens();return all.map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:all}})}
-  var ck=key==="bsc"?"0x38":key==="ethereum"?"0x1":key;
+  var ck=NETS[key].chainId;
   var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}})
 }
 /* ALL: the rows of every network, one after another. Each row remembers its own network (mk) so a switch saves to the right place. */
