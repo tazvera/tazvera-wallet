@@ -17,7 +17,7 @@ test("wallet loads the separate Ecosystem feature without changing transaction m
   assert.match(feature, /tazvera\.com\/chain\//);
   assert.match(feature, /tazvera\.com\/ai\//);
   assert.match(feature, /not a public testnet or mainnet/i);
-  assert.match(feature, /model is not yet connected/i);
+  assert.match(feature, /not yet been verified or released/i);
   assert.match(css, /\.eco-/);
 });
 
