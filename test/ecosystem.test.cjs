@@ -29,8 +29,8 @@ test("public website exposes independently indexable Chain and AI pages", () => 
   assert.match(home, /id="ecosystem"/);
   assert.match(home, /href="chain\//);
   assert.match(home, /href="ai\//);
-  assert.match(chain, /<link rel="canonical" href="https:\/\/tazvera\.com\/chain\/"\s*\/>/);
-  assert.match(ai, /<link rel="canonical" href="https:\/\/tazvera\.com\/ai\/"\s*\/>/);
+  assert.match(chain, /<link rel="canonical" href="https:\/\/tazvera\.com\/chain\/">/);
+  assert.match(ai, /<link rel="canonical" href="https:\/\/tazvera\.com\/ai\/">/);
   assert.match(chain, /application\/ld\+json/);
   assert.match(ai, /application\/ld\+json/);
   assert.match(sitemap, /https:\/\/tazvera\.com\/chain\//);
