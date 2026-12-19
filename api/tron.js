@@ -204,6 +204,37 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  if (action === "history") {
+    const addr = body.address;
+    if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
+    let native, tokens;
+    try {
+      const [a, b] = await Promise.all([
+        upstream(BASE + "/v1/accounts/" + addr + "/transactions?only_confirmed=true&limit=20&visible=true"),
+        upstream(BASE + "/v1/accounts/" + addr + "/transactions/trc20?limit=20&visible=true"),
+      ]);
+      if (!a.ok || !b.ok) { res.status(502).json({ error: "upstream" }); return; }
+      native = await a.json();
+      tokens = await b.json();
+    } catch (e) { res.status(502).json({ error: "upstream" }); return; }
+    /* only our direction and amount leave the server: no other addresses */
+    const txs = [];
+    (Array.isArray(native && native.data) ? native.data : []).forEach(function (t) {
+      const c = t.raw_data && t.raw_data.contract && t.raw_data.contract[0];
+      if (!c || c.type !== "TransferContract") return;
+      const v = (c.parameter && c.parameter.value) || {};
+      if (v.to_address !== addr && v.owner_address !== addr) return;
+      txs.push({ txid: t.txID, kind: "trx", direction: v.to_address === addr ? "in" : "out", amount: String(v.amount || 0), symbol: "TRX", decimals: 6, time: Number(t.block_timestamp || 0) });
+    });
+    (Array.isArray(tokens && tokens.data) ? tokens.data : []).forEach(function (t) {
+      const ti = t.token_info || {};
+      txs.push({ txid: t.transaction_id, kind: "trc20", direction: t.to === addr ? "in" : "out", amount: String(t.value || 0), symbol: String(ti.symbol || ""), decimals: Number(ti.decimals) || 0, time: Number(t.block_timestamp || 0) });
+    });
+    txs.sort(function (x, y) { return y.time - x.time; });
+    res.status(200).json({ txs: txs.filter(function (x) { return typeof x.txid === "string" && x.txid.length === 64; }).slice(0, 40) });
+    return;
+  }
+
   res.status(400).json({ error: "bad_action" });
 };
 module.exports.tronBody = tronBody;

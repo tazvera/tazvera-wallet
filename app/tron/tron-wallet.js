@@ -63,3 +63,28 @@ if(typeof L!=="undefined"){
   Object.assign(L.en,{tronSendSoon:"Sending TRX comes in the next step.",tronNoTokens:"Tron has no tokens yet. Only TRX.",tronLoading:"Loading the address…",tronNoAddr:"Unlock the wallet to see the Tron address.",tronNote:"Send only TRX or Tron tokens to this address. Tron network only.",tronCopy:"Copy",tronCopied:"Copied"});
   Object.assign(L.hi,{tronSendSoon:"TRX भेजना अगले चरण में आएगा।",tronNoTokens:"Tron में अभी कोई टोकन नहीं है। सिर्फ TRX।",tronLoading:"एड्रेस लोड हो रहा है…",tronNoAddr:"Tron एड्रेस देखने के लिए वॉलेट अनलॉक करें।",tronNote:"इस एड्रेस पर सिर्फ TRX या Tron टोकन भेजें। सिर्फ Tron नेटवर्क।",tronCopy:"कॉपी करें",tronCopied:"कॉपी हो गया"});
 }
+/* an amount in its smallest unit, as exact text: 1500000 with 6 decimals is "1.5" */
+function tronFmtUnits(raw,dec){
+  var d=Number(dec)||0,n=BigInt(String(raw||"0")),u=BigInt(10)**BigInt(d);
+  var w2=n/u,f=n%u;
+  if(f===0n)return String(w2);
+  return String(w2)+"."+String(f).padStart(d,"0").replace(/0+$/,"");
+}
+/* the activity rows from /api/tron "history": the same shape as a saved send */
+function tronTxRows(list){
+  var out=[];
+  (list||[]).forEach(function(x){
+    if(!x||!x.txid)return;
+    out.push({hash:x.txid,type:x.direction==="in"?"in":"out",amt:tronFmtUnits(x.amount,x.decimals),symbol:x.symbol||"TRX",time:Number(x.time)||Date.now(),net:"tron",st:"ok"});
+  });
+  return out;
+}
+/* the wallet's Tron activity, kept in REMOTE like the other networks; a locked wallet or a failure leaves it empty */
+function tronLoadHistory(){
+  return tronAddrNow().then(function(a){
+    if(!a)return;
+    return fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"history",address:a}),signal:AbortSignal.timeout(15000)})
+      .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
+      .then(function(j){REMOTE.tron=tronTxRows(j.txs);if(S.net==="tron"&&(S.tab==="home"||S.tab==="act"))render()});
+  }).catch(function(){});
+}
