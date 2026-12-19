@@ -1,0 +1,8 @@
+{
+  "name": "tazvera-fuzz",
+  "private": true,
+  "description": "Fuzz tests for the wallet's amount parsers (Jazzer.js). Not shipped.",
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0"
+  }
+}
