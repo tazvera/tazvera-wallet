@@ -48,14 +48,16 @@ function typedShow(v){
 
 /* the rows for the sheet, and the warnings (translation keys) that go with them */
 function typedRows(d){
-  var rows = [], warn = [], spender = null, amounts = [];
+  var rows = [], warn = [], spender = null, amounts = [], budget = 0;
+  /* a total cap on how many values are walked: a request whose types refer to themselves in lists could otherwise take minutes */
+  var TZ_MAX_VALUES = 2000;
   var dom = d.domain || {};
   ["name", "version", "chainId", "verifyingContract", "salt"].forEach(function(k){
     if(dom[k] !== undefined) rows.push(["domain." + k, typedShow(dom[k])]);
   });
   if(dom.chainId === undefined) warn.push("tdNoChain");
   rows.push(["primaryType", d.primaryType]);
-  if(!d.types[d.primaryType]) warn.push("tdUnknownPrimary");
+  if(!Array.isArray(d.types[d.primaryType])) warn.push("tdUnknownPrimary");
 
   function leaf(path, type, v){
     rows.push([path + " (" + type + ")", typedShow(v)]);
@@ -67,26 +69,28 @@ function typedRows(d){
     }
   }
   function value(path, type, v, depth){
-    if(depth > 8){ warn.push("tdDeep"); return }
-    if(d.types[type]){ fields(v, type, path, depth + 1); return }
+    if(++budget > TZ_MAX_VALUES || depth > 8){ warn.push("tdDeep"); return }
+    if(Array.isArray(d.types[type])){ fields(v, type, path, depth + 1); return }
     if(TZ_ATOMIC.test(type)){ leaf(path, type, v); return }
     warn.push("tdUnknownType");
     rows.push([path + " (" + type + ")", typedShow(v)]);
   }
   function fields(obj, type, path, depth){
     (d.types[type] || []).forEach(function(f){
-      var v = obj ? obj[f.name] : undefined;
-      var p = path ? path + "." + f.name : f.name;
-      if(/\[\d*\]$/.test(f.type)){
-        var inner = f.type.replace(/\[\d*\]$/, "");
+      if(!f || typeof f !== "object"){ warn.push("tdUnknownType"); rows.push([path || "field", typedShow(f)]); return }
+      var name = String(f.name), ftype = String(f.type);
+      var v = obj ? obj[name] : undefined;
+      var p = path ? path + "." + name : name;
+      if(/\[\d*\]$/.test(ftype)){
+        var inner = ftype.replace(/\[\d*\]$/, "");
         if(!Array.isArray(v)){ warn.push("tdBadArray"); rows.push([p, typedShow(v)]); return }
         v.forEach(function(item, i){ value(p + "[" + i + "]", inner, item, depth) });
         return;
       }
-      value(p, f.type, v, depth);
+      value(p, ftype, v, depth);
     });
   }
-  if(d.types[d.primaryType]) fields(d.message, d.primaryType, "", 0);
+  if(Array.isArray(d.types[d.primaryType])) fields(d.message, d.primaryType, "", 0);
   else rows.push(["message", typedShow(d.message)]);
 
   var head = [];

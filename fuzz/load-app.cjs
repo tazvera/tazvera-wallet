@@ -9,6 +9,7 @@ const BUILD = path.join(__dirname, ".build");
 const FILES = {
   "btc-send": { src: "app/bitcoin/btc-send.js", names: ["btcParseSats"] },
   "tron-send": { src: "app/tron/tron-send.js", names: ["tronParseUnits", "tronFmtUnits"] },
+  "typed": { src: "app/walletconnect/typed.js", names: ["typedParse", "typedClean", "typedRows"] },
 };
 
 function loadApp() {
@@ -16,6 +17,7 @@ function loadApp() {
   globalThis.window = globalThis;
   globalThis.L = globalThis.L || { en: {}, hi: {} };
   globalThis.S = globalThis.S || { lang: "en" };
+  globalThis.t = globalThis.t || ((k) => k);
   fs.mkdirSync(BUILD, { recursive: true });
   const out = {};
   for (const [name, f] of Object.entries(FILES)) {

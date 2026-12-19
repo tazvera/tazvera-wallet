@@ -428,7 +428,7 @@ function wcAskTyped(topic, args, addr, ok, bad){
     if(!isFinite(want)) return bad(4902, "Switch the Tazvera wallet to this network first");
     if(want !== parseInt(CPW.chainHex(), 16)) return wcChainFix(topic, want, function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
   }
-  var r = typedRows(d);
+  var r; try { r = typedRows(d) } catch(e) { return bad(-32602, "Invalid typed data") }
   wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
     askPin(t("wcTypedT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
