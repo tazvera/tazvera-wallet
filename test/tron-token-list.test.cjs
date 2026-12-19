@@ -28,8 +28,8 @@ vm.createContext(listCtx);
 vm.runInContext(listSrc + ";this.list=TRON_BUILTIN;", listCtx);
 const LIST = Array.from(listCtx.list);
 
-test("the built-in list has the 11 tokens from the file, each with a valid address", () => {
-  assert.equal(LIST.length, 11);
+test("the built-in list has the 15 tokens from the file, each with a valid address", () => {
+  assert.equal(LIST.length, 15);
   for (const t of LIST) assert.ok(checksumOk(t.address), "checksum " + t.symbol);
 });
 
@@ -58,13 +58,13 @@ function customsWith(custom) {
 
 test("tronCustoms includes every built-in token, marked as built-in", () => {
   const out = customsWith([]);
-  assert.equal(out.length, 11);
+  assert.equal(out.length, 15);
   assert.ok(out.every(x => x.net === "tron" && x.builtin === true));
 });
 
 test("a token the user already added with a built-in address appears once", () => {
   const out = customsWith([{ addr: "tr7nhqjekqxgtci8q8zy4pl8otszgjlj6t", symbol: "USDT", net: "tron", decimals: 6 }]);
-  assert.equal(out.length, 11);
+  assert.equal(out.length, 15);
   assert.equal(out.filter(x => x.addr.toLowerCase() === "tr7nhqjekqxgtci8q8zy4pl8otszgjlj6t").length, 1);
 });
 
@@ -72,7 +72,7 @@ test("the user's own tokens are kept, other networks' tokens are ignored", () =>
   const own = { addr: "TYLdVJRw9UEBu53ujnTYi8ZR6zLbRg28LK", symbol: "OWN", net: "tron", decimals: 6 };
   const other = { addr: "TYLdVJRw9UEBu53ujnTYi8ZR6zLbRg28LK", symbol: "EVM", net: "ethereum", decimals: 6 };
   const out = customsWith([own, other]);
-  assert.equal(out.length, 12);
+  assert.equal(out.length, 16);
   assert.ok(out.some(x => x.symbol === "OWN"));
   assert.ok(!out.some(x => x.symbol === "EVM"));
 });

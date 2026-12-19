@@ -13,5 +13,9 @@ var TRON_BUILTIN=[
   {symbol:"STUSDT",name:"Staked USDT",   address:"TThzxNRLrW2Brp9DcTQU8i4Wd9udCWEdZ3", cmcId:27793, decimals:18},
   {symbol:"SUNDOG",name:"SUNDOG",        address:"TXL6rJbvmjD46zeN1JssfgxvSo99qC8MRT", cmcId:32717, decimals:18},
   {symbol:"STRX",  name:"Staked TRX",    address:"TU3kjFuhtEo42tsCBtfYUAZxoqQ4yuSLQ5", cmcId:24875, decimals:18},
-  {symbol:"MUNCAT",name:"MUNCAT",        address:"TE2T2vLnEQT1XW647EAQAHWqd6NZL1hweR", cmcId:32862, decimals:18}
+  {symbol:"MUNCAT",name:"MUNCAT",        address:"TE2T2vLnEQT1XW647EAQAHWqd6NZL1hweR", cmcId:32862, decimals:18},
+  {symbol:"USDC",  name:"USDC",          address:"TEkxiTehnzSmSe2XqrBj4w32RUN966rdz8", cmcId:3408,  decimals:6},
+  {symbol:"TUSD",  name:"TrueUSD",       address:"TUpMhErZL2fhh4sVNULAbNKLokS4GjC1F4", cmcId:2563,  decimals:18},
+  {symbol:"DICE",  name:"TRONbetDice",   address:"TKttnV3FSY1iEoAwB4N52WK2DxdV94KpSd", cmcId:6501,  decimals:18},
+  {symbol:"WTRX",  name:"Wrapped TRON",  address:"TNUC9Qb1rRpS5CbWLmNMxXBjyFoydXjWFR", cmcId:18579, decimals:6}
 ];
