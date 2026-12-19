@@ -21,6 +21,10 @@ const SERVICES = [
   "https://verify.walletconnect.org",
 ];
 
+// The Tazvera devnet node on THIS computer. The generator skips every http origin on purpose; this single exact
+// loopback origin is the one exception (the owner approved it). It matches TZ_NODE_DEFAULT in app/tazvera/tazvera-chain.js.
+const LOCAL_DEVNET = ["http://127.0.0.1:8001"];
+
 const NETS = vm.runInNewContext(read("app/browser/networks/networks.js") + ";NETS", { CG: {}, SHMLOGO: "" });
 const rpcbSrc = read("app/js/22-wallets-help-backup.js").match(/var RPCB=(\{.*\});/);
 if (!rpcbSrc) throw new Error("RPCB not found in app/js/22-wallets-help-backup.js");
@@ -42,6 +46,7 @@ for (const u of urls) {
   const org = o.protocol + "//" + o.host;
   if (!origins.includes(org)) origins.push(org);
 }
+origins.push(...LOCAL_DEVNET.filter((o) => !origins.includes(o)));
 const connect = "connect-src 'self' " + origins.join(" ");
 
 const FILES = ["index.html", "vercel.json"];
