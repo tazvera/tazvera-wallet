@@ -27,16 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: ethers.min.js must match the published 6.17.0 build
+      - name: ethers.min.js must match the published 6.18.0 build
         run: |
           set -eu
-          curl -sSfL -o /tmp/ethers.tgz https://registry.npmjs.org/ethers/-/ethers-6.17.0.tgz
+          curl -sSfL -o /tmp/ethers.tgz https://registry.npmjs.org/ethers/-/ethers-6.18.0.tgz
           mkdir -p /tmp/ethers && tar -xzf /tmp/ethers.tgz -C /tmp/ethers
           a=$(sha256sum ethers.min.js | cut -d' ' -f1)
           b=$(sha256sum /tmp/ethers/package/dist/ethers.umd.min.js | cut -d' ' -f1)
           echo "repository: $a"
           echo "published:  $b"
           if [ "$a" != "$b" ]; then
-            echo "::error::ethers.min.js does not match the published ethers 6.17.0 build"
+            echo "::error::ethers.min.js does not match the published ethers 6.18.0 build"
             exit 1
           fi
