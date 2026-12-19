@@ -41,7 +41,7 @@ test("reads the assets of an address exactly as the node reports them", async ()
   const r = await T.tzAssets(NODE, ADDR);
   assert.equal(r.ok, true);
   assert.deepEqual(r.assets.map((a) => [a.id, a.kind, a.kindName, a.docHash, a.createdAt, a.owner]),
-    [[ID1, 1, "ज़मीन", H1, "7", ADDR], [ID2, 3, "इनवॉइस", H2, "9", ADDR]]);
+    [[ID1, 1, "Land", H1, "7", ADDR], [ID2, 3, "Invoice", H2, "9", ADDR]]);
   assert.deepEqual(calls, [NODE + "/assets/" + ADDR]);
 });
 test("an upper-case address is asked for in lower case, and the owner shown is that address", async () => {
@@ -75,18 +75,18 @@ test("one malformed item refuses the whole answer (nothing half-true is shown)",
   reply["/assets/" + ADDR] = { body: { assets: [] } };
   assert.deepEqual(await T.tzAssets(NODE, ADDR), { ok: false, reason: "bad_response" });
 });
-test("a kind the wallet does not know is shown as unknown, with its number", async () => {
+test("a kind the wallet does not know is shown as Unknown, with its number", async () => {
   reply["/assets/" + ADDR] = { body: [{ asset_id: ID1, asset_kind: 9, doc_hash: H1, created_at: "1" }] };
   const r = await T.tzAssets(NODE, ADDR);
-  assert.equal(r.assets[0].kindName, "अज्ञात"); assert.equal(r.assets[0].kind, 9);
-  for (const [k, n] of [[1, "ज़मीन"], [2, "वाहन"], [3, "इनवॉइस"], [4, "अन्य"], [0, "अज्ञात"]]) assert.equal(T.tzAssetKindName(k), n);
+  assert.equal(r.assets[0].kindName, "Unknown"); assert.equal(r.assets[0].kind, 9);
+  for (const [k, n] of [[1, "Land"], [2, "Vehicle"], [3, "Invoice"], [4, "Other"], [0, "Unknown"]]) assert.equal(T.tzAssetKindName(k), n);
 });
 test("the drawn view shows which asset, whose it is and its document hash, as plain text", async () => {
   reply["/assets/" + ADDR] = { body: [{ asset_id: ID1, asset_kind: 2, doc_hash: H1, created_at: "7" }] };
   const doc = fakeDoc(), box = doc.box();
   T.tzRenderAssets(doc, box, await T.tzAssets(NODE, ADDR));
   const t = texts(box).join("\n");
-  assert.ok(t.includes("asset_id: " + ID1) && t.includes("मालिक: " + ADDR) && t.includes("document hash: " + H1) && t.includes("वाहन (2)"));
+  assert.ok(t.includes("asset_id: " + ID1) && t.includes("मालिक: " + ADDR) && t.includes("document hash: " + H1) && t.includes("Vehicle (2)"));
   assert.ok(t.includes("कानूनी स्वामित्व का सबूत नहीं"));
 });
 test("drawing twice replaces the old rows; an empty list and a failure say so instead of showing anything made up", async () => {
