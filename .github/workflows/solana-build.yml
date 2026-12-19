@@ -22,7 +22,7 @@ jobs:
           node-version: "22"
       - name: Install exact versions from npm
         working-directory: solana-build
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Show the resolved dependency tree
         working-directory: solana-build
         run: npm ls --all > tree.txt || true; head -c 20000 tree.txt
