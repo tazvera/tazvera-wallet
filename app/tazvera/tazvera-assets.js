@@ -4,13 +4,13 @@
    Everything shown comes from the node's answer. No sample data, no keys, nothing is signed or sent,
    no new transaction kind. Only the document HASH is on the chain; the papers themselves are not. */
 var TZ_ASSET_ID_RE=/^[0-9a-f]{64}$/;
-/* the asset kinds the chain knows (1..4); anything else is shown as unknown, never guessed */
+/* the asset kinds the chain knows (1..4); anything else is shown as Unknown, never guessed */
 function tzAssetKindName(kind){
-  if(kind===1)return "ज़मीन";
-  if(kind===2)return "वाहन";
-  if(kind===3)return "इनवॉइस";
-  if(kind===4)return "अन्य";
-  return "अज्ञात";
+  if(kind===1)return "Land";
+  if(kind===2)return "Vehicle";
+  if(kind===3)return "Invoice";
+  if(kind===4)return "Other";
+  return "Unknown";
 }
 /* one asset from the node: all three fields must have the exact shape the chain writes, or the whole answer is refused */
 function tzAssetRow(owner,a){
