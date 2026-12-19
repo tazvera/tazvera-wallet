@@ -4,7 +4,11 @@
    Sending TRC-20 comes in the next step. Tokens are matched by address, never by symbol. */
 var TRON_ADDR_RE=/^T[1-9A-HJ-NP-Za-km-z]{33}$/;
 /* this network's added tokens (customTokens, net "tron"); other networks never see them */
-function tronCustoms(){var l=ls("customTokens",[]);if(!Array.isArray(l))return [];return l.filter(function(x){return x&&x.net==="tron"&&TRON_ADDR_RE.test(String(x.addr||""))})}
+/* the built-in tokens first, then the ones the user added; one entry per address */
+function tronCustoms(){var l=ls("customTokens",[]);if(!Array.isArray(l))l=[];var seen={},out=[];
+  var built=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]).map(function(x){return {addr:x.address,symbol:x.symbol,name:x.name,decimals:x.decimals,net:"tron",builtin:true,cmcId:x.cmcId,time:0}});
+  built.concat(l.filter(function(x){return x&&x.net==="tron"&&TRON_ADDR_RE.test(String(x.addr||""))})).forEach(function(x){var k=x.addr.toLowerCase();if(seen[k])return;seen[k]=true;out.push(x)});
+  return out}
 /* one call to /api/tron; resolves with the status and the answer, never rejects for an HTTP error */
 function tronApi(body){return fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {status:r.status,ok:r.ok,j:j||{}}})})}
 function addTronTokenSheet(){
