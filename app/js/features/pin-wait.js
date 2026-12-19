@@ -29,6 +29,8 @@ function waitTxt(ms){var sec=Math.ceil(ms/1000);return sec>=60?Math.ceil(sec/60)
 (function(){var bEn=L.en.pinBad,bHi=L.hi.pinBad;
  try{Object.defineProperty(L.en,"pinBad",{configurable:true,get:function(){var w=pinWait();return w?"Too many wrong PINs. Wait "+waitTxt(w)+", then try again.":bEn}});
   Object.defineProperty(L.hi,"pinBad",{configurable:true,get:function(){var w=pinWait();return w?"बहुत बार ग़लत PIN। "+waitTxt(w)+" रुककर फिर कोशिश कीजिए।":bHi}})}catch(e){}
- function guard(fn){return async function(){if(pinWait()>0)throw new Error("pin-wait");try{var r=await fn.apply(this,arguments);pinOk();return r}catch(e){pinFail();throw e}}}
+ /* Only a wrong PIN counts toward the lockout. Other failures (a broken keystore, a missing engine) do not lock the user out. */
+ function isWrongPin(e){var m=String((e&&e.message)||"");return /incorrect password|invalid password|wrong pin/i.test(m)}
+ function guard(fn){return async function(){if(pinWait()>0)throw new Error("pin-wait");try{var r=await fn.apply(this,arguments);pinOk();return r}catch(e){if(isWrongPin(e))pinFail();throw e}}}
  /* verifyPin is what the signing sheets (WalletConnect approve, sign, send) call: it must share the same wrong-PIN count */
  if(window.CPW){CPW.unlock=guard(CPW.unlock);CPW.phrase=guard(CPW.phrase);CPW.verifyPin=guard(CPW.verifyPin)}})();
