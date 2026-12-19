@@ -433,7 +433,7 @@ function wcAskTyped(topic, args, addr, ok, bad){
     askPin(t("wcTypedT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
-      try { ok(await CPW.signTypedData(d.domain, typedClean(d.types), d.message, d.primaryType)) } catch(e) { bad(-32603, "Signing failed") }
+      try { var ty = typedClean(d.types); await CPW.approveMessage({ kind: "typed", domain: d.domain, types: ty, value: d.message, primaryType: d.primaryType }); ok(await CPW.signTypedData(d.domain, ty, d.message, d.primaryType)) } catch(e) { bad(-32603, "Signing failed") }
     })
   }, function(){ bad(4001, "User rejected") });
 }
@@ -447,7 +447,7 @@ function wcAskSign(topic, args, addr, ok, bad){
     askPin(t("wcSignT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
-      try { ok(await CPW.signMessage(msg)) } catch(e) { bad(-32603, "Signing failed") }
+      try { await CPW.approveMessage({ kind: "personal", msg: msg }); ok(await CPW.signMessage(msg)) } catch(e) { bad(-32603, "Signing failed") }
     })
   }, function(){ bad(4001, "User rejected") });
 }

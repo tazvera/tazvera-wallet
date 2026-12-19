@@ -40,7 +40,7 @@ test("signing checks the sender is this wallet, then the transaction itself, bef
 });
 
 test("locking the wallet also drops a pending Tron approval", () => {
-  assert.match(wallet, /function clearSendPermit\(\)\{SEND_PERMIT=null;TRON_PERMIT=null\}/);
+  assert.match(wallet, /function clearSendPermit\(\)\{SEND_PERMIT=null;TRON_PERMIT=null;MSG_PERMIT=null\}/);
 });
 
 test("the seed is read inside wallet.js and never returned by a Tron function", () => {
