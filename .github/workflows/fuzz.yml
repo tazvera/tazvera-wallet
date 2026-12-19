@@ -26,3 +26,6 @@ jobs:
       - name: Fuzz the Tron address check and decoders for 60 seconds
         working-directory: fuzz
         run: npx jazzer ./targets/tron-address.fuzz.cjs --sync -- -max_total_time=60
+      - name: Fuzz the dApp typed-data parser for 60 seconds
+        working-directory: fuzz
+        run: mkdir -p .build/corpus && npx jazzer ./targets/typed-data.fuzz.cjs --sync -- .build/corpus seeds/typed -max_total_time=60
