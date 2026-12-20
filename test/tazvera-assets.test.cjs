@@ -86,8 +86,8 @@ test("the drawn view shows which asset, whose it is and its document hash, as pl
   const doc = fakeDoc(), box = doc.box();
   T.tzRenderAssets(doc, box, await T.tzAssets(NODE, ADDR));
   const t = texts(box).join("\n");
-  assert.ok(t.includes("asset_id: " + ID1) && t.includes("मालिक: " + ADDR) && t.includes("document hash: " + H1) && t.includes("Vehicle (2)"));
-  assert.ok(t.includes("कानूनी स्वामित्व का सबूत नहीं"));
+  assert.ok(t.includes("ID\n" + ID1) && t.includes("Owner\n" + ADDR) && t.includes("Hash\n" + H1) && t.includes("Vehicle"));
+  assert.ok(!/Vehicle \(|ब्लॉक|कानूनी/.test(t), "only the four things: kind, id, owner, hash");
 });
 test("drawing twice replaces the old rows; an empty list and a failure say so instead of showing anything made up", async () => {
   const doc = fakeDoc(), box = doc.box();

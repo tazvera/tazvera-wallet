@@ -5,19 +5,18 @@
 (function(){
   "use strict";
   Object.assign(L.en,{
-    tzdT:"Tazvera devnet",tzdWarn:"Experimental prototype. Not a public network. Coins here have no value.",
+    tzdT:"Tazvera devnet",
     tzdAddr:"Tazvera address (40 hex characters)",tzdGo:"Show",tzdNode:"Node",
     tzdBal:"Balance",tzdNonce:"nonce"
   });
   Object.assign(L.hi,{
-    tzdT:"Tazvera devnet",tzdWarn:"प्रायोगिक प्रोटोटाइप. सार्वजनिक नेटवर्क नहीं. यहाँ के सिक्कों की कोई कीमत नहीं.",
+    tzdT:"Tazvera devnet",
     tzdAddr:"Tazvera पता (40 hex अक्षर)",tzdGo:"दिखाओ",tzdNode:"नोड",
     tzdBal:"बैलेंस",tzdNonce:"nonce"
   });
   function open(){
     sheet('<div class="grab"></div><div class="sht">'+esc(t("tzdT"))+'</div>'+
-      '<div class="tz-warn">'+esc(t("tzdWarn"))+'</div>'+
-      '<div class="tz-node">'+esc(t("tzdNode"))+': '+esc(TZ_NODE_DEFAULT)+'</div>'+
+      '<div class="note2">'+esc(t("tzdNode"))+': '+esc(TZ_NODE_DEFAULT)+'</div>'+
       fld("tzA",t("tzdAddr"),"0123…","")+
       '<div class="err" id="tzE" style="margin:8px 2px 0"></div>'+
       '<button class="btn" id="tzGo" style="margin-top:10px">'+esc(t("tzdGo"))+'</button>'+
