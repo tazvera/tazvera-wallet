@@ -46,9 +46,14 @@ function tzRenderAssets(doc,box,result){
   for(var i=0;i<result.assets.length;i++){
     var a=result.assets[i];
     var item=doc.createElement("div");item.className="tz-asset";
-    var parts=[["tz-asset-kind",a.kindName+" ("+a.kind+") · ब्लॉक #"+a.createdAt+" पर दर्ज"],["tz-asset-id","asset_id: "+a.id],["tz-asset-owner","मालिक: "+a.owner],["tz-asset-hash","document hash: "+a.docHash]];
-    for(var j=0;j<parts.length;j++){var p=doc.createElement("div");p.className=parts[j][0];p.textContent=parts[j][1];item.appendChild(p)}
+    var k=doc.createElement("div");k.className="tz-asset-kind";k.textContent=a.kindName;item.appendChild(k);
+    var rows=[["ID",a.id],["Owner",a.owner],["Hash",a.docHash]];
+    for(var j=0;j<rows.length;j++){
+      var r=doc.createElement("div");r.className="tz-asset-row";
+      var l=doc.createElement("span");l.className="tz-l";l.textContent=rows[j][0];
+      var v=doc.createElement("span");v.className="tz-v";v.textContent=rows[j][1];
+      r.appendChild(l);r.appendChild(v);item.appendChild(r);
+    }
     box.appendChild(item);
   }
-  line("tz-asset-note","चेन पर सिर्फ़ दस्तावेज़ का hash है। असली कागज़ात चेन के बाहर हैं, और यह कानूनी स्वामित्व का सबूत नहीं है।");
 }

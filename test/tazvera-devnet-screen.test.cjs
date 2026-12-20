@@ -55,16 +55,17 @@ const node = (routes) => async (url) => {
 };
 const CHAIN = { chain_id: "tazvera-local-prototype-v1", protocol_version: 3, transfer_fee: "1000", height: "4" };
 
-test("the sheet opens from the menu and says it is an experiment", () => {
+test("the sheet opens from the menu: title, node, one field, one working button, no warning text", () => {
   const p = page(node({})); const h = p.open();
-  assert.match(h, /tzdWarn|Experimental/); assert.match(h, /127\.0\.0\.1:8001/);
+  assert.match(h, /127\.0\.0\.1:8001/); assert.equal((h.match(/<button/g) || []).length, 1);
+  assert.doesNotMatch(h, /tz-warn|[Ww]arning|Experimental|no value/);
 });
 test("a good answer shows the balance and the assets, taken from the node", async () => {
   const p = page(node({ "/chain": CHAIN, ["/balance/" + ADDR]: { balance: "5000000", nonce: "2" }, ["/assets/" + ADDR]: [{ asset_id: ID, asset_kind: 3, doc_hash: H, created_at: "6" }] }));
   p.open(); await p.go(ADDR);
   assert.equal(p.els.tzBal.textContent, "Balance: 5 TZV · nonce 2");
   const o = p.out();
-  assert.ok(o.includes("Invoice (3)") && o.includes("asset_id: " + ID) && o.includes("document hash: " + H) && o.includes(ADDR));
+  assert.ok(o.includes("Invoice") && o.includes("ID\n" + ID) && o.includes("Hash\n" + H) && o.includes(ADDR));
 });
 test("node down: a clear message, nothing else, and the sheet stays usable", async () => {
   const p = page(node({ "/chain": new Error("refused") }));
@@ -94,6 +95,6 @@ test("REAL NODE: the sheet shows what the node at 127.0.0.1:8001 reports", { ski
   const p = page(globalThis.fetch); p.ctx.AbortSignal = AbortSignal;
   p.open(); await p.go(owner); await new Promise((r) => setTimeout(r, 300));
   const o = p.out();
-  for (const a of raw) assert.ok(o.includes("asset_id: " + a.asset_id) && o.includes("document hash: " + a.doc_hash));
+  for (const a of raw) assert.ok(o.includes("ID\n" + a.asset_id) && o.includes("Hash\n" + a.doc_hash));
   assert.ok(o.includes(owner));
 });
