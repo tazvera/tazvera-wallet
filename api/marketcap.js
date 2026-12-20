@@ -19,7 +19,7 @@ function parseCaps(data) {
     for (const q of list) {
       const sym = String((q && q.symbol) || "").toUpperCase();
       const cap = Number(q && q.quote && q.quote.USD && q.quote.USD.market_cap);
-      if (sym && cap > 0 && out[sym] === undefined) out[sym] = cap;
+      if (/^[A-Z0-9]{1,12}$/.test(sym) && Number.isFinite(cap) && cap > 0 && out[sym] === undefined) out[sym] = cap;
     }
   }
   return out;
