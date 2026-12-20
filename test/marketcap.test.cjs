@@ -15,6 +15,16 @@ test("parseCaps keeps the USD market cap per symbol and drops empty ones", () =>
   assert.deepStrictEqual(caps, { ETH: 300, SOL: 90 });
 });
 
+test("parseCaps drops a market cap that is not finite, and a symbol that is not A-Z0-9", () => {
+  const caps = mc._parseCaps({
+    "1": { symbol: "BIG", quote: { USD: { market_cap: 1e999 } } },
+    "2": { symbol: "NAN", quote: { USD: { market_cap: "abc" } } },
+    "3": { symbol: "OK", quote: { USD: { market_cap: 7 } } },
+    "4": { symbol: "a<b>", quote: { USD: { market_cap: 9 } } },
+  });
+  assert.deepStrictEqual(caps, { OK: 7 });
+});
+
 test("capsFor: no key means no answer and no network call", async () => {
   mc._clear();
   let called = false;
