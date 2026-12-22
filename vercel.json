@@ -1,7 +1,7 @@
 {
   "headers": [
     {
-      "source": "/((?!icon-192\\.png$|icon-512\\.png$).*)",
+      "source": "/((?!icon-192\\.png$|icon-512\\.png$|icon-maskable-512\\.png$|favicon-32\\.png$).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -38,7 +38,7 @@
       ]
     },
     {
-      "source": "/(icon-192\\.png|icon-512\\.png)",
+      "source": "/(icon-192\\.png|icon-512\\.png|icon-maskable-512\\.png|favicon-32\\.png)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
