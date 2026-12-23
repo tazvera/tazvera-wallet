@@ -18,7 +18,7 @@ SVG = "logo.svg"
 RES = "android/app/src/main/res"
 LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 FOREGROUND_PX = 432     # 108dp at xxxhdpi
-SAFE = 0.50             # the mark stays well inside the 72 of 108 dp shown
+SAFE = 0.44             # the mark sits inside the 66 dp safe zone, the forest background shows around it
 
 
 def render(svg_text, px):
@@ -39,14 +39,17 @@ FOREST = (14, 59, 46, 255)  # #0E3B2E
 
 
 def legacy(px, round_shape):
-    base = Image.new("RGBA", (px, px), FOREST)
-    base.alpha_composite(glyph_on(px, 0.60))
+    """Forest tile with the mark at about half the width, like other apps' icons.
+    Square: rounded corners. Round: circle. The background stays visible around the mark."""
+    base = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+    mask = Image.new("L", (px, px), 0)
     if round_shape:
-        mask = Image.new("L", (px, px), 0)
         ImageDraw.Draw(mask).ellipse((0, 0, px - 1, px - 1), fill=255)
-        out = Image.new("RGBA", (px, px), (0, 0, 0, 0))
-        out.paste(base, (0, 0), mask)
-        return out
+    else:
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, px - 1, px - 1), radius=round(px * 0.22), fill=255)
+    tile = Image.new("RGBA", (px, px), FOREST)
+    base.paste(tile, (0, 0), mask)
+    base.alpha_composite(glyph_on(px, 0.52))
     return base
 
 
