@@ -34,3 +34,6 @@
 #splash.calm .pc,#splash.calm .sp-tile,#splash.calm .sp-word i,#splash.calm .sp-tag,#splash.calm .sp-glow{opacity:1!important;transform:none!important}
 #splash.calm .sp-glow{transform:translate(-50%,-50%)!important}
 #splash.calm .sp-ring,#splash.calm .sp-shine{opacity:0!important}
+/* v4 (per the owner): full forest-green screen, only the small logo mark animates. */
+#splash{background:#0E3B2E!important}
+.sp-logo{width:150px;height:150px;margin-top:0}
