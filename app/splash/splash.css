@@ -37,3 +37,7 @@
 /* v4 (per the owner): full forest-green screen, only the small logo mark animates. */
 #splash{background:#0E3B2E!important}
 .sp-logo{width:150px;height:150px;margin-top:0}
+/* wallet name under the mark, in the app's own font (Inter SemiBold, Devanagari fallback) */
+.sp-name{font:600 17px "Inter","Noto Sans Devanagari",system-ui,sans-serif;color:#fff;letter-spacing:.2em;text-indent:.2em;margin-top:18px;opacity:0;animation:spName .5s ease-out 1s forwards}
+@keyframes spName{to{opacity:1}}
+#splash.calm .sp-name{opacity:1!important;transform:none!important}
