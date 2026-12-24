@@ -732,3 +732,7 @@ html[data-theme=dark] .card{background:#1C1C20!important;border:1px solid rgba(2
 
 /* Dark theme: plain cards (FAQ list, help tiles, token list) lose the orange edge; the balance card and the action buttons keep their faint edge. */
 html[data-theme=dark] .card{border:0!important}
+
+/* Explore tools and Learn tiles: same gray and faint orange edge as the other wallet cards. */
+html[data-theme=light] .tl{background:#F1F2F5!important;border:1px solid #FBD3B5!important;box-shadow:none!important}
+html[data-theme=dark] .tl{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important}
