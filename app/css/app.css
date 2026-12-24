@@ -732,3 +732,6 @@ html[data-theme=dark] .card{background:#1C1C20!important;border:1px solid rgba(2
 
 /* Dark theme: plain cards (FAQ list, help tiles, token list) lose the orange edge; the balance card and the action buttons keep their faint edge. */
 html[data-theme=dark] .card{border:0!important}
+
+/* Home token list: open, no box, no border or shadow in either theme (it follows the Tokens heading). */
+.sec + .card{background:none!important;border:0!important;box-shadow:none!important}
