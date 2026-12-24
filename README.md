@@ -37,7 +37,7 @@ The app (Version 0.1.0) is plain HTML, CSS and JavaScript. No framework and no b
 |------|-----------|
 | `index.html` | App page. Loads the files below in order |
 | `app/css/app.css` | All styles (light and dark mode) |
-| `app/css/fonts.css` | Poppins font, embedded |
+| `app/fonts/fonts.css` | Fonts, embedded: Space Grotesk, Mukta (Hindi), IBM Plex Mono, Unbounded |
 | `app/js/00-config.js` | Networks, storage helpers, icons |
 | `app/js/01-i18n.js` | All texts in English and Hindi. **Add a new language here** |
 | `app/js/02-core.js` | Balances, history, home, activity, receive |
