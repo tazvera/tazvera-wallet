@@ -81,7 +81,7 @@ test("unknown actions are refused: this step has no sending", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("the Tron bundle and page are wired in: script, precache, network entry, receive, no sending", () => {
+test("the Tron bundle and page are wired in: script, precache, network entry, receive and send sheet", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const sw = fs.readFileSync(path.join(root, "sw.js"), "utf8");
   const net = fs.readFileSync(path.join(root, "app/browser/networks/networks.js"), "utf8");
@@ -101,7 +101,7 @@ test("the Tron bundle and page are wired in: script, precache, network entry, re
   assert.match(solana, /function solCurAddr\(\)\{if\(N\(\)\.kind==="bitcoin"\)return BTC_STATE\.addr\|\|"";if\(N\(\)\.kind==="tron"\)return TRON_STATE\.addr\|\|"";/, "the header, copy and share use the Tron address on Tron");
   assert.match(page, /tron-copy/);
   assert.match(page, /document\.addEventListener\("click"[\s\S]*\[data-tron-copy\]/, "copy button is found by the same attribute it is written with");
-  assert.match(page, /tronSendSoon/, "send is not offered yet");
+  assert.doesNotMatch(page, /tronSendSoon/, "the coming-soon text is gone: send is offered");
   assert.match(page, /function tronHomeLoad\(\)\{\s*\/\*[^*]*\*\/\s*if\(typeof loadMk==="function"\)loadMk\(\)/, "the TRX price is requested on home (load() returns early for Tron)");
 });
 

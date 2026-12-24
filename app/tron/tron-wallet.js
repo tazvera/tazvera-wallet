@@ -1,7 +1,7 @@
 /* Tazvera wallet · app/tron/tron-wallet.js · MIT License
    The Tron network: the receive address and the TRX balance. Nothing is signed or sent here.
    The address is made in the browser from the unlocked seed (tazvera-tron.js, loaded only when Tron is chosen).
-   The balance comes from /api/tron, a read-only proxy. Sending is "coming soon" until the next step. */
+   The balance comes from /api/tron, a read-only proxy. Sending is handled by tron-send.js. */
 var TRON_STATE={addr:"",sun:null};
 var tronLibP=null;
 /* loads the address bundle once, only when it is needed */
@@ -60,8 +60,8 @@ document.addEventListener("click",function(e){
   try{navigator.clipboard.writeText(b.getAttribute("data-tron-copy"));toast(t("tronCopied"))}catch(err){}
 });
 if(typeof L!=="undefined"){
-  Object.assign(L.en,{tronSendSoon:"Sending TRX comes in the next step.",tronNoTokens:"Tron has no tokens yet. Only TRX.",tronLoading:"Loading the address…",tronNoAddr:"Unlock the wallet to see the Tron address.",tronNote:"Send only TRX or Tron tokens to this address. Tron network only.",tronCopy:"Copy",tronCopied:"Copied"});
-  Object.assign(L.hi,{tronSendSoon:"TRX भेजना अगले चरण में आएगा।",tronNoTokens:"Tron में अभी कोई टोकन नहीं है। सिर्फ TRX।",tronLoading:"एड्रेस लोड हो रहा है…",tronNoAddr:"Tron एड्रेस देखने के लिए वॉलेट अनलॉक करें।",tronNote:"इस एड्रेस पर सिर्फ TRX या Tron टोकन भेजें। सिर्फ Tron नेटवर्क।",tronCopy:"कॉपी करें",tronCopied:"कॉपी हो गया"});
+  Object.assign(L.en,{tronNoTokens:"Tron has no tokens yet. Only TRX.",tronLoading:"Loading the address…",tronNoAddr:"Unlock the wallet to see the Tron address.",tronNote:"Send only TRX or Tron tokens to this address. Tron network only.",tronCopy:"Copy",tronCopied:"Copied"});
+  Object.assign(L.hi,{tronNoTokens:"Tron में अभी कोई टोकन नहीं है। सिर्फ TRX।",tronLoading:"एड्रेस लोड हो रहा है…",tronNoAddr:"Tron एड्रेस देखने के लिए वॉलेट अनलॉक करें।",tronNote:"इस एड्रेस पर सिर्फ TRX या Tron टोकन भेजें। सिर्फ Tron नेटवर्क।",tronCopy:"कॉपी करें",tronCopied:"कॉपी हो गया"});
 }
 /* an amount in its smallest unit, as exact text: 1500000 with 6 decimals is "1.5" */
 function tronFmtUnits(raw,dec){
