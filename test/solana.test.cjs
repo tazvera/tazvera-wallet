@@ -71,7 +71,7 @@ test('Solana Step 1: bundle exposes window.TAZVERA_SOL and derives exact Phantom
   assert.equal(sol.solanaAddress(seed.toString('hex')), EXPECTED_ADDRESS);
 });
 
-test('Solana Step 1: Ed25519 transaction signature verifies against public key and fails if tampered', () => {
+test('Solana Step 1: Ed25519 transaction signature verifies against public key and fails if tampered', async () => {
   const sol = loadSolanaBundle();
   const seed = phraseToSeed(TEST_PHRASE);
 
@@ -91,7 +91,7 @@ test('Solana Step 1: Ed25519 transaction signature verifies against public key a
   // 1. वास्तविक Ed25519 हस्ताक्षर और सार्वजनिक कुंजी जाँच
   const rawBytes = Buffer.from(signedTxBase64, 'base64');
   const parsedTx = Transaction.from(rawBytes);
-  assert.equal(parsedTx.verifySignatures(), true, 'Ed25519 signature must be valid');
+  assert.equal(await parsedTx.verifySignatures(), true, 'Ed25519 signature must be valid');
   assert.equal(
     parsedTx.feePayer.toBase58(),
     EXPECTED_ADDRESS,
@@ -108,7 +108,7 @@ test('Solana Step 1: Ed25519 transaction signature verifies against public key a
   tamperedBytes[10] ^= 0xff;
   const tamperedTx = Transaction.from(tamperedBytes);
   assert.equal(
-    tamperedTx.verifySignatures(),
+    await tamperedTx.verifySignatures(),
     false,
     'Tampered Ed25519 signature must fail verification'
   );
