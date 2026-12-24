@@ -1,9 +1,0 @@
-/* Fonts for the public website. Files live in web/fonts/, licences in web/fonts/licenses/ (all SIL OFL 1.1). */
-@font-face{font-family:"Space Grotesk";font-weight:400;font-display:swap;src:url(fonts/SpaceGrotesk-Regular.woff2) format('woff2')}
-@font-face{font-family:"Space Grotesk";font-weight:600;font-display:swap;src:url(fonts/SpaceGrotesk-SemiBold.woff2) format('woff2')}
-@font-face{font-family:Mukta;font-weight:400;font-display:swap;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC;src:url(fonts/Mukta-Regular-devanagari.woff2) format('woff2')}
-@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(fonts/Mukta-Regular-latin.woff2) format('woff2')}
-@font-face{font-family:Mukta;font-weight:600;font-display:swap;unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC;src:url(fonts/Mukta-SemiBold-devanagari.woff2) format('woff2')}
-@font-face{font-family:Mukta;font-weight:600;font-display:swap;src:url(fonts/Mukta-SemiBold-latin.woff2) format('woff2')}
-@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/IBMPlexMono-Regular.woff2) format('woff2')}
-@font-face{font-family:Unbounded;font-weight:600;font-display:swap;src:url(fonts/Unbounded-SemiBold.woff2) format('woff2')}

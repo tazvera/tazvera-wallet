@@ -719,8 +719,8 @@ html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{bord
 html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{border:1.5px solid rgba(240,109,13,.55)}
 
 /* Wallet home, revised: Send / Receive / Request / Activity and the token-sheet Send / Receive are gray; the orange edge is a thin, faint line. */
-html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#E9EAEE!important;color:#111114!important;border:1px solid #FBD3B5!important}
-html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{background:#26262B!important;color:#F5F5F7!important;border:1px solid rgba(240,109,13,.22)!important}
+html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#ECEDF0!important;color:#111114!important;border:1px solid #FBD3B5!important}
+html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{background:#1C1C20!important;color:#F5F5F7!important;border:1px solid rgba(240,109,13,.22)!important}
 html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#E9EAEE!important;color:#111114!important;border:1px solid #FBD3B5!important}
 html[data-theme=dark] .tkacts .btn,html[data-theme=dark] .tkacts .btnw{background:#26262B!important;color:#F5F5F7!important;border:1px solid rgba(240,109,13,.22)!important}
 html[data-theme=light] .hero{border:1px solid #FBD3B5!important}
@@ -738,3 +738,24 @@ html[data-theme=light] .tl{background:#F1F2F5!important;border:1px solid #FBD3B5
 html[data-theme=dark] .tl{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important}
 /* Home token list: open, no box, no border or shadow in either theme (it follows the Tokens heading). */
 .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
+
+/* PIN screen: the PIN boxes and number keys get the same faint edge as the wallet cards (1px). */
+html[data-theme=light]{--pinEdge:#FBD3B5}
+html[data-theme=dark]{--pinEdge:rgba(240,109,13,.22)}
+.pinscr .dots i{border:1px solid var(--pinEdge)!important}
+.pinscr .dots i.cur{border-color:var(--pinEdge)!important;box-shadow:none!important}
+.pinscr .k:not(.t){border:1px solid var(--pinEdge)!important}
+/* Home token list: open in both themes (higher specificity than the card rules above). */
+html[data-theme] .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
+
+/* Bottom bar, variant 1: no box round the selected item; its icon is filled orange; the bar border is white (dark) or black (light). Sizes unchanged. */
+.nav{border:1.5px solid #FFFFFF!important}
+html[data-theme=light] .nav{border:1.5px solid #111114!important}
+.nav .nv.on{color:#F06D0D!important}
+html .nav .nv.on svg{background:transparent!important;color:#F06D0D!important;fill:#F06D0D!important;stroke:#F06D0D!important;border-radius:0!important;padding:0!important}
+.nav .nv:active svg{transform:scale(.94)}
+
+/* One card style across the wallet: gray fill, thin orange edge in light and dark, no shadow.
+   Applies to balance card, plain cards, token tiles, action buttons and token-sheet buttons. */
+html[data-theme=light] .hero,html[data-theme=light] .card,html[data-theme=light] .tl,html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span,html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#ECEDF0!important;border:1px solid #FBD3B5!important;box-shadow:none!important;color:#111114}
+html[data-theme=dark] .hero,html[data-theme=dark] .card,html[data-theme=dark] .tl,html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span,html[data-theme=dark] .tkacts .btn,html[data-theme=dark] .tkacts .btnw{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important;color:#F5F5F7}

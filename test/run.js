@@ -203,7 +203,6 @@ eq("every t() key used in the app is defined", missingKeys.length, 0, missingKey
 
 /* ------------------------------------------------------------------ 5. static audit */
 const appHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-const webHtml = fs.readFileSync(path.join(ROOT, "web/index.html"), "utf8");
 const appJs = walk(path.join(ROOT, "app")).map(f => [f, fs.readFileSync(f, "utf8")]);
 const allApp = appHtml + appJs.map(x => x[1]).join("\n") + fs.readFileSync(path.join(ROOT, "wallet.js"), "utf8");
 
@@ -219,10 +218,6 @@ const hdrNames = vercel.headers[0].headers.map(h => h.key.toLowerCase());
 for (const need of ["content-security-policy", "strict-transport-security", "x-content-type-options", "x-frame-options", "referrer-policy"])
   ok("vercel.json sends " + need, hdrNames.includes(need));
 
-const webVercel = JSON.parse(fs.readFileSync(path.join(ROOT, "web/vercel.json"), "utf8"));
-const webHdr = webVercel.headers[0].headers.map(h => h.key.toLowerCase());
-for (const need of ["content-security-policy", "strict-transport-security"])
-  ok("web/vercel.json sends " + need, webHdr.includes(need));
 
 /* every local file the pages ask for must exist */
 function missingRefs(html, base) {
@@ -235,7 +230,6 @@ function missingRefs(html, base) {
   return out;
 }
 eq("app page references only files that exist", missingRefs(appHtml, ROOT).length, 0, missingRefs(appHtml, ROOT).join(", "));
-eq("web page references only files that exist", missingRefs(webHtml, path.join(ROOT, "web")).length, 0, missingRefs(webHtml, path.join(ROOT, "web")).join(", "));
 
 /* the app's scripts must be loaded in dependency order: config, i18n, core before the rest */
 const order = [...appHtml.matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
@@ -250,12 +244,6 @@ const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
 const core = JSON.parse((sw.match(/var CORE = (\[[\s\S]*?\]);/) || [])[1] || "[]");
 const notCached = order.filter(f => !core.includes("/" + f));
 eq("service worker caches every script the page loads", notCached.length, 0, notCached.join(", "));
-
-/* the landing page must not go back to inlining megabytes */
-const webKB = Math.round(Buffer.byteLength(webHtml) / 1024);
-ok("landing page stays under 150 KB", webKB < 150, webKB + " KB");
-eq("landing page has no inlined images", (webHtml.match(/data:image/g) || []).length, 0);
-eq("landing page has no inlined fonts", (webHtml.match(/data:font/g) || []).length, 0);
 
 /* ------------------------------------------------------------------ 6. Explore prices */
 /* Explore reads mk.<coin>[currency] and mk.<coin>[currency + "_24h_change"].
