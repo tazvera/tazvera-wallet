@@ -18,7 +18,7 @@ The Tazvera team will **never** ask for your 12 words, PIN, passwords or money. 
 | Wallet app | `index.html`, `app/`, `wallet.js` (app.tazvera.com) |
 | Server functions | `api/` |
 | Smart contracts | `contracts/Tazvera.sol` (TZV token), `contracts/TazveraLock.sol` (TZV locks) |
-| Website | `web/` (tazvera.com) |
+| Website | tazvera.com (the `site/` folder of tazvera-chain) |
 
 Out of scope: problems in third-party services (Shardeum network, Vercel, Google), social engineering, and spam.
 

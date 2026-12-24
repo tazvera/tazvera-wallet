@@ -54,7 +54,7 @@ The app (Version 0.1.0) is plain HTML, CSS and JavaScript. No framework and no b
 | `wallet.js` | In-app wallet: keys are encrypted with the PIN and stay on the phone |
 | `api/` | Vercel serverless functions: SHM price, TZT faucet, assistant (Gemini), voice (Text-to-Speech) |
 | `contracts/` | Solidity source of the TZV token and the TZV lock |
-| `web/` | Website (tazvera.com) |
+| `legal/` | Privacy Policy and Terms (source text; tazvera.com serves a hash-checked copy) |
 
 ## Run it on your computer
 

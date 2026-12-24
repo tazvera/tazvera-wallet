@@ -8,7 +8,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "..");
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const NETS = vm.runInNewContext(read("app/browser/networks/networks.js") + ";NETS", { CG: {}, SHMLOGO: "", TAZVERA_SHARDEUM: undefined });
-const terms = read("web/terms.html");
+const terms = read("legal/terms.html");
 
 test("every real-money network in networks.js is named in the terms", () => {
   for (const n of Object.values(NETS).filter((x) => !x.test)) {

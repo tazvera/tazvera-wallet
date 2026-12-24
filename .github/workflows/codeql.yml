@@ -25,5 +25,4 @@ jobs:
               - ethers.min.js
               - qrcode.min.js
               - jsqr.js
-              - web/**
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
