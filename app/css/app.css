@@ -244,9 +244,9 @@ html[data-theme=dark] .sc.warn{background:#0F2A17;color:#4CF07A}
 @media (prefers-reduced-motion:reduce){.pinw .ps.e{animation:none}}
 
 .dots{display:flex;gap:10px;justify-content:center;margin-top:22px}
-.dots i{width:42px;height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.dots i{width:42px;height:50px;border-radius:12px;border:2px solid #F06D0D;background:var(--card);display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 .dots i.f:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--tx)}
-.dots i.cur{border-color:var(--green)}
+.dots i.cur{border-color:#F06D0D;box-shadow:0 0 0 2px rgba(240,109,13,.25)}
 .sheet .dots i{background:var(--bg)}
 
 .kp{display:grid;grid-template-columns:repeat(3,72px);gap:12px 26px;justify-content:center;margin:20px 0 6px}
