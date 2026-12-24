@@ -745,3 +745,5 @@ html[data-theme=dark]{--pinEdge:rgba(240,109,13,.22)}
 .pinscr .dots i{border:1px solid var(--pinEdge)!important}
 .pinscr .dots i.cur{border-color:var(--pinEdge)!important;box-shadow:none!important}
 .pinscr .k:not(.t){border:1px solid var(--pinEdge)!important}
+/* Home token list: open in both themes (higher specificity than the card rules above). */
+html[data-theme] .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
