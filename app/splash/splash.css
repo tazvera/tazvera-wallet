@@ -38,6 +38,6 @@
 #splash{background:#0E3B2E!important}
 .sp-logo{width:150px;height:150px;margin-top:0}
 /* wallet name under the mark, in Unbounded SemiBold (falls back to Space Grotesk) */
-.sp-name{font:700 22px "Unbounded","Space Grotesk",system-ui,sans-serif;color:#fff;letter-spacing:.2em;text-indent:.2em;margin-top:18px;opacity:0;animation:spName .5s ease-out 1s forwards}
+.sp-name{font:700 28px "Unbounded","Space Grotesk",system-ui,sans-serif;color:#fff;letter-spacing:.08em;text-indent:.08em;margin-top:18px;opacity:0;animation:spName .5s ease-out 1s forwards}
 @keyframes spName{to{opacity:1}}
 #splash.calm .sp-name{opacity:1!important;transform:none!important}
