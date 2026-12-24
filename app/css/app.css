@@ -729,3 +729,6 @@ html[data-theme=dark] .hero{border:1px solid rgba(240,109,13,.22)!important}
 /* Wallet cards, the rest: the same gray and faint orange edge as the balance card. */
 html[data-theme=light] .card{background:#F1F2F5!important;border:1px solid #FBD3B5!important}
 html[data-theme=dark] .card{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important}
+
+/* Dark theme: plain cards (FAQ list, help tiles, token list) lose the orange edge; the balance card and the action buttons keep their faint edge. */
+html[data-theme=dark] .card{border:0!important}
