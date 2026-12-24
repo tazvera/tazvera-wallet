@@ -754,3 +754,8 @@ html[data-theme=light] .nav{border:1.5px solid #111114!important}
 .nav .nv.on{color:#F06D0D!important}
 html .nav .nv.on svg{background:transparent!important;color:#F06D0D!important;fill:#F06D0D!important;stroke:#F06D0D!important;border-radius:0!important;padding:0!important}
 .nav .nv:active svg{transform:scale(.94)}
+
+/* One card style across the wallet: gray fill, thin orange edge in light and dark, no shadow.
+   Applies to balance card, plain cards, token tiles, action buttons and token-sheet buttons. */
+html[data-theme=light] .hero,html[data-theme=light] .card,html[data-theme=light] .tl,html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span,html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#ECEDF0!important;border:1px solid #FBD3B5!important;box-shadow:none!important;color:#111114}
+html[data-theme=dark] .hero,html[data-theme=dark] .card,html[data-theme=dark] .tl,html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span,html[data-theme=dark] .tkacts .btn,html[data-theme=dark] .tkacts .btnw{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important;color:#F5F5F7}
