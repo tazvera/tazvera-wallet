@@ -707,7 +707,7 @@ html[data-theme=dark] .hero{border:1px solid #2A2A2E}
 .acts .a svg{stroke-width:2.4}
 
 /* PIN screen: brand line at the top, larger PIN boxes sitting lower, a little more room between the keys. */
-.pin-brand{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:"Unbounded","Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:20px;letter-spacing:.14em;text-indent:.14em;color:var(--tx)}
+.pin-brand{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:"Unbounded","Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:.14em;text-indent:.14em;color:var(--tx)}
 .pinscr .dots{margin-top:34px;gap:10px}
 .pinscr .dots i{width:44px;height:56px;border-radius:13px}
 .pinscr .dots i.f:after{width:14px;height:14px}
