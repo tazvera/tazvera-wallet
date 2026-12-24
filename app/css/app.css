@@ -717,3 +717,11 @@ html[data-theme=light] .hero{background:#ECEDF0!important;border:1.5px solid #F8
 html[data-theme=dark] .hero{background:#1C1C20!important;border:1.5px solid rgba(240,109,13,.5)!important}
 html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{border:1.5px solid #F8B98A}
 html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{border:1.5px solid rgba(240,109,13,.55)}
+
+/* Wallet home, revised: Send / Receive / Request / Activity and the token-sheet Send / Receive are gray; the orange edge is a thin, faint line. */
+html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{background:#E9EAEE!important;color:#111114!important;border:1px solid #FBD3B5!important}
+html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{background:#26262B!important;color:#F5F5F7!important;border:1px solid rgba(240,109,13,.22)!important}
+html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#E9EAEE!important;color:#111114!important;border:1px solid #FBD3B5!important}
+html[data-theme=dark] .tkacts .btn,html[data-theme=dark] .tkacts .btnw{background:#26262B!important;color:#F5F5F7!important;border:1px solid rgba(240,109,13,.22)!important}
+html[data-theme=light] .hero{border:1px solid #FBD3B5!important}
+html[data-theme=dark] .hero{border:1px solid rgba(240,109,13,.22)!important}
