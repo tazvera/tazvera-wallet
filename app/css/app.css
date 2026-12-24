@@ -747,3 +747,10 @@ html[data-theme=dark]{--pinEdge:rgba(240,109,13,.22)}
 .pinscr .k:not(.t){border:1px solid var(--pinEdge)!important}
 /* Home token list: open in both themes (higher specificity than the card rules above). */
 html[data-theme] .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
+
+/* Bottom bar, variant 1: no box round the selected item; its icon is filled orange; the bar border is white (dark) or black (light). Sizes unchanged. */
+.nav{border:1.5px solid #FFFFFF!important}
+html[data-theme=light] .nav{border:1.5px solid #111114!important}
+.nav .nv.on{color:#F06D0D!important}
+html .nav .nv.on svg{background:transparent!important;color:#F06D0D!important;fill:#F06D0D!important;stroke:#F06D0D!important;border-radius:0!important;padding:0!important}
+.nav .nv:active svg{transform:scale(.94)}
