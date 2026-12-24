@@ -11,5 +11,9 @@
   },
   "devDependencies": {
     "esbuild": "0.28.2"
+  },
+  "overrides": {
+    "stream-json": "3.6.0",
+    "uuid": "11.1.1"
   }
 }
