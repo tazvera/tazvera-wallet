@@ -738,3 +738,6 @@ html[data-theme=light] .tl{background:#F1F2F5!important;border:1px solid #FBD3B5
 html[data-theme=dark] .tl{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important}
 /* Home token list: open, no box, no border or shadow in either theme (it follows the Tokens heading). */
 .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
+
+/* Home token list: open in both themes (higher specificity than the card rules above). */
+html[data-theme] .sec + .card{background:none!important;border:0!important;box-shadow:none!important}
