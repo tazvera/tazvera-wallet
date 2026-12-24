@@ -10,14 +10,14 @@ const root = path.join(__dirname, "..");
 const polish = fs.readFileSync(path.join(root, "app/features/nav/nav-polish.css"), "utf8");
 const index = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
-test("every bottom-bar icon has the same 34px box", () => {
-  assert.match(polish, /\.nav \.nv svg\{[^}]*width:34px/);
-  assert.match(polish, /\.nav \.nv svg\{[^}]*height:34px/);
+test("every bottom-bar icon has the same 30px box", () => {
+  assert.match(polish, /\.nav \.nv svg\{[^}]*width:30px/);
+  assert.match(polish, /\.nav \.nv svg\{[^}]*height:30px/);
   assert.match(polish, /\.nav \.nv svg\{[^}]*box-sizing:border-box/);
 });
 
-test("the glyph stays 22px inside the box (padding 6px)", () => {
-  assert.match(polish, /\.nav \.nv svg\{[^}]*padding:6px/);
+test("the glyph stays inside the box (padding 5px)", () => {
+  assert.match(polish, /\.nav \.nv svg\{[^}]*padding:5px/);
 });
 
 test("nav-polish.css loads after app.css, so its rule wins", () => {
