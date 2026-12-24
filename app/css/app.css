@@ -705,3 +705,15 @@ html[data-theme=light] .nav{background:#FFFFFF!important}
 html[data-theme=light] .hero{background:#FFFFFF;border:1px solid #DDE2E8}
 html[data-theme=dark] .hero{border:1px solid #2A2A2E}
 .acts .a svg{stroke-width:2.4}
+
+/* PIN screen: brand line at the top, larger PIN boxes sitting lower, a little more room between the keys. */
+.pin-brand{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:"Unbounded","Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:16px;letter-spacing:.14em;text-indent:.14em;color:var(--tx)}
+.pinscr .dots{margin-top:34px;gap:10px}
+.pinscr .dots i{width:44px;height:56px;border-radius:13px}
+.pinscr .dots i.f:after{width:14px;height:14px}
+
+/* Wallet home: gray balance card, light orange border on the card and the Send / Receive / Request / Activity buttons. */
+html[data-theme=light] .hero{background:#ECEDF0!important;border:1.5px solid #F8B98A!important}
+html[data-theme=dark] .hero{background:#1C1C20!important;border:1.5px solid rgba(240,109,13,.5)!important}
+html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span{border:1.5px solid #F8B98A}
+html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span{border:1.5px solid rgba(240,109,13,.55)}
