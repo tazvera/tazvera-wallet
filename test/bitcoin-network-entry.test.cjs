@@ -38,5 +38,5 @@ test("the home screen and the Bitcoin screen are wired to the Bitcoin entry", ()
 test("Bitcoin has its price id and is named in the terms", () => {
   const price = vm.runInNewContext(read("app/js/02-core.js").match(/var NATIVE_PRICE_ID=\{[^}]*\}/)[0].replace("var ", "") + ";NATIVE_PRICE_ID", {});
   assert.equal(price.BTC, "bitcoin");
-  assert.match(read("web/terms.html"), /Solana, Bitcoin, Tron\. Coins on these/);
+  assert.match(read("legal/terms.html"), /Solana, Bitcoin, Tron\. Coins on these/);
 });

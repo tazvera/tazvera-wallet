@@ -28,7 +28,7 @@ Every pull request is reviewed before it is merged.
 | `app/js/01-i18n.js` | All English and Hindi text |
 | `wallet.js` | The in-app wallet engine (keys stay on the phone, locked by the PIN) |
 | `api/` | Small server functions (price, assistant, test-coin faucet) |
-| `web/` | The website tazvera.com |
+| `legal/` | Privacy Policy and Terms source text; the website tazvera.com now lives in tazvera-chain (`site/`) |
 | `contracts/` | TZV token and lock contracts (deployed; cannot be changed) |
 
 ## Rules
