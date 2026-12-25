@@ -42,7 +42,7 @@ function tronTokens(){
   var shownB=tronShownAddrs();
   tronCustoms().forEach(function(c){var k=c.addr.toLowerCase(),r=(TRON_STATE.tok||{})[k];var raw=r&&r.raw!=null?r.raw:null;
     if(c.builtin&&shownB.indexOf(k)<0)return;
-    rows.push({id:"c:"+k,sym:String(c.symbol||"TOKEN"),name:String(c.name||c.symbol||"Token"),bal:raw==null?null:Number(raw)/Math.pow(10,Number(c.decimals)||0),raw:raw,img:"",addr:c.addr,dec:Number(c.decimals)||0,custom:true,listed:false,noLetter:!c.builtin})});
+    rows.push({id:"c:"+k,sym:String(c.symbol||"TOKEN"),name:String(c.name||c.symbol||"Token"),bal:raw==null?null:Number(raw)/Math.pow(10,Number(c.decimals)||0),raw:raw,img:c.builtin&&c.cmcId?tronLogoUrl(c.cmcId):"",addr:c.addr,dec:Number(c.decimals)||0,custom:true,listed:false,noLetter:!c.builtin})});
   return rows;
 }
 /* the home total for Tron: the balance times the TRX price; 0 when the balance is 0; a dash while unknown */

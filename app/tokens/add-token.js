@@ -24,7 +24,7 @@ var MT_LOGOS={ethereum:"app/browser/layout/logos/chains/ethereum.svg",solana:"ap
 function mtNets(){return Object.keys(NETS).filter(function(k){var n=NETS[k];if(n.test||n.beta)return false;if(k==="solana"||k==="tron")return true;return !!(TOKEN_LIST&&TOKEN_LIST[n.chainId])}).map(function(k){return {key:k,name:NETS[k].name,logo:MT_LOGOS[k]||null,chainKey:k}})}
 function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);var all=solAllTokens();return all.map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:all}})}
-  if(key==="tron"){var tl=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]);var tsh=tronShownAddrs();return tl.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"",on:tsh.indexOf(tokAddr(x))>=0,list:tl,chain:"tron"}})}
+  if(key==="tron"){var tl=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]);var tsh=tronShownAddrs();return tl.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:x.cmcId?tronLogoUrl(x.cmcId):"",on:tsh.indexOf(tokAddr(x))>=0,list:tl,chain:"tron"}})}
   var ck=NETS[key].chainId;
   var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}})
 }
