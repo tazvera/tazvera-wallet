@@ -39,9 +39,9 @@ test("testnets, beta networks and networks without a token source get no chip", 
   assert.ok(!keys.includes("shardeum-testnet"), "testnet excluded");
   assert.ok(!keys.includes("beta1"), "beta excluded");
   assert.ok(!keys.includes("polygon"), "no token list, no chip");
-  assert.ok(!keys.includes("tron"), "tron has no token source here");
+  assert.ok(keys.includes("tron"), "tron has a built-in token list, so it gets a chip");
 });
 
-test("keeps BNB, Ethereum and Solana chips in registry order", () => {
-  assert.deepStrictEqual(Array.from(netsFrom(NETS, TOKEN_LIST)), ["bsc", "ethereum", "solana"]);
+test("keeps BNB, Ethereum, Solana and Tron chips in registry order", () => {
+  assert.deepStrictEqual(Array.from(netsFrom(NETS, TOKEN_LIST)), ["bsc", "ethereum", "solana", "tron"]);
 });

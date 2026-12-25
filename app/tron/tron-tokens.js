@@ -3,6 +3,11 @@
    (through /api/tron). A token that cannot be read is not added, and a token named like the native coin is refused.
    Sending TRC-20 comes in the next step. Tokens are matched by address, never by symbol. */
 var TRON_ADDR_RE=/^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+/* which built-in Tron tokens show on home (Manage tokens switches). Default: all of them. Saved under tokShown.tron. */
+function tronShownAddrs(){var m=ls("tokShown",{});if(m&&typeof m==="object"&&Array.isArray(m.tron))return m.tron.map(function(a){return String(a).toLowerCase()});return (typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]).map(function(x){return String(x.address).toLowerCase()})}
+/* Logo of a built-in Tron token from CoinMarketCap (host allowed in the CSP img-src). Looked up by the CoinMarketCap id. */
+function tronLogoUrl(id){return "https://s2.coinmarketcap.com/static/img/coins/64x64/"+Number(id)+".png"}
+function tronSetShown(addr,on){var m=ls("tokShown",{});if(!m||typeof m!=="object")m={};var a=String(addr).toLowerCase();var cur=tronShownAddrs().filter(function(x){return x!==a});if(on)cur.push(a);m.tron=cur;lss("tokShown",m)}
 /* this network's added tokens (customTokens, net "tron"); other networks never see them */
 /* the built-in tokens first, then the ones the user added; one entry per address */
 function tronCustoms(){var l=ls("customTokens",[]);if(!Array.isArray(l))l=[];var seen={},out=[];

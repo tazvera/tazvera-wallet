@@ -48,13 +48,15 @@ for (const u of urls) {
 }
 origins.push(...LOCAL_DEVNET.filter((o) => !origins.includes(o)));
 const connect = "connect-src 'self' " + origins.join(" ");
+// Image host for Tron token logos (CoinMarketCap). The owner approved this host.
+const IMG = "img-src 'self' data: blob: https://s2.coinmarketcap.com";
 
 const FILES = ["index.html", "vercel.json"];
 let stale = [];
 for (const f of FILES) {
   const before = read(f);
   if (!/connect-src[^;"]*/.test(before)) throw new Error(f + " has no connect-src");
-  const after = before.replace(/connect-src[^;"]*/, () => connect);
+  const after = before.replace(/connect-src[^;"]*/, () => connect).replace(/img-src[^;"]*/, () => IMG);
   if (after !== before) {
     stale.push(f);
     if (process.argv.includes("--write")) writeFileSync(new URL(f, root), after);
