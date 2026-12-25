@@ -32,6 +32,9 @@ console.log("MATCH");
   if (r.fee !== fee || r.change !== 100000 - 30000 - fee) fail("fee/change " + r.fee + " " + r.change);
   if (outSum + r.fee !== 100000) fail("sum does not add up");
   if (!Buffer.from(tx.outs[0].script).equals(Buffer.from(btcjs.address.toOutputScript(to, btcjs.networks.bitcoin)))) fail("payee script");
+  // change must go to the address the app reads (receive chain, index 0), or the balance cannot see it
+  const changeScript = Buffer.from(btcjs.address.toOutputScript(addr, btcjs.networks.bitcoin));
+  if (tx.outs.length === 2 && !Buffer.from(tx.outs[1].script).equals(changeScript)) fail("change not on the app address");
   const pub = Buffer.from(btcjs.payments.p2wpkh({ pubkey: Buffer.from(require("bip32").BIP32Factory(ecc).fromSeed(Buffer.from(seedHex, "hex")).derivePath("m/84'/0'/0'/0/0").publicKey) }).output);
   const sighash = tx.hashForWitnessV0(0, btcjs.payments.p2pkh({ hash: pub.slice(2) }).output, 100000n, btcjs.Transaction.SIGHASH_ALL);
   const w = tx.ins[0].witness; const sig = Buffer.from(btcjs.script.signature.decode(Buffer.from(w[0])).signature); const pk = Buffer.from(w[1]);
