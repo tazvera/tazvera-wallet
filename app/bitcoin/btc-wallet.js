@@ -1,7 +1,7 @@
 /* Tazvera wallet · app/bitcoin/btc-wallet.js · MIT License
    The Bitcoin network: the receive address and the balance. Nothing is signed or sent here.
    The address is made in the browser from the unlocked seed (tazvera-btc.js, loaded only when Bitcoin is chosen).
-   The balance comes from /api/bitcoin, a read-only proxy. Send is "coming soon" until phase 5c. */
+   The balance comes from /api/bitcoin, a read-only proxy. */
 var BTC_STATE={addr:"",sats:null};
 var btcLibP=null;
 /* loads the address bundle once, only when it is needed */
@@ -52,8 +52,8 @@ document.addEventListener("click",function(e){
   try{navigator.clipboard.writeText(b.getAttribute("data-btccopy"));toast(t("btcCopied"))}catch(err){}
 });
 if(typeof L!=="undefined"){
-  Object.assign(L.en,{btcSendSoon:"Sending Bitcoin comes in the next step.",btcNoTokens:"Bitcoin has no tokens. Only BTC.",btcLoading:"Loading the address…",btcNoAddr:"Unlock the wallet to see the Bitcoin address.",btcNote:"Send only Bitcoin to this address. Bitcoin network only.",btcCopy:"Copy",btcCopied:"Copied"});
-  Object.assign(L.hi,{btcSendSoon:"बिटकॉइन भेजना अगले चरण में आएगा।",btcNoTokens:"बिटकॉइन में कोई टोकन नहीं है। सिर्फ BTC।",btcLoading:"एड्रेस लोड हो रहा है…",btcNoAddr:"बिटकॉइन एड्रेस देखने के लिए वॉलेट अनलॉक करें।",btcNote:"इस एड्रेस पर सिर्फ बिटकॉइन भेजें। सिर्फ Bitcoin नेटवर्क।",btcCopy:"कॉपी करें",btcCopied:"कॉपी हो गया"});
+  Object.assign(L.en,{btcNoTokens:"Bitcoin has no tokens. Only BTC.",btcLoading:"Loading the address…",btcNoAddr:"Unlock the wallet to see the Bitcoin address.",btcNote:"Send only Bitcoin to this address. Bitcoin network only.",btcCopy:"Copy",btcCopied:"Copied"});
+  Object.assign(L.hi,{btcNoTokens:"बिटकॉइन में कोई टोकन नहीं है। सिर्फ BTC।",btcLoading:"एड्रेस लोड हो रहा है…",btcNoAddr:"बिटकॉइन एड्रेस देखने के लिए वॉलेट अनलॉक करें।",btcNote:"इस एड्रेस पर सिर्फ बिटकॉइन भेजें। सिर्फ Bitcoin नेटवर्क।",btcCopy:"कॉपी करें",btcCopied:"कॉपी हो गया"});
 }
 /* the activity rows from /api/bitcoin "history": the same shape as a saved send, so the list shows them like any other row */
 function btcTxRows(list){
