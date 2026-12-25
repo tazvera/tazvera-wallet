@@ -43,7 +43,7 @@ Object.assign(L.hi,{solNetT:"Solana (SOL)",solRowNote:"पता और भे�
 /* Balance: read-only, from our own /api/solana (mainnet). A failure shows a dash, nothing else. */
 /* Mainnet only in the user build. Devnet is answered by the server only when SOLANA_DEVNET=1 (our tests). */
 var SOL_NET="mainnet", SOL_TAG="", solLamports=null, solAddr="";
-function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){if(!r.ok)throw new Error("api");return r.json()}).then(function(j){if(!j||j.result===undefined)throw new Error("api");return j.result})}
+function solApi(method,params){return fetch("/api/solana",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({net:SOL_NET,method:method,params:params}),signal:AbortSignal.timeout(15000)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok){var e=new Error("api");e.code=(j&&j.error)||"api";throw e}if(!j||j.result===undefined)throw new Error("api");return j.result})})}
 /* USDC: sum of the token accounts of this owner (USDC mint only, see api/solana.js). */
 Object.assign(L.en,{solBadAmtTok:"Enter a valid amount (up to 6 decimals for USDC).",solAmtG:"Amount",solTokT:"Token",solNoTokFunds:"Not enough USDC",solNoRent:"Keep at least 0.0021 SOL: a USDC account needs about 0.002 SOL plus the fee.",solConfT:"Confirm",solFeeT:"Fee and account",solConfirm:"Confirm and enter PIN",solRentNote:"If the recipient has no USDC account yet, about 0.002 SOL from your SOL pays for it."});
 Object.assign(L.hi,{solBadAmtTok:"सही रकम लिखें (USDC के लिए अधिकतम 6 decimal)।",solAmtG:"रकम",solTokT:"टोकन",solNoTokFunds:"USDC पर्याप्त नहीं है",solNoRent:"कम से कम 0.0021 SOL रखें: USDC खाते के लिए लगभग 0.002 SOL और fee चाहिए।",solConfT:"पुष्टि करें",solFeeT:"Fee और खाता",solConfirm:"पुष्टि करें और PIN डालें",solRentNote:"अगर प्राप्तकर्ता के पास USDC खाता नहीं है, तो उसके लिए लगभग 0.002 SOL आपके SOL से लिया जाएगा।"});
@@ -183,7 +183,7 @@ function solConfirmSheet(sym,to,amtS){
           ?CPW.solSign("sol",{toAddress:to,amountSol:Number(amtS),recentBlockhash:bh.value.blockhash})
           :CPW.solSign("spl",{toAddress:to,mintAddress:tk.mint,amountBase:base,decimals:tk.dec,recentBlockhash:bh.value.blockhash});
         sig=await solApi("sendTransaction",[tx]);
-      }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t("solFail"))+'</div>')},0);return}
+      }catch(e){closeSheet();setTimeout(function(){sheet('<div class="grab"></div><div class="sht">'+esc(t(e&&e.code==="unknown"?"solUnknown":"solFail"))+'</div>')},0);return}
       closeSheet();setTimeout(function(){solShowSent(sig)},0);
     });
   };
@@ -284,3 +284,5 @@ function solRecvSheet(sym){
   });
 }
 window.tzSolRecv=solRecvSheet;
+Object.assign(L.en,{solUnknown:"Could not confirm. It may or may not have been sent. Check Solscan before you try again."});
+Object.assign(L.hi,{solUnknown:"पक्का नहीं हो सका। शायद भेज दिया गया हो। दोबारा कोशिश करने से पहले Solscan पर देखें।"});

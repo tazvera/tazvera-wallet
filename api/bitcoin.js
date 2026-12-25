@@ -94,9 +94,11 @@ module.exports = async function handler(req, res) {
     try {
       r = await upstream(BASE + "/tx", { method: "POST", headers: { "content-type": "text/plain" }, body: hex.toLowerCase() });
       text = (await r.text()).trim();
-    } catch (e) { res.status(502).json({ error: "upstream" }); return; }
+    } catch (e) { res.status(504).json({ error: "unknown" }); return; }
     if (r.ok && TXID.test(text)) { res.status(200).json({ txid: text }); return; }
     if (r.ok) { res.status(502).json({ error: "upstream" }); return; }
+    /* a gateway or server error does not say whether the network took it: never report that as refused */
+    if (r.status >= 500 || r.status === 429) { res.status(504).json({ error: "unknown" }); return; }
     /* the network refused the transaction: say why, briefly */
     res.status(400).json({ error: "rejected", reason: text.slice(0, 120) });
     return;
