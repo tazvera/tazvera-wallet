@@ -88,7 +88,6 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-hero-quick h2{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0 0 2px;font:700 12px "Space Grotesk", "Mukta",sans-serif;letter-spacing:.14em;color:var(--dz-muted)}
 .scr.tab-brw .tz-hero-quick h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dz-accent)}
 .scr.tab-brw .tz-quick-item{display:flex;align-items:center;gap:10px;width:100%;min-height:72px;padding:12px;border:1px solid var(--dz-border);border-radius:14px;background:var(--dz-page);color:var(--dz-text);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s}
-.scr.tab-brw .tz-quick-item:hover{border-color:var(--dz-accent)}
 .scr.tab-brw .tz-quick-item:active{transform:scale(.97)}
 .scr.tab-brw .tz-quick-text{display:flex;flex-direction:column;min-width:0}
 .scr.tab-brw .tz-quick-text b{font:500 16px/1.2 "Space Grotesk", "Mukta",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -101,7 +100,11 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-dapps-section-head h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dz-accent)}
 .scr.tab-brw .tz-dapp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .scr.tab-brw .tz-dapp-tile{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;padding:16px;border:1px solid var(--dz-border);border-radius:18px;background:var(--dz-surface);color:var(--dz-text);text-align:left;cursor:pointer;font:inherit;transition:transform .18s ease,border-color .18s ease;animation:tz-tile-in .36s ease both}
-.scr.tab-brw .tz-dapp-tile:hover{border-color:var(--dz-accent);transform:translateY(-2px)}
+/* hover only where a pointer exists: on a phone a tap leaves :hover stuck on the last tile */
+@media(hover:hover){
+ .scr.tab-brw .tz-quick-item:hover{border-color:var(--dz-accent)}
+ .scr.tab-brw .tz-dapp-tile:hover{border-color:var(--dz-accent);transform:translateY(-2px)}
+}
 .scr.tab-brw .tz-dapp-tile:active{transform:scale(.97)}
 .scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(1){animation-delay:0ms}
 .scr.tab-brw .tz-dapp-grid .tz-dapp-tile:nth-child(2){animation-delay:30ms}
