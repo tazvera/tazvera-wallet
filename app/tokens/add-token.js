@@ -21,9 +21,10 @@ function setShownFor(key,list,addr,on){var m=ls("tokShown",{});if(!m||typeof m!=
 var MT_KEY="bsc";
 /* Networks shown in Manage tokens come from the NETS registry: mainnets only, and only where the app has a token list (EVM) or is Solana. */
 var MT_LOGOS={ethereum:"app/browser/layout/logos/chains/ethereum.svg",solana:"app/browser/layout/logos/coins/solana.png"};
-function mtNets(){return Object.keys(NETS).filter(function(k){var n=NETS[k];if(n.test||n.beta)return false;if(k==="solana")return true;return !!(TOKEN_LIST&&TOKEN_LIST[n.chainId])}).map(function(k){return {key:k,name:NETS[k].name,logo:MT_LOGOS[k]||null,chainKey:k}})}
+function mtNets(){return Object.keys(NETS).filter(function(k){var n=NETS[k];if(n.test||n.beta)return false;if(k==="solana"||k==="tron")return true;return !!(TOKEN_LIST&&TOKEN_LIST[n.chainId])}).map(function(k){return {key:k,name:NETS[k].name,logo:MT_LOGOS[k]||null,chainKey:k}})}
 function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);var all=solAllTokens();return all.map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:all}})}
+  if(key==="tron"){var tl=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]);var tsh=tronShownAddrs();return tl.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"",on:tsh.indexOf(tokAddr(x))>=0,list:tl,chain:"tron"}})}
   var ck=NETS[key].chainId;
   var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}})
 }
@@ -43,7 +44,7 @@ function manageTokSheet(pick){
   sheet('<div class="grab"></div><div class="sht">'+esc(t("manTok"))+'</div><div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;margin:0 -4px">'+chips+'</div><div style="max-height:60vh;overflow-y:auto">'+(rows||'<div class="note2">'+esc(t("manTokNote"))+'</div>')+'</div><div class="note2" style="margin-top:10px">'+esc(t("manTokNote"))+'</div>'+(MT_KEY==="solana"?'<div style="margin-top:12px"><button class="btnw" id="solAddBtn">'+esc(t("solAddMintT"))+'</button></div>':'')+'');
   document.querySelectorAll("[data-mtnet]").forEach(function(b){b.onclick=function(){manageTokSheet(b.getAttribute("data-mtnet"))}});
   var rowsNow=mtCur();
-  document.querySelectorAll("[data-mttok]").forEach(function(b){b.onclick=function(){var r=rowsNow[Number(b.getAttribute("data-mttok"))];if(!r)return;if((r.mk||MT_KEY)==="solana"){setShownFor("solana",solAllTokens(),r.addr,!r.on)}else{setShownFor(r.chain,TOKEN_LIST[r.chain],r.addr,!r.on)}load();manageTokSheet()}});
+  document.querySelectorAll("[data-mttok]").forEach(function(b){b.onclick=function(){var r=rowsNow[Number(b.getAttribute("data-mttok"))];if(!r)return;if((r.mk||MT_KEY)==="solana"){setShownFor("solana",solAllTokens(),r.addr,!r.on)}else if(r.chain==="tron"){tronSetShown(r.addr,!r.on)}else{setShownFor(r.chain,TOKEN_LIST[r.chain],r.addr,!r.on)}load();manageTokSheet()}});
   var sab=$("solAddBtn");if(sab)sab.onclick=solAddSheet;
 }
 function solAddSheet(){
