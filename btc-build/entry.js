@@ -81,7 +81,8 @@ function buildSend({ seedHex, utxos, to, amount, feeRate, changeIndex }) {
   }
   psbt.addOutput({ address: to, value: BigInt(amount) });
   if (change > 0) {
-    const cn = deriveKey(seedHex, 1, chg);
+    // change goes to the receive chain (0): the app only reads chain 0 addresses, so change stays visible in the balance
+    const cn = deriveKey(seedHex, 0, chg);
     psbt.addOutput({ address: btc.payments.p2wpkh({ pubkey: new Uint8Array(cn.publicKey) }).address, value: BigInt(change) });
   }
   keys.forEach((node, i) => psbt.signInput(i, { publicKey: new Uint8Array(node.publicKey), sign: (h) => node.sign(h) }));
