@@ -40,7 +40,9 @@
     window.saathiWake();
     box.value = "";
     add("me", text);
-    const wait = add("bot", "सोच रहा हूँ…");
+    const wait = add("bot wait", "");
+    wait.setAttribute("aria-label", "जवाब आ रहा है");
+    wait.appendChild(document.createElement("i"));
     talk.push({ role: "user", text: text });
     try {
       const r = await fetch("/api/ai", {
@@ -50,16 +52,30 @@
       });
       const j = await r.json().catch(function () { return {}; });
       if (!r.ok || !j.text) throw new Error(j.error || "upstream");
+      wait.classList.remove("wait");
       wait.textContent = j.text;
       const hear = document.createElement("button");
-      hear.type = "button"; hear.className = "hear"; hear.textContent = "🔊";
+      hear.type = "button"; hear.className = "tool hear";
       hear.setAttribute("aria-label", "सुनिए");
       hear.addEventListener("click", function () { window.saathiSay(j.text); });
-      wait.appendChild(hear);
+      const copy = document.createElement("button");
+      copy.type = "button"; copy.className = "tool copy";
+      copy.setAttribute("aria-label", "कॉपी करें");
+      copy.addEventListener("click", function () {
+        navigator.clipboard.writeText(j.text).then(function () {
+          copy.classList.add("done");
+          setTimeout(function () { copy.classList.remove("done"); }, 1200);
+        }).catch(function () {});
+      });
+      const tools = document.createElement("div");
+      tools.className = "tools";
+      tools.append(hear, copy);
+      wait.appendChild(tools);
       if (!$("stage").hidden) window.saathiSay(j.text);
       talk.push({ role: "model", text: j.text });
     } catch (err) {
       talk.pop();
+      wait.classList.remove("wait");
       wait.textContent = WHY[err.message] || "जवाब नहीं आ पाया। दोबारा कोशिश कीजिए।";
     }
     send.disabled = false;
