@@ -94,11 +94,32 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-quick-text b{font:500 16px/1.2 "Space Grotesk", "Mukta",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scr.tab-brw .tz-quick-text small{font:400 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Popular: round icons in one row, no card (Trust Wallet style) */
+.scr.tab-brw .tz-popular{margin-top:18px}
+.scr.tab-brw .tz-popular h2{margin:0 2px 12px;font:700 17px/1.2 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
+.scr.tab-brw .tz-popular-row{display:flex;gap:18px;overflow-x:auto;padding:0 2px 4px;scrollbar-width:none}
+.scr.tab-brw .tz-popular-row::-webkit-scrollbar{display:none}
+.scr.tab-brw .tz-popular-item{flex:0 0 auto;width:68px;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:var(--dz-text);cursor:pointer;padding:0}
+.scr.tab-brw .tz-popular-item span{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted)}
+.scr.tab-brw .tz-dapp-mark.popular{width:56px;height:56px;min-width:56px}
+/* Directory rows: one list card per category, hairline separators, orange only for the action */
+.scr.tab-brw .tz-dapp-list{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--dz-border);border-radius:18px;background:var(--dz-surface)}
+.scr.tab-brw .tz-dapp-row{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 14px;border:0;border-top:1px solid var(--dz-border);background:transparent;color:var(--dz-text);text-align:left;cursor:pointer}
+.scr.tab-brw .tz-dapp-row:first-child{border-top:0}
+.scr.tab-brw .tz-dapp-row:active{background:var(--dz-page)}
+.scr.tab-brw .tz-row-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.scr.tab-brw .tz-row-text b{font:600 15px/1.25 "Space Grotesk", "Mukta",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr.tab-brw .tz-row-text small{font:400 13px/1.35 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr.tab-brw .tz-row-go{flex-shrink:0;font:400 22px/1 "Space Grotesk",sans-serif;color:var(--dz-faint)}
+/* Directory: a count line under the chips, then one labelled section per category */
+.scr.tab-brw .tz-results-meta{margin:14px 2px 0;font:500 13px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-faint)}
+.scr.tab-brw .tz-count{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--dz-page);color:var(--dz-muted);font:700 12px "Space Grotesk", "Mukta",sans-serif}
+.scr.tab-brw .tz-dapps-section + .tz-dapps-section{margin-top:24px}
 /* Directory */
 .scr.tab-brw .tz-dapps-section{min-width:0;margin-top:10px}
-.scr.tab-brw .tz-dapps-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.scr.tab-brw .tz-dapps-section-head{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0 0 12px}
 .scr.tab-brw .tz-dapps-section-head h2{display:flex;align-items:center;gap:8px;margin:0;font:700 16px/1.2 "Space Grotesk", "Mukta",sans-serif;letter-spacing:.02em;color:var(--dz-text)}
-.scr.tab-brw .tz-dapps-section-head h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dz-accent)}
+.scr.tab-brw .tz-dapps-section-head h2::before{content:none}
 .scr.tab-brw .tz-dapp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .scr.tab-brw .tz-dapp-tile{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;padding:16px;border:1px solid var(--dz-border);border-radius:18px;background:var(--dz-surface);color:var(--dz-text);text-align:left;cursor:pointer;font:inherit;transition:transform .18s ease,border-color .18s ease;animation:tz-tile-in .36s ease both}
 /* hover only where a pointer exists: on a phone a tap leaves :hover stuck on the last tile */

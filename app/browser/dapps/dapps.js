@@ -56,6 +56,10 @@ function dappIcon(x,kind){
  return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" draggable="false" loading="lazy">':"")+'</span>';
 }
 function dappDomainStatus(x){return x.domainVerified===true?"":'<small class="tz-domain-unverified">Domain not verified</small>'}
+/* Directory row: one line per dApp inside a single list card, the way app stores list apps. */
+function dappRow(x){
+ return '<button type="button" class="tz-dapp-row" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x)+'<span class="tz-row-text"><b>'+esc(x.name)+'</b><small>'+esc(x.description)+'</small></span><span class="tz-row-go" aria-hidden="true">›</span></button>';
+}
 function dappTile(x){
  var cat=DAPP_CATEGORY[x.id];
  return '<button type="button" class="tz-dapp-tile" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'"><span class="tz-tile-head">'+dappIcon(x)+'<span class="tz-tile-name"><b>'+esc(x.name)+'</b><code>'+esc(x.domain)+'</code></span></span><small class="tz-tile-desc">'+esc(x.description)+'</small><span class="tz-tile-tags"><span class="tz-tag tz-tag-chain">'+esc(dappNetworkLabel(x))+'</span>'+(DAPP_CATS.indexOf(cat)>0?'<span class="tz-tag">'+esc(cat)+'</span>':'')+'</span>'+dappDomainStatus(x)+'</button>';
@@ -63,6 +67,7 @@ function dappTile(x){
 function dappQuick(x){
  return '<button type="button" class="tz-quick-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x)+'<span class="tz-quick-text"><b>'+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></span></button>';
 }
+function dappPopular(x){return '<button type="button" class="tz-popular-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"popular")+'<span>'+esc(x.name)+'</span></button>'}
 function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
 }
@@ -79,6 +84,19 @@ function dappOpenById(id){
  if(!x||!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.domain||"")){toast("Invalid dApp URL.");return}
  S.dappChainPickerOpen=false;brwLaunch("https://"+x.domain);
 }
+/* The directory, grouped by category when "All" is shown: one labelled section per category, with its count. */
+function dappDirectory(list,showHero,q,url,cat){
+ if(!list.length)return '<p class="tz-dapp-empty">No dApps match your search or filter.</p>';
+ if(q||url||cat!=="All"){
+  var t=q?"Results":cat;
+  return '<section class="tz-dapps-section" aria-label="'+esc(t)+'"><div class="tz-dapps-section-head"><h2>'+esc(t)+'</h2><span class="tz-count">'+list.length+'</span></div><div class="tz-dapp-list">'+list.map(dappRow).join("")+'</div></section>';
+ }
+ var groups=DAPP_CATS.slice(1).map(function(c){return {name:c,items:list.filter(function(x){return DAPP_CATEGORY[x.id]===c})}});
+ var other=list.filter(function(x){return !DAPP_CATEGORY[x.id]});if(other.length)groups.push({name:"Other",items:other});
+ return groups.filter(function(g){return g.items.length}).map(function(g){
+  return '<section class="tz-dapps-section" aria-label="'+esc(g.name)+'"><div class="tz-dapps-section-head"><h2>'+esc(g.name)+'</h2><span class="tz-count">'+g.items.length+'</span></div><div class="tz-dapp-list">'+g.items.map(dappRow).join("")+'</div></section>';
+ }).join("");
+}
 function dappsHTML(){
  wcStart();dappsLoad();var raw=String(S.dappQuery||"").trim(),q=raw.toLowerCase(),url=dappAddressUrl(raw),chain=dappSelectedChain();
  var catsAvail=["All"].concat(DAPP_CATS.slice(1).filter(function(c){return TAZVERA_DAPPS.some(function(x){return DAPP_CATEGORY[x.id]===c&&(chain==="all"||x.networks.indexOf(chain)>=0)})}));
@@ -88,17 +106,17 @@ function dappsHTML(){
  var QUICK_IDS=["venus","oneinch","sikka","shardeum-dashboard"];
  var featured=showHero?(items.find(function(x){return x.id==="pancake"})||null):null;
  var quick=showHero?QUICK_IDS.map(function(id){return items.find(function(x){return x.id===id})}).filter(Boolean):[];
- var used={};if(featured)used[featured.id]=1;quick.forEach(function(x){used[x.id]=1});
- var popular=showHero?items.filter(function(x){return !used[x.id]}):items;
- var gridTitle=q?"RESULTS":showHero?"MORE dApps":cat==="All"?"ALL dApps":cat.toUpperCase()+" dApps";
- var hero=(featured||quick.length)?'<div class="tz-hero">'+(featured?'<section class="tz-hero-feature" aria-label="Featured">'+dappFeatured(featured)+'</section>':'')+(quick.length?'<section class="tz-hero-quick" aria-label="Quick launch"><h2>QUICK LAUNCH</h2>'+quick.map(dappQuick).join("")+'</section>':'')+'</div>':'';
+  /* the category sections list every dApp, as an app store does; the hero above is a highlight, not a filter */
+ var popular=items;
+  /* Popular: a plain row of round icons with names, no card around it (the way Trust Wallet's dApp browser lists its apps) */
+ var hero=quick.length?'<section class="tz-popular" aria-label="Popular"><h2>Popular</h2><div class="tz-popular-row">'+quick.map(dappPopular).join("")+'</div></section>':'';
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
  return '<main class="tz-dapps-shell"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'</button>'+dappChainPicker()+'</div></header>'+
  '<form class="tz-dapps-search-wrap" id="tzDappSearchForm" autocomplete="off"><label class="tz-dapps-search"><span aria-hidden="true">⌕</span><input id="tzDappSearch" type="search" value="'+esc(raw)+'" placeholder="Search dApps or enter a website" autocomplete="off" spellcheck="false" aria-label="Search dApps or enter a website"></label>'+suggestion+'</form>'+
  ''+(q?'':dappCatRow(catsAvail,cat))+wcStatusHTML()+
  ''+hero+
- '<section class="tz-dapps-section tz-all-section"><div class="tz-dapps-section-head"><h2>'+gridTitle+'</h2></div><div class="tz-dapp-grid">'+(popular.length?popular.map(dappTile).join(""):'<p class="tz-dapp-empty">No dApps match your search or filter.</p>')+'</div></section>'+'</main>';
+ '<p class="tz-results-meta">'+items.length+' dApp'+(items.length===1?"":"s")+' · '+esc(chainName(chain))+'</p>'+dappDirectory(popular,showHero,q,url,cat)+'</main>';
 }
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.dappChainPickerOpen){S.dappChainPickerOpen=false;render()}});
 document.addEventListener("click",function(e){
