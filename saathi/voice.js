@@ -2,7 +2,7 @@
    window.saathiLevel() tells the 3D face how open the mouth should be, 0 to 1. */
 "use strict";
 (function () {
-  let ctx = null, source = null, meter = null, device = false, turn = 0;
+  let ctx = null, source = null, meter = null, turn = 0;
   const data = new Uint8Array(256);
   window.saathiWake = function () {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -11,29 +11,26 @@
   };
   function stop() {
     if (source) { source.onended = null; source.stop(); source = null; }
-    device = false;
-    if (window.speechSynthesis) speechSynthesis.cancel();
   }
-  function own(text) {
-    if (!window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
-    u.onstart = function () { device = true; };
-    u.onend = u.onerror = function () { device = false; };
-    speechSynthesis.speak(u);
-  }
+  /* The man never borrows the phone's voice: it may be a woman's. Silence and the reason instead. */
+  const WHY = { slow_down: "आवाज़ की सीमा पूरी हो गई, थोड़ी देर बाद सुनिए।", not_configured: "आवाज़ सेवा चालू नहीं है (TTS_API_KEY)।", not_allowed: "आवाज़ सेवा ने इस पन्ने को रोका।" };
+  function note(t) { const n = document.getElementById("voice-note"); if (n) n.textContent = t; }
   window.saathiSay = async function (text) {
     window.saathiWake();
     stop();
     const mine = ++turn;
+    note("");
+    let why = "नेटवर्क";
     try {
       const r = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: text.slice(0, 600), gender: "MALE" })
       });
+      why = "कोड " + r.status;
       const j = await r.json();
-      if (!r.ok || !j.audio || !ctx) throw new Error("tts");
+      if (j.error) why = j.error + ", कोड " + r.status;
+      if (!r.ok || !j.audio || !ctx) throw new Error(j.error || "tts");
       const bytes = Uint8Array.from(atob(j.audio), function (c) { return c.charCodeAt(0); });
       const sound = await ctx.decodeAudioData(bytes.buffer);
       if (mine !== turn) return;
@@ -46,7 +43,7 @@
       source.onended = function () { source = null; };
       source.start();
     } catch (e) {
-      if (mine === turn) own(text);
+      if (mine === turn) note(WHY[e.message] || "आवाज़ नहीं आ पाई (" + why + ")।");
     }
   };
   window.saathiLevel = function () {
@@ -56,6 +53,6 @@
       for (let i = 0; i < data.length; i++) sum += Math.abs(data[i] - 128);
       return Math.min(1, sum / data.length / 22);
     }
-    return device ? Math.abs(Math.sin(performance.now() / 95) * Math.sin(performance.now() / 230)) : 0;
+    return 0;
   };
 })();

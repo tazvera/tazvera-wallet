@@ -60,7 +60,7 @@ function set(name, value) {
   });
 }
 const greet = namaste(man), clock = new THREE.Clock();
-let t = 0, greeting = 0, mouth = 0, quiet = 1, last = 0;
+let t = 0, greeting = 0, mouth = 0, quiet = 1, last = 0, speaking = 0, waving = 0;
 renderer.setAnimationLoop(function (now) {
   if (stage.hidden || document.hidden || now - last < 41) return;
   last = now;
@@ -68,10 +68,21 @@ renderer.setAnimationLoop(function (now) {
   t += dt;
   mouth += (window.saathiLevel() - mouth) * 0.5;
   quiet = mouth > 0.03 ? 0 : quiet + dt;
-  play(quiet < 0.6 ? "talk" : "idle_breathe");
+  /* movements that fit the moment */
+  if (window.saathiCue === "namaste") greeting = 0;
+  if (window.saathiCue === "wave") waving = 3;
+  window.saathiCue = "";
+  waving -= dt;
+  speaking = quiet < 0.6 ? speaking + dt : 0;
+  const greetingNow = greeting < 4;
+  if (waving > 0) play("wave");
+  else if (greetingNow) play("idle_breathe");
+  else if (speaking > 0) play(speaking % 6 < 3.5 ? "talk" : "idle_breathe"); /* hands rest between phrases */
+  else if (document.querySelector(".bot.wait")) play("listen");
+  else play(t % 20 > 14 ? "idle_look_around" : "idle_breathe");
   mixer.update(dt);
   greeting += dt;
-  if (greeting < 4 && quiet >= 0.6) greet(Math.max(0, Math.min(1, greeting / 0.8, (4 - greeting) / 0.8)));
+  if (greeting < 4) greet(Math.max(0, Math.min(1, greeting / 0.8, (4 - greeting) / 0.8)));
   set("AK_25_JawOpen", mouth * 0.25);
   set("AA_VI_10_aa", mouth * 0.6);
   const blink = t % 3.5 < 0.14 ? 1 : 0;

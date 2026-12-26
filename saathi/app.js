@@ -40,6 +40,9 @@
     window.saathiWake();
     box.value = "";
     add("me", text);
+    const low = text.toLowerCase();
+    window.saathiCue = /अलविदा|फिर मिल|\bbye\b/.test(low) ? "wave"
+      : /नमस्ते|नमस्कार|धन्यवाद|\b(hi|hello|thanks|thank you)\b/.test(low) ? "namaste" : "";
     const wait = add("bot wait", "");
     wait.setAttribute("aria-label", "जवाब आ रहा है");
     wait.appendChild(document.createElement("i"));
