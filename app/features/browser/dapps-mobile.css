@@ -94,9 +94,13 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-quick-text b{font:500 16px/1.2 "Space Grotesk", "Mukta",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scr.tab-brw .tz-quick-text small{font:400 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Directory: a count line under the chips, then one labelled section per category */
+.scr.tab-brw .tz-results-meta{margin:14px 2px 0;font:500 13px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-faint)}
+.scr.tab-brw .tz-count{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--dz-wash);color:var(--dz-accent);font:700 12px "Space Grotesk", "Mukta",sans-serif}
+.scr.tab-brw .tz-dapps-section + .tz-dapps-section{margin-top:22px}
 /* Directory */
 .scr.tab-brw .tz-dapps-section{min-width:0;margin-top:10px}
-.scr.tab-brw .tz-dapps-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+.scr.tab-brw .tz-dapps-section-head{display:flex;align-items:center;justify-content:flex-start;gap:10px;margin:0 0 12px}
 .scr.tab-brw .tz-dapps-section-head h2{display:flex;align-items:center;gap:8px;margin:0;font:700 16px/1.2 "Space Grotesk", "Mukta",sans-serif;letter-spacing:.02em;color:var(--dz-text)}
 .scr.tab-brw .tz-dapps-section-head h2::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dz-accent)}
 .scr.tab-brw .tz-dapp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
