@@ -49,7 +49,7 @@ test("a balance or custom-token answer that arrives after a network switch is dr
 
 test("load() checks the network after each read, and loadCustoms checks before it stores", () => {
   assert.match(core, /async function load\(\)\{var n=N\(\),net0=S\.net;/);
-  assert.match(core, /eth_getBalance",\[S\.addr,"latest"\]\);if\(S\.net!==net0\)return;/);
+  assert.match(core, /eth_getBalance",EvmAdapter\.nativeBalanceParams\(S\.addr\)\);if\(S\.net!==net0\)return;/);
   assert.match(core, /\[\{to:n\.tzt,data:d\},"latest"\]\);if\(S\.net!==net0\)return;/);
   assert.match(core, /\[\{to:n\.tzv,data:dv\},"latest"\]\);if\(S\.net!==net0\)return;/);
   assert.match(core, /if\(S\.net!==net0\)return;S\.cust=got\.filter\(Boolean\)/);
