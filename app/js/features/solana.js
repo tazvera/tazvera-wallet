@@ -227,7 +227,8 @@ function solHomeLoad(){
     return Promise.all([solApi("getBalance",[a]),solApi("getTokenAccountsByOwner",[a])]).then(function(r){
       var lp=r[0]&&r[0].value;H.SOL=(typeof lp==="number"&&isFinite(lp))?lp/1e9:null;
       var by=solSumByMint(r[1]),tok={};
-      SOL_TOKEN_LIST.forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
+      /* every known token, including the user's own mints, so their balances show on home */
+      solAllTokens().forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
       var um=solToken("USDC").mint[SOL_NET];tok[um]=by[um]?by[um].sum:0;H.tok=tok;
     });
   }).then(function(){S.balErr=false;S.balDone=true},function(){S.balErr=true;S.balDone=true}).catch(function(){}).then(function(){

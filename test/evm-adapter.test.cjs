@@ -48,3 +48,16 @@ test("native and ERC-20 transactions are built as before", () => {
   assert.equal(t.value, "0x0");
   assert.ok(t.data.startsWith("0xa9059cbb"));
 });
+
+/* Phase 2 step: balance reads and the gas estimate build the same RPC payloads the app sent before. */
+test("balance and estimate payloads are unchanged", () => {
+  const ADDR = "0x2222222222222222222222222222222222222222";
+  assert.deepEqual([...A.nativeBalanceParams(ADDR)], [ADDR, "latest"]);
+  assert.equal(A.balanceOfData(ADDR), "0x70a08231" + ADDR.slice(2).toLowerCase().padStart(64, "0"));
+  const wei = 5n;
+  assert.deepEqual({ ...A.estimateTx(ADDR, { id: "native" }, TO, wei) }, { from: ADDR, to: TO, value: "0x5" });
+  assert.deepEqual(
+    { ...A.estimateTx(ADDR, { id: "usdt", addr: USDT }, TO, wei) },
+    { from: ADDR, to: USDT, data: "0xa9059cbb" + TO.slice(2).toLowerCase().padStart(64, "0") + "5".padStart(64, "0") }
+  );
+});
