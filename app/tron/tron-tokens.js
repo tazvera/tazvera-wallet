@@ -16,6 +16,12 @@ function tronCustoms(){var l=ls("customTokens",[]);if(!Array.isArray(l))l=[];var
   return out}
 /* one call to /api/tron; resolves with the status and the answer, never rejects for an HTTP error */
 function tronApi(body){return fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){return {status:r.status,ok:r.ok,j:j||{}}})})}
+/* the built-in Tron token with this symbol at a different address, or null. Tokens are matched by address, never by symbol. */
+function tronLookalike(sym,addr){
+  var s=String(sym||"").toUpperCase(),a=String(addr).toLowerCase();
+  var hit=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]).filter(function(x){return String(x.symbol).toUpperCase()===s&&String(x.address).toLowerCase()!==a});
+  return hit[0]||null;
+}
 function addTronTokenSheet(){
   sheet('<div class="grab"></div><div class="sht">'+esc(t("addTok"))+'</div><div class="note2">Tron</div>'+fld("trTok",t("tokAddr"),"T…","")+'<div class="err" id="trE" style="margin:8px 2px 0"></div><div style="margin-top:10px"><button class="btn" id="trFind">'+esc(t("tokFind"))+'</button></div>');
   $("trFind").onclick=function(){
@@ -29,6 +35,9 @@ function addTronTokenSheet(){
       var sym=String(x.j.symbol||""),name=String(x.j.name||""),dec=Number(x.j.decimals);
       if(!sym||!(dec>=0&&dec<=36)){$("trE").textContent=t("tronUnreadable");return}
       if(sym.toUpperCase()==="TRX"){$("trE").textContent=t("tokFake").replace("%s",sym);return}
+      /* same lookalike rule as EVM: a built-in symbol at another address is refused */
+      var look=tronLookalike(sym,a);
+      if(look){$("trE").textContent=t("tokLook").replace("%s",look.symbol);return}
       tronConfirmSheet(a,sym,name,dec);
     }).catch(function(){$("trE").textContent=t("tronNet")});
   };
