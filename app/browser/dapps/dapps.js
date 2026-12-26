@@ -68,10 +68,6 @@ function dappTile(x){
 function dappQuick(x){
  return '<button type="button" class="tz-quick-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x)+'<span class="tz-quick-text"><b>'+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></span></button>';
 }
-/* Swap card for PancakeSwap: opens the verified dApp; the swap screen is the dApp's own */
-function dappSwapCard(x){
- return '<section class="tz-swap-card" aria-label="Swap"><div class="tz-swap-top">'+dappIcon(x,"swap")+'<div class="tz-swap-copy"><b>Swap on '+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></div></div><button type="button" class="tz-swap-go" data-dapp-open="'+esc(x.id)+'">Open swap</button></section>';
-}
 function dappPopular(x){return '<button type="button" class="tz-popular-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"popular")+'<span>'+esc(x.name)+'</span></button>'}
 function dappBookmark(x){
  return '<button type="button" class="tz-bookmark" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"bookmark-icon")+'<span>'+esc(x.name)+'</span></button>';
@@ -115,7 +111,7 @@ function dappsHTML(){
  var popular=items;
   /* Popular: a plain row of round icons with names, no card around it (the way Trust Wallet's dApp browser lists its apps) */
  var pancake=items.find(function(x){return x.id==="pancake"});
- var swap=(showHero&&pancake&&(chain==="all"||pancake.networks.indexOf(chain)>=0))?dappSwapCard(pancake):"";
+ var swap=(showHero&&pancake&&(chain==="all"||pancake.networks.indexOf(chain)>=0)&&typeof SwapPanel!=="undefined")?SwapPanel.panelHTML():"";
  var hero=swap+(quick.length?'<section class="tz-popular" aria-label="Popular"><h2>Popular</h2><div class="tz-popular-row">'+quick.map(dappPopular).join("")+'</div></section>':'');
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";

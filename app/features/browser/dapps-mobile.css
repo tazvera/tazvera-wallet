@@ -104,6 +104,18 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-swap-copy small{font:400 13px/1.35 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted)}
 .scr.tab-brw .tz-swap-go{align-self:stretch;min-height:48px;border:0;border-radius:14px;background:var(--dz-accent-fill);color:var(--dz-on-fill);font:600 15px "Space Grotesk", "Mukta",sans-serif;cursor:pointer}
 .scr.tab-brw .tz-swap-go:active{transform:scale(.98)}
+/* Swap panel: From and To rows, quote line, disabled review button */
+.scr.tab-brw .tz-swap-row{display:flex;flex-direction:column;gap:6px}
+.scr.tab-brw .tz-swap-row>span{font:500 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted);letter-spacing:.04em}
+.scr.tab-brw .tz-swap-field{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1px solid var(--dz-border);border-radius:14px;background:var(--dz-page)}
+.scr.tab-brw .tz-swap-field select{flex:0 0 auto;min-height:40px;border:0;background:transparent;color:var(--dz-text);font:600 16px "Space Grotesk", "Mukta",sans-serif;cursor:pointer}
+.scr.tab-brw .tz-swap-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--dz-text);font:600 20px "Space Grotesk", "Mukta",sans-serif;text-align:right}
+.scr.tab-brw .tz-swap-quote{display:flex;flex-direction:column;gap:4px;min-height:44px;padding:4px 2px}
+.scr.tab-brw .tz-swap-quote small{font:400 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted)}
+.scr.tab-brw .tz-swap-out{font:700 20px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
+.scr.tab-brw .tz-swap-muted{font:400 14px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted)}
+.scr.tab-brw .tz-swap-err{font:500 14px/1.4 "Space Grotesk", "Mukta",sans-serif;color:#C62828}
+.scr.tab-brw .tz-swap-go:disabled{opacity:.45;cursor:not-allowed}
 /* Popular: round icons in one row, no card (Trust Wallet style) */
 .scr.tab-brw .tz-popular{margin-top:18px}
 .scr.tab-brw .tz-popular h2{margin:0 2px 12px;font:700 17px/1.2 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
