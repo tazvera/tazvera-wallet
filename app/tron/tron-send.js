@@ -6,8 +6,12 @@ var TRON_PENDING_KEY="tz_tron_pending";
 var TRON_PENDING_MAX_MS=10*60*1000;
 var TRON_NATIVE_RESERVE_SUN=1000000;
 
-function tronPendingGet(){try{return JSON.parse(localStorage.getItem(TRON_PENDING_KEY)||"null")}catch(e){return null}}
-function tronPendingSet(p){try{if(p)localStorage.setItem(TRON_PENDING_KEY,JSON.stringify(p));else localStorage.removeItem(TRON_PENDING_KEY)}catch(e){}}
+/* every transfer that was saved before its broadcast and not yet settled: a list, one entry per txid.
+   An older single record (one object) is read as a list of one. A second send never overwrites the first. */
+function tronPendingList(){try{var v=JSON.parse(localStorage.getItem(TRON_PENDING_KEY)||"null");if(Array.isArray(v))return v.filter(function(x){return x&&x.txid});return v&&v.txid?[v]:[]}catch(e){return []}}
+function tronPendingSave(l){try{if(l.length)localStorage.setItem(TRON_PENDING_KEY,JSON.stringify(l));else localStorage.removeItem(TRON_PENDING_KEY)}catch(e){}}
+function tronPendingAdd(p){tronPendingSave(tronPendingList().filter(function(x){return x.txid!==p.txid}).concat([p]))}
+function tronPendingRemove(txid){tronPendingSave(tronPendingList().filter(function(x){return x.txid!==txid}))}
 
 async function trSendApi(body){var r=await fetch("/api/tron",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});var j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j:j}}
 
@@ -37,12 +41,13 @@ function tronCheckRows(){
     trSendApi({action:"txinfo",txid:x.hash}).then(function(r){
       if(r.ok&&r.j.confirmed){setTxSt(x.hash,r.j.failed?"fail":"ok");render()}
     }).catch(function(){})});
-  var p=tronPendingGet();if(!p||!p.txid)return;
-  trSendApi({action:"txinfo",txid:p.txid}).then(function(r){
-    if(!r.ok)return;
-    if(r.j.known){tronRecord(p.txid,p.amt,p.sym,p.to);tronPendingSet(null);render();return}
-    if(Date.now()-p.time>TRON_PENDING_MAX_MS)tronPendingSet(null);
-  }).catch(function(){});
+  tronPendingList().forEach(function(p){
+    trSendApi({action:"txinfo",txid:p.txid}).then(function(r){
+      if(!r.ok)return;
+      if(r.j.known){tronRecord(p.txid,p.amt,p.sym,p.to);tronPendingRemove(p.txid);render();return}
+      if(Date.now()-p.time>TRON_PENDING_MAX_MS)tronPendingRemove(p.txid);
+    }).catch(function(){});
+  });
 }
 
 /* the row for a send: "native" is TRX (its balance is TRON_STATE.sun), anything else is a token row from the home list ("c:...") */
@@ -106,12 +111,12 @@ function tronPinStep(d){
     })
     .then(function(){
       stage="send";
-      tronPendingSet({txid:built.txID,to:d.to,amt:d.amountTxt,sym:d.sym,time:Date.now()});
+      tronPendingAdd({txid:built.txID,to:d.to,amt:d.amountTxt,sym:d.sym,time:Date.now()});
       return trSendApi({action:"broadcast",transaction:{txID:built.txID,raw_data_hex:built.raw_data_hex,raw_data:built.raw_data},signature:[signed]});
     })
     .then(function(x){
-      if(x.ok&&x.j.txid){tronPendingSet(null);tronRecord(built.txID,d.amountTxt,d.sym,d.to);closeSheet();toast(t("trSent"));render();return}
-      if(x.status===400&&x.j.error==="rejected"){tronPendingSet(null);fail(t("trRejected"));return}
+      if(x.ok&&x.j.txid){tronPendingRemove(built.txID);tronRecord(built.txID,d.amountTxt,d.sym,d.to);closeSheet();toast(t("trSent"));render();return}
+      if(x.status===400&&x.j.error==="rejected"){tronPendingRemove(built.txID);fail(t("trRejected"));return}
       fail(t("trNetFail"));
     }).catch(function(err){
       if(err&&err.build){fail(t("trBuildFail"));return}

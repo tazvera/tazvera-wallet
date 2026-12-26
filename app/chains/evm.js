@@ -19,6 +19,14 @@ var EvmAdapter=(function(){
     txFor:function(from,token,to,base){
       if(token==="native")return {from:from,to:to,value:"0x"+BigInt(base).toString(16)};
       return {from:from,to:token,value:"0x0",data:this.transferData(to,base)};
+    },
+    /* balance reads: the native balance params and the ERC-20 balanceOf call data */
+    nativeBalanceParams:function(addr){return [addr,"latest"]},
+    balanceOfData:function(addr){return "0x70a08231"+String(addr).slice(2).toLowerCase().padStart(64,"0")},
+    /* the transaction used for gas estimation: an ERC-20 estimate has no value field (the send screen's own shape) */
+    estimateTx:function(from,token,to,base){
+      if(token.id==="native")return {from:from,to:to,value:"0x"+BigInt(base).toString(16)};
+      return {from:from,to:token.addr,data:this.transferData(to,base)};
     }
   };
 })();

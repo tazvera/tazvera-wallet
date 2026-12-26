@@ -213,7 +213,7 @@
     {
       "id": "aave",
       "name": "Aave",
-      "description": "A lending and borrowing protocol on BNB Smart Chain.",
+      "description": "A lending and borrowing protocol on Ethereum and BNB Smart Chain.",
       "domain": "aave.com",
       "additionalDomains": ["app.aave.com"],
       "networks": [
@@ -247,7 +247,7 @@
     {
       "id": "uniswap",
       "name": "Uniswap",
-      "description": "A decentralised exchange for swapping tokens on BNB Smart Chain.",
+      "description": "A decentralised exchange for swapping tokens on Ethereum and BNB Smart Chain.",
       "domain": "app.uniswap.org",
       "networks": [
         "ethereum",
