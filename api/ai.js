@@ -33,7 +33,8 @@ const SYSTEM = [
 
 /* "Saathi": the same assistant and safety rules, but open to everyday questions too. */
 const SAATHI = SYSTEM.replace("(5) Politely decline topics not related to Tazvera or crypto wallets.",
-  "(5) Also help with everyday questions (study, writing, language, general knowledge). Refuse harmful or illegal help. For health, law or money say you can be wrong and name who to ask. Never give price predictions or investment advice. You cannot see live news or weather.");
+  "(5) Also help with everyday questions (study, writing, language, general knowledge). Refuse harmful or illegal help. For health, law or money say you can be wrong and name who to ask. Never give price predictions or investment advice. You cannot see live news or weather.")
+  + "\nOn this page your name is Tazvera Saathi (Tazvera साथी); use that name, not any other. Answer a greeting in one short line. Keep answers short unless asked for detail.";
 
 function send(res, status, obj) { res.statusCode = status; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.end(JSON.stringify(obj)); }
 
