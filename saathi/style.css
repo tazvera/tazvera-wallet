@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#0E3B2E;color:#fff;font:16px/1.55 system-ui,sans-serif;max-width:720px;margin:0 auto;height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+button{font:inherit;border:0;cursor:pointer}
+#clear{background:#0A2A20;color:#cfe9df;border-radius:12px;padding:8px 14px}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:0 12px}
+.note{color:#a9d3c2;font-size:14px;margin:4px 4px 8px}
+.msg{padding:10px 14px;border-radius:16px;max-width:85%;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:#0F5A43}
+.bot{align-self:flex-start;background:#071A13}
+form{display:flex;gap:8px;align-items:flex-end;margin:12px;padding:8px;background:#0A2A20;border-radius:26px}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:#fff;font:inherit;padding:6px 10px}
+#send{width:42px;height:42px;border-radius:50%;background:#F06D0D;color:#fff;flex:0 0 42px;display:flex;align-items:center;justify-content:center}
+#send:disabled{opacity:.5}
+#stage{flex:0 0 40%;min-height:220px;overflow:hidden;position:relative;text-align:center;color:#a9d3c2}
+#stage[hidden]{display:none}
+#stage canvas{display:block}
+#face{margin-left:auto;margin-right:8px;background:#0A2A20;color:#cfe9df;border-radius:12px;padding:8px 14px}
+.hear{display:block;margin-top:6px;background:transparent;color:#a9d3c2;padding:2px 0}

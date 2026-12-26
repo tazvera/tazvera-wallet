@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tazvera साथी (आज़माइश)</title>
+<link rel="stylesheet" href="/saathi/style.css">
+</head>
+<body>
+<header><strong>Tazvera साथी</strong><button id="face" type="button">👤 रोबोट</button><button id="clear" type="button">नई बातचीत</button></header>
+<div id="stage" hidden></div>
+<main id="log" aria-live="polite">
+<p class="note">आज़माइशी पन्ना। जवाब गलत हो सकते हैं। आपके सवाल Google की AI सेवा को जाते हैं, इसलिए निजी जानकारी, PIN या 12 शब्द कभी न लिखें।</p>
+</main>
+<form id="f">
+<textarea id="m" rows="2" maxlength="500" placeholder="कुछ भी पूछिए…" required></textarea>
+<button id="send" aria-label="भेजें"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M2 21 23 12 2 3v7l15 2-15 2z"/></svg></button>
+</form>
+<script src="/saathi/voice.js"></script>
+<script src="/saathi/app.js"></script>
+</body>
+</html>
