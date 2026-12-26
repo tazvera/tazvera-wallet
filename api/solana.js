@@ -84,6 +84,7 @@ module.exports = async function handler(req, res) {
       signal: AbortSignal.timeout(8000),
     });
     const j = await r.json();
+    if (body.method === "sendTransaction" && j && j.error) { res.status(400).json({ error: "rejected", reason: String((j.error && j.error.message) || "").slice(0, 120) }); return; }
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
     res.setHeader("Cache-Control", "no-store");
     if (body.method === "getMintInfo") {
@@ -97,6 +98,8 @@ module.exports = async function handler(req, res) {
     }
     res.status(200).json({ result: j.result });
   } catch (e) {
+    /* a timeout after sendTransaction may still have landed: say unknown, not refused */
+    if (body.method === "sendTransaction") { res.status(504).json({ error: "unknown" }); return; }
     res.status(502).json({ error: "rpc_unreachable" });
   }
 };
