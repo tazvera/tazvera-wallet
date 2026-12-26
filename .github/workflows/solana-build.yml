@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "solana-build/**"
+      - "app/solana/**"
       - ".github/workflows/solana-build.yml"
 permissions:
   contents: read
@@ -51,6 +52,8 @@ jobs:
             echo "- expected bytes: $EXPECTED_BYTES"
             echo "- **result: $r**"
           } >> "$GITHUB_STEP_SUMMARY"
+          # A mismatch must fail the job, not just print it.
+          if [ "$r" != "MATCH" ]; then echo "::error::Solana bundle hash does not match the expected value"; exit 1; fi
       - name: Keep the lockfile and tree for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -60,7 +63,6 @@ jobs:
             solana-build/tazvera-solana.js
             solana-build/package-lock.json
             solana-build/tree.txt
-            solana-build/tazvera-solana.js
           if-no-files-found: warn
       - name: Run the test vector like the browser (no Node globals)
         working-directory: solana-build
