@@ -26,6 +26,24 @@ var PancakeRouter=(function(){
       var data="0xd06ca61f"+word(BigInt(amountIn).toString(16))+word((64).toString(16))+word(path.length.toString(16))+path.map(addrWord).join("");
       return {to:ROUTER,data:data};
     },
+    /* allowance(owner, spender) and approve(spender, amount) on an ERC-20 token */
+    allowanceCall:function(owner,spender,token){
+      return {to:token,data:"0xdd62ed3e"+addrWord(owner)+addrWord(spender)};
+    },
+    approveData:function(spender,amount){
+      return "0x095ea7b3"+addrWord(spender)+word(BigInt(amount).toString(16));
+    },
+    /* the swap call for each direction. minOut is the least acceptable amount (slippage already applied by the caller). */
+    swapData:function(kind,amountIn,minOut,path,to,deadline){
+      var sel={ethForTokens:"0x7ff36ab5",tokensForEth:"0x18cbafe5",tokensForTokens:"0x38ed1739"}[kind];
+      if(!sel||!path||path.length<2)return null;
+      var pathTail=word(path.length.toString(16))+path.map(addrWord).join("");
+      var dl=word(BigInt(deadline).toString(16));
+      /* ethForTokens: (amountOutMin, path, to, deadline); the offset of path is 4 words in */
+      if(kind==="ethForTokens")return sel+word(BigInt(minOut).toString(16))+word((4*32).toString(16))+addrWord(to)+dl+pathTail;
+      /* tokensForEth / tokensForTokens: (amountIn, amountOutMin, path, to, deadline); the offset of path is 5 words in */
+      return sel+word(BigInt(amountIn).toString(16))+word(BigInt(minOut).toString(16))+word((5*32).toString(16))+addrWord(to)+dl+pathTail;
+    },
     /* the reply is uint256[] amounts: an offset, a length, then one word per hop. The last word is the amount out. */
     decodeAmountOut:function(hex){
       var h=String(hex||"").replace(/^0x/,"");
