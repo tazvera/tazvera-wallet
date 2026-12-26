@@ -53,7 +53,8 @@ function dappIcon(x,kind){
  var shm=x.id==="shardeum-dashboard";
  var col=x.icon&&/^#[0-9a-f]{6}$/i.test(x.icon.color||"")?' style="background:'+x.icon.color+'"':"";
  var file=shm?"/app/browser/layout/logos/chains/shardeum.png":typeof x.iconFile==="string"&&/^app\/browser\/layout\/logos\/[a-z0-9._-]+\.(?:png|svg)$/i.test(x.iconFile)?"/"+x.iconFile:"";
- return '<span class="tz-dapp-mark '+(kind||"")+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" draggable="false" loading="lazy">':"")+'</span>';
+ var bleed=x.icon&&x.icon.bleed===true?" bleed":"";
+ return '<span class="tz-dapp-mark '+(kind||"")+bleed+'"'+col+' aria-hidden="true"><span class="tz-dapp-fallback">'+esc((x.icon&&x.icon.mark)||x.name.slice(0,1))+'</span>'+(file?'<img class="tz-dapp-logo" src="'+esc(file)+'" alt="" draggable="false" loading="lazy">':"")+'</span>';
 }
 function dappDomainStatus(x){return x.domainVerified===true?"":'<small class="tz-domain-unverified">Domain not verified</small>'}
 /* Directory row: one line per dApp inside a single list card, the way app stores list apps. */
@@ -66,6 +67,10 @@ function dappTile(x){
 }
 function dappQuick(x){
  return '<button type="button" class="tz-quick-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x)+'<span class="tz-quick-text"><b>'+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></span></button>';
+}
+/* Swap card for PancakeSwap: opens the verified dApp; the swap screen is the dApp's own */
+function dappSwapCard(x){
+ return '<section class="tz-swap-card" aria-label="Swap"><div class="tz-swap-top">'+dappIcon(x,"swap")+'<div class="tz-swap-copy"><b>Swap on '+esc(x.name)+'</b><small>'+esc(dappNetworkLabel(x))+'</small></div></div><button type="button" class="tz-swap-go" data-dapp-open="'+esc(x.id)+'">Open swap</button></section>';
 }
 function dappPopular(x){return '<button type="button" class="tz-popular-item" data-dapp-open="'+esc(x.id)+'" aria-label="Open '+esc(x.name)+'">'+dappIcon(x,"popular")+'<span>'+esc(x.name)+'</span></button>'}
 function dappBookmark(x){
@@ -109,7 +114,9 @@ function dappsHTML(){
   /* the category sections list every dApp, as an app store does; the hero above is a highlight, not a filter */
  var popular=items;
   /* Popular: a plain row of round icons with names, no card around it (the way Trust Wallet's dApp browser lists its apps) */
- var hero=quick.length?'<section class="tz-popular" aria-label="Popular"><h2>Popular</h2><div class="tz-popular-row">'+quick.map(dappPopular).join("")+'</div></section>':'';
+ var pancake=items.find(function(x){return x.id==="pancake"});
+ var swap=(showHero&&pancake&&(chain==="all"||pancake.networks.indexOf(chain)>=0))?dappSwapCard(pancake):"";
+ var hero=swap+(quick.length?'<section class="tz-popular" aria-label="Popular"><h2>Popular</h2><div class="tz-popular-row">'+quick.map(dappPopular).join("")+'</div></section>':'');
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";
  return '<main class="tz-dapps-shell"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="exp" aria-label="Back">←</button><h1>dApps</h1></div><div class="tz-chain-wrap"><button class="tz-chain-trigger" type="button" data-chain-toggle="1" aria-haspopup="listbox" aria-expanded="'+(S.dappChainPickerOpen?'true':'false')+'" aria-label="'+esc(chainName(chain))+'">'+chainIcon(chain,24)+'</button>'+dappChainPicker()+'</div></header>'+

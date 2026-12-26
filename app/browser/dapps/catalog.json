@@ -16,7 +16,8 @@
       "icon": {
         "shape": "circle",
         "color": "#FDE68A",
-        "mark": "P"
+        "mark": "P",
+        "bleed": true
       },
       "featured": true,
       "popular": true,

@@ -94,6 +94,16 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-quick-text b{font:500 16px/1.2 "Space Grotesk", "Mukta",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scr.tab-brw .tz-quick-text small{font:400 12px "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Logos that are already a full circle (Pancake) fill the mark, with no inner ring */
+.scr.tab-brw .tz-dapp-mark.bleed .tz-dapp-logo{inset:0;width:100%;height:100%;border-radius:50%}
+/* Swap card: one card with the dApp mark, a line of copy and one action */
+.scr.tab-brw .tz-swap-card{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--dz-border);border-radius:18px;background:var(--dz-surface)}
+.scr.tab-brw .tz-swap-top{display:flex;align-items:center;gap:12px;min-width:0}
+.scr.tab-brw .tz-swap-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.scr.tab-brw .tz-swap-copy b{font:600 16px/1.25 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
+.scr.tab-brw .tz-swap-copy small{font:400 13px/1.35 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-muted)}
+.scr.tab-brw .tz-swap-go{align-self:stretch;min-height:48px;border:0;border-radius:14px;background:var(--dz-accent-fill);color:var(--dz-on-fill);font:600 15px "Space Grotesk", "Mukta",sans-serif;cursor:pointer}
+.scr.tab-brw .tz-swap-go:active{transform:scale(.98)}
 /* Popular: round icons in one row, no card (Trust Wallet style) */
 .scr.tab-brw .tz-popular{margin-top:18px}
 .scr.tab-brw .tz-popular h2{margin:0 2px 12px;font:700 17px/1.2 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
