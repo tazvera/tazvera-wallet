@@ -47,3 +47,41 @@ test("decode takes the last amount of the uint256[] reply", () => {
   assert.equal(P.decodeAmountOut("0x"), null);
   assert.equal(P.decodeAmountOut("0x" + w(64) + w(1) + w(7n)), null);
 });
+
+const ME = "0x3333333333333333333333333333333333333333";
+test("approve(spender, amount): selector and layout", () => {
+  const d = P.approveData(P.router, 5n);
+  assert.equal(d.slice(0, 10), "0x095ea7b3");
+  assert.equal(d.slice(10, 74), P.router.slice(2).toLowerCase().padStart(64, "0"));
+  assert.equal(d.slice(74), (5).toString(16).padStart(64, "0"));
+});
+
+test("allowance(owner, spender) is called on the token", () => {
+  const c = P.allowanceCall(ME, P.router, TOK);
+  assert.equal(c.to, TOK);
+  assert.equal(c.data.slice(0, 10), "0xdd62ed3e");
+  assert.equal(c.data.length, 10 + 128);
+});
+
+test("swap calls: selectors match the ones the app already decodes", () => {
+  const dl = 1700000000n;
+  const ethIn = P.swapData("ethForTokens", 0n, 900n, [P.wbnb, USDT], ME, dl);
+  assert.equal(ethIn.slice(0, 10), "0x7ff36ab5");
+  const tokIn = P.swapData("tokensForEth", 1000n, 900n, [TOK, P.wbnb], ME, dl);
+  assert.equal(tokIn.slice(0, 10), "0x18cbafe5");
+  const tokTok = P.swapData("tokensForTokens", 1000n, 900n, [TOK, P.wbnb, USDT], ME, dl);
+  assert.equal(tokTok.slice(0, 10), "0x38ed1739");
+});
+
+test("swap layout: amount, min out, path offset, recipient, deadline, then the path", () => {
+  const dl = 1700000000n;
+  const d = P.swapData("tokensForTokens", 1000n, 900n, [TOK, USDT], ME, dl);
+  const w = (i) => d.slice(10 + i * 64, 10 + (i + 1) * 64);
+  assert.equal(w(0), (1000).toString(16).padStart(64, "0"));
+  assert.equal(w(1), (900).toString(16).padStart(64, "0"));
+  assert.equal(w(2), (160).toString(16).padStart(64, "0"));
+  assert.equal(w(3), ME.slice(2).toLowerCase().padStart(64, "0"));
+  assert.equal(w(4), dl.toString(16).padStart(64, "0"));
+  assert.equal(w(5), (2).toString(16).padStart(64, "0"));
+  assert.equal(P.swapData("nope", 1n, 1n, [TOK, USDT], ME, dl), null);
+});
