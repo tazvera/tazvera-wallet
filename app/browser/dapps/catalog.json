@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "lastReviewed": "2026-11-28",
+  "lastReviewed": "2026-12-27",
   "items": [
     {
       "id": "pancake",
@@ -216,7 +216,9 @@
       "name": "Aave",
       "description": "A lending and borrowing protocol on Ethereum and BNB Smart Chain.",
       "domain": "aave.com",
-      "additionalDomains": ["app.aave.com"],
+      "additionalDomains": [
+        "app.aave.com"
+      ],
       "networks": [
         "ethereum",
         "bsc"
@@ -309,6 +311,103 @@
       "domainVerificationSource": "Official domain provided by the project owner, checked 2026-11-29",
       "iconFile": "app/browser/layout/logos/bscscan.com.png",
       "domainVerifiedAt": "2026-11-29"
+    },
+    {
+      "id": "sushi",
+      "name": "SushiSwap",
+      "description": "Multi-chain swap and liquidity on Ethereum and BNB Smart Chain.",
+      "domain": "sushi.com",
+      "networks": [
+        "ethereum",
+        "bsc"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#FDE2E2",
+        "mark": "S"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://www.sushi.com/swap",
+          "https://sushi-swap-app.github.io/"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "unknown",
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain from project sources, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "curve",
+      "name": "Curve",
+      "description": "Stablecoin and pegged-asset swaps on Ethereum.",
+      "domain": "curve.finance",
+      "networks": [
+        "ethereum"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#E0E7FF",
+        "mark": "C"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://www.curve.finance/dex",
+          "https://docs.curve.finance/docs/user/reference/links.md"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "unknown",
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain from project sources, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "thena",
+      "name": "THENA",
+      "description": "Spot swaps and liquidity on BNB Smart Chain.",
+      "domain": "thena.fi",
+      "networks": [
+        "bsc"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#DCFCE7",
+        "mark": "T"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://thena.fi/",
+          "https://www.dextools.io/app/en/bnb/pair-explorer/0x63db6ba9e512186c2faadacef342fb4a40dc577c"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "unknown",
+      "domainVerified": true,
+      "domainVerificationSource": "Official domain from project sources, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
     }
   ]
 }
