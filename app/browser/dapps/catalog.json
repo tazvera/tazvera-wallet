@@ -250,11 +250,12 @@
     {
       "id": "uniswap",
       "name": "Uniswap",
-      "description": "A decentralised exchange for swapping tokens on Ethereum and BNB Smart Chain.",
+      "description": "A decentralised exchange for swapping tokens on Ethereum, BNB Smart Chain and Robinhood Chain.",
       "domain": "app.uniswap.org",
       "networks": [
         "ethereum",
-        "bsc"
+        "bsc",
+        "robinhood"
       ],
       "icon": {
         "shape": "circle",
@@ -269,7 +270,8 @@
         "checkedAt": "2026-11-29",
         "checkedBy": "User-provided sources",
         "sourceUrls": [
-          "https://app.uniswap.org/"
+          "https://app.uniswap.org/",
+          "https://blog.uniswap.org/robinhood-chain-is-live"
         ]
       },
       "securityAudit": "not-verified",
