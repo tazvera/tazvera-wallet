@@ -443,6 +443,38 @@
       "domainVerified": true,
       "domainVerificationSource": "QuickSwap official homepage and official blog, checked 2026-12-27",
       "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "camelot",
+      "name": "Camelot",
+      "description": "Arbitrum-native swap and liquidity exchange.",
+      "domain": "app.camelot.exchange",
+      "networks": [
+        "arbitrum"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#FEF3C7",
+        "mark": "C"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://app.camelot.exchange/",
+          "https://docs.camelot.exchange"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "confirmed",
+      "domainVerified": true,
+      "domainVerificationSource": "Camelot official docs and official app address named in a 2026 guide, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
     }
   ]
 }
