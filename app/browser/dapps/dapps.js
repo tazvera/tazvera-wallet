@@ -3,8 +3,8 @@
 /* Network slots for the dApp catalogue.
    LIVE: networks whose dApps are shown now.
    PLANNED: networks reserved for later, one at a time. They are not shown and no dApp may use them yet. */
-var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true};
-var DAPP_NETWORKS_PLANNED=["base","optimism","avalanche"];
+var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true,base:true};
+var DAPP_NETWORKS_PLANNED=["optimism","avalanche"];
 var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false;
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
@@ -51,7 +51,7 @@ function dappChainPicker(){
  return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network"><div class="tz-chain-title">'+esc(chainName(selected))+'</div>'+
   dappChainKeys().map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span></button>'}).join("")+'</div>';
 }
-var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",sushi:"DEX",curve:"DEX",thena:"DEX",quickswap:"DEX",camelot:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
+var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",sushi:"DEX",curve:"DEX",thena:"DEX",quickswap:"DEX",camelot:"DEX",aero:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
 function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Smart Chain":n==="ethereum"?"Ethereum":"Shardeum"}).join(" · ")}

@@ -475,6 +475,41 @@
       "domainVerified": true,
       "domainVerificationSource": "Camelot official docs and official app address named in a 2026 guide, checked 2026-12-27",
       "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "aero",
+      "name": "Aero",
+      "description": "Base-native swap and liquidity exchange (successor to Aerodrome).",
+      "domain": "aero.xyz",
+      "additionalDomains": [
+        "app.aero.xyz"
+      ],
+      "networks": [
+        "base"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#DBEAFE",
+        "mark": "A"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://aero.xyz/",
+          "https://aerodrome.finance/swap"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "unknown",
+      "domainVerified": true,
+      "domainVerificationSource": "Aero official site; Aerodrome's own swap page directs users to Aero.xyz, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
     }
   ]
 }
