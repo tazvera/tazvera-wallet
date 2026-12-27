@@ -1,11 +1,17 @@
 /* Tazvera wallet · dApps discovery · MIT */
 "use strict";
+/* Network slots for the dApp catalogue.
+   LIVE: networks whose dApps are shown now.
+   PLANNED: networks reserved for later, one at a time. They are not shown and no dApp may use them yet. */
+var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true};
+var DAPP_NETWORKS_PLANNED=["polygon","arbitrum","base","optimism","avalanche"];
 var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false;
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
  tzFetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
   if(!data||data.schemaVersion!==1||!Array.isArray(data.items))throw Error("invalid catalogue");
-  var allowed={bsc:true,shardeum:true,ethereum:true};
+  /* Networks the catalogue may use. To add a network later: add it to DAPP_NETWORKS_LIVE below (its chain must already exist in NetworkRegistry) and add its dApps to catalog.json. */
+  var allowed=DAPP_NETWORKS_LIVE;
   TAZVERA_DAPPS=data.items.filter(function(x){return x&&x.domainVerified===true&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.description==="string"&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.domain||"")&&Array.isArray(x.networks)&&x.networks.length>0&&x.networks.every(function(n){return !!allowed[n]})&&x.icon&&typeof x.icon.mark==="string"&&x.icon.mark.length<=2});
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
  }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
