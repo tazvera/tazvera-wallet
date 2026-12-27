@@ -17,3 +17,4 @@
 .tz-sw-action{margin-top:var(--tz-s1)}
 @media (hover:hover){.tz-sw-tool:hover,.tz-sw-flipbtn:hover{border-color:var(--tz-accent)}}
 .tz-sw-tool:focus-visible,.tz-sw-flipbtn:focus-visible,.tz-select:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
+.tz-row-link{text-decoration:none;color:inherit}
