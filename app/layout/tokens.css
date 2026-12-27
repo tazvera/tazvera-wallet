@@ -1,0 +1,23 @@
+/* Tazvera design tokens: the single source of colour, spacing, radius, type and control sizes.
+   Light is the default; html[data-theme=dark] switches the same names. Spacing follows an 8-point grid.
+   Names start with --tz- so they do not clash with the older --dz- and --bg tokens still in use. */
+:root{
+  --tz-bg:#F5F5F7;--tz-surface:#FFFFFF;--tz-border:#E8ECF2;
+  --tz-text:#111114;--tz-text-2:#4A515C;--tz-text-3:#7A8290;
+  --tz-accent:#F06D0D;--tz-on-accent:#111114;--tz-accent-wash:#FFF1E8;
+  --tz-success:#0A9F5A;--tz-warning:#B7791F;--tz-danger:#C62828;--tz-disabled:#B8BEC8;
+}
+html[data-theme=dark]{
+  --tz-bg:#0B0B0D;--tz-surface:#1C1C20;--tz-border:#2A2A2E;
+  --tz-text:#F5F5F7;--tz-text-2:#8C96A8;--tz-text-3:#6E7788;
+  --tz-accent:#F06D0D;--tz-on-accent:#111114;--tz-accent-wash:rgba(240,109,13,.14);
+  --tz-success:#4CF07A;--tz-warning:#F2B84B;--tz-danger:#FF6B6B;--tz-disabled:#3A3A40;
+}
+:root{
+  --tz-s1:8px;--tz-s2:16px;--tz-s3:24px;--tz-s4:32px;--tz-s5:40px;--tz-s6:48px;
+  --tz-r-sm:12px;--tz-r-md:16px;--tz-r-lg:20px;--tz-r-pill:999px;
+  --tz-bw:1px;
+  --tz-font:"Space Grotesk","Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --tz-fs-sm:13px;--tz-fs-md:15px;--tz-fs-lg:17px;--tz-fs-xl:24px;
+  --tz-h-btn:52px;--tz-h-field:56px;--tz-h-icon:44px;
+}
