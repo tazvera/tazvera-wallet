@@ -1,7 +1,7 @@
 /* Tazvera wallet · app/swap/swap-panel.js · MIT License · https://github.com/tazvera/tazvera-wallet
    Swap panel on the dApps screen, step 1: pick two tokens, type an amount, see the PancakeSwap quote and the minimum received.
-   Read-only. Review opens a summary sheet with the allowance check. Nothing is sent from here: the approve and swap
-   transaction is added in a later step, after the calldata is verified on a small test. */
+   Review opens a summary sheet. Approve and Swap send transactions only after the PIN, only on BNB Smart Chain,
+   and show success only when the chain reports a successful receipt. */
 "use strict";
 var SwapPanel=(function(){
   var NET="bsc";
@@ -55,22 +55,45 @@ var SwapPanel=(function(){
     return "<b class=\"tz-swap-out\">"+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</b><small>Minimum received (0.5% slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</small>";
   }
   function opts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
+  function selectOpts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
+  function btnLabel(){
+    if(!st.amt)return "Enter an amount";
+    if(st.err)return "Unavailable";
+    if(st.busy)return "Getting quote…";
+    return canReview()?"Review swap":"No quote";
+  }
+  function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
   function panelHTML(){
-    return "<section class=\"tz-swap-card\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
-      "<div class=\"tz-swap-top\"><div class=\"tz-swap-copy\"><b>Swap</b><small>PancakeSwap · BNB Smart Chain</small></div></div>"+
-      "<label class=\"tz-swap-row\"><span>From</span><div class=\"tz-swap-field\"><select id=\"tzSwapFrom\" aria-label=\"From token\">"+opts(st.from)+"</select><input id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\"></div></label>"+
-      "<label class=\"tz-swap-row\"><span>To</span><div class=\"tz-swap-field\"><select id=\"tzSwapTo\" aria-label=\"To token\">"+opts(st.to)+"</select></div></label>"+
-      "<div class=\"tz-swap-quote\" id=\"tzSwapOut\" aria-live=\"polite\">"+outLine()+"</div>"+
-      "<button type=\"button\" class=\"tz-swap-go\" id=\"tzSwapReview\""+(canReview()?"":" disabled aria-disabled=\"true\"")+">Review swap</button>"+
+    var ready=canReview();
+    return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
+      "<header class=\"tz-sw-head\"><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">PancakeSwap · BNB Smart Chain</p></div>"+
+        "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapHistory\" aria-label=\"Swap history\">"+tzIcon("history",22)+"</button>"+
+        "<button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
+      "<div class=\"tz-sw-card\">"+
+        "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>From</span></div>"+
+          "<div class=\"tz-field-row\"><input class=\"tz-field-amount\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
+          "<label class=\"tz-token\"><select id=\"tzSwapFrom\" class=\"tz-select\" aria-label=\"From token\">"+selectOpts(st.from)+"</select></label></div></div>"+
+        "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
+        "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>To</span></div>"+
+          "<div class=\"tz-field-row\"><div class=\"tz-sw-out\" id=\"tzSwapOut\" aria-live=\"polite\">"+outLine()+"</div>"+
+          "<label class=\"tz-token\"><select id=\"tzSwapTo\" class=\"tz-select\" aria-label=\"To token\">"+selectOpts(st.to)+"</select></label></div></div>"+
+      "</div>"+
+      "<div class=\"tz-sw-rows\">"+
+        tzInfoRowHTML("Route",routeText())+
+        tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+
+        tzInfoRowHTML("Slippage","0.5%")+
+      "</div>"+
+      "<div class=\"tz-sw-action\">"+tzButtonHTML(btnLabel(),{variant:"primary",id:"tzSwapReview",disabled:!ready})+"</div>"+
     "</section>";
   }
-  function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function draw(){
     var el=document.getElementById("tzSwapPanel");
     if(!el)return;
     var out=document.getElementById("tzSwapOut");if(out)out.innerHTML=outLine();
     var go=document.getElementById("tzSwapReview");
-    if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true")}
+    if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
+    var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
+    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage","0.5%");
   }
   /* Read-only: asks the token contract how much the router may already spend from this wallet. */
   async function allowanceOf(a){
@@ -80,34 +103,128 @@ var SwapPanel=(function(){
     var res=await rpc(net.rpc,"eth_call",[{to:c.to,data:c.data},"latest"]);
     return BigInt(res||"0x0");
   }
-  /* Opens the summary sheet. The action button stays disabled: nothing is sent in this step. */
-  async function review(){
+  var DEADLINE_S=1200; /* 20 minutes: the router refuses the swap after this */
+  var TX_WAIT_MS=180000;
+  var busy=false;
+  function plan(){
     var a=byId(st.from),b=byId(st.to);
-    if(!canReview()||!a||!b||typeof sheet!=="function")return;
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
-    var min=st.out*(10000n-SLIP_BPS)/10000n;
-    var need="No approval needed for BNB";
+    return {a:a,b:b,base:base,min:st.out*(10000n-SLIP_BPS)/10000n};
+  }
+  function kindOf(a,b){return a.id===NATIVE?"ethForTokens":(b.id===NATIVE?"tokensForEth":"tokensForTokens")}
+  function swapTx(p){
+    var path=PancakeRouter.path(p.a.addr,p.b.addr);
+    var data=PancakeRouter.swapData(kindOf(p.a,p.b),p.base,p.min,path,S.addr,Math.floor(Date.now()/1000)+DEADLINE_S);
+    if(!data)throw Object.assign(new Error("No route for this pair. Nothing was sent."),{appSide:true});
+    return {from:S.addr,to:PancakeRouter.router,value:p.a.id===NATIVE?"0x"+p.base.toString(16):"0x0",data:data};
+  }
+  function approveTx(p){
+    return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(PancakeRouter.router,p.base)};
+  }
+  /* The wallet must be on BNB Smart Chain (chain id 56); otherwise nothing is sent. */
+  async function requireBsc(){
+    var id=await window.tazveraProvider.request({method:"eth_chainId",params:[]});
+    if(String(id).toLowerCase()!=="0x38")throw Object.assign(new Error("Switch the wallet to BNB Smart Chain. Nothing was sent."),{appSide:true});
+  }
+  async function gasFor(tx){
+    var net=NetworkRegistry.resolve(NET);
+    var gp=BigInt(await rpc(net.rpc,"eth_gasPrice",[]));
+    var g=BigInt(await rpc(net.rpc,"eth_estimateGas",[tx]));
+    if(g<=0n)throw Object.assign(new Error("Fee estimate failed. Nothing was sent."),{appSide:true});
+    return {gasPrice:(gp*13n/10n).toString(),gasLimit:(g*12n/10n).toString()};
+  }
+  async function waitReceipt(hash){
+    var net=NetworkRegistry.resolve(NET),t0=Date.now();
+    while(Date.now()-t0<TX_WAIT_MS){
+      var r=await rpc(net.rpc,"eth_getTransactionReceipt",[hash]);
+      if(r)return r.status==="0x1"?"ok":"fail";
+      await new Promise(function(res){setTimeout(res,2500)});
+    }
+    return "slow";
+  }
+  function resultSheet(title,text,btn,onBtn){
+    sheet('<div class="grab"></div><div class="sht">'+esc2(title)+'</div><div class="snote">'+esc2(text)+'</div>'+
+      '<button type="button" class="tz-swap-go" id="tzSwapDone">'+esc2(btn)+'</button>');
+    var d=document.getElementById("tzSwapDone");if(d)d.onclick=onBtn;
+  }
+  /* Signs and sends one transaction after the PIN. Success is shown only when the chain reports a successful receipt. */
+  function sendOne(tx,kind){
+    pinPad(kind==="approve"?"Approve":"Swap",async function(){
+      if(busy)return;busy=true;
+      try{
+        if(S.mode!=="inapp"||!CPW||typeof CPW.approveTransaction!=="function")throw Object.assign(new Error("Transaction approval is unavailable. Nothing was sent."),{appSide:true});
+        await requireBsc();
+        var fee=await gasFor(tx);
+        sheet('<div class="grab"></div><div class="pinw"><div class="pt">Sending…</div></div>',true);
+        CPW.approveTransaction(tx,fee);
+        var hash=await window.tazveraProvider.request({method:"eth_sendTransaction",params:[tx]});
+        sheet('<div class="grab"></div><div class="pinw"><div class="pt">Waiting for the chain…</div><small>'+esc2(hash||"")+'</small></div>',true);
+        var st2=await waitReceipt(hash);
+        if(kind==="approve"){
+          if(st2==="ok")resultSheet("Approved","Now tap Review again to confirm the swap.","Review again",function(){review()});
+          else resultSheet(st2==="fail"?"Approval failed":"Still pending","Nothing was swapped. Check the transaction on the explorer.","Close",function(){closeSheet()});
+        }else{
+          if(st2==="ok")resultSheet("Swap successful","Your balance updates after the next refresh.","Done",function(){closeSheet();quote()});
+          else resultSheet(st2==="fail"?"Swap failed":"Still pending","Check the transaction on the explorer before trying again.","Close",function(){closeSheet();quote()});
+        }
+      }catch(e){
+        var m=(e&&(e.shortMessage||e.message))||String(e);
+        if(/user (rejected|denied)/i.test(m))m="Cancelled. Nothing was sent.";
+        resultSheet("Not sent",m.slice(0,180),"Close",function(){closeSheet()});
+      }finally{busy=false}
+    });
+  }
+  /* Opens the summary sheet. If an approval is missing, the first button approves; otherwise it confirms the swap. */
+  async function review(){
+    var p=plan();
+    if(!canReview()||!p.a||!p.b||typeof sheet!=="function"||busy)return;
+    var need=false,needTxt="No approval needed for BNB";
     try{
-      var alw=await allowanceOf(a);
-      if(alw!==null)need=alw>=base?"Already approved for PancakeSwap":"Approval needed first";
-    }catch(e){need="Could not check approval. Try again."}
-    sheet("<div class=\"grab\"></div><div class=\"sht\">Review swap</div>"+
-      "<div class=\"snote\">PancakeSwap · BNB Smart Chain</div>"+
-      "<div class=\"snote\">Pay: "+esc2(tokenText(base,a.decimals))+" "+esc2(a.symbol)+"</div>"+
-      "<div class=\"snote\">Receive about: "+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</div>"+
-      "<div class=\"snote\">Minimum received (0.5% slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</div>"+
-      "<div class=\"snote\">Router: "+esc2(PancakeRouter.router)+"</div>"+
-      "<div class=\"snote\">"+esc2(need)+"</div>"+
-      "<button type=\"button\" class=\"tz-swap-go\" disabled aria-disabled=\"true\">Swap (not active yet, nothing is sent)</button>");
+      var alw=await allowanceOf(p.a);
+      if(alw!==null){need=alw<p.base;needTxt=need?"Approval needed first":"Already approved for PancakeSwap"}
+    }catch(e){needTxt="Could not check approval. Try again.";need=null}
+    var action=need===null?"":(need
+      ?tzButtonHTML("Approve "+p.a.symbol,{variant:"primary",id:"tzSwapApprove"})
+      :tzButtonHTML("Confirm swap",{variant:"primary",id:"tzSwapConfirm"}));
+    var price=p.base>0n?tokenText(st.out*(10n**BigInt(p.a.decimals))/p.base,p.b.decimals):"—";
+    var rows=[
+      tzInfoRowHTML("You pay",tokenText(p.base,p.a.decimals)+" "+p.a.symbol),
+      tzInfoRowHTML("You receive (estimated)",tokenText(st.out,p.b.decimals)+" "+p.b.symbol),
+      tzInfoRowHTML("Minimum received",tokenText(p.min,p.b.decimals)+" "+p.b.symbol+" (0.5% slippage)"),
+      tzInfoRowHTML("Price","1 "+p.a.symbol+" = "+price+" "+p.b.symbol),
+      tzInfoRowHTML("Liquidity provider fee","0.25%"),
+      tzInfoRowHTML("Network fee","Shown when you confirm"),
+      tzInfoRowHTML("Router",PancakeRouter.router),
+      tzInfoRowHTML("Approval",needTxt)
+    ];
+    sheet(tzSheetHTML({
+      title:"Review swap",
+      note:"Input is estimated. You will receive at least "+tokenText(p.min,p.b.decimals)+" "+p.b.symbol+", or the transaction will revert.",
+      body:rows,
+      actions:action?[action]:[]
+    }));
   }
   document.addEventListener("click",function(e){
-    if(e.target&&e.target.closest&&e.target.closest("#tzSwapReview"))review();
+    var t=e.target&&e.target.closest?e.target.closest("#tzSwapReview,#tzSwapApprove,#tzSwapConfirm"):null;
+    if(!t)return;
+    if(t.id==="tzSwapReview"){review();return}
+    var p=plan();
+    if(t.id==="tzSwapApprove")sendOne(approveTx(p),"approve");
+    if(t.id==="tzSwapConfirm")sendOne(swapTx(p),"swap");
   });
   var timer=null;
   /* a short pause after typing, so one quote request covers a burst of keys */
   document.addEventListener("input",function(e){
     if(!e.target||e.target.id!=="tzSwapAmt")return;
     st.amt=e.target.value.trim();clearTimeout(timer);timer=setTimeout(quote,300);
+  });
+  document.addEventListener("click",function(e){
+    var f=e.target&&e.target.closest?e.target.closest("#tzSwapFlip"):null;
+    if(!f)return;
+    var a=st.from;st.from=st.to;st.to=a;
+    var fe=document.getElementById("tzSwapFrom"),te=document.getElementById("tzSwapTo");
+    if(fe)fe.value=st.from;if(te)te.value=st.to;
+    quote();
   });
   document.addEventListener("change",function(e){
     if(!e.target)return;
