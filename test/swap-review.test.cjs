@@ -1,4 +1,4 @@
-/* The swap Review step is read-only: it may read an allowance and show a summary, but must never send. */
+/* The swap send path: every transaction goes through the PIN, only on BNB Smart Chain, and success comes from the receipt. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -6,17 +6,33 @@ const path = require("node:path");
 
 const src = fs.readFileSync(path.join(__dirname, "..", "app", "swap", "swap-panel.js"), "utf8");
 
-test("swap panel never sends a transaction", () => {
-  assert.equal(/eth_sendTransaction|approveTransaction|sendTransaction/.test(src), false);
+test("every send goes through the PIN first", () => {
+  assert.match(src, /pinPad\(/);
+  assert.match(src, /function sendOne\(tx,kind\)\{\s*pinPad\(/);
 });
 
-test("Review opens a summary sheet and reads only the allowance", () => {
-  assert.match(src, /sheet\("<div class=\\"grab\\">/);
-  assert.match(src, /allowanceCall\(S\.addr/);
-  assert.match(src, /eth_call/);
+test("the wallet must be on BNB Smart Chain (0x38) before sending", () => {
+  assert.match(src, /eth_chainId/);
+  assert.match(src, /"0x38"/);
 });
 
-test("the action button in the summary stays disabled", () => {
-  assert.match(src, /nothing is sent/);
-  assert.match(src, /class=\\"tz-swap-go\\" disabled aria-disabled=\\"true\\">Swap/);
+test("success is shown only from a successful receipt", () => {
+  assert.match(src, /r\.status==="0x1"\?"ok":"fail"/);
+  assert.match(src, /eth_getTransactionReceipt/);
+});
+
+test("the in-app approval and the send both use the same transaction", () => {
+  assert.match(src, /CPW\.approveTransaction\(tx,fee\)/);
+  assert.match(src, /eth_sendTransaction",params:\[tx\]/);
+});
+
+test("the swap uses the router, the deadline and the minimum received", () => {
+  assert.match(src, /PancakeRouter\.router/);
+  assert.match(src, /DEADLINE_S=1200/);
+  assert.match(src, /10000n-SLIP_BPS/);
+});
+
+test("a double tap cannot send twice", () => {
+  assert.match(src, /if\(busy\)return;busy=true;/);
+  assert.match(src, /finally\{busy=false\}/);
 });

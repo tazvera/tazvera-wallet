@@ -1,0 +1,19 @@
+/* Swap page layout: header with tools, one card (From, flip, To), the info rows, and one action at the bottom.
+   Built on the shared tokens and the shared components (field, row, button). */
+.tz-sw{display:flex;flex-direction:column;gap:var(--tz-s2);padding:var(--tz-s2);font-family:var(--tz-font);color:var(--tz-text)}
+.tz-sw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--tz-s2)}
+.tz-sw-title{margin:0;font-size:var(--tz-fs-xl);font-weight:600;line-height:1.2}
+.tz-sw-sub{margin:var(--tz-s1) 0 0;font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
+.tz-sw-tools{display:flex;gap:var(--tz-s1)}
+.tz-sw-tool{display:inline-flex;align-items:center;justify-content:center;width:var(--tz-h-icon);height:var(--tz-h-icon);padding:0;border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:var(--tz-surface);color:var(--tz-text);cursor:pointer}
+.tz-sw-card{position:relative;display:flex;flex-direction:column;gap:var(--tz-s1)}
+.tz-sw-flip{position:relative;z-index:1;display:flex;justify-content:center;margin:calc(var(--tz-s1) * -1) 0}
+.tz-sw-flipbtn{display:inline-flex;align-items:center;justify-content:center;width:var(--tz-h-icon);height:var(--tz-h-icon);padding:0;border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:var(--tz-surface);color:var(--tz-accent);cursor:pointer}
+.tz-sw .tz-token{position:relative;padding:0 var(--tz-s2) 0 var(--tz-s1);cursor:pointer}
+.tz-select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:0;cursor:pointer;outline:none}
+.tz-sw-out{flex:1;min-width:0;font-size:var(--tz-fs-xl);font-weight:600;color:var(--tz-text)}
+.tz-sw-out small{display:block;margin-top:var(--tz-s1);font-size:var(--tz-fs-sm);font-weight:400;color:var(--tz-text-2)}
+.tz-sw-rows{display:flex;flex-direction:column;padding:0 var(--tz-s1)}
+.tz-sw-action{margin-top:var(--tz-s1)}
+@media (hover:hover){.tz-sw-tool:hover,.tz-sw-flipbtn:hover{border-color:var(--tz-accent)}}
+.tz-sw-tool:focus-visible,.tz-sw-flipbtn:focus-visible,.tz-select:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
