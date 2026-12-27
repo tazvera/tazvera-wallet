@@ -45,7 +45,7 @@ function dappChainPicker(){
  return '<div class="tz-chain-pop" role="listbox" aria-label="Choose network"><div class="tz-chain-title">'+esc(chainName(selected))+'</div>'+
   dappChainKeys().map(function(v){return '<button type="button" role="option" class="tz-chain-opt" data-chain-select="'+v+'" aria-selected="'+(selected===v?'true':'false')+'">'+chainIcon(v,20)+'<span class="tz-chain-name">'+esc(chainName(v))+'</span></button>'}).join("")+'</div>';
 }
-var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
+var DAPP_CATEGORY={pancake:"DEX",oneinch:"DEX",uniswap:"DEX",sushi:"DEX",curve:"DEX",thena:"DEX",venus:"Lending",aave:"Lending",nfts2me:"NFT","shardeum-dashboard":"Staking",sikka:"Launchpad",bscscan:"Explorer"};
 var DAPP_CATS=["All","DEX","Lending","NFT","Launchpad","Staking","Explorer","Bridge"];
 function dappCatRow(cats,cur){return '<div class="tz-cat-row" role="group" aria-label="Category">'+cats.map(function(c){return '<button type="button" class="tz-cat'+(cur===c?' on':'')+'" data-cat="'+c+'" aria-pressed="'+(cur===c?'true':'false')+'">'+c+'</button>'}).join("")+'</div>'}
 function dappNetworkLabel(x){return x.networks.map(function(n){return n==="bsc"?"BNB Smart Chain":n==="ethereum"?"Ethereum":"Shardeum"}).join(" · ")}
