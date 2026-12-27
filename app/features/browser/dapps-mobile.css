@@ -20,7 +20,7 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-dapps-header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .scr.tab-brw .tz-dapps-header-left{display:flex;align-items:center;gap:12px;min-width:0}
 .scr.tab-brw .tz-dapps-header h1{margin:0;font:700 24px/1.1 "Space Grotesk", "Mukta",sans-serif;color:var(--dz-text)}
-.scr.tab-brw .tz-dapps-back{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--dz-border);background:var(--dz-surface);color:var(--dz-text);font-size:26px;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer}
+.scr.tab-brw .tz-dapps-back{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--dz-border);background:var(--dz-surface);color:var(--dz-text);display:grid;place-items:center;padding:0;cursor:pointer}
 .scr.tab-brw .tz-chain-wrap{position:relative}
 .scr.tab-brw .tz-chain-trigger{width:44px;height:44px;min-width:44px;border-radius:50%;border:1px solid var(--dz-border);background:var(--dz-surface);display:grid;place-items:center;cursor:pointer;padding:0}
 .scr.tab-brw .tz-dapps-search-wrap{position:relative}
