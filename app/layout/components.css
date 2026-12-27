@@ -1,0 +1,22 @@
+/* Tazvera shared components: the token field (amount and token), the info row (label and value), and the sheet
+   (a bottom panel for review and results). Built only from --tz- tokens so every screen looks the same. */
+.tz-field{display:flex;flex-direction:column;gap:var(--tz-s1);padding:var(--tz-s2);background:var(--tz-surface);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-lg)}
+.tz-field-top{display:flex;align-items:center;justify-content:space-between;gap:var(--tz-s1);font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
+.tz-field-row{display:flex;align-items:center;gap:var(--tz-s2);min-height:var(--tz-h-field)}
+.tz-field-amount{flex:1;min-width:0;border:0;background:transparent;color:var(--tz-text);font-family:var(--tz-font);font-size:var(--tz-fs-xl);font-weight:600;outline:none;text-align:left}
+.tz-field-amount::placeholder{color:var(--tz-text-3)}
+.tz-field-max{min-height:var(--tz-h-icon);padding:0 var(--tz-s1);border:0;border-radius:var(--tz-r-pill);background:var(--tz-accent-wash);color:var(--tz-accent);font-family:var(--tz-font);font-size:var(--tz-fs-sm);font-weight:600;cursor:pointer}
+.tz-token{display:inline-flex;align-items:center;gap:var(--tz-s1);min-height:var(--tz-h-icon);padding:0 var(--tz-s1) 0 var(--tz-s1);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:var(--tz-bg);color:var(--tz-text);font-family:var(--tz-font);font-size:var(--tz-fs-md);font-weight:600;cursor:pointer}
+.tz-token svg{color:var(--tz-text-2)}
+.tz-row{display:flex;align-items:center;justify-content:space-between;gap:var(--tz-s2);min-height:var(--tz-h-icon);font-family:var(--tz-font);font-size:var(--tz-fs-md)}
+.tz-row-label{color:var(--tz-text-2)}
+.tz-row-value{color:var(--tz-text);font-weight:600;text-align:right}
+.tz-row-value--ok{color:var(--tz-success)}
+.tz-row-value--warn{color:var(--tz-warning)}
+.tz-row-value--bad{color:var(--tz-danger)}
+.tz-sheet{display:flex;flex-direction:column;gap:var(--tz-s2);padding:var(--tz-s2) var(--tz-s3) var(--tz-s4);background:var(--tz-surface);border-radius:var(--tz-r-lg) var(--tz-r-lg) 0 0;font-family:var(--tz-font);color:var(--tz-text)}
+.tz-sheet-grab{width:40px;height:4px;margin:0 auto var(--tz-s1);border-radius:var(--tz-r-pill);background:var(--tz-border)}
+.tz-sheet-title{font-size:var(--tz-fs-xl);font-weight:600}
+.tz-sheet-note{font-size:var(--tz-fs-sm);color:var(--tz-text-2);line-height:1.4}
+.tz-sheet-body{display:flex;flex-direction:column;gap:var(--tz-s1);padding:var(--tz-s2);background:var(--tz-bg);border-radius:var(--tz-r-md)}
+.tz-sheet-actions{display:flex;flex-direction:column;gap:var(--tz-s1);margin-top:var(--tz-s1)}
