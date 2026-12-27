@@ -12,25 +12,22 @@
   function stop() {
     if (source) { source.onended = null; source.stop(); source = null; }
   }
-  /* The man never borrows the phone's voice: it may be a woman's. Silence and the reason instead. */
-  const WHY = { slow_down: "आवाज़ की सीमा पूरी हो गई, थोड़ी देर बाद सुनिए।", not_configured: "आवाज़ सेवा चालू नहीं है (TTS_API_KEY)।", not_allowed: "आवाज़ सेवा ने इस पन्ने को रोका।" };
-  function note(t) { const n = document.getElementById("voice-note"); if (n) n.textContent = t; }
+  /* The man never borrows the phone's voice. If the voice service fails, the speaker
+     buttons are put away quietly; the reason stays in the server log and this console. */
+  function mute(why) { console.warn("voice: " + why); document.body.classList.add("no-voice"); }
   window.saathiSay = async function (text) {
     window.saathiWake();
     stop();
     const mine = ++turn;
-    note("");
-    let why = "नेटवर्क";
     try {
       const r = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: text.slice(0, 600), gender: "MALE" })
       });
-      why = "कोड " + r.status;
       const j = await r.json();
-      if (j.error) why = j.error + ", कोड " + r.status;
       if (!r.ok || !j.audio || !ctx) throw new Error(j.error || "tts");
+      document.body.classList.remove("no-voice");
       const bytes = Uint8Array.from(atob(j.audio), function (c) { return c.charCodeAt(0); });
       const sound = await ctx.decodeAudioData(bytes.buffer);
       if (mine !== turn) return;
@@ -43,7 +40,7 @@
       source.onended = function () { source = null; };
       source.start();
     } catch (e) {
-      if (mine === turn) note(WHY[e.message] || "आवाज़ नहीं आ पाई (" + why + ")।");
+      mute(e.message);
     }
   };
   window.saathiLevel = function () {
