@@ -9,7 +9,7 @@
 
 /* ---- a friendlier, polished assistant icon ---- */
 function aiRobot(k){return AI_SVG.replace(/tzaiG/g,"tzaiG"+k)}
-var AI_SVG='<svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="color:var(--tx)"><rect x="11" y="13" width="42" height="40" rx="17" stroke="currentColor" stroke-width="2.6"/><path d="M27 42c3 2.4 7 2.4 10 0" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g class="tzEyes"><rect class="tzEye" x="20.5" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/><rect class="tzEye" x="37" y="26" width="6.5" height="10" rx="3.25" fill="currentColor"/></g></svg>';
+var AI_SVG='<svg width="46" height="46" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 80 C290 80 320 140 320 210 C320 290 270 330 200 330 C130 330 80 290 80 210 C80 140 110 80 200 80Z" fill="#F06D0D"/><rect x="110" y="170" width="180" height="70" rx="35" fill="#06120E"/><circle cx="155" cy="205" r="16" fill="#4CF27E"/><circle cx="245" cy="205" r="16" fill="#4CF27E"/><path d="M165 285 Q200 310 235 285" stroke="#FFFFFF" stroke-width="10" fill="none" stroke-linecap="round"/></svg>';
 
 Object.assign(AI_TX.en,{online:"Ready to help",hist:"History",newc:"New chat",noHist:"No saved chats yet.",clearAll:"Delete all chats",clearQ:"Delete all saved chats on this phone?",
  note2:"Information, not advice. AI can make mistakes. Never type your 12 words, PIN or private key.",
@@ -133,4 +133,5 @@ function aiSheet2(){aiLang();if(!AI.cur)aiNew();
  aiRedraw();var go=$("aiGo"),inp=$("aiIn");go.onclick=function(){aiAsk2(inp.value)};inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();aiAsk2(inp.value)}};
  $("aiH").onclick=aiHist;$("aiN").onclick=function(){aiSaveCur();aiNew();aiRedraw()}}
 /* the new window replaces the old one everywhere; wallet answers work even when the online AI is off */
-aiSheet=aiSheet2;aiOpen=function(){aiSheet2()};aiAsk=aiAsk2;
+function aiOpen(){if(AI.on===false)helpSheet();else aiSheet2()}
+function aiAsk(text){return aiAsk2(text)}
