@@ -104,6 +104,8 @@ public class MainActivity extends Activity {
     private WebView dappView;
     private WebView walletView;
     private EditText addressBar;
+    private LinearLayout dappBarRow;
+    private TextView dappTitle;
     /* Requests that need the user (sign, send, connect, switch): one at a time, in order. */
     private final ArrayDeque<Pending> waiting = new ArrayDeque<>();
     private Pending active;
@@ -182,19 +184,43 @@ public class MainActivity extends Activity {
         column.setOrientation(LinearLayout.VERTICAL);
         column.setVisibility(android.view.View.GONE);
 
+        /* The dApp's own top bar: Back, the site name, Close. The typed address box is gone; addresses are
+           entered on the wallet's dApps page (its search box). addressBar stays hidden and keeps the host. */
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setPadding(16, 16, 16, 16);
+        bar.setPadding(dp(8), dp(6), dp(8), dp(6));
         bar.setGravity(Gravity.CENTER_VERTICAL);
+        dappBarRow = bar;
+        TextView backText = new TextView(this);
+        backText.setText("\u2190");
+        backText.setTextSize(24);
+        backText.setTypeface(null, android.graphics.Typeface.BOLD);
+        backText.setGravity(Gravity.CENTER);
+        backText.setPadding(dp(12), 0, dp(12), 0);
+        backText.setContentDescription("Back");
+        backText.setOnClickListener(v -> onBackPressed());
+        dappTitle = new TextView(this);
+        dappTitle.setTextSize(16);
+        dappTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        dappTitle.setSingleLine(true);
+        dappTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        dappTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView closeText = new TextView(this);
+        closeText.setText("\u2715");
+        closeText.setTextSize(20);
+        closeText.setGravity(Gravity.CENTER);
+        closeText.setPadding(dp(12), 0, dp(12), 0);
+        closeText.setContentDescription("Close");
+        closeText.setOnClickListener(v -> showWallet());
         addressBar = new EditText(this);
         addressBar.setSingleLine(true);
         addressBar.setHint(firstHost.isEmpty() ? "Verified dApp address" : "e.g. " + firstHost);
         addressBar.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
-        addressBar.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        Button go = new Button(this);
-        go.setText("Open");
-        bar.addView(addressBar);
-        bar.addView(go);
+        addressBar.setVisibility(android.view.View.GONE);
+        bar.addView(backText);
+        bar.addView(dappTitle);
+        bar.addView(closeText);
+        applyDappBarTheme(barDark);
         column.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         dappView = new WebView(this);
@@ -214,7 +240,6 @@ public class MainActivity extends Activity {
         root.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
 
-        go.setOnClickListener(v -> openTyped());
         addressBar.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_GO) {
                 openTyped();
@@ -261,8 +286,21 @@ public class MainActivity extends Activity {
     private void applyBarTheme(boolean dark) {
         barDark = dark;
         if (topBarRow != null) topBarRow.setBackgroundColor(dark ? 0xFF0B0B0D : 0xFFF4F6F5);
+        applyDappBarTheme(dark);
         if (walletTitle != null) walletTitle.setTextColor(dark ? 0xFFF5F5F7 : 0xFF111114);
         for (ImageButton b : barIcons) b.setColorFilter(dark ? 0xFFF5F5F7 : 0xFF111114);
+    }
+
+    /* The dApp bar follows the same dark or light theme as the native top bar. */
+    private void applyDappBarTheme(boolean dark) {
+        if (dappBarRow == null) return;
+        dappBarRow.setBackgroundColor(dark ? 0xFF0B0B0D : 0xFFF4F6F5);
+        int text = dark ? 0xFFF5F5F7 : 0xFF111114;
+        dappTitle.setTextColor(text);
+        for (int i = 0; i < dappBarRow.getChildCount(); i++) {
+            android.view.View c = dappBarRow.getChildAt(i);
+            if (c instanceof TextView && c != dappTitle) ((TextView) c).setTextColor(text);
+        }
     }
 
     private ImageButton iconButton(int icon, String description, String selector) {
@@ -310,6 +348,7 @@ public class MainActivity extends Activity {
         if (active == null) walletView.setVisibility(android.view.View.INVISIBLE);
         Uri u = Uri.parse(url);
         addressBar.setText(lower(u.getHost()));
+        if (dappTitle != null) dappTitle.setText(lower(u.getHost()));
         if (!url.equals(dappView.getUrl())) dappView.loadUrl(url);
     }
 
