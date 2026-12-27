@@ -8,7 +8,9 @@ var DAPP_NETWORKS_PLANNED=[];
 var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false,TAZVERA_DAPPS_ERROR="";
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
- tzFetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
+ /* The catalogue ships as a script (catalog.js), so it loads with the rest of the app; fetch is the fallback. */
+ var fromScript=typeof TAZVERA_CATALOG!=="undefined"?Promise.resolve(TAZVERA_CATALOG):null;
+ (fromScript||tzFetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()})).then(function(data){
   if(!data||data.schemaVersion!==1||!Array.isArray(data.items))throw Error("invalid catalogue");
   TAZVERA_DAPPS_ERROR="";
   /* Networks the catalogue may use. To add a network later: add it to DAPP_NETWORKS_LIVE below (its chain must already exist in NetworkRegistry) and add its dApps to catalog.json. */
