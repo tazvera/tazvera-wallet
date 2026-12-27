@@ -142,9 +142,14 @@ var SwapPanel=(function(){
     }
     return "slow";
   }
-  function resultSheet(title,text,btn,onBtn){
-    sheet('<div class="grab"></div><div class="sht">'+esc2(title)+'</div><div class="snote">'+esc2(text)+'</div>'+
-      '<button type="button" class="tz-swap-go" id="tzSwapDone">'+esc2(btn)+'</button>');
+  /* The result sheet: a status row, the transaction hash, and an explorer link when there is a hash. */
+  function resultSheet(title,text,btn,onBtn,hash,tone){
+    var rows=[tzInfoRowHTML("Status",title,tone)];
+    if(hash){
+      rows.push(tzInfoRowHTML("Transaction",hash.slice(0,10)+"…"+hash.slice(-6)));
+      rows.push('<a class="tz-row tz-row-link" href="https://bscscan.com/tx/'+esc2(hash)+'" target="_blank" rel="noopener noreferrer"><span class="tz-row-label">Explorer</span><span class="tz-row-value">View on BscScan</span></a>');
+    }
+    sheet(tzSheetHTML({title:title,note:text,body:rows,actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
     var d=document.getElementById("tzSwapDone");if(d)d.onclick=onBtn;
   }
   /* Signs and sends one transaction after the PIN. Success is shown only when the chain reports a successful receipt. */
@@ -158,19 +163,19 @@ var SwapPanel=(function(){
         sheet('<div class="grab"></div><div class="pinw"><div class="pt">Sending…</div></div>',true);
         CPW.approveTransaction(tx,fee);
         var hash=await window.tazveraProvider.request({method:"eth_sendTransaction",params:[tx]});
-        sheet('<div class="grab"></div><div class="pinw"><div class="pt">Waiting for the chain…</div><small>'+esc2(hash||"")+'</small></div>',true);
+        resultSheet("Pending","Waiting for the chain to confirm. Keep this screen open or check the explorer later.","Close",function(){closeSheet()},hash,"warn");
         var st2=await waitReceipt(hash);
         if(kind==="approve"){
-          if(st2==="ok")resultSheet("Approved","Now tap Review again to confirm the swap.","Review again",function(){review()});
-          else resultSheet(st2==="fail"?"Approval failed":"Still pending","Nothing was swapped. Check the transaction on the explorer.","Close",function(){closeSheet()});
+          if(st2==="ok")resultSheet("Approved","Now tap Review again to confirm the swap.","Review again",function(){review()},hash,"ok");
+          else resultSheet(st2==="fail"?"Approval failed":"Still pending","Nothing was swapped. Check the transaction on the explorer.","Close",function(){closeSheet()},hash,st2==="fail"?"bad":"warn");
         }else{
-          if(st2==="ok")resultSheet("Swap successful","Your balance updates after the next refresh.","Done",function(){closeSheet();quote()});
-          else resultSheet(st2==="fail"?"Swap failed":"Still pending","Check the transaction on the explorer before trying again.","Close",function(){closeSheet();quote()});
+          if(st2==="ok")resultSheet("Swap successful","Your balance updates after the next refresh.","Done",function(){closeSheet();quote()},hash,"ok");
+          else resultSheet(st2==="fail"?"Swap failed":"Still pending","Check the transaction on the explorer before trying again.","Close",function(){closeSheet();quote()},hash,st2==="fail"?"bad":"warn");
         }
       }catch(e){
         var m=(e&&(e.shortMessage||e.message))||String(e);
         if(/user (rejected|denied)/i.test(m))m="Cancelled. Nothing was sent.";
-        resultSheet("Not sent",m.slice(0,180),"Close",function(){closeSheet()});
+        resultSheet("Not sent",m.slice(0,180),"Close",function(){closeSheet()},"","bad");
       }finally{busy=false}
     });
   }
