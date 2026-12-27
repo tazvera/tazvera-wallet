@@ -1,6 +1,7 @@
 /* Tazvera wallet · app/swap/swap-panel.js · MIT License · https://github.com/tazvera/tazvera-wallet
    Swap panel on the dApps screen, step 1: pick two tokens, type an amount, see the PancakeSwap quote and the minimum received.
-   Read-only. The Review button stays disabled until the approve and swap step is added. */
+   Read-only. Review opens a summary sheet with the allowance check. Nothing is sent from here: the approve and swap
+   transaction is added in a later step, after the calldata is verified on a small test. */
 "use strict";
 var SwapPanel=(function(){
   var NET="bsc";
@@ -60,14 +61,48 @@ var SwapPanel=(function(){
       "<label class=\"tz-swap-row\"><span>From</span><div class=\"tz-swap-field\"><select id=\"tzSwapFrom\" aria-label=\"From token\">"+opts(st.from)+"</select><input id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\"></div></label>"+
       "<label class=\"tz-swap-row\"><span>To</span><div class=\"tz-swap-field\"><select id=\"tzSwapTo\" aria-label=\"To token\">"+opts(st.to)+"</select></div></label>"+
       "<div class=\"tz-swap-quote\" id=\"tzSwapOut\" aria-live=\"polite\">"+outLine()+"</div>"+
-      "<button type=\"button\" class=\"tz-swap-go\" disabled aria-disabled=\"true\">Review swap (next step)</button>"+
+      "<button type=\"button\" class=\"tz-swap-go\" id=\"tzSwapReview\""+(canReview()?"":" disabled aria-disabled=\"true\"")+">Review swap</button>"+
     "</section>";
   }
+  function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function draw(){
     var el=document.getElementById("tzSwapPanel");
     if(!el)return;
     var out=document.getElementById("tzSwapOut");if(out)out.innerHTML=outLine();
+    var go=document.getElementById("tzSwapReview");
+    if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true")}
   }
+  /* Read-only: asks the token contract how much the router may already spend from this wallet. */
+  async function allowanceOf(a){
+    if(a.id===NATIVE)return null;
+    var c=PancakeRouter.allowanceCall(S.addr,PancakeRouter.router,a.addr);
+    var net=NetworkRegistry.resolve(NET);
+    var res=await rpc(net.rpc,"eth_call",[{to:c.to,data:c.data},"latest"]);
+    return BigInt(res||"0x0");
+  }
+  /* Opens the summary sheet. The action button stays disabled: nothing is sent in this step. */
+  async function review(){
+    var a=byId(st.from),b=byId(st.to);
+    if(!canReview()||!a||!b||typeof sheet!=="function")return;
+    var base=EvmAdapter.amountToBase(st.amt,a.decimals);
+    var min=st.out*(10000n-SLIP_BPS)/10000n;
+    var need="No approval needed for BNB";
+    try{
+      var alw=await allowanceOf(a);
+      if(alw!==null)need=alw>=base?"Already approved for PancakeSwap":"Approval needed first";
+    }catch(e){need="Could not check approval. Try again."}
+    sheet("<div class=\"grab\"></div><div class=\"sht\">Review swap</div>"+
+      "<div class=\"snote\">PancakeSwap · BNB Smart Chain</div>"+
+      "<div class=\"snote\">Pay: "+esc2(tokenText(base,a.decimals))+" "+esc2(a.symbol)+"</div>"+
+      "<div class=\"snote\">Receive about: "+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</div>"+
+      "<div class=\"snote\">Minimum received (0.5% slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</div>"+
+      "<div class=\"snote\">Router: "+esc2(PancakeRouter.router)+"</div>"+
+      "<div class=\"snote\">"+esc2(need)+"</div>"+
+      "<button type=\"button\" class=\"tz-swap-go\" disabled aria-disabled=\"true\">Swap (not active yet, nothing is sent)</button>");
+  }
+  document.addEventListener("click",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("#tzSwapReview"))review();
+  });
   var timer=null;
   /* a short pause after typing, so one quote request covers a burst of keys */
   document.addEventListener("input",function(e){
