@@ -514,6 +514,38 @@
       "domainVerified": true,
       "domainVerificationSource": "Aero official site; Aerodrome's own swap page directs users to Aero.xyz, checked 2026-12-27",
       "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "lfj",
+      "name": "LFJ",
+      "description": "Avalanche DEX (formerly Trader Joe) for swaps and liquidity.",
+      "domain": "lfj.gg",
+      "networks": [
+        "avalanche"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#FEE2E2",
+        "mark": "L"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://lfj.gg/avalanche/swap",
+          "https://docs.lfj.gg/en/joes-guide-to-avalanche"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "unknown",
+      "domainVerified": true,
+      "domainVerificationSource": "LFJ official site and official docs, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
     }
   ]
 }
