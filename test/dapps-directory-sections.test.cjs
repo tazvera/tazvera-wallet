@@ -18,7 +18,7 @@ test("the directory lists each dApp once per category and shows the category cou
     ls: (k, d) => d, lss() {}, brwClean: (v) => v, toast() {}, render() {}, copyText() {}, brwLaunch() {},
   };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync("app/browser/dapps/dapps.js", "utf8") + "\n;this.out={dappsHTML};", ctx);
+  vm.runInContext(fs.readFileSync("app/layout/icons.js", "utf8") + "\n" + fs.readFileSync("app/browser/dapps/dapps.js", "utf8") + "\n;this.out={dappsHTML};", ctx);
   vm.runInContext("TAZVERA_DAPPS=catalog.items.filter(x=>x.domainVerified===true);", ctx);
   const html = ctx.out.dappsHTML();
   const expected = catalog.items.filter((x) => x.domainVerified === true && DEFINED_CATS.includes(CATS[x.id])).length;
