@@ -1,0 +1,23 @@
+/* Tazvera buttons. One base, three roles (primary, secondary, ghost) plus semantic colours (success, danger).
+   States: default, hover (touch screens skip hover), active (press), focus-visible (keyboard), disabled,
+   busy (aria-busy="true", a spinner beside the label; the button cannot be pressed again while busy). */
+.tz-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--tz-s1);width:100%;min-height:var(--tz-h-btn);padding:0 var(--tz-s3);border:var(--tz-bw) solid transparent;border-radius:var(--tz-r-md);font-family:var(--tz-font);font-size:var(--tz-fs-lg);font-weight:600;line-height:1;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s ease,border-color .15s ease,transform .08s ease,filter .15s ease}
+.tz-btn--primary{background:var(--tz-accent);color:var(--tz-on-accent)}
+.tz-btn--secondary{background:var(--tz-surface);color:var(--tz-text);border-color:var(--tz-border)}
+.tz-btn--ghost{background:transparent;color:var(--tz-accent);width:auto;padding:0 var(--tz-s2)}
+.tz-btn--success{background:var(--tz-success);color:#06210F}
+.tz-btn--danger{background:var(--tz-danger);color:#FFFFFF}
+.tz-btn--sm{min-height:var(--tz-h-icon);font-size:var(--tz-fs-md)}
+.tz-btn:active{transform:scale(.98)}
+.tz-btn:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
+@media (hover:hover){
+  .tz-btn--primary:hover{filter:brightness(1.06)}
+  .tz-btn--secondary:hover{border-color:var(--tz-accent)}
+  .tz-btn--ghost:hover{background:var(--tz-accent-wash)}
+}
+.tz-btn[disabled],.tz-btn[aria-disabled="true"]{background:var(--tz-disabled);border-color:transparent;color:var(--tz-text-3);cursor:not-allowed;transform:none;filter:none}
+.tz-btn--ghost[disabled],.tz-btn--ghost[aria-disabled="true"]{background:transparent}
+.tz-btn[aria-busy="true"]{cursor:progress;transform:none}
+.tz-btn[aria-busy="true"]::after{content:"";width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:tz-spin .7s linear infinite}
+@keyframes tz-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tz-btn[aria-busy="true"]::after{animation-duration:2s}}
