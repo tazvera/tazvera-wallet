@@ -479,13 +479,14 @@
     {
       "id": "aero",
       "name": "Aero",
-      "description": "Base-native swap and liquidity exchange (successor to Aerodrome).",
+      "description": "Swap and liquidity exchange on Base and OP Mainnet (successor to Aerodrome).",
       "domain": "aero.xyz",
       "additionalDomains": [
         "app.aero.xyz"
       ],
       "networks": [
-        "base"
+        "base",
+        "optimism"
       ],
       "icon": {
         "shape": "circle",
@@ -501,6 +502,7 @@
         "checkedBy": "Web research, checked 2026-12-27",
         "sourceUrls": [
           "https://aero.xyz/",
+          "https://aero.xyz/articles/aero-launches-today/",
           "https://aerodrome.finance/swap"
         ]
       },

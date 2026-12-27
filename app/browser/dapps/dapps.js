@@ -3,8 +3,8 @@
 /* Network slots for the dApp catalogue.
    LIVE: networks whose dApps are shown now.
    PLANNED: networks reserved for later, one at a time. They are not shown and no dApp may use them yet. */
-var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true,base:true};
-var DAPP_NETWORKS_PLANNED=["optimism","avalanche"];
+var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true,base:true,optimism:true};
+var DAPP_NETWORKS_PLANNED=["avalanche"];
 var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false;
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
