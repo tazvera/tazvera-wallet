@@ -408,6 +408,41 @@
       "domainVerified": true,
       "domainVerificationSource": "Official domain from project sources, checked 2026-12-27",
       "domainVerifiedAt": "2026-12-27"
+    },
+    {
+      "id": "quickswap",
+      "name": "QuickSwap",
+      "description": "Swap and liquidity on Polygon PoS.",
+      "domain": "quickswap.exchange",
+      "additionalDomains": [
+        "dapp.quickswap.exchange"
+      ],
+      "networks": [
+        "polygon"
+      ],
+      "icon": {
+        "shape": "circle",
+        "color": "#E0F2FE",
+        "mark": "Q"
+      },
+      "featured": false,
+      "popular": true,
+      "bookmark": false,
+      "verification": {
+        "status": "official-domain-source-found",
+        "checkedAt": "2026-12-27",
+        "checkedBy": "Web research, checked 2026-12-27",
+        "sourceUrls": [
+          "https://quickswap.exchange/",
+          "https://blog.quickswap.exchange/posts/use-trust-wallet-with-quickswap"
+        ]
+      },
+      "securityAudit": "not-verified",
+      "riskNote": "Review token details and every approval carefully.",
+      "walletConnectSupport": "confirmed",
+      "domainVerified": true,
+      "domainVerificationSource": "QuickSwap official homepage and official blog, checked 2026-12-27",
+      "domainVerifiedAt": "2026-12-27"
     }
   ]
 }

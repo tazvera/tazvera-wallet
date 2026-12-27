@@ -21,7 +21,7 @@ test("network slots: the loader uses the live list, not a second hard-coded list
 });
 
 test("network slots: every catalogue dApp uses only live networks", () => {
-  const live = ["bsc", "ethereum", "shardeum"];
+  const live = ["bsc", "ethereum", "shardeum", "polygon"];
   for (const item of catalog.items) {
     for (const n of item.networks) assert.ok(live.includes(n), item.id + " uses " + n);
   }
