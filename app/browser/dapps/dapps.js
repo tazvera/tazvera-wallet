@@ -3,22 +3,26 @@
 /* Network slots for the dApp catalogue.
    LIVE: networks whose dApps are shown now.
    PLANNED: networks reserved for later, one at a time. They are not shown and no dApp may use them yet. */
-var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true,base:true,optimism:true,avalanche:true};
+var DAPP_NETWORKS_LIVE={bsc:true,ethereum:true,shardeum:true,polygon:true,arbitrum:true,base:true,optimism:true,avalanche:true,robinhood:true};
 var DAPP_NETWORKS_PLANNED=[];
-var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false;
+var TAZVERA_DAPPS=[],TAZVERA_DAPPS_READY=false,TAZVERA_DAPPS_LOADING=false,TAZVERA_DAPPS_ERROR="";
 function dappsLoad(){
  if(TAZVERA_DAPPS_READY||TAZVERA_DAPPS_LOADING)return;TAZVERA_DAPPS_LOADING=true;
  tzFetch("/app/browser/dapps/catalog.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("catalog unavailable");return r.json()}).then(function(data){
   if(!data||data.schemaVersion!==1||!Array.isArray(data.items))throw Error("invalid catalogue");
+  TAZVERA_DAPPS_ERROR="";
   /* Networks the catalogue may use. To add a network later: add it to DAPP_NETWORKS_LIVE below (its chain must already exist in NetworkRegistry) and add its dApps to catalog.json. */
   var allowed=DAPP_NETWORKS_LIVE;
   TAZVERA_DAPPS=data.items.filter(function(x){return x&&x.domainVerified===true&&typeof x.id==="string"&&typeof x.name==="string"&&typeof x.description==="string"&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(x.domain||"")&&Array.isArray(x.networks)&&x.networks.length>0&&x.networks.every(function(n){return !!allowed[n]})&&x.icon&&typeof x.icon.mark==="string"&&x.icon.mark.length<=2});
+  if(!TAZVERA_DAPPS.length)TAZVERA_DAPPS_ERROR="no usable entries";
   TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render();
- }).catch(function(){TAZVERA_DAPPS=[];TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
+ }).catch(function(e){TAZVERA_DAPPS=[];TAZVERA_DAPPS_ERROR=String(e&&e.message||e||"load failed");TAZVERA_DAPPS_READY=true;if(S.tab==="dapps")render()}).finally(function(){TAZVERA_DAPPS_LOADING=false});
 }
 function dappChainKeys(){return ["all"].concat(NetworkRegistry.all().filter(function(n){return !n.test&&!n.beta&&n.kind!=="solana"&&n.kind!=="bitcoin"&&n.kind!=="tron"}).map(function(n){return n.key}))}
 function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
 function dappChainName(v){return v==="bsc"?"BNB Smart Chain":v==="shardeum"?"Shardeum":"All"}
+function dappLoadErrorHTML(){return '<div class="tz-dapp-empty"><p>dApps could not load.</p>'+tzButtonHTML("Try again",{variant:"secondary",id:"tzDappsRetry"})+'</div>'}
+function dappsRetry(){TAZVERA_DAPPS_READY=false;TAZVERA_DAPPS_ERROR="";dappsLoad();render()}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
 /* network names and icons. The button shows only the icon; the list shows icon + name + count. */
 function chainName(v){var r=v==="all"?null:NetworkRegistry.resolve(v);return v==="all"?"All networks":(r&&r.name)||v}
@@ -93,7 +97,7 @@ function dappOpenById(id){
 }
 /* The directory, grouped by category when "All" is shown: one labelled section per category, with its count. */
 function dappDirectory(list,showHero,q,url,cat){
- if(!list.length)return '<p class="tz-dapp-empty">No dApps match your search or filter.</p>';
+ if(!list.length)return TAZVERA_DAPPS_ERROR?dappLoadErrorHTML():'<p class="tz-dapp-empty">No dApps match your search or filter.</p>';
  if(q||url||cat!=="All"){
   var t=q?"Results":cat;
   return '<section class="tz-dapps-section" aria-label="'+esc(t)+'"><div class="tz-dapps-section-head"><h2>'+esc(t)+'</h2><span class="tz-count">'+list.length+'</span></div><div class="tz-dapp-list">'+list.map(dappRow).join("")+'</div></section>';
@@ -130,6 +134,7 @@ function dappsHTML(){
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&S.dappChainPickerOpen){S.dappChainPickerOpen=false;render()}});
 document.addEventListener("click",function(e){
  if(S.dappChainPickerOpen&&!(e.target&&e.target.closest&&e.target.closest(".tz-chain-wrap"))){S.dappChainPickerOpen=false;render()}
+ if(e.target&&e.target.closest&&e.target.closest("#tzDappsRetry")){dappsRetry();return}
  var t=e.target&&e.target.closest?e.target.closest("[data-chain-toggle],[data-chain-select],[data-dapp-open],[data-dapp-address],[data-dapp-copy],[data-cat]"):null;if(!t)return;
  if(t.hasAttribute("data-dapp-copy")){copyText(S.addr);return}
  if(t.hasAttribute("data-cat")){S.dappCat=t.getAttribute("data-cat");render();return}
