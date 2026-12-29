@@ -14,7 +14,7 @@ assert.doesNotMatch(core, /data-tab="set" aria-label="settings">'\+ic\("cog",20\
 assert.match(core, /var P=\{dots:[\s\S]*?menu:'<path d="M4 7h16M4 12h16M4 17h16"\/>'/);
 
 // the menu reaches every existing screen through the same attributes the page already handles
-for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-net="1"', 'data-about="1"', 'data-tab="helpc"', 'data-apps="1"', 'data-bell="1"']) {
+for (const attr of ['data-tab="act"', 'data-scan="1"', 'data-tab="set"', 'data-about="1"', 'data-tab="helpc"', 'data-apps="1"', 'data-bell="1"']) {
   assert.ok(menu.includes(attr), "menu has " + attr);
 }
 // Contacts and Connected sites are not built here: their screens do not exist yet

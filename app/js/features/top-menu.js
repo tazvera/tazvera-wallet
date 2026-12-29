@@ -14,7 +14,6 @@ var TM=(function(){
    '<div class="mtiles">'+tile("act",t("act"),'data-tab="act"')+tile("scan",t("menuScan"),'data-scan="1"')+'</div>'+
    '<div class="mday">'+esc(t("menuManage"))+'</div><div class="mcard">'+
      row("cog",t("set"),'data-tab="set"')+
-     row("globe",t("network"),'data-net="1"','<em>'+esc(N().name)+'</em>')+
      row("sites",t("wcsT"),'data-wcsites="1"')+
      (window.TazveraApp?row("dapps",t("menuDapps"),'data-apps="1"'):'')+
    '</div>'+

@@ -777,3 +777,6 @@ html[data-theme=light] .nav .nv.on svg{stroke:#111114!important}
    Applies to balance card, plain cards, token tiles, action buttons and token-sheet buttons. */
 html[data-theme=light] .hero,html[data-theme=light] .card,html[data-theme=light] .tl,html[data-theme=light] .acts .a span,html[data-theme=light] .acts .a.p span,html[data-theme=light] .tkacts .btn,html[data-theme=light] .tkacts .btnw{background:#ECEDF0!important;border:1px solid #FBD3B5!important;box-shadow:none!important;color:#111114}
 html[data-theme=dark] .hero,html[data-theme=dark] .card,html[data-theme=dark] .tl,html[data-theme=dark] .acts .a span,html[data-theme=dark] .acts .a.p span,html[data-theme=dark] .tkacts .btn,html[data-theme=dark] .tkacts .btnw{background:#1C1C20!important;border:1px solid rgba(240,109,13,.22)!important;box-shadow:none!important;color:#F5F5F7}
+/* network on/off switch in the network list (a button, so reset its browser look) */
+button.sw{border:0;padding:0;cursor:pointer}
+button.sw:disabled{opacity:.45;cursor:not-allowed}
