@@ -35,11 +35,11 @@ test("every icon renders as a 24 px SVG in one of the two shapes", () => {
   }
 });
 
-test("the Material icons are the 14 that matched; lp is the only in-house one", () => {
+test("the Material icons are the 13 that matched; lp and swap stay in-house", () => {
   const fill = Object.keys(ctx.TZ_ICONS_FILL).sort();
-  assert.equal(fill.length, 14);
+  assert.equal(fill.length, 13);
   const own = Object.keys(ctx.TZ_ICONS).filter((n) => !ctx.TZ_ICONS_FILL[n]);
-  assert.deepEqual(own, ["lp"]);
+  assert.deepEqual(own.sort(), ["lp", "swap"]);
   for (const n of fill) assert.ok(ctx.TZ_ICONS[n], n + " exists in TZ_ICONS");
 });
 
@@ -57,4 +57,5 @@ test("Material icons carry only a path; the in-house icon carries no fill", () =
     assert.match(ctx.TZ_ICONS[n], /^<path d="[^"]+"\/>$/, n);
   }
   assert.equal(/fill=/.test(ctx.TZ_ICONS.lp), false, "lp");
+  assert.equal(/fill=/.test(ctx.TZ_ICONS.swap), false, "swap");
 });
