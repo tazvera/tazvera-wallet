@@ -24,7 +24,7 @@ test("tokDec keeps 0 and whole numbers 0..36", () => {
 });
 
 test("no fallback of the form dec||18 remains in the wallet code", () => {
-  const files = ["app/js/02-core.js", "app/js/10-send.js", "app/js/12-request.js", "app/js/30-render-boot.js"];
+  const files = ["app/js/02-core.js", "app/js/10-send.js", "app/js/30-render-boot.js"];
   for (const f of files) {
     const t = fs.readFileSync(path.join(__dirname, "..", f), "utf8");
     assert.doesNotMatch(t, /\.dec\s*\|\|\s*18/, f + " still uses dec||18");

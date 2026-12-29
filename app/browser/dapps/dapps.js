@@ -123,7 +123,7 @@ function dappsHTML(){
  var popular=items;
   /* Popular: a plain row of round icons with names, no card around it (the way Trust Wallet's dApp browser lists its apps) */
  var pancake=items.find(function(x){return x.id==="pancake"});
- var swap=(showHero&&pancake&&(chain==="all"||pancake.networks.indexOf(chain)>=0)&&typeof SwapPanel!=="undefined")?SwapPanel.panelHTML():"";
+ var swap="";
  var hero=swap+(quick.length?'<section class="tz-popular" aria-label="Popular"><h2>Popular</h2><div class="tz-popular-row">'+quick.map(dappPopular).join("")+'</div></section>':'');
  var suggestion=url?'<button type="button" class="tz-address-suggestion" data-dapp-address="'+esc(url)+'"><span aria-hidden="true">↗</span><span><b>Open '+esc(url)+'</b><small>Open website in a new tab</small></span><span>Enter ↵</span></button>':"";
  var addrShort=S.addr?S.addr.slice(0,6)+"…"+S.addr.slice(-4):"";

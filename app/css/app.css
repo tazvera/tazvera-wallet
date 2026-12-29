@@ -501,6 +501,8 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .nav .nv.on{color:var(--green);font-weight:700}
 .nav .nv.on svg{background:var(--pill)!important;color:var(--green)!important;border-radius:12px!important;padding:6px!important;box-sizing:border-box!important;width:34px!important;height:34px!important}
 .nav .nv:active{background:var(--soft)}
+.nav .nv{flex:1 1 0;min-width:0;justify-content:center;position:relative}
+.nav .nv .nv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* the assistant floats above the bar, never on it */
 .aifab{bottom:calc(94px + env(safe-area-inset-bottom,0px))!important;right:16px!important;width:46px!important;height:46px!important}

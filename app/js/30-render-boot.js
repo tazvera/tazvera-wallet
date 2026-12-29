@@ -3,10 +3,9 @@
 /* ---------- common ---------- */
 
 function render(){var h;if(window.tzLog)tzLog("screen: "+S.tab+(S.mode?" ("+S.mode+")":""));if(!S.addr){if(window.tzLog)tzLog("screen: welcome");$("app").innerHTML=welHTML();return}
- var m={home:homeHTML,act:actHTML,recv:recvHTML,send:sendHTML,exp:expHTML,set:setHTML,req:reqHTML,chk:chkHTML,helpc:helpHTML,dapps:dappsHTML}[S.tab]||homeHTML;h=m();
+ var m={home:homeHTML,act:actHTML,recv:recvHTML,send:sendHTML,exp:expHTML,set:setHTML,swapscr:swapScreenHTML,chk:chkHTML,helpc:helpHTML,dapps:dappsHTML}[S.tab]||homeHTML;h=m();
  var an=S.tab!==S._lt;if(an&&!H.pop){if(S.tab!=="home"&&!H.page){H.page=true;hPush()}else if(S.tab==="home"&&H.page){H.page=false;hBack()}}S._lt=S.tab;var y=window.scrollY;$("app").innerHTML='<div class="scr on tab-'+S.tab+(S.tab==="dapps"?" tab-brw":"")+(an?" anim":"")+'">'+h+'</div>'+((S.tab==="recv"||S.tab==="send"||S.tab==="req"||S.tab==="chk")?"":nav());if(!an)window.scrollTo(0,y);
- if(S.tab==="req"){drawReqQR();var ra=$("rAmt");ra.oninput=function(){REQ.amt=ra.value.replace(/,/g,"");clearTimeout(ra._t);ra._t=setTimeout(drawReqQR,250)}}
- if(S.tab==="recv"){try{new QRCode($("qrbox"),{text:rcvURI(),width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
+  if(S.tab==="recv"){try{new QRCode($("qrbox"),{text:rcvURI(),width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
  if(S.tab==="send"){var a=$("sTo"),b=$("sAmt");a.oninput=function(){S.snd.to=a.value.trim();S.snd.err="";$("sErr").textContent="";clearTimeout(S._ef);S._ef=setTimeout(estFee,600)};function fit(){b.style.width=Math.min(9,Math.max(1,(b.value||"0").length))+0.6+"ch"}fit();b.oninput=function(){fit();readSend();clearTimeout(S._ef);S._ef=setTimeout(estFee,600);S.snd.err="";$("sErr").textContent=feeHigh()?t("feeHi"):"";$("sErr").style.color=feeHigh()?"var(--tx)":"";$("sInr").textContent=amtInr()}}
  if(S.tab==="helpc"){var hq=$("hq");if(hq)hq.oninput=function(){S.hq=hq.value;var pos=hq.selectionStart;render();var h2=$("hq");if(h2){h2.focus();try{h2.setSelectionRange(pos,pos)}catch(e){}}}}
  if(S.tab==="exp"){loadMk();var xq=$("xq");if(xq){xq.oninput=function(){S.q=xq.value;var pos=xq.selectionStart;render();var n2=$("xq");if(n2){n2.focus();try{n2.setSelectionRange(pos,pos)}catch(e){}}}}}}
@@ -79,7 +78,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-wsh
  if(d.wnew){createFlow();return}
  if(d.wimp){importFlow();return}
  if(d.tab){closeSheet();if(S.tab==="send")readSend();S.tab=d.tab;S.setSub="";render();window.scrollTo(0,0);return}
- if(d.go){if(N().kind==="bitcoin"){if(d.go==="recv"||d.go==="req"){btcRecvSheet();return}if(d.go==="send"){btcSendSheet();return}}if(N().kind==="tron"){if(d.go==="recv"||d.go==="req"){tronRecvSheet();return}if(d.go==="send"){tronSendSheet("native");return}}if(N().kind==="solana"&&(d.go==="recv"||d.go==="req")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
+ if(d.go){if(N().kind==="bitcoin"){if(d.go==="recv"){btcRecvSheet();return}if(d.go==="send"){btcSendSheet();return}}if(N().kind==="tron"){if(d.go==="recv"){tronRecvSheet();return}if(d.go==="send"){tronSendSheet("native");return}}if(N().kind==="solana"&&(d.go==="recv")){tzSolRecv("SOL");return}if(d.go==="send"&&solGo())return;S.tab=d.go;render();window.scrollTo(0,0);if(d.go==="send")estFee();return}
  if(d.net)return netSheet();
   if(d.pick){lss("v2view","");S.net=d.pick;lss("v2net",S.net);if(!NETS[S.net].kind){lss("v2net_evm",S.net)}else if(["send","recv","req"].indexOf(S.tab)>=0){S.tab="home"}netReset();S.snd.tok="native";closeSheet();render();load();return}
  if(d.copy){if(solCurAddr())copyText(solCurAddr());return}
@@ -116,3 +115,5 @@ window.addEventListener("pageshow",function(){theme()});
 try{if(window.caches)caches.keys().then(function(k){if(window.tzLog)tzLog("cache: "+(k.filter(function(n){return /^tazvera/.test(n)}).join(", ")||"none"))}).catch(function(){})}catch(e){}})();
 boot();
 
+
+function swapScreenHTML(){return '<main class="tz-swap-screen"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="home" aria-label="Back">'+tzIcon("back",22)+'</button><h1>Swap</h1></div></header>'+(typeof SwapPanel!=="undefined"?SwapPanel.panelHTML():"")+'</main>'}
