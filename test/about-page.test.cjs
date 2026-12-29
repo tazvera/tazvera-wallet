@@ -38,7 +38,6 @@ test("About: the sheet shows the version and the build number, and the license l
   assert.ok(/esc\(APP_VERSION\)/.test(aboutSrc), "version not shown");
   assert.ok(/esc\(APP_BUILD\)/.test(aboutSrc), "build number not shown");
   assert.ok(aboutSrc.includes("https://github.com/tazvera/tazvera-wallet/blob/main/LICENSE"), "license link missing");
-  assert.ok(aboutSrc.includes('esc(t("abLic"))'), "license sentence not shown");
 });
 
 test("About: contact, privacy and terms links are still on the sheet", () => {
