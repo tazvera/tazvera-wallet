@@ -10,7 +10,7 @@
 .tz-sw-sub{margin:var(--tz-s1) 0 0;font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
 .tz-sw-tools{display:flex;gap:var(--tz-s1)}
 .tz-sw-tool{display:inline-flex;align-items:center;justify-content:center;width:var(--tz-h-icon);height:var(--tz-h-icon);padding:0;border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:var(--tz-surface);color:var(--tz-text);cursor:pointer}
-.tz-sw-card{position:relative;display:flex;flex-direction:column;gap:var(--tz-s1)}
+.tz-sw-card{position:relative;display:flex;flex-direction:column;gap:var(--tz-s1);border:var(--tz-bw) solid var(--tz-card-edge);border-radius:var(--tz-r-lg);padding:var(--tz-s2)}
 .tz-sw-flip{position:relative;z-index:1;display:flex;justify-content:center;margin:calc(var(--tz-s1) * -1) 0}
 .tz-sw-flipbtn{display:inline-flex;align-items:center;justify-content:center;width:var(--tz-h-icon);height:var(--tz-h-icon);padding:0;border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:var(--tz-surface);color:var(--tz-accent);cursor:pointer}
 .tz-sw .tz-token{position:relative;padding:0 var(--tz-s2) 0 var(--tz-s1);cursor:pointer}

@@ -2,13 +2,13 @@
    Light is the default; html[data-theme=dark] switches the same names. Spacing follows an 8-point grid.
    Names start with --tz- so they do not clash with the older --dz- and --bg tokens still in use. */
 :root{
-  --tz-bg:#F5F5F7;--tz-surface:#FFFFFF;--tz-border:#E8ECF2;
+  --tz-bg:#F5F5F7;--tz-surface:#FFFFFF;--tz-border:#E8ECF2;--tz-card-edge:#FBD3B5;
   --tz-text:#111114;--tz-text-2:#4A515C;--tz-text-3:#7A8290;
   --tz-accent:#F06D0D;--tz-on-accent:#111114;--tz-accent-wash:#FFF1E8;
   --tz-success:#0A9F5A;--tz-warning:#B7791F;--tz-danger:#C62828;--tz-disabled:#B8BEC8;
 }
 html[data-theme=dark]{
-  --tz-bg:#0B0B0D;--tz-surface:#1C1C20;--tz-border:#2A2A2E;
+  --tz-bg:#0B0B0D;--tz-surface:#1C1C20;--tz-border:#2A2A2E;--tz-card-edge:rgba(240,109,13,.22);
   --tz-text:#F5F5F7;--tz-text-2:#8C96A8;--tz-text-3:#6E7788;
   --tz-accent:#F06D0D;--tz-on-accent:#111114;--tz-accent-wash:rgba(240,109,13,.14);
   --tz-success:#4CF07A;--tz-warning:#F2B84B;--tz-danger:#FF6B6B;--tz-disabled:#3A3A40;
