@@ -15,7 +15,7 @@ test("catalog references only real repository logo assets; missing official mark
 test("desktop sidebar and mobile bottom bar use stable nav class and required order",()=>{
  const core=read("app/js/02-core.js"),mobile=read("app/layout/mobile.css"),desktop=read("app/features/nav/nav-desktop.css"),app=read("app/css/app.css");
  assert.match(core,/<nav class="nav">/);assert.doesNotMatch(core,/<nav class="nav n[0-9]+">/);
- const order=['tb("home"','tb("dapps"','tb("helpc"','data-notif="1"','data-scan="1"','data-tab="set"','data-ai="1"'];let last=-1;
+ const order=['tb("home"','tb("dapps"','tb("exp"','tb("helpc"','data-notif="1"','data-scan="1"','data-tab="set"','data-ai="1"'];let last=-1;
  for(const token of order){const i=core.indexOf(token);assert.ok(i>last,"nav order: "+token);last=i}
  assert.match(desktop,/@media \(min-width: 900px\)/);assert.match(desktop,/\.nav\s*\{/);assert.doesNotMatch(desktop,/\.nav\.n3/);
  assert.match(mobile,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);assert.match(mobile,/\.nav \.nv-extra,.nav \.nv-ai\{display:none/);
