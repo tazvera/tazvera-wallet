@@ -24,7 +24,8 @@ for (const k of Object.keys(ctx.NETS)) {
 // a network with no logo falls back to its letter
 assert.match(ctx.chainIcon("unknown-chain", 24), /tz-chain-letter/);
 // the filter "all" keeps its pair icon
-assert.match(ctx.chainIcon("all", 24), /tz-chain-pair/);
+assert.match(ctx.chainIcon("all", 24), /tz-chain-all/);
+assert.doesNotMatch(ctx.chainIcon("all", 24), /tz-chain-pair/);
 // the old gate that returned a letter for every chain except three is gone
 assert.ok(!/v!=="all"&&v!=="bsc"&&v!=="shardeum"/.test(dapps), "old three-chain gate removed");
 console.log("chain icon uses netLogo: ok");
