@@ -8,7 +8,15 @@ var SwapPanel=(function(){
   var NATIVE="native";
   var USDT="0x55d398326f99059fF775485246999027B3197955";
   var st={from:NATIVE,to:USDT,amt:"",out:null,busy:false,err:"",req:0};
-  var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user */
+  var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
+  var SLIP_CHOICES=[10n,50n,100n];
+  function slipText(){return (Number(SLIP_BPS)/100)+"%"}
+  /* token logo: app/assets/tokens/<address-lower>.png; the letter under it shows if the logo is missing */
+  function logoHTML(t,cls){
+    if(!t)return "";
+    var letter=esc2(String(t.symbol||"?").charAt(0));
+    return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="app/assets/tokens/'+esc2(String(t.addr).toLowerCase())+'.png"></span>';
+  }
   function tokens(){
     var list=[{id:NATIVE,symbol:"BNB",name:"BNB",decimals:18,addr:PancakeRouter.wbnb}];
     ((typeof TOKEN_LIST!=="undefined"&&TOKEN_LIST["0x38"])||[]).forEach(function(t){
@@ -52,10 +60,28 @@ var SwapPanel=(function(){
     if(st.err)return "<span class=\"tz-swap-err\">"+esc2(st.err)+"</span>";
     if(st.out==null)return "<span class=\"tz-swap-muted\">Enter an amount to see the price</span>";
     var min=st.out*(10000n-SLIP_BPS)/10000n;
-    return "<b class=\"tz-swap-out\">"+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</b><small>Minimum received (0.5% slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</small>";
+    return "<b class=\"tz-swap-out\">"+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</b><small>Minimum received ("+esc2(slipText())+" slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</small>";
   }
-  function opts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
-  function selectOpts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
+  /* the token card shows only the logo; the full list opens in a sheet */
+  function pickerHTML(side,sel){
+    var t=byId(sel);
+    return "<button type=\"button\" class=\"tz-token tz-pick\" id=\"tzPick"+side+"\" aria-label=\""+(side==="from"?"From":"To")+" token: "+esc2(t?t.symbol:"")+"\">"+logoHTML(t,"tz-pick-logo")+"</button>";
+  }
+  function pickSheet(side){
+    var cur=side==="from"?st.from:st.to;
+    var rows=tokens().map(function(t){
+      return "<button type=\"button\" class=\"tz-row tz-pick-row"+(t.id===cur?" is-on":"")+"\" data-pick-side=\""+side+"\" data-pick-id=\""+esc2(t.id)+"\">"+logoHTML(t,"tz-pick-logo")+
+        "<span class=\"tz-row-label\">"+esc2(t.symbol)+"</span><span class=\"tz-row-value\">"+esc2(t.name)+"</span></button>";
+    });
+    sheet(tzSheetHTML({title:side==="from"?"Pay with":"Receive",body:rows,actions:[]}));
+  }
+  function settingsSheet(){
+    var btns=SLIP_CHOICES.map(function(bp){
+      var on=bp===SLIP_BPS;
+      return '<button type="button" class="tz-btn tz-btn--'+(on?"primary":"secondary")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>';
+    });
+    sheet(tzSheetHTML({title:"Slippage",note:"The most price change you accept. If the price moves more than this, the swap is cancelled.",body:[],actions:btns}));
+  }
   function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
     if(!st.amt)return "Enter an amount";
@@ -68,21 +94,20 @@ var SwapPanel=(function(){
     var ready=canReview();
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
       "<header class=\"tz-sw-head\"><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">PancakeSwap · BNB Smart Chain</p></div>"+
-        "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapHistory\" aria-label=\"Swap history\">"+tzIcon("history",22)+"</button>"+
-        "<button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
+        "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
       "<div class=\"tz-sw-card\">"+
         "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>From</span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
-          "<label class=\"tz-token\"><select id=\"tzSwapFrom\" class=\"tz-select\" aria-label=\"From token\">"+selectOpts(st.from)+"</select></label></div></div>"+
+          pickerHTML("from",st.from)+"</div></div>"+
         "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
         "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>To</span></div>"+
           "<div class=\"tz-field-row\"><div class=\"tz-sw-out\" id=\"tzSwapOut\" aria-live=\"polite\">"+outLine()+"</div>"+
-          "<label class=\"tz-token\"><select id=\"tzSwapTo\" class=\"tz-select\" aria-label=\"To token\">"+selectOpts(st.to)+"</select></label></div></div>"+
+          pickerHTML("to",st.to)+"</div></div>"+
       "</div>"+
       "<div class=\"tz-sw-rows\">"+
         tzInfoRowHTML("Route",routeText())+
         tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+
-        tzInfoRowHTML("Slippage","0.5%")+
+        tzInfoRowHTML("Slippage",slipText())+
       "</div>"+
       "<div class=\"tz-sw-action\">"+tzButtonHTML(btnLabel(),{variant:"primary",id:"tzSwapReview",disabled:!ready})+"</div>"+
     "</section>";
@@ -94,7 +119,13 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage","0.5%");
+    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage",slipText());
+  }
+  /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
+  function rerender(){
+    var el=document.getElementById("tzSwapPanel");
+    if(el)el.outerHTML=panelHTML();
+    quote();
   }
   /* Read-only: asks the token contract how much the router may already spend from this wallet. */
   async function allowanceOf(a){
@@ -196,7 +227,7 @@ var SwapPanel=(function(){
     var rows=[
       tzInfoRowHTML("You pay",tokenText(p.base,p.a.decimals)+" "+p.a.symbol),
       tzInfoRowHTML("You receive (estimated)",tokenText(st.out,p.b.decimals)+" "+p.b.symbol),
-      tzInfoRowHTML("Minimum received",tokenText(p.min,p.b.decimals)+" "+p.b.symbol+" (0.5% slippage)"),
+      tzInfoRowHTML("Minimum received",tokenText(p.min,p.b.decimals)+" "+p.b.symbol+" ("+slipText()+" slippage)"),
       tzInfoRowHTML("Price","1 "+p.a.symbol+" = "+price+" "+p.b.symbol),
       tzInfoRowHTML("Liquidity provider fee","0.25%"),
       tzInfoRowHTML("Network fee","Shown when you confirm"),
@@ -224,18 +255,24 @@ var SwapPanel=(function(){
     if(!e.target||e.target.id!=="tzSwapAmt")return;
     st.amt=e.target.value.trim();clearTimeout(timer);timer=setTimeout(quote,300);
   });
+  /* token pickers, slippage settings and the flip button */
   document.addEventListener("click",function(e){
-    var f=e.target&&e.target.closest?e.target.closest("#tzSwapFlip"):null;
-    if(!f)return;
-    var a=st.from;st.from=st.to;st.to=a;
-    var fe=document.getElementById("tzSwapFrom"),te=document.getElementById("tzSwapTo");
-    if(fe)fe.value=st.from;if(te)te.value=st.to;
-    quote();
-  });
-  document.addEventListener("change",function(e){
-    if(!e.target)return;
-    if(e.target.id==="tzSwapFrom"){st.from=e.target.value;quote()}
-    if(e.target.id==="tzSwapTo"){st.to=e.target.value;quote()}
+    if(!e.target||!e.target.closest)return;
+    var pick=e.target.closest("#tzPickfrom,#tzPickto");
+    if(pick){pickSheet(pick.id==="tzPickfrom"?"from":"to");return}
+    var row=e.target.closest("[data-pick-side]");
+    if(row){
+      var side=row.getAttribute("data-pick-side"),id=row.getAttribute("data-pick-id");
+      if(side==="from")st.from=id;else st.to=id;
+      closeSheet();rerender();return;
+    }
+    if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
+    var slip=e.target.closest("[data-slip]");
+    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));closeSheet();rerender();return}
+    if(e.target.closest("#tzSwapFlip")){
+      var a=st.from;st.from=st.to;st.to=a;
+      rerender();
+    }
   });
   return {panelHTML:panelHTML,quote:quote,tokenText:tokenText,_state:st};
 })();

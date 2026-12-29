@@ -18,3 +18,12 @@
 @media (hover:hover){.tz-sw-tool:hover,.tz-sw-flipbtn:hover{border-color:var(--tz-accent)}}
 .tz-sw-tool:focus-visible,.tz-sw-flipbtn:focus-visible,.tz-select:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
 .tz-row-link{text-decoration:none;color:inherit}
+
+/* token picker: the card shows the logo only; the list sheet shows logo, symbol and name */
+.tz-pick{position:relative;padding:0;border:0;background:transparent;cursor:pointer}
+.tz-pick-logo{position:relative;display:inline-block;width:28px;height:28px;border-radius:50%;overflow:hidden;flex:0 0 auto}
+.tz-pick-logo .tz-tok-letter{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;background:var(--tz-border);color:var(--tz-text-2)}
+.tz-pick-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
+.tz-pick-row{display:flex;align-items:center;gap:var(--tz-s2);width:100%;text-align:left;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit}
+.tz-pick-row.is-on{color:var(--tz-accent)}
+.tz-pick:focus-visible,.tz-pick-row:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
