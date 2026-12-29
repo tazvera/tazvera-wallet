@@ -47,9 +47,13 @@ var SOC={"X":"<path d=\"M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-
 function abT(en,hi){return S.lang==="hi"?hi:en}
 function aboutSheet(){
  /* About: one plain list. Links open through data-exurl so the Android shell opens them too. */
- var socI=function(k){return '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">'+SOC[k]+'</svg>'};
+ /* each network icon keeps its own brand colour; X and GitHub use the text colour, as their brands are black or white */
+ var BRAND={Telegram:"#26A5E4",Discord:"#5865F2",Instagram:"#E4405F",YouTube:"#FF0000"};
+ var CUSTOM={Instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>',
+   YouTube:'<rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><polygon points="10,9 10,15 15,12" fill="#ffffff"/>'};
+ var socI=function(k){var col=BRAND[k]?' style="color:'+BRAND[k]+'"':'';var inner=CUSTOM[k]||SOC[k];return '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"'+col+'>'+inner+'</svg>'};
  var rowL=function(icoHTML,label,url){return '<a class="srow" href="'+url+'" data-exurl="'+url+'" target="_blank" rel="noopener"><span class="si">'+icoHTML+'</span><b>'+esc(label)+'</b></a>'};
- var body=rowL(ic("globe",19),abT("Website","वेबसाइट"),"https://tazvera.com")+rowL(socI("X"),"X","https://x.com/TazveraApp")+rowL(socI("Telegram"),"Telegram","https://t.me/TazveraApp")+rowL(socI("Discord"),"Discord","https://discord.gg/s2tjFdaCVN")+rowL(socI("GitHub"),abT("Source code","सोर्स कोड"),"https://github.com/tazvera/tazvera-wallet");
+ var body=rowL(ic("globe",19),abT("Website","वेबसाइट"),"https://tazvera.com")+rowL(socI("X"),"X","https://x.com/TazveraApp")+rowL(socI("Telegram"),"Telegram","https://t.me/TazveraApp")+rowL(socI("Discord"),"Discord","https://discord.gg/s2tjFdaCVN")+rowL(socI("Instagram"),"Instagram","https://www.instagram.com/tazveraapp")+rowL(socI("YouTube"),"YouTube","https://youtube.com/@tazveraapp")+rowL(socI("GitHub"),abT("Source code","सोर्स कोड"),"https://github.com/tazvera/tazvera-wallet");
  var legal='<a class="srow" href="https://tazvera.com/privacy.html" data-exurl="https://tazvera.com/privacy.html" target="_blank" rel="noopener"><span class="si">'+ic("lock",19)+'</span><b>'+esc(abT("Privacy policy","गोपनीयता नीति"))+'</b></a>'+
   '<a class="srow" href="https://tazvera.com/terms.html" data-exurl="https://tazvera.com/terms.html" target="_blank" rel="noopener"><span class="si">'+ic("info",19)+'</span><b>'+esc(abT("Terms of use","उपयोग की शर्तें"))+'</b></a>'+
   '<a class="srow" href="https://github.com/tazvera/tazvera-wallet/blob/main/LICENSE" data-exurl="https://github.com/tazvera/tazvera-wallet/blob/main/LICENSE" target="_blank" rel="noopener"><span class="si">'+ic("info",19)+'</span><b>'+esc(abT("License","लाइसेंस"))+'</b><em>MIT</em></a>';
