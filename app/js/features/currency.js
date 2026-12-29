@@ -15,4 +15,4 @@ function rowPx(k){if(!k)return null;if(k.trx){var tm=S.mk&&S.mk[NATIVE_PRICE_ID.
  var id=TOKEN_PRICE_ID[k.sym]||NATIVE_PRICE_ID[k.sym];var m=id&&S.mk&&S.mk[id];var p=m&&m[curC()];return (p>0)?p:0}
 function npx(){var n=N(),c=curC();if(!n)return null;if(n.sym==="SHM")return dpx();var id=NATIVE_PRICE_ID[n.sym];var m=S.mk&&S.mk[id];var p=m&&m[c];return (p>0)?p:null}
 document.addEventListener("click",function(e){if(!e.target.closest("[data-curset]"))return;
- choose(t("curT"),[["inr",t("curInr")],["usd",t("curUsd")]],curC(),function(v){rawSet("tz_cur",v==="usd"?"usd":null);S.mkt=0;if(typeof loadMk==="function")loadMk();render();toast(t("curNote"))})});
+ anchorPick(e.target.closest("[data-curset]"),[["inr","₹ INR"],["usd","$ USD"]],curC(),function(v){rawSet("tz_cur",v==="usd"?"usd":null);S.mkt=0;if(typeof loadMk==="function")loadMk();render();toast(t("curNote"))})});
