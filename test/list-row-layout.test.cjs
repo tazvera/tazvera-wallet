@@ -30,5 +30,5 @@ test("list rows are left-aligned and dividers are inset from the card edges", ()
 });
 
 test("the Help, dApps and Explore screens leave room for the assistant button", () => {
-  assert.match(css, /\.scr\.tab-helpc,\.scr\.tab-dapps,\.scr\.tab-exp\{padding-bottom:calc\(120px/);
+  assert.match(css, /\.scr\.tab-helpc,\.scr\.tab-dapps,\.scr\.tab-exp,\.scr\.tab-set\{padding-bottom:calc\(120px/);
 });
