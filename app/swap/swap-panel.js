@@ -32,6 +32,8 @@ var SwapPanel=(function(){
       if(String(t.address).toLowerCase()===PancakeRouter.wbnb.toLowerCase())return;
       list.push({id:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,addr:t.address});
     });
+    /* the saved "To" token may belong to another network (BSC USDT on Ethereum): fall back to a token of this list */
+    if(!list.some(function(t){return t.id===st.to})){st.to=(list[1]||list[0]).id}
     return list;
   }
   function byId(id){return tokens().find(function(t){return t.id===id})||null}
@@ -101,7 +103,7 @@ var SwapPanel=(function(){
     var cur=side==="from"?st.from:st.to;
     var rows=tokens().map(function(t){
       return "<button type=\"button\" class=\"tz-row tz-pick-row"+(t.id===cur?" is-on":"")+"\" data-pick-side=\""+side+"\" data-pick-id=\""+esc2(t.id)+"\">"+logoHTML(t,"tz-pick-logo")+
-        "<span class=\"tz-row-label\">"+esc2(t.symbol)+"</span><span class=\"tz-row-value\">"+esc2(t.name)+"</span></button>";
+        "<span class=\"tz-pick-text\"><b>"+esc2(t.symbol)+"</b><small>"+esc2(t.name)+"</small></span></button>";
     });
     sheet(tzSheetHTML({title:side==="from"?"Pay with":"Receive",body:rows,actions:[]}));
   }
@@ -124,7 +126,7 @@ var SwapPanel=(function(){
     if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
     var ready=canReview();
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
-      "<header class=\"tz-sw-head\"><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div>"+
+      "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div>"+
         "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
       "<div class=\"tz-sw-card\">"+
         "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>From</span></div>"+

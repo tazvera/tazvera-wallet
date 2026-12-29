@@ -1,7 +1,11 @@
 /* Swap page layout: header with tools, one card (From, flip, To), the info rows, and one action at the bottom.
    Built on the shared tokens and the shared components (field, row, button). */
 .tz-sw{display:flex;flex-direction:column;gap:var(--tz-s2);padding:var(--tz-s2);font-family:var(--tz-font);color:var(--tz-text)}
-.tz-sw-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--tz-s2)}
+.tz-sw-head{display:flex;align-items:center;justify-content:space-between;gap:var(--tz-s2)}
+.tz-swap-screen{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tz-sw-back{display:inline-flex;align-items:center;justify-content:center;width:var(--tz-h-icon);height:var(--tz-h-icon);padding:0;border:0;background:transparent;color:var(--tz-text);cursor:pointer;flex:0 0 auto}
+.tz-sw-back:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
+.tz-sw-head>div{flex:1;min-width:0}
 .tz-sw-title{margin:0;font-size:var(--tz-fs-xl);font-weight:600;line-height:1.2}
 .tz-sw-sub{margin:var(--tz-s1) 0 0;font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
 .tz-sw-tools{display:flex;gap:var(--tz-s1)}
@@ -26,4 +30,7 @@
 .tz-pick-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:transparent}
 .tz-pick-row{display:flex;align-items:center;gap:var(--tz-s2);width:100%;text-align:left;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit}
 .tz-pick-row.is-on{color:var(--tz-accent)}
+.tz-pick-text{display:flex;flex-direction:column;min-width:0;flex:1}
+.tz-pick-text b{font-size:var(--tz-fs-md);font-weight:600}
+.tz-pick-text small{font-size:var(--tz-fs-sm);color:var(--tz-text-2);margin-top:2px}
 .tz-pick:focus-visible,.tz-pick-row:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
