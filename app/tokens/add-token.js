@@ -26,7 +26,7 @@ function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);var all=solAllTokens();return all.map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:all}})}
   if(key==="tron"){var tl=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]);var tsh=tronShownAddrs();return tl.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:x.cmcId?tronLogoUrl(x.cmcId):"",on:tsh.indexOf(tokAddr(x))>=0,list:tl,chain:"tron"}})}
   var ck=NETS[key].chainId;
-  var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}})
+  var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return sortByCap(list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}}),capOfMt)
 }
 /* ALL: the rows of every network, one after another. Each row remembers its own network (mk) so a switch saves to the right place. */
 function mtAllRows(){var out=[];mtNets().forEach(function(c){mtRows(c.key).forEach(function(r){r.mk=c.key;r.netLogo=c.logo||"";r.netChain=c.chainKey||c.key;out.push(r)})});return out}
@@ -34,7 +34,24 @@ function mtCur(){return MT_KEY==="all"?mtAllRows():mtRows(MT_KEY)}
 /* the small round network icon shown next to a token's symbol in ALL */
 function mtBadge(r){if(r.netLogo)return '<img src="'+esc(r.netLogo)+'" alt="" style="width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-left:6px">';return '<span style="display:inline-flex;vertical-align:middle;margin-left:6px">'+chainIcon(r.netChain||"bsc",14)+'</span>'}
 function mtLogo(img,sym){return img?'<img src="'+esc(img)+'" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'<span style="width:30px;height:30px;border-radius:50%;background:var(--soft);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--mu)">'+esc(String(sym).slice(0,1))+'</span>'}
+/* market caps for ordering Manage tokens: /api/tokencap (free CoinGecko), one request per chain, each token asked once */
+var MT_CAP={},MT_TRIED={},MT_PLAT={"0x38":1,"0x1":1,"0xa4b1":1};
+function capOfMt(r){return MT_CAP[r.chain+":"+String(r.addr).toLowerCase()]||null}
+function loadMtCaps(){
+  Object.keys(MT_PLAT).forEach(function(ck){
+    var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];
+    var need=list.map(function(x){return String(x.address).toLowerCase()}).filter(function(a){return /^0x[0-9a-f]{40}$/.test(a)&&!MT_TRIED[ck+":"+a]});
+    var batch=need.slice(0,100);if(!batch.length)return;
+    batch.forEach(function(a){MT_TRIED[ck+":"+a]=1});
+    fetch("/api/tokencap?chain="+encodeURIComponent(ck)+"&addresses="+encodeURIComponent(batch.join(",")),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(!j){batch.forEach(function(a){delete MT_TRIED[ck+":"+a]});return}
+      Object.keys(j).forEach(function(a){MT_CAP[ck+":"+a]=j[a]});
+      if(document.querySelector("#sheet [data-mtnet]"))manageTokSheet();
+    }).catch(function(){batch.forEach(function(a){delete MT_TRIED[ck+":"+a]})});
+  });
+}
 function manageTokSheet(pick){
+  loadMtCaps();
   if(pick)MT_KEY=pick;var n=N();var nets=[{key:"all",name:"ALL"}].concat(mtNets());
   var chips=nets.map(function(c){var sel=c.key===MT_KEY;
     var inner=c.key==="all"?"All":(c.logo?'<img src="'+esc(c.logo)+'" alt="" style="width:34px;height:34px;border-radius:50%">':chainIcon(c.chainKey||"bsc",34));
