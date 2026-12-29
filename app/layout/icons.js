@@ -1,7 +1,8 @@
 /* Tazvera icon set.
    The 14 outline icons are Google Material Symbols (outlined, 24 px, Apache License 2.0), used as they are:
    one path each, viewBox 0 -960 960 960, colour from currentColor.
-   "lp" has no Material Symbol match, so it stays in-house on the 24 px grid (stroke 2, round ends).
+   "lp" has no Material Symbol match, and "swap" is kept in-house (its own two arrows look better), so
+   both stay on the 24 px grid (stroke 2, round ends).
    Use: tzIcon("back", 22) returns an inline SVG string. */
 "use strict";
 var TZ_ICONS=(function(){
@@ -9,7 +10,7 @@ var TZ_ICONS=(function(){
     back:'<path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/>',   /* Material Symbols: arrow_back */
     close:'<path d="m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z"/>',   /* Material Symbols: close */
     search:'<path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/>',   /* Material Symbols: search */
-    swap:'<path d="M320-440v-287L217-624l-57-56 200-200 200 200-57 56-103-103v287h-80ZM600-80 400-280l57-56 103 103v-287h80v287l103-103 57 56L600-80Z"/>',   /* Material Symbols: swap_vert */
+    swap:'<path d="M7 19V6M7 6L4 9M7 6l3 3"/><path d="M17 5v13M17 18l-3-3M17 18l3-3"/>',   /* in-house: the two arrows stay apart */
     chevron:'<path d="M480-345 240-585l56-56 184 184 184-184 56 56-240 240Z"/>',   /* Material Symbols: expand_more */
     info:'<path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>',   /* Material Symbols: info */
     check:'<path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z"/>',   /* Material Symbols: check */
@@ -25,7 +26,7 @@ var TZ_ICONS=(function(){
   return P;
 })();
 /* names drawn by Google Material Symbols (filled paths on the 960 grid) */
-var TZ_ICONS_FILL={back:1,close:1,search:1,swap:1,chevron:1,info:1,check:1,alert:1,farm:1,stake:1,settings:1,history:1,wallet:1,plus:1};
+var TZ_ICONS_FILL={back:1,close:1,search:1,chevron:1,info:1,check:1,alert:1,farm:1,stake:1,settings:1,history:1,wallet:1,plus:1};
 function tzIcon(name,size){
   var body=TZ_ICONS[name];
   if(!body)return "";
