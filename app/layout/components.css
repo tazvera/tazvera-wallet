@@ -23,3 +23,5 @@
 
 /* Send confirmation: the main action is orange (brand colour) with dark text */
 #cGo.btn{background:var(--tz-accent);color:var(--tz-on-accent);border-color:var(--tz-accent)}
+/* Manage tokens: the sheet fills the whole screen */
+.sheet.tall{max-height:100vh;max-height:100dvh;height:100vh;height:100dvh;border-radius:0;overflow-y:auto}
