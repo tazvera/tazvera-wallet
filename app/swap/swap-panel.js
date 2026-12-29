@@ -7,7 +7,7 @@ var SwapPanel=(function(){
   var NET="bsc";
   var NATIVE="native";
   var USDT="0x55d398326f99059fF775485246999027B3197955";
-  var st={from:NATIVE,to:USDT,amt:"",out:null,busy:false,err:"",req:0};
+  var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0};
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
   function slipText(){return (Number(SLIP_BPS)/100)+"%"}
@@ -35,7 +35,7 @@ var SwapPanel=(function(){
   }
   function esc2(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   async function quote(){
-    var my=++st.req;st.out=null;st.err="";
+    var my=++st.req;st.out=null;st.impact=null;st.err="";
     var a=byId(st.from),b=byId(st.to);
     if(!a||!b||a.id===b.id){st.err="Choose two different tokens.";return draw()}
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
@@ -53,6 +53,26 @@ var SwapPanel=(function(){
       if(!out||out===0n)st.err="No quote: this pair has no liquidity on PancakeSwap.";
     }catch(e){if(my!==st.req)return;st.busy=false;st.err="Could not get a quote. Check your connection and try again."}
     draw();
+    if(st.out!=null&&st.out>0n&&!st.err){
+      try{var imp=await impactOf(a,b,base,st.out,path);if(my===st.req){st.impact=imp;draw()}}catch(e){}
+    }
+  }
+  /* price impact: how much this trade's own size moves the price. Compared with a trade of 1% of the amount, at the same moment. */
+  async function impactOf(a,b,base,out,path){
+    var small=base/100n;if(small<=0n)return null;
+    var q=PancakeRouter.quoteCall(small,path);if(!q)return null;
+    var net=NetworkRegistry.resolve(NET);
+    var res=await rpc(net.rpc,"eth_call",[{to:q.to,data:q.data},"latest"]);
+    var spot=PancakeRouter.decodeAmountOut(res);
+    if(!spot||spot===0n)return null;
+    var bps=(base*spot-out*small)*10000n/(base*spot);
+    if(bps<0n)bps=0n;
+    return Number(bps)/100;
+  }
+  function impactRow(){
+    var v=st.impact;
+    if(v==null)return tzInfoRowHTML("Price impact","—");
+    return tzInfoRowHTML("Price impact",money(v,"%"),v>=5?"bad":v>=1?"warn":"ok");
   }
   function outLine(){
     var b=byId(st.to);if(!b)return "";
@@ -107,7 +127,7 @@ var SwapPanel=(function(){
       "<div class=\"tz-sw-rows\">"+
         tzInfoRowHTML("Route",routeText())+
         tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+
-        tzInfoRowHTML("Slippage",slipText())+
+        tzInfoRowHTML("Slippage",slipText())+impactRow()+
       "</div>"+
       "<div class=\"tz-sw-action\">"+tzButtonHTML(btnLabel(),{variant:"primary",id:"tzSwapReview",disabled:!ready})+"</div>"+
     "</section>";
@@ -119,7 +139,7 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage",slipText());
+    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage",slipText())+impactRow();
   }
   /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
   function rerender(){
@@ -229,6 +249,7 @@ var SwapPanel=(function(){
       tzInfoRowHTML("You receive (estimated)",tokenText(st.out,p.b.decimals)+" "+p.b.symbol),
       tzInfoRowHTML("Minimum received",tokenText(p.min,p.b.decimals)+" "+p.b.symbol+" ("+slipText()+" slippage)"),
       tzInfoRowHTML("Price","1 "+p.a.symbol+" = "+price+" "+p.b.symbol),
+      impactRow(),
       tzInfoRowHTML("Liquidity provider fee","0.25%"),
       tzInfoRowHTML("Network fee","Shown when you confirm"),
       tzInfoRowHTML("Router",PancakeRouter.router),
