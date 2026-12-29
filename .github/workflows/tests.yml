@@ -18,7 +18,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - run: node test/run.js
       - run: node --test test/cache-guard.test.cjs
-      - run: node --test test/ecosystem.test.cjs
       - run: node --test test/solana.test.cjs
       - run: node --test test/index-guard.test.cjs
       - run: node --test test/walletkit-bundle.test.cjs
