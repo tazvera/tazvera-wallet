@@ -340,6 +340,13 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .apick{position:absolute;z-index:60;display:flex;gap:6px;padding:6px;background:var(--card);border:1px solid #F06D0D;border-radius:14px;box-shadow:var(--sh)}
 .apick-o{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
 .apick-o.on{background:rgba(240,109,13,.14);border-color:#F06D0D;color:#F06D0D}
+/* settings page: no card behind the groups or the icons; plain rows with a thin divider */
+.tab-set .setrows{display:flex;flex-direction:column;margin:0 20px}
+.tab-set .setrows .srow{padding:14px 0;border-bottom:1px solid var(--line);background:none}
+.tab-set .setrows .srow:last-child{border-bottom:0}
+.tab-set .setrows .srow .si{background:none;width:auto;height:auto}
+.tab-set .setrows .srow b{font-size:16px;font-weight:500}
+html[data-theme] .tab-set .setrows{background:none!important;border:0!important;box-shadow:none!important}
 .sheet{top:0;bottom:auto;height:100vh;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;overflow-y:auto}
 .sheet .tz-sheet{background:transparent;padding:0;border-radius:0;min-height:100%}
 .sheet .tz-sheet-body{background:transparent;padding:0}

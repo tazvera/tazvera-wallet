@@ -12,7 +12,7 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 /* ---------- SETTINGS ---------- */
 function setHTML(){var th=raw("tz_theme","");var thL=th==="dark"?t("dark"):th==="light"?t("light"):t("auto");var c=checks(),n=c.filter(function(x){return x.ok}).length;
  function r(icn,label,right,attr){return '<button class="srow" '+attr+'><span class="si">'+ic(icn,19)+'</span><b>'+esc(label)+'</b>'+right+'</button>'}
- function grp(title,rows){return '<div class="day">'+esc(title)+'</div><div class="card">'+rows+'</div>'}
+ function grp(title,rows){return '<div class="day">'+esc(title)+'</div><div class="setrows">'+rows+'</div>'}
  var chev=ic("right",18),nw=S.mode==="inapp"?wList().length:0;
  /* Four groups, in this order: General, Security and privacy, Transactions and assets, More.
     Each row is the same button as before (same attribute, same action); only the grouping changed. */
