@@ -68,13 +68,6 @@ function emptyCard(){if(!(S.bal===0)||(S.tzt>0)||(S.tzv>0)||txs().length)return 
  if(raw("tz_ready_"+S.net,"")==="1")return "";
  return '<div class="emptyc" style="position:relative"><button data-rdismiss="1" aria-label="dismiss" style="position:absolute;top:10px;right:12px;background:none;border:0;color:var(--mu);font-size:20px;line-height:1;padding:4px">×</button><b>'+esc(t("emptyT"))+' 🎉</b><small>'+esc(t("emptyS"))+'</small><small style="display:block;margin-top:8px;color:var(--mu);font-size:11.5px;line-height:1.45">'+esc(t("gasH").replace("%s",n.sym))+'</small><div class="eb"><button class="btn" data-go="recv">'+ic("recv",18)+esc(t("recv"))+'</button>'+(n.tzt?'<button class="btnw" data-fourth="1">'+esc(t("getTzt"))+'</button>':'')+'</div></div>'}
 
-/* ----- big amount check (used by openConfirm) ----- */
-function isBig(a,k){var x=parseFloat(a);if(!(x>0)||!k)return false;var n=N();if(n.test)return false;
- if(k.id==="native"&&S.inr&&x*S.inr>=1000)return true;
- if(k.bal>0&&x>=k.bal*0.5)return true;return false}
-function bigBox(a,k){if(!isBig(a,k))return "";var txt=(k.id==="native"&&dpx())?money(parseFloat(a)*dpx()):money(parseFloat(a),k.sym);
- return '<div class="sc warn" style="margin-top:10px">'+ic("warn",24)+'<div><b>'+esc(t("bigT"))+'</b><small>'+esc(t("bigS").replace("%a",txt))+'</small><label class="tick"><input type="checkbox" id="cBig">'+esc(t("bigTick"))+'</label></div></div>'}
-
 /* ----- news & alerts (announcements.json on the same site, so news can change without an app update) ----- */
 var ANN=[{id:4,d:"2026-11-03",en:["We never DM you first","Tazvera never asks for your 12 words, PIN or money. Anyone who does is a scammer."],hi:["हम कभी पहले DM नहीं करते","Tazvera कभी आपके 12 शब्द, PIN या पैसे नहीं माँगता। जो माँगे, वह ठग है।"]}];
 (function(){try{tzFetch("/announcements.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){var clean=Array.isArray(j)?j.filter(annOk):[];if(clean.length){ANN=clean;if(safeRerender())render()}}).catch(function(){})}catch(e){}})();
