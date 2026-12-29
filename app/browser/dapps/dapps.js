@@ -23,7 +23,7 @@ function dappsLoad(){
 function dappChainKeys(){return ["all"].concat(NetworkRegistry.all().filter(function(n){return !n.test&&!n.beta&&n.kind!=="solana"&&n.kind!=="bitcoin"&&n.kind!=="tron"}).map(function(n){return n.key}))}
 function dappSelectedChain(){var v=ls("dappSelectedChain","all");return dappChainKeys().indexOf(v)>=0?v:"all"}
 function dappChainName(v){return v==="bsc"?"BNB Smart Chain":v==="shardeum"?"Shardeum":"All"}
-function dappLoadErrorHTML(){return '<div class="tz-dapp-empty"><p>dApps could not load.</p>'+tzButtonHTML("Try again",{variant:"secondary",id:"tzDappsRetry"})+'</div>'}
+function dappLoadErrorHTML(){var why=String(TAZVERA_DAPPS_ERROR||"").replace(/[<>&]/g,"");return '<div class="tz-dapp-empty"><p>dApps could not load.</p><p class="tz-dapp-why" style="font-size:12px;opacity:.7;word-break:break-word">Reason: '+(why||"unknown")+' · code '+(typeof TAZVERA_CATALOG!=="undefined"?"script-ok":"script-missing")+' · items '+(TAZVERA_DAPPS?TAZVERA_DAPPS.length:0)+'</p>'+tzButtonHTML("Try again",{variant:"secondary",id:"tzDappsRetry"})+'</div>'}
 function dappsRetry(){TAZVERA_DAPPS_READY=false;TAZVERA_DAPPS_ERROR="";dappsLoad();render()}
 function dappChainCount(v){return TAZVERA_DAPPS.filter(function(x){return v==="all"||x.networks.indexOf(v)>=0}).length}
 /* network names and icons. The button shows only the icon; the list shows icon + name + count. */
