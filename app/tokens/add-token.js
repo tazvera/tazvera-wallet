@@ -43,7 +43,7 @@ function loadMtCaps(){
     var need=list.map(function(x){return String(x.address).toLowerCase()}).filter(function(a){return /^0x[0-9a-f]{40}$/.test(a)&&!MT_TRIED[ck+":"+a]});
     var batch=need.slice(0,100);if(!batch.length)return;
     batch.forEach(function(a){MT_TRIED[ck+":"+a]=1});
-    fetch("/api/tokencap?chain="+encodeURIComponent(ck)+"&addresses="+encodeURIComponent(batch.join(",")),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    fetch("/api/marketcap?chain="+encodeURIComponent(ck)+"&addresses="+encodeURIComponent(batch.join(",")),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
       if(!j){batch.forEach(function(a){delete MT_TRIED[ck+":"+a]});return}
       Object.keys(j).forEach(function(a){MT_CAP[ck+":"+a]=j[a]});
       if(document.querySelector("#sheet [data-mtnet]"))manageTokSheet();
