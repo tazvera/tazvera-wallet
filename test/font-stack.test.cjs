@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/* Families: Space Grotesk (English text, titles, buttons) with Mukta (Hindi), IBM Plex Mono (addresses, hashes, amounts), Unbounded (wallet name on the opening screen only). Poppins and Russo One are not used.
+/* Families: Space Grotesk (English text, titles, buttons) with Mukta (Hindi), IBM Plex Mono (addresses, hashes, amounts), Britney (wallet name on the opening screen and the PIN screen only). Poppins and Russo One are not used.
    No text is smaller than 12px except one 9px token badge inside a 40px circle. */
 const fs = require("node:fs");
 const path = require("node:path");

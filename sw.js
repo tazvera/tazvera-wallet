@@ -10,7 +10,7 @@ var CORE = ["/app/config/shardeum.js", "/", "/index.html", "/manifest.webmanifes
   "/app/features/menu/top-menu.css", "/app/features/menu/wc-sites.css", "/app/features/settings/settings-desktop.css", "/app/features/assistant/assistant-desktop.css", "/app/features/assistant/assistant-mobile.css", "/app/features/shell/bg-light.svg", "/app/features/shell/bg-dark.svg", 
   "/app/theme/colors.css",
   "/app/fonts/SpaceGrotesk-Regular.woff2", "/app/fonts/SpaceGrotesk-SemiBold.woff2",
-  "/app/fonts/Mukta-Regular-latin.woff2", "/app/fonts/Mukta-Regular-devanagari.woff2", "/app/fonts/Mukta-SemiBold-latin.woff2", "/app/fonts/Mukta-SemiBold-devanagari.woff2", "/app/fonts/Unbounded-SemiBold.woff2", "/app/fonts/Unbounded-Bold.woff2",
+  "/app/fonts/Mukta-Regular-latin.woff2", "/app/fonts/Mukta-Regular-devanagari.woff2", "/app/fonts/Mukta-SemiBold-latin.woff2", "/app/fonts/Mukta-SemiBold-devanagari.woff2", "/app/fonts/Britney-Regular.woff2", "/app/fonts/Britney-Bold.woff2",
   "/app/fonts/IBMPlexMono-Regular.woff2",
   "/app/splash/splash.css", "/app/splash/splash.js", "/app/browser/networks/networks.js",
   "/app/js/00-config.js", "/app/js/01-i18n.js", "/app/js/02-core.js", "/app/js/03-identicon.js", "/app/js/10-send.js", "/app/chains/evm.js", "/app/swap/pancake-router.js", "/app/swap/swap-panel.js", "/app/tokens/token-trust.js", "/app/solana/custom-mints.js", "/app/bitcoin/btc-wallet.js", "/app/js/11-scan.js", "/app/js/12-request.js",
