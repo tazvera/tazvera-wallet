@@ -337,6 +337,9 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .shx{position:absolute;left:16px;top:14px;z-index:2}
 .sheet .grab+.sht,.sheet .shx+.grab+.sht{padding:0 48px}
 /* every sheet opens full screen, with one layer only (no card inside a card) */
+.apick{position:absolute;z-index:60;display:flex;gap:6px;padding:6px;background:var(--card);border:1px solid #F06D0D;border-radius:14px;box-shadow:var(--sh)}
+.apick-o{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+.apick-o.on{background:rgba(240,109,13,.14);border-color:#F06D0D;color:#F06D0D}
 .sheet{top:0;bottom:auto;height:100vh;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;overflow-y:auto}
 .sheet .tz-sheet{background:transparent;padding:0;border-radius:0;min-height:100%}
 .sheet .tz-sheet-body{background:transparent;padding:0}
