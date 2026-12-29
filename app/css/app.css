@@ -297,6 +297,8 @@ textarea.w12{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .faq button{padding:8px 13px;border-radius:16px;background:var(--soft);font-size:13px;font-weight:600}
 .ans{margin-top:14px;background:var(--bg);border-radius:16px;padding:14px;font-size:14.5px;line-height:1.6;color:var(--tx);font-weight:500;min-height:60px}
 .one{margin:14px 20px 0;background:var(--card);border-radius:22px;box-shadow:var(--sh);border:1px solid var(--line);padding:4px 0}
+/* send card: light orange edge, as on the other cards */
+.one{border:1px solid rgba(240,109,13,.3)}
 .one .tok{width:100%;margin:0;border:0;box-shadow:none;background:none}
 .lb3{font-size:12px;font-weight:600;color:var(--mu);padding:10px 16px 0;text-transform:uppercase;letter-spacing:.5px}
 .one .inp{padding:4px 10px 10px 16px}
