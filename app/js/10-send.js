@@ -4,13 +4,15 @@
 var COLORS=["#4CF07A,#000000","#18923C,#4CF07A","#0F3D20,#4CF07A","#4CF07A,#000000"];
 function contacts(){var c=ls("contacts",[]);return Array.isArray(c)?c.filter(function(x){return x&&/^0x[0-9a-fA-F]{40}$/.test(x.a||"")}):[]}
 function sentList(){try{return JSON.parse(raw("tz_sent_to","[]"))}catch(e){return[]}}
+/* Contacts sheet: every saved contact, one per row; tapping one fills the To field */
+function contactsSheet(){var cs=contacts();sheet('<div class="grab"></div><div class="sht">'+esc(t("contacts"))+'</div><div>'+cs.map(function(c,i){return '<button class="it" data-pickc="'+esc(c.a)+'"><span class="ci" style="background:linear-gradient(135deg,'+COLORS[i%4]+');color:#fff">'+esc((c.n||"?").slice(0,1).toUpperCase())+'</span><div class="m"><b>'+esc(c.n||"")+'</b><small>'+esc(c.a.slice(0,8)+"…"+c.a.slice(-6))+'</small></div></button>'}).join("")+'</div>')}
 function nameOf(a){var lo=String(a).toLowerCase(),c=contacts().find(function(x){return x.a.toLowerCase()===lo});return c?c.n:""}
 function curTok(){var k=tokens().find(function(x){return x.id===S.snd.tok});return k||tokens()[0]}
 function sendHTML(){var k=curTok(),n=N(),cs=contacts().slice(0,4);var inrMode=S.snd.cur==="inr"&&rsOK();
  return '<div class="tb"><button class="ib" data-tab="home" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("send"))+'</b></div>'+
  '<div class="one"><div class="lb3">'+esc(t("coin"))+'</div><button class="tok" data-tokpick="1">'+(k.img?'<img src="'+k.img+'" alt="">':'<span class="ci"><b>'+esc(k.sym.slice(0,1))+'</b></span>')+'<div style="flex:1;text-align:left"><b>'+esc(k.name===k.sym?k.sym:(k.name+" · "+k.sym))+'</b><small>'+esc(t("bal"))+' '+esc(money(k.bal,k.sym))+'</small></div>'+ic("chev",20)+'</button>'+
  '<div class="lb3">'+esc(t("to"))+'</div><div class="inp"><input id="sTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t("toPh"))+'" value="'+esc(S.snd.to)+'"><button class="ib2" data-paste="1" aria-label="paste">'+ic("paste",18)+'</button><button class="ib2" data-scan="1" aria-label="scan">'+ic("scan",18)+'</button></div></div>'+
- (cs.length?'<div class="chips">'+cs.map(function(c,i){return '<button class="chip2" data-pickc="'+esc(c.a)+'"><span class="av" style="background:linear-gradient(135deg,'+COLORS[i%4]+')">'+esc((c.n||"?").slice(0,1).toUpperCase())+'</span>'+esc(c.n)+'</button>'}).join("")+'</div>':'')+
+ (contacts().length?'<div class="chips"><button class="chip2" data-contacts="1">'+esc(t("contacts"))+' ('+contacts().length+')</button></div>':'')+
  '<div class="big3">'+(inrMode?'<span class="rs">₹</span><input id="sAmt" inputmode="decimal" placeholder="0" value="'+esc(S.snd.rs)+'">':'<input id="sAmt" inputmode="decimal" placeholder="0" value="'+esc(S.snd.amt)+'"><span>'+esc(k.sym)+'</span>')+'</div>'+
  '<div class="sub3"><span id="sInr">'+amtInr()+'</span>'+(rsOK()?'<button class="max" data-cur="1">'+(inrMode?esc(k.sym):"₹")+'</button>':'')+'<button class="max" data-max="1">MAX</button></div>'+
  '<div class="fee"><span>'+esc(t("fee"))+'</span><b id="sFee">'+feeTxt()+'</b></div><div id="sWarn">'+feeWarn()+'</div><div class="err" id="sErr" aria-live="polite">'+esc(S.snd.err)+'</div>'+
