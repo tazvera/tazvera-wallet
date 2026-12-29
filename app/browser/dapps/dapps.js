@@ -47,7 +47,7 @@ function chainLogoCheck(v){
 }
 function chainIcon(v,size){
  var px='width:'+size+'px;height:'+size+'px';
- if(v==="all")return '<span class="tz-chain-ico tz-chain-all" style="'+px+';font-size:'+Math.round(size*0.38)+'px" aria-hidden="true">All</span>';
+ if(v==="all")return '<span class="tz-chain-ico tz-chain-all" style="'+px+';font-size:12px" aria-hidden="true">All</span>';
  var u=netLogo(v);
  if(u)return '<span class="tz-chain-ico" style="'+px+';background-image:url('+u+')" aria-hidden="true"></span>';
  return '<span class="tz-chain-ico tz-chain-letter" style="'+px+';font-size:'+Math.round(size*0.5)+'px" aria-hidden="true">'+esc(chainName(v).charAt(0))+'</span>';

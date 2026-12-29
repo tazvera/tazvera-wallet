@@ -46,6 +46,7 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-chain-opt[aria-selected="true"]{background:var(--dz-wash)}
 .scr.tab-brw .tz-chain-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scr.tab-brw .tz-chain-ico{display:inline-block;flex-shrink:0;border-radius:50%;background-size:cover;background-position:center;background-repeat:no-repeat}
+.scr.tab-brw .tz-chain-all{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:var(--dz-card,#1c1f23);color:var(--dz-text);font:600 12px/1 "Space Grotesk","Mukta",sans-serif;letter-spacing:.02em}
 .scr.tab-brw .tz-chain-letter{display:grid;place-items:center;background:var(--dz-wash);color:var(--dz-accent);font:700 12px "Space Grotesk", "Mukta",sans-serif}
 .scr.tab-brw .tz-chain-pair{position:relative;overflow:hidden;display:inline-block;flex-shrink:0;border-radius:50%}
 .scr.tab-brw .tz-pair-a{position:absolute;top:0;bottom:0;left:0;width:50%;background-size:cover;background-position:center}
