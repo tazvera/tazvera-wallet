@@ -56,6 +56,7 @@ var SwapPanel=(function(){
   }
   function opts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
   function selectOpts(sel){return tokens().map(function(t){return "<option value=\""+esc2(t.id)+"\""+(t.id===sel?" selected":"")+">"+esc2(t.symbol)+"</option>"}).join("")}
+  function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
     if(!st.amt)return "Enter an amount";
     if(st.err)return "Unavailable";
