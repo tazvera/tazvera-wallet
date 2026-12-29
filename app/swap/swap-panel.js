@@ -20,7 +20,9 @@ var SwapPanel=(function(){
   function logoHTML(t,cls){
     if(!t)return "";
     var letter=esc2(String(t.symbol||"?").charAt(0));
-    return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="app/assets/tokens/'+esc2(String(t.addr).toLowerCase())+'.png"></span>';
+    /* the native coin uses its chain logo; other tokens use their own PNG */
+    var src=t.id===NATIVE?nativeLogo():"app/assets/tokens/"+String(t.addr).toLowerCase()+".png";
+    return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="'+esc2(src)+'"></span>';
   }
   function tokens(){
     syncChain();
