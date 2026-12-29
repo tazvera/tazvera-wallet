@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-/* Families: Space Grotesk (English text, titles, buttons) with Mukta (Hindi), IBM Plex Mono (addresses, hashes, amounts), Britney (wallet name on the opening screen and the PIN screen only). Poppins and Russo One are not used.
+/* Families: General Sans (English text, titles, buttons) with Mukta (Hindi), Clash Display (headings), IBM Plex Mono (addresses, hashes, amounts), Britney (wallet name on the opening screen and the PIN screen only). Poppins and Russo One are not used.
    No text is smaller than 12px except one 9px token badge inside a 40px circle. */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -8,14 +8,15 @@ const assert = require("node:assert/strict");
 const css = fs.readFileSync("app/css/app.css", "utf8");
 const fonts = fs.readFileSync("app/fonts/fonts.css", "utf8");
 
-assert.match(css, /html,body\{[^}]*font-family:"Space Grotesk", "Mukta",system-ui,sans-serif\}/, "English: Space Grotesk first, Mukta second");
+assert.match(css, /html,body\{[^}]*font-family:"General Sans", "Mukta",system-ui,sans-serif\}/, "English: General Sans first, Mukta second");
 assert.doesNotMatch(css, /html\[lang="hi"\][^{]*\{[^}]*font-family:Mukta/, "Hindi: no switch to Mukta; the same stack for both languages");
 assert.match(css, /--mu:#4A515C/, "muted grey is the deeper value");
 assert.match(css, /\.addr\{[^}]*font-family:"IBM Plex Mono"/, "addresses use IBM Plex Mono");
 assert.match(css, /\.ad\{[^}]*font-family:"IBM Plex Mono"/, "hash lines use IBM Plex Mono");
-assert.ok(/@font-face\{font-family:"Space Grotesk";font-weight:400;/.test(fonts), "Space Grotesk 400 face in fonts.css");
-assert.ok(fs.existsSync("app/fonts/SpaceGrotesk-Regular.woff2") && fs.existsSync("app/fonts/SpaceGrotesk-SemiBold.woff2"), "Space Grotesk files shipped in app/fonts");
-assert.ok(fs.readFileSync("sw.js", "utf8").includes("/app/fonts/SpaceGrotesk-Regular.woff2"), "Space Grotesk in the precache list");
+assert.ok(/@font-face\{font-family:"General Sans";font-weight:400;/.test(fonts), "General Sans 400 face in fonts.css");
+assert.ok(fs.existsSync("app/fonts/GeneralSans-Regular.woff2") && fs.existsSync("app/fonts/GeneralSans-SemiBold.woff2"), "General Sans files shipped in app/fonts");
+assert.ok(fs.existsSync("app/fonts/ClashDisplay-SemiBold.woff2") && fs.existsSync("app/fonts/ClashDisplay-Bold.woff2"), "Clash Display files shipped in app/fonts");
+assert.ok(fs.readFileSync("sw.js", "utf8").includes("/app/fonts/GeneralSans-Regular.woff2"), "General Sans in the precache list");
 
 function walk(dir, out) { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walk(p, out); else if (p.endsWith(".css") && !p.startsWith("app/fonts")) out.push(p); } return out; }
 const small = [];
