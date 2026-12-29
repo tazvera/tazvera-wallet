@@ -1,6 +1,6 @@
 /* Tazvera wallet · app/swap/swap-panel.js · MIT License · https://github.com/tazvera/tazvera-wallet
    Swap panel on the dApps screen, step 1: pick two tokens, type an amount, see the PancakeSwap quote and the minimum received.
-   Review opens a summary sheet. Approve and Swap send transactions only after the PIN, only on BNB Smart Chain,
+   Review opens a summary sheet. Approve and Swap send transactions only after the PIN, only on the network the swap is for (BNB Smart Chain or Ethereum),
    and show success only when the chain reports a successful receipt. */
 "use strict";
 var SwapPanel=(function(){
@@ -10,6 +10,11 @@ var SwapPanel=(function(){
   var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0};
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
+  /* the swap follows the wallet's network; false when the network has no swap here */
+  function syncChain(){
+    var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
+    NET=PancakeRouter.info().net;return true;
+  }
   function slipText(){return (Number(SLIP_BPS)/100)+"%"}
   /* token logo: app/assets/tokens/<address-lower>.png; the letter under it shows if the logo is missing */
   function logoHTML(t,cls){
@@ -18,8 +23,10 @@ var SwapPanel=(function(){
     return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="app/assets/tokens/'+esc2(String(t.addr).toLowerCase())+'.png"></span>';
   }
   function tokens(){
-    var list=[{id:NATIVE,symbol:"BNB",name:"BNB",decimals:18,addr:PancakeRouter.wbnb}];
-    ((typeof TOKEN_LIST!=="undefined"&&TOKEN_LIST["0x38"])||[]).forEach(function(t){
+    syncChain();
+    var info=PancakeRouter.info();
+    var list=[{id:NATIVE,symbol:info.nativeSym,name:info.nativeName,decimals:18,addr:PancakeRouter.wbnb}];
+    ((typeof TOKEN_LIST!=="undefined"&&TOKEN_LIST[info.chainId])||[]).forEach(function(t){
       if(String(t.address).toLowerCase()===PancakeRouter.wbnb.toLowerCase())return;
       list.push({id:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,addr:t.address});
     });
@@ -36,6 +43,7 @@ var SwapPanel=(function(){
   function esc2(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   async function quote(){
     var my=++st.req;st.out=null;st.impact=null;st.err="";
+    if(!syncChain()){st.err="Switch the network to BNB Smart Chain or Ethereum to swap.";draw();return}
     var a=byId(st.from),b=byId(st.to);
     if(!a||!b||a.id===b.id){st.err="Choose two different tokens.";return draw()}
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
@@ -50,7 +58,7 @@ var SwapPanel=(function(){
       var out=PancakeRouter.decodeAmountOut(res);
       if(my!==st.req)return;
       st.out=out;st.busy=false;
-      if(!out||out===0n)st.err="No quote: this pair has no liquidity on PancakeSwap.";
+      if(!out||out===0n)st.err="No quote: this pair has no liquidity on "+PancakeRouter.info().name+".";
     }catch(e){if(my!==st.req)return;st.busy=false;st.err="Could not get a quote. Check your connection and try again."}
     draw();
     if(st.out!=null&&st.out>0n&&!st.err){
@@ -111,9 +119,10 @@ var SwapPanel=(function(){
   }
   function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
   function panelHTML(){
+    if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
     var ready=canReview();
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
-      "<header class=\"tz-sw-head\"><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">PancakeSwap · BNB Smart Chain</p></div>"+
+      "<header class=\"tz-sw-head\"><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div>"+
         "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
       "<div class=\"tz-sw-card\">"+
         "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>From</span></div>"+
@@ -126,7 +135,7 @@ var SwapPanel=(function(){
       "</div>"+
       "<div class=\"tz-sw-rows\">"+
         tzInfoRowHTML("Route",routeText())+
-        tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+
+        tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+
         tzInfoRowHTML("Slippage",slipText())+impactRow()+
       "</div>"+
       "<div class=\"tz-sw-action\">"+tzButtonHTML(btnLabel(),{variant:"primary",id:"tzSwapReview",disabled:!ready})+"</div>"+
@@ -139,7 +148,7 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee","0.25% (PancakeSwap V2)")+tzInfoRowHTML("Slippage",slipText())+impactRow();
+    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
   }
   /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
   function rerender(){
@@ -174,9 +183,10 @@ var SwapPanel=(function(){
     return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(PancakeRouter.router,p.base)};
   }
   /* The wallet must be on BNB Smart Chain (chain id 56); otherwise nothing is sent. */
-  async function requireBsc(){
+  async function requireChain(){
+    var want=PancakeRouter.info().chainId;
     var id=await window.tazveraProvider.request({method:"eth_chainId",params:[]});
-    if(String(id).toLowerCase()!=="0x38")throw Object.assign(new Error("Switch the wallet to BNB Smart Chain. Nothing was sent."),{appSide:true});
+    if(String(id).toLowerCase()!==want)throw Object.assign(new Error("Switch the wallet to "+PancakeRouter.info().label+". Nothing was sent."),{appSide:true});
   }
   async function gasFor(tx){
     var net=NetworkRegistry.resolve(NET);
@@ -199,7 +209,7 @@ var SwapPanel=(function(){
     var rows=[tzInfoRowHTML("Status",title,tone)];
     if(hash){
       rows.push(tzInfoRowHTML("Transaction",hash.slice(0,10)+"…"+hash.slice(-6)));
-      rows.push('<a class="tz-row tz-row-link" href="https://bscscan.com/tx/'+esc2(hash)+'" target="_blank" rel="noopener noreferrer"><span class="tz-row-label">Explorer</span><span class="tz-row-value">View on BscScan</span></a>');
+      rows.push('<a class="tz-row tz-row-link" href="'+esc2(PancakeRouter.info().explorer)+'/tx/'+esc2(hash)+'" target="_blank" rel="noopener noreferrer"><span class="tz-row-label">Explorer</span><span class="tz-row-value">View on the explorer</span></a>');
     }
     sheet(tzSheetHTML({title:title,note:text,body:rows,actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
     var d=document.getElementById("tzSwapDone");if(d)d.onclick=onBtn;
@@ -210,7 +220,7 @@ var SwapPanel=(function(){
       if(busy)return;busy=true;
       try{
         if(S.mode!=="inapp"||!CPW||typeof CPW.approveTransaction!=="function")throw Object.assign(new Error("Transaction approval is unavailable. Nothing was sent."),{appSide:true});
-        await requireBsc();
+        syncChain();await requireChain();
         var fee=await gasFor(tx);
         sheet('<div class="grab"></div><div class="pinw"><div class="pt">Sending…</div></div>',true);
         CPW.approveTransaction(tx,fee);
@@ -235,10 +245,10 @@ var SwapPanel=(function(){
   async function review(){
     var p=plan();
     if(!canReview()||!p.a||!p.b||typeof sheet!=="function"||busy)return;
-    var need=false,needTxt="No approval needed for BNB";
+    var need=false,needTxt="No approval needed for "+p.a.symbol;
     try{
       var alw=await allowanceOf(p.a);
-      if(alw!==null){need=alw<p.base;needTxt=need?"Approval needed first":"Already approved for PancakeSwap"}
+      if(alw!==null){need=alw<p.base;needTxt=need?"Approval needed first":"Already approved for "+PancakeRouter.info().name}
     }catch(e){needTxt="Could not check approval. Try again.";need=null}
     var action=need===null?"":(need
       ?tzButtonHTML("Approve "+p.a.symbol,{variant:"primary",id:"tzSwapApprove"})
@@ -250,7 +260,7 @@ var SwapPanel=(function(){
       tzInfoRowHTML("Minimum received",tokenText(p.min,p.b.decimals)+" "+p.b.symbol+" ("+slipText()+" slippage)"),
       tzInfoRowHTML("Price","1 "+p.a.symbol+" = "+price+" "+p.b.symbol),
       impactRow(),
-      tzInfoRowHTML("Liquidity provider fee","0.25%"),
+      tzInfoRowHTML("Liquidity provider fee",PancakeRouter.info().fee),
       tzInfoRowHTML("Network fee","Shown when you confirm"),
       tzInfoRowHTML("Router",PancakeRouter.router),
       tzInfoRowHTML("Approval",needTxt)

@@ -17,7 +17,7 @@ test("the action is the shared primary button, with the state label", () => {
 test("the card uses the shared field and info rows", () => {
   assert.match(panel, /class=\\"tz-field\\"/);
   assert.match(panel, /tzInfoRowHTML\("Route"/);
-  assert.match(panel, /tzInfoRowHTML\("Fee","0\.25% \(PancakeSwap V2\)"\)/);
+  assert.match(panel, /tzInfoRowHTML\("Fee",PancakeRouter\.info\(\)\.fee/);
 });
 
 test("the flip button swaps the two tokens and re-quotes", () => {
