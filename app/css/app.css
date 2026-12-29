@@ -780,3 +780,6 @@ html[data-theme=dark] .hero,html[data-theme=dark] .card,html[data-theme=dark] .t
 /* network on/off switch in the network list (a button, so reset its browser look) */
 button.sw{border:0;padding:0;cursor:pointer}
 button.sw:disabled{opacity:.45;cursor:not-allowed}
+/* About: one row of social icons, each in its brand colour, no names */
+.ab-soc{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:nowrap;margin:18px auto 8px}
+.ab-ico{width:38px;height:38px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:0 0 auto}
