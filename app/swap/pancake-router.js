@@ -1,17 +1,24 @@
 /* Tazvera wallet · app/swap/pancake-router.js · MIT License · https://github.com/tazvera/tazvera-wallet
-   PancakeSwap V2 price quote on BNB Smart Chain. Read-only: it builds the router call and decodes the answer.
+   PancakeSwap V2 (BNB Smart Chain) or Uniswap V2 (Ethereum) price quote. Read-only: it builds the router call and decodes the answer.
    Nothing here signs or sends a transaction. Swap (approve + swap) is a separate step. */
 "use strict";
 var PancakeRouter=(function(){
-  /* PancakeSwap V2 router and wrapped BNB on BNB Smart Chain (chain 0x38) */
-  var ROUTER="0x10ED43C718714eb63d5aA57B78B54704E256024E";
-  var WBNB="0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+  /* V2 swap routers by chain: PancakeSwap V2 on BNB Smart Chain, Uniswap V2 on Ethereum. Both use the same router calls. */
+  var CHAINS={
+    "0x38":{chainId:"0x38",net:"bsc",label:"BNB Smart Chain",name:"PancakeSwap V2",fee:"0.25%",explorer:"https://bscscan.com",nativeSym:"BNB",nativeName:"BNB",router:"0x10ED43C718714eb63d5aA57B78B54704E256024E",wbnb:"0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"},
+    "0x1":{chainId:"0x1",net:"ethereum",label:"Ethereum",name:"Uniswap V2",fee:"0.3%",explorer:"https://etherscan.io",nativeSym:"ETH",nativeName:"Ether",router:"0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D",wbnb:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"}
+  };
+  var CUR=CHAINS["0x38"];
+  var ROUTER=CUR.router;
+  var WBNB=CUR.wbnb;
   var HEX_ADDR=/^0x[0-9a-fA-F]{40}$/;
   function word(hex){return String(hex).padStart(64,"0")}
   function addrWord(a){return word(String(a).slice(2).toLowerCase())}
   return {
-    router:ROUTER,
-    wbnb:WBNB,
+    get router(){return ROUTER},
+    get wbnb(){return WBNB},
+    info:function(){return CUR},
+    setChain:function(id){var c=CHAINS[String(id||"").toLowerCase()];if(!c)return false;CUR=c;ROUTER=c.router;WBNB=c.wbnb;return true},
     /* the path a swap takes: directly, or through WBNB when neither side is WBNB */
     path:function(tokenIn,tokenOut){
       if(!HEX_ADDR.test(String(tokenIn))||!HEX_ADDR.test(String(tokenOut)))return null;

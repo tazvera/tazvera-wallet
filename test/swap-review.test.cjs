@@ -13,7 +13,7 @@ test("every send goes through the PIN first", () => {
 
 test("the wallet must be on BNB Smart Chain (0x38) before sending", () => {
   assert.match(src, /eth_chainId/);
-  assert.match(src, /"0x38"/);
+  assert.match(src, /PancakeRouter\.info\(\)\.chainId/);
 });
 
 test("success is shown only from a successful receipt", () => {

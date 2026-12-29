@@ -17,7 +17,7 @@ test("every result uses the shared sheet, not the old markup", () => {
 test("the explorer link appears only when there is a hash and opens safely", () => {
   assert.match(panel, /if\(hash\)\{/);
   assert.match(panel, /rel="noopener noreferrer"/);
-  assert.match(panel, /https:\/\/bscscan\.com\/tx\//);
+  assert.match(panel, /PancakeRouter\.info\(\)\.explorer/);
 });
 
 test("the pending sheet shows the hash and the status tone is passed through", () => {
