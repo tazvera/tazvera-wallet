@@ -10,7 +10,7 @@ async function mkFetch(url){var ac=new AbortController(),tm=setTimeout(function(
 async function loadMk(){if(S.mk&&Date.now()-(S.mkt||0)<60000)return;S.mkt=Date.now();var got=await mkFetch("/api/market")||await mkFetch("/api/market?src=alt");if(got){S.mk=got;S.pxErr=false}else{S.pxErr=true;S.mkt=0}S.pxDone=true;if(S.tab==="exp"||S.tab==="home")render()}
 /* the retry for prices: reloads only the prices and shows the spinner again while it does */
 document.addEventListener("click",function(e){if(!e.target.closest("[data-pxreload]"))return;S.mkt=0;S.pxDone=false;render();loadMk()});
-function expHTML(){var tl=[["bell","alarm","tAlarm"],["conv","conv","tConv"],["book","book","tBook"],["split","split","tSplit"],["pl","pl","tPl"],["drop","nfee","tFee"]];var mk=S.mk||{};var q=(S.q||"").trim().toLowerCase();
+function expHTML(){var tl=[];var mk=S.mk||{};var q=(S.q||"").trim().toLowerCase();
  function row(img,name,sym,p,ch,extra){var up=(ch||0)>=0,hasChart=typeof CHID!=="undefined"&&!!CHID[sym];return '<div class="it"'+(hasChart?' data-mkc="'+esc(sym)+'" style="cursor:pointer"':'')+'>'+(img?'<span class="ci"><img src="'+img+'" alt=""></span>':'<span class="ci" style="font-weight:700;font-size:13px">'+esc(sym.slice(0,1))+'</span>')+'<div class="m"><b>'+esc(name)+'</b><small>'+esc(sym)+(extra?' · '+esc(extra):'')+'</small></div><div class="r"><b>'+(p?esc(pxMoney(p)):pxSlot())+'</b><small class="'+(ch==null?"":(up?"up2":"dn2"))+'">'+(ch==null?"":(up?"+":"")+money(ch,"%"))+'</small></div></div>'}
  var tiles=tl.filter(function(x){return !q||t(x[1]).toLowerCase().indexOf(q)>=0||t(x[2]).toLowerCase().indexOf(q)>=0||String(L.en[x[2]]).toLowerCase().indexOf(q)>=0});
  var C=curC(),CH=C+"_24h_change";

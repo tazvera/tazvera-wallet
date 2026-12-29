@@ -116,4 +116,4 @@ try{if(window.caches)caches.keys().then(function(k){if(window.tzLog)tzLog("cache
 boot();
 
 
-function swapScreenHTML(){return '<main class="tz-swap-screen"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="home" aria-label="Back">'+tzIcon("back",22)+'</button><h1>Swap</h1></div></header>'+(typeof SwapPanel!=="undefined"?SwapPanel.panelHTML():"")+'</main>'}
+function swapScreenHTML(){return '<main class="tz-swap-screen"><header class="tz-dapps-header"><div class="tz-dapps-header-left"><button class="tz-dapps-back" type="button" data-tab="home" aria-label="Back">'+tzIcon("back",22)+'</button></div></header>'+(typeof SwapPanel!=="undefined"?SwapPanel.panelHTML():"")+'</main>'}

@@ -26,7 +26,7 @@ test("the flip button swaps the two tokens and re-quotes", () => {
 });
 
 test("the ids that the send code uses are still present", () => {
-  for (const id of ["tzSwapPanel", "tzSwapFrom", "tzSwapTo", "tzSwapAmt", "tzSwapOut", "tzSwapReview"]) {
+  for (const id of ["tzSwapPanel", "tzPickfrom", "tzPickto", "tzSwapAmt", "tzSwapOut", "tzSwapReview"]) {
     assert.ok(panel.includes(id), id);
   }
 });
