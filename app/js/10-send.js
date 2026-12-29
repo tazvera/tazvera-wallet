@@ -62,8 +62,8 @@ function openConfirm(){readSend();var e=validate();S.snd.err=e;var el=$("sErr");
  '<div class="addr"><em>'+esc(to.slice(0,6))+'</em>'+esc(to.slice(6,-4))+'<em>'+esc(to.slice(-4))+'</em></div>'+
  '<div class="kv"><div><span>'+esc(t("from"))+'</span><b>'+esc(wName()+" · "+sh(S.addr))+'</b></div><div><span>'+esc(t("to"))+'</span><b class="who2">'+(nm?'<span class="av" style="background:linear-gradient(135deg,'+COLORS[0]+')">'+esc(nm.slice(0,1).toUpperCase())+'</span>'+esc(nm):esc(t("newAddr")))+'</b></div><div><span>'+esc(t("network"))+'</span><b>'+esc(n.name)+'</b></div><div><span>'+esc(t("fee"))+'</span><b>'+esc(feeTxt())+'</b></div></div>'+
  card+
- bigBox(a,k)+'<div style="margin-top:14px"><button class="btn" id="cGo"'+(sd.lvl==="bad"||isBig(a,k)?" disabled":"")+'>'+ic("lock",20)+esc(t("sendX").replace("%a",amtTxt))+'</button></div><div class="note2">'+esc(S.mode==="inapp"?t("pinNext"):t("mmNext"))+'</div>';
- sheet(h);var tk=$("cTick"),bt=$("cBig");function upd(){$("cGo").disabled=(tk&&!tk.checked)||(bt&&!bt.checked)}if(tk)tk.onchange=upd;if(bt)bt.onchange=upd;
+ '<div style="margin-top:14px"><button class="btn" id="cGo"'+(sd.lvl==="bad"?" disabled":"")+'>'+ic("lock",20)+esc(t("sendX").replace("%a",amtTxt))+'</button></div><div class="note2">'+esc(S.mode==="inapp"?t("pinNext"):t("mmNext"))+'</div>';
+ sheet(h);var tk=$("cTick");function upd(){$("cGo").disabled=(tk&&!tk.checked)}if(tk)tk.onchange=upd;
  $("cGo").onclick=function(){if(this.disabled)return;go(amtTxt)}}
 async function go(amtTxt){if(S.mode==="inapp"){var need=raw("tz_pinsend","1")!=="0"||!CPW.unlocked();if(need){pinPad(amtTxt,function(){doSend(amtTxt)})}else doSend(amtTxt)}else doSend(amtTxt)}
 var SEND_WATCH=null; /* the send whose result sheet may still be redrawn (M43) */

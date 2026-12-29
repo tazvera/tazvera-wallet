@@ -20,3 +20,6 @@
 .tz-sheet-note{font-size:var(--tz-fs-sm);color:var(--tz-text-2);line-height:1.4}
 .tz-sheet-body{display:flex;flex-direction:column;gap:var(--tz-s1);padding:var(--tz-s2);background:var(--tz-bg);border:var(--tz-bw) solid var(--tz-card-edge);border-radius:var(--tz-r-md)}
 .tz-sheet-actions{display:flex;flex-direction:column;gap:var(--tz-s1);margin-top:var(--tz-s1)}
+
+/* Send confirmation: the main action is orange (brand colour) with dark text */
+#cGo.btn{background:var(--tz-accent);color:var(--tz-on-accent);border-color:var(--tz-accent)}
