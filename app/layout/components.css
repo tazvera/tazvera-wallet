@@ -18,5 +18,5 @@
 .tz-sheet-grab{width:40px;height:4px;margin:0 auto var(--tz-s1);border-radius:var(--tz-r-pill);background:var(--tz-border)}
 .tz-sheet-title{font-size:var(--tz-fs-xl);font-weight:600}
 .tz-sheet-note{font-size:var(--tz-fs-sm);color:var(--tz-text-2);line-height:1.4}
-.tz-sheet-body{display:flex;flex-direction:column;gap:var(--tz-s1);padding:var(--tz-s2);background:var(--tz-bg);border-radius:var(--tz-r-md)}
+.tz-sheet-body{display:flex;flex-direction:column;gap:var(--tz-s1);padding:var(--tz-s2);background:var(--tz-bg);border:var(--tz-bw) solid var(--tz-card-edge);border-radius:var(--tz-r-md)}
 .tz-sheet-actions{display:flex;flex-direction:column;gap:var(--tz-s1);margin-top:var(--tz-s1)}
