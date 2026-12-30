@@ -15,10 +15,13 @@ const BECH32 = /^bc1[02-9ac-hj-np-z]{11,87}$/;
 const BASE58 = /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const TXID = /^[0-9a-f]{64}$/;
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
+const MAX_MONEY = 21000000 * 100000000; // Bitcoin consensus supply limit, in satoshi
 
 function sumStats(s) {
-  const f = Number((s && s.funded_txo_sum) || 0), p = Number((s && s.spent_txo_sum) || 0);
-  return f - p;
+  if (!s || !Number.isSafeInteger(s.funded_txo_sum) || !Number.isSafeInteger(s.spent_txo_sum)) return null;
+  if (s.funded_txo_sum < 0 || s.spent_txo_sum < 0 || s.funded_txo_sum > MAX_MONEY || s.spent_txo_sum > MAX_MONEY) return null;
+  const total = s.funded_txo_sum - s.spent_txo_sum;
+  return Number.isSafeInteger(total) && total >= 0 && total <= MAX_MONEY ? total : null;
 }
 function validAddr(a) { return typeof a === "string" && (BECH32.test(a) || BASE58.test(a)); }
 
@@ -47,8 +50,9 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       data = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    const sats = sumStats(data.chain_stats) + sumStats(data.mempool_stats);
-    if (!Number.isFinite(sats) || sats < 0) { res.status(502).json({ error: "upstream" }); return; }
+    const chain = sumStats(data.chain_stats), mempool = sumStats(data.mempool_stats);
+    const sats = chain === null || mempool === null ? null : chain + mempool;
+    if (!Number.isSafeInteger(sats) || sats < 0 || sats > MAX_MONEY) { res.status(502).json({ error: "upstream" }); return; }
     res.status(200).json({ sats: String(sats) });
     return;
   }
@@ -64,8 +68,14 @@ module.exports = async function handler(req, res) {
       list = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
     if (!Array.isArray(list)) { res.status(502).json({ error: "upstream" }); return; }
-    const utxos = list.slice(0, 200).filter(u => u && TXID.test(u.txid) && Number.isSafeInteger(u.vout) && Number.isSafeInteger(u.value) && u.value > 0)
-      .map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
+    const seen = new Set();
+    const utxos = list.slice(0, 200).filter(u => {
+      if (!u || !TXID.test(u.txid) || !Number.isSafeInteger(u.vout) || u.vout < 0 || !Number.isSafeInteger(u.value) || u.value <= 0 || u.value > MAX_MONEY) return false;
+      const outpoint = u.txid + ":" + u.vout;
+      if (seen.has(outpoint)) return false;
+      seen.add(outpoint);
+      return true;
+    }).map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
     res.status(200).json({ utxos });
     return;
   }
