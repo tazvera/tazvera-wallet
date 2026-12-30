@@ -148,10 +148,10 @@ test("a required method or event that Tazvera cannot serve refuses the proposal"
   assert.equal(ctx.wcBuildNamespaces({ requiredNamespaces: { solana: { chains: ["solana:x"] } } }, ADDR), null);
 });
 
-test("required signing methods are served; optional ones we lack are left out", () => {
+test("required signing methods are served; optional ones we support are kept, ones we lack are left out", () => {
   const { ctx } = loadConnect();
   const ns = ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"], methods: ["eth_sendTransaction", "personal_sign"] } }, optionalNamespaces: { eip155: { methods: ["wallet_addEthereumChain", "eth_accounts"] } } }, ADDR);
-  assert.equal(JSON.stringify(ns.eip155.methods), JSON.stringify(["eth_sendTransaction", "personal_sign", "eth_accounts"]));
+  assert.equal(JSON.stringify(ns.eip155.methods), JSON.stringify(["eth_sendTransaction", "personal_sign", "wallet_addEthereumChain", "eth_accounts"]));
 });
 
 test("a proposal while the wallet is locked is rejected, not shown", () => {

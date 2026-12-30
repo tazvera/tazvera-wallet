@@ -83,3 +83,54 @@ function solAddSheet(){
     go.onclick=function(){SolCustomMints.add({mint:m,decimals:info.decimals});setShownFor("solana",solAllTokens(),m,true);closeSheet();toast(t("solMintAdded"));load();manageTokSheet("solana")};
   };
 }
+
+/* ---- wallet_watchAsset (EIP-747): a dApp asks to show a token in the wallet ----
+   Adding a token to the list moves no money, so there is no PIN. The user sees the address and that Tazvera has
+   not verified it, and must confirm. The symbol and decimals come from the chain, never from the dApp.
+   Tokens are matched by address, never by symbol. */
+function watchAssetParse(o){
+  if(!o||o.type!=="ERC20")return {err:-32602,msg:"Unsupported token type"};
+  var a=String((o.options&&o.options.address)||"");
+  if(!/^0x[0-9a-fA-F]{40}$/.test(a))return {err:-32602,msg:"Invalid token address"};
+  return {addr:a};
+}
+async function watchAssetFlow(args,ok,bad){
+  var p=watchAssetParse(args&&args[0]);
+  if(p.err)return bad(p.err,p.msg);
+  var n=N(),sym,dec,sr,dr;
+  try{
+    sr=await rpc(n.rpc,"eth_call",[{to:p.addr,data:"0x95d89b41"},"latest"]);
+    dr=await rpc(n.rpc,"eth_call",[{to:p.addr,data:"0x313ce567"},"latest"]);
+    if(!sr||sr==="0x"||!dr||dr==="0x")throw 0;
+    sym="TOKEN";try{sym=ethers.AbiCoder.defaultAbiCoder().decode(["string"],sr)[0]}catch(e){try{sym=ethers.decodeBytes32String(sr.slice(0,66))}catch(_){}}
+    sym=String(sym).replace(/[^\w.$-]/g,"").slice(0,12)||"TOKEN";
+    dec=parseInt(dr,16);if(!(dec>=0&&dec<=36))throw 0;
+  }catch(e){return bad(-32602,"Not a token on this network")}
+  var SY=sym.toUpperCase(),reserved=[n.sym,"TZV","TZT"].map(function(x){return String(x).toUpperCase()});
+  if(reserved.indexOf(SY)>=0)return bad(-32602,"This symbol is reserved");
+  var look=TokenTrust.lookalike(sym,p.addr,n.chainId);
+  if(look)return bad(-32602,"Too similar to a known token");
+  var known=[].concat(EXTRA_TOKEN_LIST[n.chainId]||[],EXTRA_UNVERIFIED_LIST[n.chainId]||[]).some(function(x){return String(x.address).toLowerCase()===p.addr.toLowerCase()});
+  var l=ls("customTokens",[]);if(!Array.isArray(l))l=[];
+  var have=l.some(function(x){return String((x&&x.addr)||x).toLowerCase()===p.addr.toLowerCase()&&(!x.net||x.net===S.net)});
+  if(known||have)return ok(true);
+  var note=t("waUnv");
+  sheet(tzSheetHTML({title:t("waTitle"),note:note,body:[
+    '<div class="kv"><div><span>'+tzEsc(t("waSym"))+'</span><b>'+tzEsc(sym)+'</b></div></div>',
+    '<div class="kv" style="margin-top:8px"><div><span>'+tzEsc(t("waNet"))+'</span><b>'+tzEsc(n.name)+'</b></div></div>',
+    '<div class="kv" style="margin-top:8px"><div><span>'+tzEsc(t("waAddr"))+'</span><b style="word-break:break-all">'+tzEsc(p.addr)+'</b></div></div>'
+  ],actions:[
+    '<button type="button" class="tz-btn tz-btn--primary" id="waOk">'+tzEsc(t("waAdd"))+'</button>',
+    '<button type="button" class="tz-btn tz-btn--secondary" id="waNo">'+tzEsc(t("waCancel"))+'</button>'
+  ]}));
+  var yes=document.getElementById("waOk"),no=document.getElementById("waNo");
+  if(no)no.onclick=function(){closeSheet();bad(4001,"User rejected the request")};
+  if(yes)yes.onclick=function(){
+    var cur=ls("customTokens",[]);if(!Array.isArray(cur))cur=[];
+    cur.push({addr:p.addr,symbol:sym,decimals:dec,net:S.net,time:Date.now(),unv:true});
+    lss("customTokens",cur);closeSheet();toast(t("tokAdded")+": "+sym);ok(true);
+  };
+}
+
+Object.assign(L.en,{waTitle:"Add this token?",waUnv:"Tazvera has not verified this token. Check the address before you add it.",waSym:"Symbol",waNet:"Network",waAddr:"Address",waAdd:"Add token",waCancel:"Cancel"});
+Object.assign(L.hi,{waTitle:"यह टोकन जोड़ें?",waUnv:"Tazvera ने इस टोकन की पुष्टि नहीं की है। जोड़ने से पहले पता जाँच लें।",waSym:"Symbol",waNet:"नेटवर्क",waAddr:"पता",waAdd:"टोकन जोड़ें",waCancel:"रद्द करें"});
