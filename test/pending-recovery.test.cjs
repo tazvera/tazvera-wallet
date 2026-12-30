@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const wallet = fs.readFileSync(path.join(__dirname, "..", "wallet.js"), "utf8");
-const recovery = wallet.slice(wallet.indexOf("var PEND_KEY"), wallet.indexOf("function nextNonce"));
+/* nextNonce is now async: cut at its own line, so the slice does not end with a dangling "async " */
+const recovery = wallet.slice(wallet.indexOf("var PEND_KEY"), wallet.indexOf("async function nextNonce"));
 const record = (extra = {}) => Object.assign({
   hash: "0xabc", raw: "0xsigned", chain: "0x1", from: "0xme",
   nonce: "4", to: "0xto", value: "0", data: "0x", t: Date.now()
