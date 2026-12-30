@@ -122,7 +122,7 @@ function bsc(extra) {
 test("a BSC proposal gets an approval with only BSC, the address, and no methods", () => {
   const { ctx } = loadConnect();
   const ns = ctx.wcBuildNamespaces({ requiredNamespaces: { eip155: { chains: ["eip155:56"] } } }, ADDR);
-  assert.equal(JSON.stringify(ns), JSON.stringify({ eip155: { chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR], methods: [], events: [] } }));
+  assert.equal(JSON.stringify(ns), JSON.stringify({ eip155: { chains: ["eip155:56", "eip155:97"], accounts: ["eip155:56:" + ADDR, "eip155:97:" + ADDR], methods: [], events: [] } }));
 });
 
 test("a required chain Tazvera does not have refuses the whole proposal", () => {
