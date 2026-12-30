@@ -305,6 +305,7 @@ function wcReject(id, msg){
 var WC_PROPOSAL_SEEN = Object.create(null);
 var WC_PROPOSAL_SEEN_ORDER = [];
 var WC_PROPOSAL_ACTIVE = null;
+var WC_PROPOSAL_ACTIVE_RAW = null;
 function wcProposalClaim(id){
   var key = String(id);
   if(WC_PROPOSAL_SEEN[key]) return false;
@@ -317,7 +318,18 @@ function wcProposalClaim(id){
   return true;
 }
 function wcProposalFinish(id){
-  if(WC_PROPOSAL_ACTIVE === String(id)) WC_PROPOSAL_ACTIVE = null;
+  if(WC_PROPOSAL_ACTIVE === String(id)){ WC_PROPOSAL_ACTIVE = null; WC_PROPOSAL_ACTIVE_RAW = null }
+}
+/* Called when the wallet locks (idle lock or manual). The proposal sheet is
+   closed by the lock without its Reject button, so release the single
+   approval slot here, or every later connection is refused until a reload. */
+function wcProposalCancelOnLock(){
+  if(WC_PROPOSAL_ACTIVE === null) return;
+  var id = WC_PROPOSAL_ACTIVE_RAW;
+  WC_PROPOSAL_ACTIVE = null;
+  WC_PROPOSAL_ACTIVE_RAW = null;
+  wcReject(id, "Wallet locked");
+  wcTrace("proposal: cancelled by lock");
 }
 
 /* A site asks to connect. Refused when the wallet is locked, the chains or methods cannot be served, or the site's identity does not match. */
@@ -350,6 +362,7 @@ function wcOnProposal(ev){
     '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
   var claim = '<div class="srow kvrow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
   WC_PROPOSAL_ACTIVE = String(id);
+  WC_PROPOSAL_ACTIVE_RAW = id;
   if(vf.state === "mismatch"){
     wcReject(id, "Site identity mismatch");
     sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+origin+claim+

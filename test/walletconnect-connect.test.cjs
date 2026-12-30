@@ -561,3 +561,20 @@ test("ERC-20 approval review rejects zero spender and malformed ABI bool values"
   assert.equal(badBool.warn, "wcMalformedWarn");
   assert.equal(ctx.wcDecodeCall("0x095ea7b3" + "g".repeat(128)).warn, "wcMalformedWarn");
 });
+
+test("locking the wallet while a proposal sheet is open releases the approval slot", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcOnProposal({ id: 40, params: bsc({ id: 40 }) });
+  assert.equal(calls.sheets, 1);
+  ctx.wcProposalCancelOnLock();
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 40);
+  ctx.wcOnProposal({ id: 41, params: bsc({ id: 41 }) });
+  assert.equal(calls.sheets, 2, "the next connection gets a sheet instead of a permanent refusal");
+});
+
+test("the lock hook does nothing when no proposal is open", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcProposalCancelOnLock();
+  assert.equal(calls.reject.length, 0);
+});
