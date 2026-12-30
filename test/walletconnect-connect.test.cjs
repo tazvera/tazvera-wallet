@@ -476,3 +476,27 @@ test("the relay closing does not hide a real init failure", async () => {
   await sleepMs(5);
   assert.equal(status.attrs["data-reason"], "init");
 });
+
+
+test("ERC-20 approve review marks zero approval as a revoke and exact uint256 max as unlimited", () => {
+  const { ctx } = loadConnect();
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const spender = "2222222222222222222222222222222222222222";
+  const zero = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word(0));
+  assert.equal(zero.warn, "wcRevokeWarn");
+  const max = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 256n) - 1n));
+  assert.equal(max.rows.at(-1)[1], "wcUnlimT");
+  assert.equal(max.warn, "wcUnlimWarn");
+  const largeFinite = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) + 10n));
+  assert.match(largeFinite.rows.at(-1)[1], /wcRawT/i, "a large but finite amount is shown in smallest units");
+});
+
+test("ERC-20 approval review rejects zero spender and malformed ABI bool values", () => {
+  const { ctx } = loadConnect();
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const zeroSpender = ctx.wcDecodeCall("0x095ea7b3" + word(0) + word(1));
+  assert.equal(zeroSpender.warn, "wcZeroSpenderWarn");
+  const badBool = ctx.wcDecodeCall("0xa22cb465" + "2".padStart(64, "0") + word(2));
+  assert.equal(badBool.warn, "wcMalformedWarn");
+  assert.equal(ctx.wcDecodeCall("0x095ea7b3" + "g".repeat(128)).warn, "wcMalformedWarn");
+});
