@@ -36,6 +36,7 @@ function make(screenNet){
   ctx.CPW = { unlocked: () => true, address: () => ADDR, chainHex: () => real.chainHex() };
   ctx.L = { en: {}, hi: {} }; ctx.t = (k) => k;
   ctx.wcSiteOf = () => "site"; ctx.wcEmitChain = () => {};
+  ctx.WC_KIT = { getActiveSessions: () => ({ topic123: { namespaces: { eip155: { chains: ["eip155:1", "eip155:56"], accounts: ["eip155:1:" + ADDR, "eip155:56:" + ADDR], methods: ["personal_sign", "eth_sendTransaction", "eth_signTypedData_v4", "eth_getBalance"] } } } }) };
   ctx.wcReply = (topic, id, result, err) => replies.push({ id, result, err });
   ctx.wcTrace = () => {};
   ctx.wcConfirmSheet = (title, site, rows, warn, onOk, onNo) => sheets.push({ onOk, onNo, rows });
@@ -43,7 +44,7 @@ function make(screenNet){
   ctx.wcAskTx = (topic, args, addr, ok, bad) => txs.push({ args, ok, bad });
   ctx.wcAskTyped = () => {};
   ctx.NETS = ctx.NETS;
-  vm.runInContext(["wcChainFix", "wcOnRequest"].map((n) => slice(connect, n)).join("\n"), ctx);
+  vm.runInContext(["wcSessionPermission", "wcChainFix", "wcOnRequest"].map((n) => slice(connect, n)).join("\n"), ctx);
   return { ctx, store, sheets, signs, txs, replies, real };
 }
 const req = (chainId, method) => ({ topic: "topic123", id: 7, params: { chainId, request: { method, params: [] } } });
