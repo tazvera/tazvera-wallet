@@ -471,14 +471,27 @@ function wcOnRequest(ev){
     if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
     return window.tazveraProvider.request({ method: m, params: args }).then(ok, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Request failed")) });
   }
-  if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
+  if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad, chainId);
   if(m === "eth_signTypedData_v4") return wcAskTyped(topic, args, addr, ok, bad, chainId);
   return wcAskTx(topic, args, addr, ok, bad, chainId);
 }
 /* eth_signTypedData_v4: the request is read into rows first; the sheet shows every field and any warning; then the PIN; then the signature. */
+/* Revalidate the exact WalletConnect chain, account and method permission at each signing boundary. */
+function wcSigningAuthorized(topic, requestChainId, method, addr){
+  try {
+    var chain = String(requestChainId || "");
+    if(!/^eip155:[1-9][0-9]*$/.test(chain)) return false;
+    return typeof CPW !== "undefined" && CPW.unlocked() &&
+      String(CPW.address()).toLowerCase() === String(addr || "").toLowerCase() &&
+      BigInt(CPW.chainHex()).toString(10) === chain.slice(7) &&
+      wcSessionPermission(topic, chain, method, addr);
+  } catch(e) { return false }
+}
 function wcAskTyped(topic, args, addr, ok, bad, requestChainId){
-  var from = String(args[0] || "");
+  if(!Array.isArray(args) || typeof args[0] !== "string") return bad(-32602, "Invalid typed data parameters");
+  var from = args[0];
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  if(!wcSigningAuthorized(topic, requestChainId, "eth_signTypedData_v4", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
   var d; try { d = typedParse(args[1]) } catch(e) { return bad(-32602, "Invalid typed data") }
   var cid = d.domain && d.domain.chainId;
   if(cid !== undefined && cid !== null && cid !== ""){
@@ -495,24 +508,40 @@ function wcAskTyped(topic, args, addr, ok, bad, requestChainId){
   }
   var r; try { r = typedRows(d) } catch(e) { return bad(-32602, "Invalid typed data") }
   wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
+    if(!wcSigningAuthorized(topic, requestChainId, "eth_signTypedData_v4", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
     askPin(t("wcTypedT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
-      try { var ty = typedClean(d.types); await CPW.approveMessage({ kind: "typed", domain: d.domain, types: ty, value: d.message, primaryType: d.primaryType }); ok(await CPW.signTypedData(d.domain, ty, d.message, d.primaryType)) } catch(e) { bad(-32603, "Signing failed") }
+      try {
+        if(!wcSigningAuthorized(topic, requestChainId, "eth_signTypedData_v4", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
+        var ty = typedClean(d.types);
+        await CPW.approveMessage({ kind: "typed", domain: d.domain, types: ty, value: d.message, primaryType: d.primaryType });
+        if(!wcSigningAuthorized(topic, requestChainId, "eth_signTypedData_v4", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
+        ok(await CPW.signTypedData(d.domain, ty, d.message, d.primaryType));
+      } catch(e) { bad((e && e.code) || -32603, "Signing failed") }
     })
   }, function(){ bad(4001, "User rejected") });
 }
-function wcAskSign(topic, args, addr, ok, bad){
-  var msg = String(args[0] || ""), from = String(args[1] || "");
+function wcAskSign(topic, args, addr, ok, bad, requestChainId){
+  if(!Array.isArray(args) || typeof args[0] !== "string" || typeof args[1] !== "string") return bad(-32602, "Invalid message parameters");
+  var msg = args[0], from = args[1];
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
+  if(msg.length > 131072) return bad(-32602, "Message is too large to sign safely");
   /* all-hex but an odd number of digits: it is not valid bytes, so refuse it before the sheet shows a wrong text */
   if(/^0x[0-9a-fA-F]*$/.test(msg) && msg.length % 2 === 1) return bad(-32602, "Invalid message");
+  if(!wcSigningAuthorized(topic, requestChainId, "personal_sign", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
   var text = /^0x[0-9a-fA-F]*$/.test(msg) ? wcHexToText(msg) : msg;
   wcConfirmSheet(t("wcSignT"), wcSiteOf(topic), [[t("wcLenT"), String(text.length) + " " + t("wcCharsT")], [t("wcMsgT"), text, true]], t("wcSignWarn"), function(){
+    if(!wcSigningAuthorized(topic, requestChainId, "personal_sign", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
     askPin(t("wcSignT"), t("wcPinS"), async function(pin, fail){
       try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
       closeSheet();
-      try { await CPW.approveMessage({ kind: "personal", msg: msg }); ok(await CPW.signMessage(msg)) } catch(e) { bad(-32603, "Signing failed") }
+      try {
+        if(!wcSigningAuthorized(topic, requestChainId, "personal_sign", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
+        await CPW.approveMessage({ kind: "personal", msg: msg });
+        if(!wcSigningAuthorized(topic, requestChainId, "personal_sign", addr)) return bad(4100, "Wallet account, network, or session changed; request a new signature");
+        ok(await CPW.signMessage(msg));
+      } catch(e) { bad((e && e.code) || -32603, "Signing failed") }
     })
   }, function(){ bad(4001, "User rejected") });
 }
