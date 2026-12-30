@@ -23,7 +23,7 @@ var NETS={"shardeum-testnet":{name:"Shardeum Testnet",chainId:"0x1fb7",dec:8119,
 "cronos":{name:"Cronos",chainId:"0x19",dec:25,sym:"CRO",rpc:"https://evm.cronos.org",exp:"https://explorer.cronos.com",test:false,src:"https://chainlist.org/chain/25"},
 "opbnb":{name:"opBNB",chainId:"0xcc",dec:204,sym:"BNB",rpc:"https://opbnb-mainnet-rpc.bnbchain.org",exp:"https://opbnbscan.com",test:false,src:"https://chainlist.org/chain/204"},
 "solana":{name:"Solana",kind:"solana",chainId:"solana",sym:"SOL",rpc:"",test:false},
-"bitcoin":{name:"Bitcoin",kind:"bitcoin",chainId:"bitcoin",sym:"BTC",rpc:"",exp:"https://blockstream.info",test:false},"tron":{name:"Tron",kind:"tron",chainId:"tron",sym:"TRX",rpc:"",exp:"https://tronscan.org",test:false}};
+"bitcoin":{name:"Bitcoin",kind:"bitcoin",chainId:"bitcoin",sym:"BTC",rpc:"",exp:"https://blockstream.info",test:false},"tron":{name:"Tron",kind:"tron",chainId:"tron",sym:"TRX",rpc:"",exp:"https://tronscan.org",test:false},"xrp":{name:"XRP Ledger",kind:"xrp",chainId:"xrp",sym:"XRP",rpc:"https://xrplcluster.com",alt:["https://s1.ripple.com:51234"],exp:"https://xrpscan.com",test:false,beta:true},"cardano":{name:"Cardano",kind:"cardano",chainId:"cardano",sym:"ADA",rpc:"https://api.koios.rest/api/v1",exp:"https://cardanoscan.io",test:false,beta:true},"sui":{name:"Sui",kind:"sui",chainId:"sui",sym:"SUI",rpc:"https://fullnode.mainnet.sui.io:443",exp:"https://suiscan.xyz",test:false,beta:true},"near":{name:"NEAR Protocol",kind:"near",chainId:"near",sym:"NEAR",rpc:"https://rpc.mainnet.near.org",exp:"https://nearblocks.io",test:false,beta:true}};
 
 function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if(y==="shm")return "Shardeum";
@@ -33,7 +33,7 @@ function coinName(n){var y=String(n&&n.sym||"").toLowerCase();
   if((y==="eth"||y==="sepoliaeth")&&(n.chainId==="0x1"||n.chainId==="0xaa36a7"))return "Ethereum";
   return (n&&n.sym)||""}
 /* the networks that have a logo file of ours in app/browser/layout/logos/chains/ */
-var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","robinhood","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb"];
+var NET_LOGO_FILES=["bsc-testnet","sepolia","ethereum","polygon","arbitrum","optimism","base","avalanche","robinhood","linea","scroll","zksync","mantle","celo","gnosis","cronos","opbnb","xrp","cardano","sui","near"];
 /* the native coin row shows the coin's own logo: ETH is the Ethereum logo on every ETH-gas network (Arbitrum, Base, ...), not the network logo */
 function nativeLogo(){var n=N();var y=String(n&&n.sym||"").toLowerCase();if(y==="eth"||y==="sepoliaeth")return "app/browser/layout/logos/chains/ethereum.svg";return netLogo(S.net)}
 function netLogo(k){if(k==="bsc")return "app/browser/layout/logos/chains/bnb-chain.png";if(k==="solana")return "app/browser/layout/logos/coins/solana.png";if(k==="bitcoin")return "app/browser/layout/logos/coins/bitcoin.png";if(k==="tron")return "app/browser/layout/logos/coins/tron.png";if(k==="shardeum"||k==="shardeum-testnet")return SHMLOGO;return NET_LOGO_FILES.indexOf(k)>=0?"app/browser/layout/logos/chains/"+k+".svg":""}

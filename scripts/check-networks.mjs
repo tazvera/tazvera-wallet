@@ -19,6 +19,7 @@ const byId = new Map(chains.map((c) => [c.chainId, c]));
 let bad = 0, ok = 0;
 for (const [key, n] of Object.entries(NETS)) {
   if (n.test || SKIP.has(key) || n.kind === "solana" || n.kind === "bitcoin" || n.kind === "tron") continue; // Solana, Bitcoin and Tron are not EVM chains: no chainid to check
+  if (n.kind && n.kind !== "evm") continue; // XRP Ledger, Cardano, Sui and NEAR are not EVM chains either: no EVM chainid to check
   const problems = [];
   if (!verifiedRpc.has(n.rpc)) problems.push("RPC not in verified list");
   const c = byId.get(Number(n.dec));
