@@ -60,3 +60,10 @@ test("a normal Permit still shows the spender, the amount, and the unlimited war
 test("the caller turns a parser error into a clean rejection instead of an uncaught throw", () => {
   assert.match(connectSrc, /try \{ r = typedRows\(d\) \} catch\(e\) \{ return bad\(-32602, "Invalid typed data"\) \}/);
 });
+
+
+test("typedParse rejects arrays and invalid domain chain IDs before rendering", () => {
+  const sb = env();
+  assert.throws(() => sb.typedParse({ types: { P: [] }, primaryType: "P", message: [], domain: { chainId: 1 } }));
+  assert.throws(() => sb.typedParse({ types: { P: [] }, primaryType: "P", message: {}, domain: { chainId: "1oops" } }));
+});
