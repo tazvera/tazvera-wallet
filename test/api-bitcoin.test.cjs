@@ -71,6 +71,24 @@ test("utxo: returns only clean coins, never more than 200", async () => {
   assert.match(calls[0], /\/address\/.+\/utxo$/);
 });
 
+
+test("utxo: malformed confirmation flags are never coerced to confirmed", async () => {
+  reply = { status: 200, json: [
+    { txid: TXID, vout: 0, value: 5000, status: { confirmed: true } },
+    { txid: TXID, vout: 1, value: 6000, status: { confirmed: false } },
+    { txid: TXID, vout: 2, value: 7000, status: { confirmed: "false" } },
+    { txid: TXID, vout: 3, value: 8000, status: { confirmed: 0 } },
+    { txid: TXID, vout: 4, value: 9000, status: {} },
+    { txid: TXID, vout: 5, value: 10000 }
+  ] };
+  const res = await run({ action: "utxo", address: ADDR });
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body.utxos, [
+    { txid: TXID, vout: 0, value: 5000, confirmed: true },
+    { txid: TXID, vout: 1, value: 6000, confirmed: false }
+  ]);
+});
+
 test("utxo: a bad address is refused before any call", async () => {
   const res = await run({ action: "utxo", address: "bc1qnope" });
   assert.equal(res.statusCode, 400);
