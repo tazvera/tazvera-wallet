@@ -50,6 +50,29 @@ test("a bad address never reaches the data service", async () => {
   assert.equal(calls.length, 0);
 });
 
+
+test("address validation: checksum-invalid bech32 and base58 addresses are rejected", async () => {
+  const bad = [
+    "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyz", // one-character checksum mutation
+    "1BoatSLRHtKNngkdXEeobR76b53LETtpyU", // base58 checksum mutation
+    "bc1QCR8TE4KR609GCAWUTMRZA0J4XV80JYZ8G6Y4", // mixed-case bech32
+  ];
+  for (const address of bad) {
+    const r = await run({ address });
+    assert.equal(r.statusCode, 400, address);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("address validation: valid legacy base58check and uppercase bech32 are accepted", async () => {
+  for (const address of [ "1BoatSLRHtKNngkdXEeobR76b53LETtpyT", ADDR.toUpperCase() ]) {
+    reply = { status: 200, json: { chain_stats: { funded_txo_sum: 1000, spent_txo_sum: 0 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } } };
+    const r = await run({ address });
+    assert.equal(r.statusCode, 200, address);
+  }
+  assert.equal(calls.length, 2);
+});
+
 test("an unknown address is a 404, and an upstream failure is a 502", async () => {
   reply = { status: 404, json: {} };
   assert.equal((await run({ address: ADDR })).statusCode, 404);
