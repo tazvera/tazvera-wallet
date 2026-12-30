@@ -259,7 +259,7 @@ function solTxRows(tx,addr,s){
     (list||[]).forEach(function(x){
       if(!x||x.owner!==addr||x.mint!==um)return;
       var u=x.uiTokenAmount||{};
-      if(!/^\\d+$/.test(String(u.amount||""))||!Number.isInteger(u.decimals)||u.decimals<0||u.decimals>255)return;
+      if(!/^\d+$/.test(String(u.amount||""))||!Number.isInteger(u.decimals)||u.decimals<0||u.decimals>255)return;
       if(decimals===null)decimals=u.decimals;
       if(decimals!==u.decimals)return;
       amount+=BigInt(u.amount);
