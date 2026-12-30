@@ -1,4 +1,4 @@
-/* Phase 4 (Solana any mint): the server answers only the decimals of a classic SPL mint. */
+/* Phase 4 (Solana any mint): the server answers decimals for Classic SPL and Token-2022 mints. */
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
