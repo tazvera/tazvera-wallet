@@ -9,6 +9,35 @@ const send = fs.readFileSync(path.join(root, "app/bitcoin/btc-send.js"), "utf8")
 const wallet = fs.readFileSync(path.join(root, "wallet.js"), "utf8");
 const api = fs.readFileSync(path.join(root, "api/bitcoin.js"), "utf8");
 
+
+test("UTXO response: confirmed coins are validated, deduplicated, and bounded by Bitcoin supply", () => {
+  const source = send.slice(send.indexOf("function btcValidateUtxos"), send.indexOf("async function btcCoins"));
+  const ctx = { Object, Array, Number, Error };
+  vm.createContext(ctx);
+  vm.runInContext(source + "\nglobalThis.validate=btcValidateUtxos;", ctx);
+  const txid = "ab".repeat(32);
+  const result = ctx.validate([
+    { txid, vout: 0, value: 5000, confirmed: true },
+    { txid: "cd".repeat(32), vout: 1, value: 9000, confirmed: false },
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [{ txid, vout: 0, value: 5000, index: 0 }]);
+  assert.throws(() => ctx.validate([
+    { txid, vout: 0, value: 5000, confirmed: true },
+    { txid, vout: 0, value: 5000, confirmed: true },
+  ]), /Duplicate UTXO/);
+  for (const value of [-1, 0, Number.MAX_SAFE_INTEGER + 1, 2100000000000001, "5000"]) {
+    assert.throws(() => ctx.validate([{ txid, vout: 0, value, confirmed: true }]), /Invalid UTXO/);
+  }
+  assert.throws(() => ctx.validate([
+    { txid, vout: 0, value: 2100000000000000, confirmed: true },
+    { txid: "cd".repeat(32), vout: 1, value: 1, confirmed: true },
+  ]), /Invalid UTXO total/);
+  assert.throws(() => ctx.validate([{ txid, vout: -1, value: 5000, confirmed: true }]), /Invalid UTXO/);
+  assert.throws(() => ctx.validate([{ txid, vout: 0, value: 5000, confirmed: 1 }]), /Invalid UTXO/);
+  assert.throws(() => ctx.validate(null), /Invalid UTXO response/);
+  assert.throws(() => ctx.validate(new Array(201).fill({ txid, vout: 0, value: 5000, confirmed: true })), /Invalid UTXO response/);
+});
+
 test("amounts: BTC text to satoshi, exact, with limits", () => {
   const ctx = { console, String, Number, Math, Number, Array, Object, JSON, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
   vm.createContext(ctx);
