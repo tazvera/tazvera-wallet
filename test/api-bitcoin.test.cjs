@@ -107,6 +107,22 @@ test("broadcast: a rejected transaction returns the network's short reason", asy
   assert.equal(res.body.reason, "min relay fee not met");
 });
 
+
+test("broadcast: non-400 HTTP failures are ambiguous and keep the pending signed transaction", async () => {
+  const hex = "02000000" + "00".repeat(60);
+  for (const status of [401, 403, 408, 409, 425, 429, 500, 502, 503]) {
+    global.fetch = async () => ({
+      ok: false,
+      status,
+      text: async () => "upstream response",
+      json: async () => ({})
+    });
+    const res = await run({ action: "broadcast", hex });
+    assert.equal(res.statusCode, 504, "HTTP " + status);
+    assert.deepEqual(res.body, { error: "unknown" }, "HTTP " + status);
+  }
+});
+
 test("broadcast: anything that is not hex is refused before any call", async () => {
   const res = await run({ action: "broadcast", hex: "zz" + "00".repeat(60) });
   assert.equal(res.statusCode, 400);
