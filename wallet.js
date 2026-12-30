@@ -37,10 +37,23 @@ async function broadcastTracked(raw){var tx=null;try{tx=E.Transaction.from(raw)}
 function pendInfo(rec){return{hash:rec.hash,to:rec.to,value:rec.value,data:rec.data,time:rec.t}}
 async function pendRecover(){if(!W)return;var a=pendList();if(!a.length)return;var keep=[],cur=curChain();
  for(var i=0;i<a.length;i++){var rec=a[i];if(rec.chain!==cur){keep.push(rec);continue}
-  if(Date.now()-rec.t>864e5){continue}
-  try{var got=await prov().send("eth_getTransactionByHash",[rec.hash]);if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));continue}
-   await broadcastRaw(rec.raw);window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}))}
-  catch(e){var m=String((e&&(e.shortMessage||e.message))||e);if(transportErr(e)||/already known|known transaction|in the mempool/i.test(m))keep.push(rec)}
+  try{
+   var pv=prov(),receipt=await pv.send("eth_getTransactionReceipt",[rec.hash]);
+   if(receipt){window.dispatchEvent(new CustomEvent("tz-pending-confirmed",{detail:Object.assign(pendInfo(rec),{status:receipt.status,blockNumber:receipt.blockNumber})}));continue}
+   var got=await pv.send("eth_getTransactionByHash",[rec.hash]);
+   if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));keep.push(rec);continue}
+   await broadcastRaw(rec.raw);
+   window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}));
+   keep.push(rec);
+  }catch(e){
+   var m=String((e&&(e.shortMessage||e.message))||e);
+   if(/nonce too low|nonce has already been used/i.test(m)){
+    try{var latest=BigInt(await prov().send("eth_getTransactionCount",[rec.from,"latest"]));
+     if(latest>BigInt(rec.nonce)){window.dispatchEvent(new CustomEvent("tz-pending-replaced",{detail:pendInfo(rec)}));continue}
+    }catch(checkError){}
+   }
+   keep.push(rec);
+  }
  }
  pendSave(keep);}
 /* The nonce for a new send: the node's count including transactions it has not mined yet ("pending"), and above any signed
