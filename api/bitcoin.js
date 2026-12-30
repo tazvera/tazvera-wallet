@@ -11,16 +11,75 @@ const guard = require("../lib/guard");
 
 const BASE = process.env.BITCOIN_DATA_URL || "https://blockstream.info/api";
 /* mainnet bech32 (native segwit, bc1q / bc1p) and base58 (legacy 1..., P2SH 3...) */
-const BECH32 = /^bc1[02-9ac-hj-np-z]{11,87}$/;
+const BECH32 = /^bc1[02-9ac-hj-np-z]{11,87}$/i;
 const BASE58 = /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const TXID = /^[0-9a-f]{64}$/;
+
+function sha256(data) { return require("node:crypto").createHash("sha256").update(data).digest(); }
+function validBase58Check(address) {
+  if (!BASE58.test(address)) return false;
+  const alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  let n = 0n;
+  for (const ch of address) {
+    const digit = alphabet.indexOf(ch);
+    if (digit < 0) return false;
+    n = n * 58n + BigInt(digit);
+  }
+  let hex = n.toString(16);
+  if (hex.length % 2) hex = "0" + hex;
+  let bytes = n === 0n ? Buffer.alloc(0) : Buffer.from(hex, "hex");
+  let zeros = 0;
+  while (address[zeros] === "1") zeros++;
+  bytes = Buffer.concat([Buffer.alloc(zeros), bytes]);
+  if (bytes.length !== 25) return false;
+  const payload = bytes.subarray(0, 21), checksum = bytes.subarray(21);
+  return (payload[0] === 0x00 || payload[0] === 0x05) && sha256(sha256(payload)).subarray(0, 4).equals(checksum);
+}
+function bech32Polymod(values) {
+  const gen = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+  let chk = 1;
+  for (const value of values) {
+    const top = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ value;
+    for (let i = 0; i < 5; i++) if ((top >>> i) & 1) chk ^= gen[i];
+  }
+  return chk >>> 0;
+}
+function validBech32(address) {
+  if (!BECH32.test(address) || (address !== address.toLowerCase() && address !== address.toUpperCase())) return false;
+  const a = address.toLowerCase(), pos = a.lastIndexOf("1");
+  if (pos !== 2 || a.slice(0, pos) !== "bc") return false;
+  const alphabet = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  const data = [];
+  for (const ch of a.slice(pos + 1)) {
+    const v = alphabet.indexOf(ch);
+    if (v < 0) return false;
+    data.push(v);
+  }
+  if (data.length < 7) return false;
+  const hrp = [3, 3, 0, 2, 3];
+  for (let i = 0; i < 2; i++) hrp[i] = "bc".charCodeAt(i) >>> 5;
+  const expanded = [hrp[0], hrp[1], 0, "b".charCodeAt(0) & 31, "c".charCodeAt(0) & 31];
+  const polymod = bech32Polymod(expanded.concat(data));
+  const payload = data.slice(0, -6), version = payload[0];
+  if (version > 16) return false;
+  let acc = 0, bits = 0, decoded = [];
+  for (const v of payload.slice(1)) {
+    acc = (acc << 5) | v; bits += 5;
+    if (bits >= 8) { bits -= 8; decoded.push((acc >>> bits) & 255); }
+  }
+  if (bits >= 5 || ((acc << (8 - bits)) & 255) !== 0) return false;
+  if (decoded.length < 2 || decoded.length > 40) return false;
+  if (version === 0 && decoded.length !== 20 && decoded.length !== 32) return false;
+  return version === 0 ? polymod === 1 : polymod === 0x2bc830a3;
+}
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
 
 function sumStats(s) {
   const f = Number((s && s.funded_txo_sum) || 0), p = Number((s && s.spent_txo_sum) || 0);
   return f - p;
 }
-function validAddr(a) { return typeof a === "string" && (BECH32.test(a) || BASE58.test(a)); }
+function validAddr(a) { return typeof a === "string" && (validBech32(a) || validBase58Check(a)); }
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "method_not_allowed" }); return; }
