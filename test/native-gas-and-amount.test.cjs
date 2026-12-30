@@ -27,7 +27,7 @@ test("100 SHM is exactly 100000000000000000000 wei", () => {
 
 test("a native transfer uses the exact estimate; a token transfer keeps the 20% buffer", () => {
   assert.ok(
-    sendSrc.includes('if(g>0n)gas=k.id==="native"?g:g*12n/10n'),
+    sendSrc.includes('if(g>0n)return k.id==="native"?g:g*12n/10n;return null'),
     "estFee must use the exact estimate for native transfers"
   );
 });
