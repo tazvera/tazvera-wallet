@@ -343,10 +343,14 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .apick-o{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--tx);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
 .apick-o.on{background:rgba(240,109,13,.14);border-color:#F06D0D;color:#F06D0D}
 /* Exit confirmation: a small bottom sheet, only as tall as its content, Stay and Exit side by side (Exit in brand orange) */
-.sheet.exitsh{top:auto;bottom:0;height:auto;max-height:none;max-width:440px;border-radius:24px 24px 0 0;border-top:1px solid rgba(240,109,13,.3);padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px))}
-.sheet.exitsh .tda{display:flex;gap:10px;margin-top:18px}
-.sheet.exitsh .tda button{flex:1;height:50px;border-radius:16px;margin:0;font-size:15px}
-.sheet.exitsh .tda .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D}
+.sheet.smallsh{top:auto;bottom:0;height:auto;max-height:none;max-width:440px;border-radius:24px 24px 0 0;border-top:1px solid rgba(240,109,13,.3);padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet.smallsh .tda{display:flex;gap:10px;margin-top:18px}
+.sheet.smallsh .tda button{flex:1;height:50px;border-radius:16px;margin:0;font-size:15px}
+.sheet.smallsh .tda .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D}
+.sheet.smallsh .stk{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.sheet.smallsh .stk .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D;height:50px;border-radius:16px;margin:0}
+.sheet.smallsh .stk .btnw{height:50px;border-radius:16px;margin:0}
+.sheet.smallsh .dz{display:block;width:100%;margin-top:20px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--red);font-size:14px;font-weight:500;text-align:left;font-family:inherit;cursor:pointer}
 /* settings page: no card behind the groups or the icons; plain rows with a thin divider */
 .tab-set .setrows{display:flex;flex-direction:column;margin:0 20px}
 .tab-set .setrows .srow{padding:17px 0;border-bottom:1px solid var(--line);background:none}
