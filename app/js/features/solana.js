@@ -69,7 +69,7 @@ function solSendOptions(pick){
 }
 /* "12.5" with 6 decimals -> "12500000" (base units, no float); null if not a valid amount */
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
-/* The token accounts of an owner, summed per mint: { mint: {sum, base} }. The page reads every token it shows from one call. */
+/* The token accounts of an owner, summed per mint in exact base units: { mint: {base, decimals} }. */
 function solSumByMint(r){var out={};((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||!info.mint)return;var o=out[info.mint]||(out[info.mint]={base:BigInt(0),decimals:null}),ta=info.tokenAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))o.base+=BigInt(ta.amount);if(ta&&Number.isInteger(ta.decimals)&&ta.decimals>=0&&ta.decimals<=36)o.decimals=ta.decimals});return out}
 /* Keep large SPL balances exact when the RPC omits uiAmount or the base-unit integer exceeds JS safe precision. */
 function solTokenBalanceText(x,sym,dec){if(!x)return money(0,sym);var d=Number.isInteger(x.decimals)?x.decimals:dec,n=Number(x.base);return Number.isSafeInteger(n)?money(Number(solUnitStr(x.base,d)),sym):solUnitStr(x.base,d)+" "+sym}
@@ -80,7 +80,7 @@ document.addEventListener("click",function(e){if(e.target.closest("[data-solretr
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
   solApi("getTokenAccountsByOwner",[a]).then(function(r){
-    var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
+    var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{base:BigInt(0),decimals:6};
     solTokBase.USDC=u.base;el.innerHTML=esc(solTokenBalanceText(u,"USDC",6));
     /* the listed tokens: matched by mint; no balance means 0.00 */
     shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=esc(solTokenBalanceText(x,k.symbol,k.decimals))});
