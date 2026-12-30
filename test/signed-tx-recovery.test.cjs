@@ -30,7 +30,8 @@ test("recovery checks the chain first and keeps records on transport errors", ()
 
 test("unlock triggers recovery; the PIN and keystore calls are unchanged", () => {
   assert.match(wallet, /setTimeout\(function\(\)\{pendRecover\(\)/);
-  assert.match(wallet, /W=await TzKeystore\.open\(ks\(\),pin\);keepS\(\)/);
+  assert.match(wallet, /W=await TzKeystore\.openStored\(ks\(\),pin\)/);
+  assert.match(wallet, /keepS\(\)/);
   assert.match(wallet, /function ks\(\)\{return localStorage\.getItem\(KS\)\}/);
 });
 

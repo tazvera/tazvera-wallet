@@ -14,6 +14,7 @@ function setup(wallets,activeId,currentKeystore,failAddress){
   wActive:()=>state.list.find(x=>x.id===activeId),
   wSave:list=>{state.saved++;state.list=list.map(x=>({...x}))},
   CPW:{unlock:async pin=>{state.unlockedWith=pin},lock:()=>{state.unlockedWith=null}},
+  dkSealAs:async(w,pin)=>w.encrypt(pin),
   ethers:{Wallet:{fromEncryptedJson:async(json,pin)=>{
    const m=/^enc:([^:]+):([^:]+)$/.exec(json||"");
    if(!m||m[2]!==pin||m[1]===failAddress)throw new Error("decrypt failed");

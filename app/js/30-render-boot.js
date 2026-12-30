@@ -28,7 +28,7 @@ var SLOCK=false;/* Diagnostics and the log are hidden: five quick taps on About 
 var ABT={n:0,t:0};function aboutTap(){var now=Date.now();ABT.n=(now-ABT.t<3000)?ABT.n+1:1;ABT.t=now;
  if(ABT.n>=5){ABT.n=0;sheet('<div class="grab"></div><div class="sht">'+esc(t("wcDiagH"))+'</div>'+(typeof wcDiagHTML==="function"?wcDiagHTML():"")+(typeof diagLogHTML==="function"?diagLogHTML():""));return}
  aboutSheet()}
-function sheet(h,lock){SLOCK=!!lock;$("sheet").classList.remove("tall","smallsh");$("sheet").classList.toggle("pinlock",!!lock);if(!H.sheet){H.sheet=true;hPush()}if(!lock&&h.indexOf("data-sx")<0)h='<button class="ib shx" data-sx="1" aria-label="back">'+ic("back",20)+'</button>'+h;$("sheet").innerHTML=h;if(!lock)sheetFrame($("sheet"));$("sheet").scrollTop=0;document.body.classList.add("noscroll");$("sheet").classList.add("on");$("sbg").classList.add("on");tzSheetFlag(true)}
+function sheet(h,lock,keepY){SLOCK=!!lock;$("sheet").classList.remove("tall","smallsh","netsh");$("sheet").classList.toggle("pinlock",!!lock);if(!H.sheet){H.sheet=true;hPush()}if(!lock&&h.indexOf("data-sx")<0)h='<button class="ib shx" data-sx="1" aria-label="back">'+ic("back",20)+'</button>'+h;$("sheet").innerHTML=h;if(!lock)sheetFrame($("sheet"));$("sheet").scrollTop=keepY||0;document.body.classList.add("noscroll");$("sheet").classList.add("on");$("sbg").classList.add("on");tzSheetFlag(true)}
 function closeSheet(){SLOCK=false;stopCam();if(typeof aiStop==="function")aiStop();if(H.sheet&&!H.pop){H.sheet=false;hBack()}$("sheet").classList.remove("on");$("sbg").classList.remove("on");document.body.classList.remove("noscroll");$("sheet").innerHTML="";tzSheetFlag(false)}
 
 function tokSheet(){var h='<div class="grab"></div><div class="sht">'+esc(t("coin"))+'</div>'+tokens().map(function(k){return '<button class="opt" data-tok="'+k.id+'"><span class="ci'+(notListed(k)?' unv':'')+'">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div class="m"><b>'+esc(k.name)+'</b><small>'+esc(money(k.bal,k.sym))+'</small></div>'+(S.snd.tok===k.id?'<span class="tick">'+ic("check",20,2.4)+'</span>':"")+'</button>'}).join("");sheet(h)}
@@ -70,7 +70,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-net
  if(d.brwsites){sitesSheet();return}
  if(d.siteoff){siteDrop(d.siteoff);toast(t("sitesOff"));sitesSheet();return}
  if(d.brwconn){var hu=brwState().url?brwHost(brwState().url):"";signSheet({domain:hu,action:"connect"},function(ok){if(ok){S.brwConn=hu;try{siteAdd(hu,N().name)}catch(e){};toast(t("brwConnected")+" "+hu);render()}});return}
- if(d.brwtab){var bu=brwState().url;if(bu)try{window.open(bu,"_blank","noopener")}catch(e){} return}
+ if(d.brwtab){var bu=brwState().url;if(bu)tzOpenExt(bu);return}
  if(d.rdismiss){rawSet("tz_ready_"+S.net,"1");render();return} if(d.bk){bkSheet();return}
  if(d.notif){notifToggle();return}
  if(d.tool){tool(d.tool);return}
@@ -79,7 +79,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-net
  if(d.mantok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}manageTokSheet(N().kind==="solana"?"solana":N().kind==="tron"?"tron":"bsc");return}
  if(d.fourth){fourth();return}
  if(d.speed){speedUp(d.speed);return}
- if(d.tx){if(N().kind==="solana"){window.open(solTxUrl(d.tx),"_blank","noopener");return}if(txSheet(d.tx))return;var ex=NetworkRegistry.explorerOf(S.net);if(ex)window.open(ex+"/tx/"+d.tx,"_blank","noopener");return}
+ if(d.tx){if(N().kind==="solana"){tzOpenExt(solTxUrl(d.tx));return}if(txSheet(d.tx))return;var ex=NetworkRegistry.explorerOf(S.net);if(ex)tzOpenExt(ex+"/tx/"+d.tx);return}
  if(d.s12){show12();return}
  if(d.chpin){changePin();return}
  if(d.fp){toggleFp();return}

@@ -48,9 +48,9 @@ function netSheet(manage){var h='<div class="grab"></div><div class="sht">'+esc(
  /* All networks: a selectable row like the others, with the check mark while the all view is on; search filters it too */
  /* two groups only: test networks (fake money) and real-money networks, each with its own heading */
  var tests="",reals="";
- loadNatCaps();var capK=function(k){var v=NATCAP[NETS[k].sym];return v>0?v:null};Object.keys(NETS).sort(function(x,y){var cx=capK(x),cy=capK(y);cx=cx==null?-1:cx;cy=cy==null?-1:cy;return cy-cx}).forEach(function(k){var n=NETS[k];if(n.beta)return;if(!manage&&!netOn(k))return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
+ loadNatCaps();var capK=function(k){var v=NATCAP[NETS[k].sym];return v>0?v:null};Object.keys(NETS).sort(function(x,y){if(x===S.net)return -1;if(y===S.net)return 1;return String(NETS[x].name).localeCompare(String(NETS[y].name))}).forEach(function(k){var n=NETS[k];if(n.beta)return;if(!manage&&!netOn(k))return;if(n.test)tests+=opt(k,n);else reals+=opt(k,n)});
  h+='<button class="opt" data-nodes="1"><span class="ci">'+ic("globe",18)+'</span><div class="m"><b>'+esc(t("nodesRow"))+'</b><small>'+esc(N().name)+'</small></div></button>';
-  h+='<div id="nList" style="max-height:58vh;overflow-y:auto">'+'<div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);
+  h+='<div id="nList" style="max-height:58vh;overflow-y:auto">'+'<div class="grp">'+esc(t("realN"))+'</div>'+reals+'<div class="grp">'+esc(t("testN"))+'</div>'+tests+'</div>';sheet(h);$("sheet").classList.add("netsh");
  /* search filters the rows already on screen; nothing is sent or stored */
  var box=document.getElementById("nSearch");if(box)box.oninput=function(){var q=box.value.trim().toLowerCase();document.querySelectorAll("#nList .opt").forEach(function(b){b.style.display=(!q||String(b.getAttribute("data-q")).indexOf(q)>=0)?"":"none"})}}
 

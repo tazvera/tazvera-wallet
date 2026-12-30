@@ -11,7 +11,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
   /* read-only chain queries: answered by the in-app provider, never signed */
   var READ_RPC = ["eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas"];
   /* read-only queries the in-app provider does not answer: sent as plain JSON-RPC to the current network's RPC */
-  var RAW_RPC = ["eth_getTransactionReceipt", "eth_getTransactionByHash"];
+  var RAW_RPC = ["eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_getCode", "eth_getTransactionCount", "eth_getBlockByNumber", "eth_getBlockByHash", "eth_getLogs", "eth_feeHistory", "eth_maxPriorityFeePerGas", "eth_getStorageAt"];
   /* every method the Android provider (android/app/.../provider.js READ_ONLY) may send must be answered here.
      bridge-covers-provider.test.cjs checks that the two lists match. */
 
@@ -94,13 +94,18 @@ Object.assign(L.hi, { brAcc: "खाता" });
 
     if (!isApproved(site)) return bad(4100, "Connect the site first");
 
-    if (m === "wallet_switchEthereumChain") {
+    /* adding a chain is handled as a switch: only chains Tazvera already has are accepted */
+    if (m === "wallet_switchEthereumChain" || m === "wallet_addEthereumChain") {
       var want = String(p[0] && p[0].chainId || "").toLowerCase(), net = NetworkRegistry.resolve(want);
       if (!net) return bad(4902, "This network is not in the Tazvera wallet");
       return wcConfirmSheet(t("wcNetT"), site, [[t("wcNetT"), net.name]], "", function () {
         window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] })
           .then(function () { ok(null); }, function () { bad(4902, "Could not switch network"); });
       }, function () { bad(4001, "User rejected"); });
+    }
+
+    if (m === "wallet_watchAsset") {
+      return typeof watchAssetFlow === "function" ? watchAssetFlow(p, ok, bad) : bad(4200, "Unsupported method");
     }
 
     if (m === "personal_sign") return unlockThen(function () { wcAskSign(topic, p, CPW.address(), ok, bad); });

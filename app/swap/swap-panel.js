@@ -10,6 +10,8 @@ var SwapPanel=(function(){
   var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0};
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
+  /* the chosen slippage is kept across app restarts; a stored value that is not one of the choices is ignored */
+  try{var savedSlip=Number(localStorage.getItem("cp3_swap_slip"));if(SLIP_CHOICES.map(Number).indexOf(savedSlip)>=0)SLIP_BPS=BigInt(savedSlip)}catch(e){}
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -91,7 +93,7 @@ var SwapPanel=(function(){
     if(st.busy)return "<span class=\"tz-swap-muted\">Getting quote…</span>";
     if(st.err)return "<span class=\"tz-swap-err\">"+esc2(st.err)+"</span>";
     if(st.out==null)return "<span class=\"tz-swap-muted\">Enter an amount to see the price</span>";
-    var min=st.out*(10000n-SLIP_BPS)/10000n;
+    var min=PancakeRouter.minOut(st.out,SLIP_BPS);
     return "<b class=\"tz-swap-out\">"+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</b><small>Minimum received ("+esc2(slipText())+" slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</small>";
   }
   /* the token card shows only the logo; the full list opens in a sheet */
@@ -174,7 +176,7 @@ var SwapPanel=(function(){
   function plan(){
     var a=byId(st.from),b=byId(st.to);
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
-    return {a:a,b:b,base:base,min:st.out*(10000n-SLIP_BPS)/10000n};
+    return {a:a,b:b,base:base,min:PancakeRouter.minOut(st.out,SLIP_BPS)};
   }
   function kindOf(a,b){return a.id===NATIVE?"ethForTokens":(b.id===NATIVE?"tokensForEth":"tokensForTokens")}
   function swapTx(p){
@@ -303,7 +305,7 @@ var SwapPanel=(function(){
     }
     if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
     var slip=e.target.closest("[data-slip]");
-    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));closeSheet();rerender();return}
+    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
     if(e.target.closest("#tzSwapFlip")){
       var a=st.from;st.from=st.to;st.to=a;
       rerender();

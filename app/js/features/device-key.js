@@ -16,5 +16,7 @@ var DeviceKey=(function(){
   function seal(key,text){var s=subtle(),iv=crypto.getRandomValues(new Uint8Array(12));return s.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(text)).then(function(ct){return {v:1,iv:b64(iv),ct:b64(new Uint8Array(ct))}})}
   /* Decrypt; throws if the key is wrong or the data was changed. */
   function unseal(key,box){if(!box||box.v!==1)return Promise.reject(new Error("bad box"));return subtle().decrypt({name:"AES-GCM",iv:un64(box.iv)},key,un64(box.ct)).then(function(pt){return new TextDecoder().decode(pt)})}
-  return {load:load,seal:seal,unseal:unseal,_b64:b64,_un64:un64};
+  /* Read only: the key if it exists, else null. Never creates one. */
+  function existing(){return kvGet().then(function(k){return k||null})}
+  return {load:load,existing:existing,seal:seal,unseal:unseal,_b64:b64,_un64:un64};
 })();

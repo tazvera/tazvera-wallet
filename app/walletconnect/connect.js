@@ -244,7 +244,7 @@ function wcSetAccount(topic, addr){
    - optional chains we do not support are simply left out
    - the session has no methods and no events, so nothing can be signed in this step
    Returns null when the proposal must be refused. Pure function. */
-var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","eth_signTypedData_v4","wallet_switchEthereumChain","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
+var WC_METHODS = ["eth_accounts","eth_requestAccounts","eth_chainId","personal_sign","eth_sendTransaction","eth_signTypedData_v4","wallet_switchEthereumChain","wallet_addEthereumChain","wallet_watchAsset","eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
 var WC_EVENTS = ["accountsChanged","chainChanged"];
 /* why the last proposal was refused, so the message can name the cause: {kind: "ns" | "method" | "event" | "net", name} */
 var WC_REFUSE = null;
@@ -406,6 +406,10 @@ function wcOnRequest(ev){
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
   if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  /* adding a chain: only the chains Tazvera already has (anything else is refused with 4902) */
+  if(m === "wallet_addEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  /* showing a token: confirmed by the user; the symbol comes from the chain, never from the dApp */
+  if(m === "wallet_watchAsset") return watchAssetFlow(args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
   if(m !== "personal_sign" && m !== "eth_sendTransaction" && m !== "eth_signTypedData_v4" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
   if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(topic, chainNum, function(){ wcOnRequest(ev) }, bad);
