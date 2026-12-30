@@ -18,6 +18,8 @@
  function lockNow(sheetOpen){
   /* A signing request is rejected through its own Reject button, so the site gets the normal "rejected" answer. */
   if(sheetOpen){try{var no=document.getElementById("sgNo");if(no)no.click()}catch(e){}}
+  /* a WalletConnect proposal sheet has its own Reject button, so release its slot directly */
+  try{if(typeof wcProposalCancelOnLock==="function")wcProposalCancelOnLock()}catch(e){}
   try{CPW.lock();sessionStorage.removeItem("v2_unl");sessionStorage.removeItem("v2_act")}catch(e){}
   closeSheet();lockScreen();last=Date.now();
  }
