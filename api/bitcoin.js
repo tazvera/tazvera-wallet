@@ -17,11 +17,15 @@ const TXID = /^[0-9a-f]{64}$/;
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
 const MAX_MONEY = 21000000 * 100000000; // Bitcoin consensus supply limit, in satoshi
 
-function sumStats(s) {
+/* One side of an address (chain_stats or mempool_stats): funded minus spent.
+   The mempool side is legitimately negative while a send is pending, because
+   the coins it spends are already confirmed. So only the two sums are range
+   checked here; the sign is checked on the total by the caller. */
+function netStats(s) {
   if (!s || !Number.isSafeInteger(s.funded_txo_sum) || !Number.isSafeInteger(s.spent_txo_sum)) return null;
   if (s.funded_txo_sum < 0 || s.spent_txo_sum < 0 || s.funded_txo_sum > MAX_MONEY || s.spent_txo_sum > MAX_MONEY) return null;
-  const total = s.funded_txo_sum - s.spent_txo_sum;
-  return Number.isSafeInteger(total) && total >= 0 && total <= MAX_MONEY ? total : null;
+  const net = s.funded_txo_sum - s.spent_txo_sum;
+  return Number.isSafeInteger(net) ? net : null;
 }
 function validAddr(a) { return typeof a === "string" && (BECH32.test(a) || BASE58.test(a)); }
 
@@ -50,9 +54,10 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       data = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    const chain = sumStats(data.chain_stats), mempool = sumStats(data.mempool_stats);
+    const chain = netStats(data.chain_stats), mempool = netStats(data.mempool_stats);
     const sats = chain === null || mempool === null ? null : chain + mempool;
-    if (!Number.isSafeInteger(sats) || sats < 0 || sats > MAX_MONEY) { res.status(502).json({ error: "upstream" }); return; }
+    /* confirmed coins can never be negative; the total must be a valid amount */
+    if (chain === null || chain < 0 || !Number.isSafeInteger(sats) || sats < 0 || sats > MAX_MONEY) { res.status(502).json({ error: "upstream" }); return; }
     res.status(200).json({ sats: String(sats) });
     return;
   }
