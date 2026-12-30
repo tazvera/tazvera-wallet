@@ -9,14 +9,14 @@ function contactsSheet(){var cs=contacts();sheet('<div class="grab"></div><div c
 function nameOf(a){var lo=String(a).toLowerCase(),c=contacts().find(function(x){return x.a.toLowerCase()===lo});return c?c.n:""}
 function curTok(){var k=tokens().find(function(x){return x.id===S.snd.tok});return k||tokens()[0]}
 function sendHTML(){var k=curTok(),n=N(),cs=contacts().slice(0,4);var inrMode=S.snd.cur==="inr"&&rsOK();
- return '<div class="tb"><button class="ib" data-tab="home" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("send"))+'</b></div>'+
+ return '<div class="tb"><button class="ib" data-tab="home" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("send"))+'</b><span style="margin-left:auto;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap">'+esc(n.name)+'</span></div>'+
  '<div class="one"><div class="lb3">'+esc(t("coin"))+'</div><button class="tok" data-tokpick="1">'+(k.img?'<img src="'+k.img+'" alt="">':'<span class="ci"><b>'+esc(k.sym.slice(0,1))+'</b></span>')+'<div style="flex:1;text-align:left"><b>'+esc(k.name===k.sym?k.sym:(k.name+" · "+k.sym))+'</b><small>'+esc(t("bal"))+' '+esc(money(k.bal,k.sym))+'</small></div>'+ic("chev",20)+'</button>'+
  '<div class="lb3">'+esc(t("to"))+'</div><div class="inp"><input id="sTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t("toPh"))+'" value="'+esc(S.snd.to)+'"><button class="ib2" data-paste="1" aria-label="paste">'+ic("paste",18)+'</button><button class="ib2" data-scan="1" aria-label="scan">'+ic("scan",18)+'</button></div></div>'+
  (contacts().length?'<div class="chips"><button class="chip2" data-contacts="1">'+esc(t("contacts"))+' ('+contacts().length+')</button></div>':'')+
  '<div class="big3">'+(inrMode?'<span class="rs">₹</span><input id="sAmt" inputmode="decimal" placeholder="0" value="'+esc(S.snd.rs)+'">':'<input id="sAmt" inputmode="decimal" placeholder="0" value="'+esc(S.snd.amt)+'"><span>'+esc(k.sym)+'</span>')+'</div>'+
  '<div class="sub3"><span id="sInr">'+amtInr()+'</span>'+(rsOK()?'<button class="max" data-cur="1">'+(inrMode?esc(k.sym):"₹")+'</button>':'')+'<button class="max" data-max="1">MAX</button></div>'+
  '<div class="fee"><span>'+esc(t("fee"))+'</span><b id="sFee">'+feeTxt()+'</b></div><div id="sWarn">'+feeWarn()+'</div><div class="err" id="sErr" aria-live="polite">'+esc(S.snd.err)+'</div>'+
- '<div class="bar"><button class="btn" data-cont="1"'+(lowFee()?' disabled':'')+'>'+esc(t("cont"))+'</button></div>'}
+ '<div class="bar"><button class="btn" data-cont="1"'+(lowFee()?' disabled':' style="background:#F06D0D;color:#06120E;border-color:#F06D0D"')+'>'+esc(t("cont"))+'</button></div>'}
 function lowFee(){if(S.bal==null||S.balW==null||S.snd.feeW==null)return false;return S.snd.feeW>S.balW}
 /* Warn when the network fee is worth more than this, in the Settings currency. The limit is money, so it means the
    same on every chain: 5 SHM, 5 ETH or 5 AVAX are very different amounts. No price, no warning (we cannot judge it). */
