@@ -17,11 +17,12 @@ const ADDR = "0x2222222222222222222222222222222222222222";
 
 function wcLoad(locked){
   const replies = [], calls = [];
-  const start = connect.indexOf("function wcOnRequest(");
+  const start = connect.indexOf("function wcSessionPermission(");
   const end = connect.indexOf("\nfunction ", start + 10);
   const ctx = vm.createContext({
     CPW: { unlocked: () => !locked, has: () => true, address: () => ADDR, chainHex: () => "0x38" },
     wcReply: (topic, id, result, err) => replies.push({ id, result, err }),
+    WC_KIT: { getActiveSessions: () => ({ t: { namespaces: { eip155: { chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR], methods: ["eth_accounts", "eth_requestAccounts", "eth_chainId", "wallet_switchEthereumChain", "eth_getBalance", "personal_sign", "eth_sendTransaction", "eth_signTypedData_v4"] } } } }) },
     wcTrace: () => {},
     wcAskSign: () => calls.push("sign"), wcAskTx: () => calls.push("tx"),
     wcAskTyped: () => calls.push("typed"), wcSwitchChain: () => calls.push("switch"),
