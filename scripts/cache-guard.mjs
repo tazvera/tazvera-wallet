@@ -44,6 +44,7 @@ function bump(version) {
 const mode = process.argv[2];
 const { sw, cache, files } = swInfo();
 const hash = hashFiles(files);
+console.log("cache hash diagnostic: " + hash);
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, "utf8")) : null;
 
 if (mode === "--write") {
