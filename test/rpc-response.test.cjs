@@ -2,7 +2,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { parseRpcChainIdResponse } = await import("../scripts/rpc-response.mjs");
+const parserPromise = import("../scripts/rpc-response.mjs");
+async function parseRpcChainIdResponse(response) {
+  const { parseRpcChainIdResponse: parse } = await parserPromise;
+  return parse(response);
+}
 
 function response(body, options = {}) {
   return {
