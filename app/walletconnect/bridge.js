@@ -41,12 +41,20 @@ Object.assign(L.hi, { brAcc: "खाता" });
       if (i >= urls.length) return done({ code: -32603, message: "Request failed" });
       var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 15000);
       fetch(urls[i], { method: "POST", headers: { "content-type": "application/json" }, body: body, signal: c.signal })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
+        .then(function (r) {
           clearTimeout(timer);
-          if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
-          if (!j || j.result === undefined) return tryAt(i + 1);
-          done(null, j.result);
+          if (!r || !r.ok) {
+            var status = r && Number(r.status);
+            /* Rate limits and server errors are endpoint failures: try the next configured RPC.
+               A 4xx request error is not repaired by another endpoint, so return it directly. */
+            if (status === 429 || status >= 500) return tryAt(i + 1);
+            return done({ code: -32603, message: "RPC HTTP " + (status || "error") });
+          }
+          return r.json().then(function (j) {
+            if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
+            if (!j || j.result === undefined) return tryAt(i + 1);
+            done(null, j.result);
+          });
         })
         .catch(function () { clearTimeout(timer); tryAt(i + 1); });
     })(0);
