@@ -107,7 +107,7 @@ createFlow=function(){var ok=false;
 /* ----- "leave the app?" on the phone Back button at Home ----- */
 var EXIT={armed:false,sheet:false,off:0};
 function exitArm(){if(EXIT.armed||Date.now()<EXIT.off||S.tab!=="home"||H.page||H.sheet||H.ign>0||!document.querySelector("#app .nav"))return;EXIT.armed=true;try{history.pushState({tzx:1},"")}catch(e){}}
-function exitAsk(){EXIT.sheet=true;sheet('<div class="grab"></div><div class="done" style="padding-top:6px"><div class="sht" style="margin:0">'+esc(t("exitT"))+'</div><p style="color:var(--mu);margin:6px 0 0">'+esc(t("exitS"))+'</p></div><div class="tda"><button class="btnw" data-exn="1">'+esc(t("exitN"))+'</button><button class="btn" data-exy="1">'+esc(t("exitY"))+'</button></div>')}
+function exitAsk(){EXIT.sheet=true;sheet('<div class="grab"></div><div class="done" style="padding-top:6px"><div class="sht" style="margin:0">'+esc(t("exitT"))+'</div><p style="color:var(--mu);margin:6px 0 0">'+esc(t("exitS"))+'</p></div><div class="tda"><button class="btnw" data-exn="1">'+esc(t("exitN"))+'</button><button class="btn" data-exy="1">'+esc(t("exitY"))+'</button></div>');$("sheet").classList.add("exitsh")}
 window.addEventListener("popstate",function(){
  if(EXIT.leaving)return;
  if(H.hd){H.hd=0;return} /* the normal Back button code already handled this one */
