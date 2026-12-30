@@ -392,17 +392,40 @@ function wcChainFix(topic, want, retry, bad){
 }
 Object.assign(L.en, { wcNeedNetT: "Switch network?", wcNeedNetWhy: "This site wants to work on" });
 Object.assign(L.hi, { wcNeedNetT: "नेटवर्क बदलें?", wcNeedNetWhy: "यह साइट इस नेटवर्क पर काम करना चाहती है" });
+/* A WalletConnect event is not itself proof of permission. Re-check the negotiated
+   session namespace for every request before touching the provider or wallet. */
+function wcSessionPermission(topic, chainId, method, address){
+  try {
+    if(!WC_KIT || typeof WC_KIT.getActiveSessions !== "function") return false;
+    var sessions = WC_KIT.getActiveSessions() || {}, session = sessions[topic];
+    if(!session) return false;
+    var ns = session.namespaces && session.namespaces.eip155;
+    if(!ns) return false;
+    var chain = String(chainId || "");
+    if(!/^eip155:[1-9][0-9]*$/.test(chain)) return false;
+    if((ns.chains || []).indexOf(chain) < 0) return false;
+    if((ns.methods || []).indexOf(method) < 0) return false;
+    var accounts = ns.accounts || [];
+    var prefix = chain + ":";
+    if(!accounts.some(function(a){ return typeof a === "string" && a.indexOf(prefix) === 0 &&
+      (!address || a.toLowerCase() === (prefix + address).toLowerCase()); })) return false;
+    return true;
+  } catch(e){ return false }
+}
 function wcOnRequest(ev){
   var topic = ev.topic, id = ev.id, p = (ev.params && ev.params.request) || {}, m = p.method, args = p.params || [];
   wcTrace("request: " + m + " on " + String(topic || "").slice(0, 6) + " chain " + String((ev.params && ev.params.chainId) || ""));
-  var chainNum = String((ev.params && ev.params.chainId) || "").split(":")[1] || "";
+  var chainId = String((ev.params && ev.params.chainId) || "");
+  var chainNum = chainId.split(":")[1] || "";
   function ok(r){ wcReply(topic, id, r) }
   function bad(code, msg){ wcReply(topic, id, null, { code: code, message: msg }) }
+  if(!wcSessionPermission(topic, chainId, m, "")) return bad(4100, "Request is outside the approved WalletConnect session");
   /* while locked, two calls need no key: "no accounts" (a locked wallet never gives its address) and the chain number */
   if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_accounts") return ok([]);
   if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_chainId") return ok(CPW.chainHex());
   if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");
   var addr = CPW.address();
+  if(!wcSessionPermission(topic, chainId, m, addr)) return bad(4100, "Account is not approved for this WalletConnect session");
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
   if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
