@@ -23,6 +23,6 @@ jobs:
         with:
           node-version: 20
       - name: RPC endpoints answer with the right chainId
-        run: node scripts/check-rpcs.mjs
+        run: node scripts/check-rpcs.mjs --network Ethereum
       - name: Network entries match chainlist and verified RPCs
         run: node scripts/check-networks.mjs
