@@ -12,7 +12,7 @@ assert.ok(uintFn, "readErc20Uint256 exists");
 assert.ok(decimalsFn, "readErc20Decimals exists");
 const ctx = { BigInt, Number };
 vm.createContext(ctx);
-vm.runInContext(uintFn[0] + "\\n" + decimalsFn[0], ctx);
+vm.runInContext(uintFn[0] + "\n" + decimalsFn[0], ctx);
 
 const word = (n) => "0x" + BigInt(n).toString(16).padStart(64, "0");
 
