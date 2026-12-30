@@ -27,8 +27,8 @@ function pinFail(){var o=pinSt();o.n=Math.min(8,o.n+1);if(o.n>=5)o.u=Date.now()+
 function pinOk(){PINMEM={n:0,u:0};if(PINLOCAL){try{localStorage.removeItem(PINF)}catch(e){PINLOCAL=false}}if(PINSESSION){try{sessionStorage.removeItem(PINF)}catch(e){PINSESSION=false}}}
 function waitTxt(ms){var sec=Math.ceil(ms/1000);return sec>=60?Math.ceil(sec/60)+(S.lang==="hi"?" मिनट":" min"):sec+(S.lang==="hi"?" सेकंड":" s")}
 (function(){var bEn=L.en.pinBad,bHi=L.hi.pinBad;
- try{Object.defineProperty(L.en,"pinBad",{configurable:true,get:function(){var w=pinWait();return w?"Too many wrong PINs. Wait "+waitTxt(w)+", then try again.":bEn}});
-  Object.defineProperty(L.hi,"pinBad",{configurable:true,get:function(){var w=pinWait();return w?"बहुत बार ग़लत PIN। "+waitTxt(w)+" रुककर फिर कोशिश कीजिए।":bHi}})}catch(e){}
+ try{Object.defineProperty(L.en,"pinBad",{configurable:true,get:function(){var w=pinWait();if(!w&&window.TZ_DK_MISSING)return L.en.dkMissing;return w?"Too many wrong PINs. Wait "+waitTxt(w)+", then try again.":bEn}});
+  Object.defineProperty(L.hi,"pinBad",{configurable:true,get:function(){var w=pinWait();if(!w&&window.TZ_DK_MISSING)return L.hi.dkMissing;return w?"बहुत बार ग़लत PIN। "+waitTxt(w)+" रुककर फिर कोशिश कीजिए।":bHi}})}catch(e){}
  /* Only a wrong PIN counts toward the lockout. Other failures (a broken keystore, a missing engine) do not lock the user out. */
  function isWrongPin(e){var m=String((e&&e.message)||"");return /incorrect password|invalid password|wrong pin/i.test(m)}
  function guard(fn){return async function(){if(pinWait()>0)throw new Error("pin-wait");try{var r=await fn.apply(this,arguments);pinOk();return r}catch(e){if(isWrongPin(e))pinFail();throw e}}}

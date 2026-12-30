@@ -104,3 +104,43 @@ document.addEventListener("click",function(e){
  if(el.hasAttribute("data-dkno")){if(dkChoice()!=="on")rawSet(dkKey(S.addr),"later");closeSheet();if(typeof render==="function")setTimeout(render,250);return}
  if(el.hasAttribute("data-dkbk")){closeSheet();setTimeout(function(){if(typeof bkSheet==="function")bkSheet()},250);return}
 });
+
+/* ---- step 3b: wrap stored wallets with the device key, for wallets the user agreed for ----
+   Runs once after a successful PIN unlock. A wallet is changed only when:
+   the user agreed for that address, the stored value is still the plain keystore, and the
+   new envelope opens with the same PIN to the same address. Nothing is written before that check. */
+Object.assign(L.en,{dkMissing:"This phone's security key is missing, so the wallet cannot open here. Bring it back with your 12 words."});
+Object.assign(L.hi,{dkMissing:"इस फ़ोन की सुरक्षा कुंजी नहीं मिली, इसलिए वॉलेट यहाँ नहीं खुल सकता। अपने 12 शब्दों से वॉलेट वापस लाएँ।"});
+function dkNorm(a){return String(a||"").toLowerCase().replace(/^0x/,"")}
+function dkAddr0x(a){var s=String(a||"");return s.indexOf("0x")===0?s:"0x"+s}
+async function dkWrapOne(stored,pin,key){
+  if(!stored||TzKeystore.isEnvelope(stored))return null;
+  var j=JSON.parse(stored),addr=dkAddr0x(j.address);
+  if(dkChoice(addr)!=="on")return null;
+  var env=TzKeystore.envelope(j.address,await TzKeystore.wrapFor(key,stored));
+  var w=await TzKeystore.openStored(env,pin);
+  if(!w||dkNorm(w.address)!==dkNorm(j.address))return null;
+  return env;
+}
+function dkAnyOn(){
+  var list=ls("v2_wallets",null),all=[raw("cp3_inapp_keystore","")];
+  if(Array.isArray(list))list.forEach(function(x){all.push(x&&x.ks)});
+  return all.some(function(s){try{var j=JSON.parse(s||"null");return !!j&&dkChoice(dkAddr0x(j.address))==="on"}catch(e){return false}});
+}
+async function dkMigrate(pin){
+  if(!window.DeviceKey||!window.TzKeystore||!dkAnyOn())return;
+  var key=await DeviceKey.load();
+  var act=raw("cp3_inapp_keystore","");
+  var newAct=null;
+  try{newAct=await dkWrapOne(act,pin,key)}catch(e){newAct=null}
+  if(newAct)rawSet("cp3_inapp_keystore",newAct);
+  var list=ls("v2_wallets",null),changed=false;
+  if(Array.isArray(list)){
+    for(var i=0;i<list.length;i++){
+      var env=null;
+      try{env=await dkWrapOne(list[i].ks,pin,key)}catch(e){env=null}
+      if(env){list[i].ks=env;changed=true}
+    }
+    if(changed)lss("v2_wallets",list);
+  }
+}

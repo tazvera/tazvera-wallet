@@ -108,7 +108,7 @@ solSign:function(kind,p){inSync();var sol=window.TAZVERA_SOL,s=solSeedHex();if(!
 address:function(){inSync();if(W)return W.address;try{return E.getAddress("0x"+JSON.parse(ks()).address)}catch(e){return""}},
 create:async function(pin){var w=E.Wallet.createRandom();localStorage.setItem(KS,await TzKeystore.seal(w,pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w);return w.mnemonic.phrase},
 imp:async function(phrase,pin){var w=E.Wallet.fromPhrase(String(phrase).trim().toLowerCase().replace(/\s+/g," "));localStorage.setItem(KS,await TzKeystore.seal(w,pin));W=w;keepS();if(window.tzSolRemember)window.tzSolRemember(w)},
-unlock:async function(pin){W=await TzKeystore.openStored(ks(),pin);keepS();if(window.tzSolRemember)window.tzSolRemember(W);setTimeout(function(){pendRecover().catch(function(){})},0)},
+unlock:async function(pin){try{W=await TzKeystore.openStored(ks(),pin)}catch(e){window.TZ_DK_MISSING=/device key missing/.test(String(e&&e.message));throw e}window.TZ_DK_MISSING=false;keepS();if(window.tzSolRemember)window.tzSolRemember(W);setTimeout(function(){pendRecover().catch(function(){})},0);setTimeout(function(){if(typeof dkMigrate==="function")dkMigrate(pin).catch(function(){})},0)},
 /* Always false: nothing is kept between page loads, so restoreSession locks the wallet and the PIN is asked again. Also drops an old tz_sess key left by earlier versions. */
 restore:function(){clearS();return false},
 phrase:async function(pin){var w=await TzKeystore.openStored(ks(),pin);return w.mnemonic?w.mnemonic.phrase:""},
