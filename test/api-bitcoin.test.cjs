@@ -59,7 +59,8 @@ test("balance: malformed, coercible, negative, and over-supply stats fail closed
     assert.deepEqual(res.body, { error: "upstream" });
   }
 });
-\ntest("a bad address never reaches the data service", async () => {
+
+test("a bad address never reaches the data service", async () => {
   for (const bad of ["", "bc1", "../../etc/passwd", "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu?x=1", "0x" + "a".repeat(40), 42]) {
     const r = await run({ address: bad });
     assert.equal(r.statusCode, 400, JSON.stringify(bad));
