@@ -113,6 +113,33 @@ test("broadcast: anything that is not hex is refused before any call", async () 
   assert.equal(calls.length, 0);
 });
 
+
+test("status: accepts only a boolean confirmed field from upstream", async () => {
+  reply = { status: 200, json: { confirmed: true } };
+  let r = await run({ action: "status", txid: TXID });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { confirmed: true, known: true });
+
+  reply = { status: 200, json: { confirmed: false } };
+  r = await run({ action: "status", txid: TXID });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { confirmed: false, known: true });
+
+  for (const malformed of [{ confirmed: "false" }, { confirmed: 0 }, {}, null, []]) {
+    reply = { status: 200, json: malformed };
+    r = await run({ action: "status", txid: TXID });
+    assert.equal(r.statusCode, 502, JSON.stringify(malformed));
+    assert.deepEqual(r.body, { error: "upstream" });
+  }
+});
+
+test("status: an unknown transaction remains unconfirmed", async () => {
+  reply = { status: 404, json: {} };
+  const r = await run({ action: "status", txid: TXID });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body, { confirmed: false, known: false });
+});
+
 test("an unknown action is refused", async () => {
   const res = await run({ action: "sign", address: ADDR });
   assert.equal(res.statusCode, 400);
