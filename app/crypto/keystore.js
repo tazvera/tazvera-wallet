@@ -16,6 +16,16 @@
       return eth().encryptKeystoreJson({ address: address, privateKey: privateKey }, secret, opts);
     },
     /* unlock a keystore JSON; rejects on a wrong secret */
-    open: function (json, secret) { return eth().Wallet.fromEncryptedJson(json, secret); }
+    open: function (json, secret) { return eth().Wallet.fromEncryptedJson(json, secret); },
+    /* wrap a keystore JSON with this device's non-extractable key (app/js/features/device-key.js).
+       Nothing calls these yet: they are the building block for the device-key step. */
+    wrapFor: function (deviceKey, json) {
+      if (!window.DeviceKey) return Promise.reject(new Error("device key is not loaded"));
+      return window.DeviceKey.seal(deviceKey, String(json));
+    },
+    unwrapFor: function (deviceKey, box) {
+      if (!window.DeviceKey) return Promise.reject(new Error("device key is not loaded"));
+      return window.DeviceKey.unseal(deviceKey, box);
+    }
   };
 })();
