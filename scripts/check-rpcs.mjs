@@ -1,5 +1,5 @@
 // Checks each candidate RPC: it must answer eth_chainId with the expected chain ID.
- // A candidate passes if its main RPC or one of its alternates passes. Runs in CI (open outbound HTTPS).
+// A candidate passes if its main RPC or one of its alternates passes. Runs in CI (open outbound HTTPS).
 import { readFileSync } from "node:fs";
 import { parseRpcChainIdResponse } from "./rpc-response.mjs";
 
