@@ -17,6 +17,8 @@ jobs:
         working-directory: solana-build
         run: npm ci --no-audit --no-fund
       - run: node test/run.js
+      - name: TEMP compute precache manifest
+        run: node scripts/cache-guard.mjs --write && cat sw-cache.json
       - run: node --test test/cache-guard.test.cjs
       - run: node --test test/solana.test.cjs
       - run: node --test test/index-guard.test.cjs
