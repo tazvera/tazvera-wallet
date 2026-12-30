@@ -10,6 +10,8 @@ var SwapPanel=(function(){
   var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0};
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
+  /* the chosen slippage is kept across app restarts; a stored value that is not one of the choices is ignored */
+  try{var savedSlip=Number(localStorage.getItem("cp3_swap_slip"));if(SLIP_CHOICES.map(Number).indexOf(savedSlip)>=0)SLIP_BPS=BigInt(savedSlip)}catch(e){}
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -303,7 +305,7 @@ var SwapPanel=(function(){
     }
     if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
     var slip=e.target.closest("[data-slip]");
-    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));closeSheet();rerender();return}
+    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
     if(e.target.closest("#tzSwapFlip")){
       var a=st.from;st.from=st.to;st.to=a;
       rerender();
