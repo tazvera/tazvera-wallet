@@ -40,6 +40,13 @@ var PancakeRouter=(function(){
     approveData:function(spender,amount){
       return "0x095ea7b3"+addrWord(spender)+word(BigInt(amount).toString(16));
     },
+    /* the least acceptable amount out: amountOut minus the slippage in basis points (50 = 0.5%). Rounds down, so the
+       limit is never above what the quote promised. Throws for a slippage outside 0 to 50%. */
+    minOut:function(amountOut,slipBps){
+      var s=BigInt(slipBps);
+      if(s<0n||s>5000n)throw new Error("slippage out of range");
+      return BigInt(amountOut)*(10000n-s)/10000n;
+    },
     /* the swap call for each direction. minOut is the least acceptable amount (slippage already applied by the caller). */
     swapData:function(kind,amountIn,minOut,path,to,deadline){
       var sel={ethForTokens:"0x7ff36ab5",tokensForEth:"0x18cbafe5",tokensForTokens:"0x38ed1739"}[kind];
