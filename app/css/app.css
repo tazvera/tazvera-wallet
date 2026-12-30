@@ -375,6 +375,8 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .tab-set .setrows .srow:last-child{border-bottom:0}
 .tab-set .setrows .srow .si{background:none;width:auto;height:auto}
 .tab-set .setrows .srow b{font-size:17px;font-weight:500}
+.tab-set .setrows .srow .si{width:24px;display:inline-flex;align-items:center;justify-content:center}
+.tab-set .setrows .srow .si svg{width:22px;height:22px}
 html[data-theme] .tab-set .setrows{background:none!important;border:0!important;box-shadow:none!important}
 .sheet{top:0;bottom:auto;height:100vh;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;overflow-y:auto}
 .sheet .tz-sheet{background:transparent;padding:0;border-radius:0;min-height:100%}
