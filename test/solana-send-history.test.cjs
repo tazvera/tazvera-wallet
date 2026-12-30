@@ -15,11 +15,11 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console };
+const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], money: (n, sym) => String(n) + " " + sym, BigInt, console };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solSumByMint"), fn("solTokenBalanceText"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solSumByMint=solSumByMint;this.solTokenBalanceText=solTokenBalanceText;this.solTxRows=solTxRows;", ctx);
 
-test("amounts print without floating point: lamports and USDC base units", () => {
+test("SPL balances keep exact base units when uiAmount is missing or unsafe", () => {\n  const mint = "TokenMint111111111111111111111111111111111";\n  const huge = "900719925474099312345";\n  const result = ctx.solSumByMint({ value: [\n    { account: { data: { parsed: { info: { mint, tokenAmount: { amount: huge, decimals: 6, uiAmount: null } } } } } },\n    { account: { data: { parsed: { info: { mint, tokenAmount: { amount: "5", decimals: 6 } } } } } }\n  ] });\n  assert.equal(result[mint].base, BigInt(huge) + BigInt(5));\n  assert.equal(result[mint].decimals, 6);\n  assert.equal(ctx.solTokenBalanceText(result[mint], "TEST", 6), "900719925474099.31235 TEST");\n});\n\ntest("amounts print without floating point: lamports and USDC base units", () => {
   assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
   assert.equal(ctx.solUnitStr(BigInt(5000), 9), "0.000005");
   assert.equal(ctx.solUnitStr(BigInt(18900000), 6), "18.9");
