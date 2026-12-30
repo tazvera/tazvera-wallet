@@ -173,8 +173,8 @@ module.exports = async function handler(req, res) {
     } catch (e) { res.status(504).json({ error: "unknown" }); return; }
     if (r.ok && TXID.test(text)) { res.status(200).json({ txid: text }); return; }
     if (r.ok) { res.status(502).json({ error: "upstream" }); return; }
-    /* a gateway or server error does not say whether the network took it: never report that as refused */
-    if (r.status >= 500 || r.status === 429) { res.status(504).json({ error: "unknown" }); return; }
+    /* Only the data service's explicit 400 rejection is definitive. Other HTTP errors can be produced after forwarding. */
+    if (r.status !== 400) { res.status(504).json({ error: "unknown" }); return; }
     /* the network refused the transaction: say why, briefly */
     res.status(400).json({ error: "rejected", reason: text.slice(0, 120) });
     return;
