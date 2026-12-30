@@ -42,16 +42,18 @@ function typedChainId(v){
     return n >= 0n && n <= ((1n << 256n) - 1n) ? n : null;
   } catch(e){ return null; }
 }
+/* Names that would land on Object.prototype when used as a key: never a real EIP-712 type or field name. */
+function typedUnsafeName(n){ return n === "__proto__" || n === "constructor" || n === "prototype"; }
 /* Reject ambiguous outer structures before the request is displayed or signed. */
 function typedParse(input){
   var d = typeof input === "string" ? JSON.parse(input) : input;
-  if(!typedPlainObject(d) || !typedPlainObject(d.types) || typeof d.primaryType !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(d.primaryType) || !typedPlainObject(d.message)) throw new Error("bad typed data");
+  if(!typedPlainObject(d) || !typedPlainObject(d.types) || typeof d.primaryType !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(d.primaryType) || typedUnsafeName(d.primaryType) || !typedPlainObject(d.message)) throw new Error("bad typed data");
   var domain = d.domain === undefined ? {} : d.domain;
   if(!typedPlainObject(domain)) throw new Error("bad typed domain");
   Object.keys(d.types).forEach(function(k){
-    if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || !Array.isArray(d.types[k])) throw new Error("bad typed fields");
+    if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || typedUnsafeName(k) || !Array.isArray(d.types[k])) throw new Error("bad typed fields");
     d.types[k].forEach(function(f){
-      if(!typedPlainObject(f) || typeof f.name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name) || typeof f.type !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*(\[[0-9]*\])?$/.test(f.type)) throw new Error("bad typed field");
+      if(!typedPlainObject(f) || typeof f.name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name) || typedUnsafeName(f.name) || typeof f.type !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*(\[[0-9]*\])?$/.test(f.type)) throw new Error("bad typed field");
     });
   });
   if(domain.chainId !== undefined && domain.chainId !== null && domain.chainId !== "" && typedChainId(domain.chainId) === null) throw new Error("bad typed chain id");
