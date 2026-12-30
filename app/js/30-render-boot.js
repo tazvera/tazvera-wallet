@@ -70,7 +70,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-net
  if(d.brwsites){sitesSheet();return}
  if(d.siteoff){siteDrop(d.siteoff);toast(t("sitesOff"));sitesSheet();return}
  if(d.brwconn){var hu=brwState().url?brwHost(brwState().url):"";signSheet({domain:hu,action:"connect"},function(ok){if(ok){S.brwConn=hu;try{siteAdd(hu,N().name)}catch(e){};toast(t("brwConnected")+" "+hu);render()}});return}
- if(d.brwtab){var bu=brwState().url;if(bu)try{window.open(bu,"_blank","noopener")}catch(e){} return}
+ if(d.brwtab){var bu=brwState().url;if(bu)tzOpenExt(bu);return}
  if(d.rdismiss){rawSet("tz_ready_"+S.net,"1");render();return} if(d.bk){bkSheet();return}
  if(d.notif){notifToggle();return}
  if(d.tool){tool(d.tool);return}
@@ -79,7 +79,7 @@ document.addEventListener("click",function(e){var el=e.target.closest("[data-net
  if(d.mantok){if(N().kind==="bitcoin"){toast(t("btcNoTokens"));return}manageTokSheet(N().kind==="solana"?"solana":N().kind==="tron"?"tron":"bsc");return}
  if(d.fourth){fourth();return}
  if(d.speed){speedUp(d.speed);return}
- if(d.tx){if(N().kind==="solana"){window.open(solTxUrl(d.tx),"_blank","noopener");return}if(txSheet(d.tx))return;var ex=NetworkRegistry.explorerOf(S.net);if(ex)window.open(ex+"/tx/"+d.tx,"_blank","noopener");return}
+ if(d.tx){if(N().kind==="solana"){tzOpenExt(solTxUrl(d.tx));return}if(txSheet(d.tx))return;var ex=NetworkRegistry.explorerOf(S.net);if(ex)tzOpenExt(ex+"/tx/"+d.tx);return}
  if(d.s12){show12();return}
  if(d.chpin){changePin();return}
  if(d.fp){toggleFp();return}

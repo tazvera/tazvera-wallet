@@ -161,4 +161,4 @@ function lockBox(){return '<div style="margin-top:14px;padding:14px;border-radiu
 function wNextName(l){var base=S.lang==="hi"?"वॉलेट":"Wallet",i=(l||[]).length+1;while((l||[]).some(function(x){return x.name===base+" "+i}))i++;return base+" "+i}
 
 /* explorer link: open it from the click itself, so a WebView that ignores target=_blank still opens it */
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-exurl]");if(!a)return;e.preventDefault();try{window.open(a.getAttribute("data-exurl"),"_blank","noopener")}catch(err){location.href=a.getAttribute("data-exurl")}});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-exurl]");if(!a)return;e.preventDefault();tzOpenExt(a.getAttribute("data-exurl"))});
