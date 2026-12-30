@@ -111,6 +111,23 @@ document.addEventListener("click",function(e){
    new envelope opens with the same PIN to the same address. Nothing is written before that check. */
 Object.assign(L.en,{dkMissing:"This phone's security key is missing, so the wallet cannot open here. Bring it back with your 12 words."});
 Object.assign(L.hi,{dkMissing:"इस फ़ोन की सुरक्षा कुंजी नहीं मिली, इसलिए वॉलेट यहाँ नहीं खुल सकता। अपने 12 शब्दों से वॉलेट वापस लाएँ।"});
+Object.assign(L.en,{dkRestore:"Restore with my 12 words",dkWrongPhrase:"These 12 words are not for the wallet on this phone. Nothing was changed."});
+Object.assign(L.hi,{dkRestore:"अपने 12 शब्दों से वापस लाएँ",dkWrongPhrase:"ये 12 शब्द इस फ़ोन के वॉलेट के नहीं हैं। कुछ भी नहीं बदला।"});
+/* true when the phrase gives the same address as the stored (wrapped) wallet, or when nothing is stored yet */
+function dkPhraseMatches(ph){
+  var s=raw("cp3_inapp_keystore","");
+  if(!TzKeystore.isEnvelope(s))return true;
+  try{var want=JSON.parse(s).address;return dkNorm(ethers.Wallet.fromPhrase(ph).address)===dkNorm(want)}catch(e){return false}
+}
+/* on the lock screen: if the wallet is wrapped and this phone's device key is gone, offer the 12-word restore */
+async function dkRestoreHint(){
+  try{
+    if(!TzKeystore.isEnvelope(raw("cp3_inapp_keystore","")))return;
+    var k=await DeviceKey.existing();if(k)return;
+    var pw=document.querySelector(".pinw");if(!pw)return;
+    var b=document.createElement("button");b.className="btnw";b.id="dkRestoreBtn";b.style.cssText="width:auto;padding:0 18px;height:44px;margin:14px auto 0;font-size:14px";b.textContent=t("dkRestore");b.onclick=function(){importFlow()};pw.after(b);
+  }catch(e){}
+}
 function dkNorm(a){return String(a||"").toLowerCase().replace(/^0x/,"")}
 function dkAddr0x(a){var s=String(a||"");return s.indexOf("0x")===0?s:"0x"+s}
 async function dkWrapOne(stored,pin,key){
