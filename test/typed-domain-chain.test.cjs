@@ -22,3 +22,12 @@ test("static: a missing domain.chainId is still allowed (EIP-712 allows it; the 
   const body = walletSrc.slice(i, walletSrc.indexOf("signMessage:async function(", i));
   assert.match(body, /dc!==undefined&&dc!==null&&dc!==""/);
 });
+
+
+test("wallet signTypedData uses strict chain ID parsing, not parseInt prefix acceptance", () => {
+  const i = walletSrc.indexOf("signTypedData:async function(");
+  const body = walletSrc.slice(i, walletSrc.indexOf("signMessage:async function(", i));
+  assert.match(body, /Number\.isSafeInteger\(dc\)/);
+  assert.match(body, /0x\[0-9a-fA-F\]\+\|\[0-9\]\+/);
+  assert.doesNotMatch(body, /parseInt\(String\(dc\)/);
+});
