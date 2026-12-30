@@ -5,8 +5,8 @@ html[data-theme=light]{--bg:#FFFFFF;--chUp:#0A9F5A;--chDn:#E5484D;--alert:#C6282
 html[data-theme=dark]{--bg:#0B0B0D;--chUp:#4CF07A;--chDn:#FF6B6B;--alert:#C62828;--card:#141416;--tx:#F5F5F7;--mu:#8C96A8;--line:#2A2A2E;--soft:#1C1C1F;--green:#37DE64;--greenTx:#06210F;--pill:rgba(55,222,100,.14);--red:#4CF07A;--redSoft:rgba(76,240,122,.12);--hero1:#141416;--hero2:#141416;--hero3:#141416;--sh:none;--nav:rgba(28,34,44,.78);--navB:rgba(255,255,255,.08);--navI:#FFFFFF;color-scheme:dark}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Space Grotesk", "Mukta",system-ui,sans-serif}
-/* One family for English and Hindi: Space Grotesk, with Mukta for Hindi (both in fonts.css). Nothing switches to another face. */
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"General Sans", "Mukta",system-ui,sans-serif}
+/* One family for English and Hindi: General Sans, with Mukta for Hindi (both in fonts.css). Nothing switches to another face. */
 
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 
@@ -22,7 +22,7 @@ to{opacity:1;transform:none}
 
 .who{display:flex;align-items:center;gap:12px}
 .who img{width:40px;height:40px;border-radius:12px}
-.who b{font-size:16px;font-weight:600;display:block}
+.who b{font-size:17px;font-weight:600;display:block}
 .who small{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--mu);font-weight:500}
 
 .ib{width:42px;height:42px;border-radius:14px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--tx)}
@@ -42,7 +42,7 @@ to{opacity:1;transform:none}
 .net i{width:7px;height:7px;border-radius:50%;background:#4CF07A}
 
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px 20px 0}
-.a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.a{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:17px;font-weight:500}
 
 .a span{width:54px;height:54px;border-radius:18px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .a.p span{background:var(--tx);border:0;color:var(--bg);box-shadow:0 6px 16px rgba(0,0,0,.22)}
@@ -55,7 +55,7 @@ html[data-theme=light] .acts .a span{background:rgba(0,0,0,0.03);border:1px soli
 html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px solid rgba(0,0,0,0.10);color:#008055;box-shadow:none}
 
 .sec{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 8px}
-.sec b{font-size:16px;font-weight:600}
+.sec b{font-size:17px;font-weight:600}
 .sec button{font-size:13px;color:var(--mu);font-weight:500;display:flex;align-items:center;gap:2px}
 
 .card{margin:0 20px;padding:4px 0;background:var(--card);border-radius:20px;box-shadow:var(--sh);border:1px solid var(--line);overflow:hidden}
@@ -66,10 +66,10 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .ci.bare{background:none}
 
 .m{flex:1;min-width:0}
-.m b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m small{font-size:12.5px;color:var(--mu);font-weight:500}
 .r{text-align:right}
-.r b{display:block;font-size:15px;font-weight:600}
+.r b{display:block;font-size:17px;font-weight:600}
 .r small{font-size:12.5px;color:var(--mu);font-weight:500}
 
 .in .ci{background:var(--pill);color:var(--green)}
@@ -127,11 +127,11 @@ html[data-theme=light] .acts .a.p span{background:rgba(0,128,85,0.10);border:1px
 .sheet.on{transform:translate(-50%,0)}
 
 .grab{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
-.sht{text-align:center;font-size:16px;font-weight:600;margin-bottom:8px}
+.sht{text-align:center;font-size:17px;font-weight:600;margin-bottom:8px}
 
 .opt{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;width:100%;text-align:left;background:var(--soft);color:var(--tx);margin-top:8px;border:1px solid transparent}
 .opt b{color:var(--tx)}
-.opt .m b{font-size:15px}
+.opt .m b{font-size:17px}
 .opt .nb{font-style:normal;font-size:12px;font-weight:700;color:var(--mu);border:1px dashed currentColor;border-radius:8px;padding:1px 6px;margin-left:6px}
 .opt .tick{color:var(--green)}
 .opt[data-ch]{border-color:var(--line)}
@@ -160,8 +160,8 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
   55%{opacity:1;filter:blur(0)}100%{opacity:1;letter-spacing:.30em;text-indent:.30em;filter:blur(0);transform:none}}
 @media (prefers-reduced-motion: reduce){.brandmark{animation:none}}
 
-.btn{height:56px;border-radius:18px;background:var(--tx);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600;width:100%}
-.btnw{height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;width:100%;margin-top:10px}
+.btn{height:56px;border-radius:18px;background:var(--tx);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;font-size:17px;font-weight:600;width:100%}
+.btnw{height:56px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;width:100%;margin-top:10px}
 
 .soon{margin:30px 20px;padding:26px 20px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center;color:var(--mu);font-weight:500;font-size:14px;line-height:1.6}
 .soon b{display:block;color:var(--tx);font-size:17px;margin-bottom:6px}
@@ -176,11 +176,11 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 
 .tok{display:flex;align-items:center;gap:12px;padding:12px 14px;width:calc(100% - 40px);text-align:left}
 .tok img{width:40px;height:40px;border-radius:50%}
-.tok b{display:block;font-size:15px}
+.tok b{display:block;font-size:17px}
 .tok small{font-size:12.5px;color:var(--mu)}
 
 .inp{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px}
-.inp input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 15px "Space Grotesk", "Mukta",system-ui,sans-serif;color:var(--tx);padding:8px 0}
+.inp input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 15px "General Sans", "Mukta",system-ui,sans-serif;color:var(--tx);padding:8px 0}
 
 .ib2{width:38px;height:38px;border-radius:11px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--tx);flex-shrink:0}
 
@@ -191,7 +191,7 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 
 .amtbox{padding:14px 16px}
 .amtin{display:flex;align-items:baseline;gap:8px}
-.amtin input{flex:1;min-width:0;border:0;outline:0;background:none;font:700 36px "Space Grotesk", "Mukta",system-ui,sans-serif;color:var(--tx);letter-spacing:-1px;padding:0}
+.amtin input{flex:1;min-width:0;border:0;outline:0;background:none;font:700 36px "General Sans", "Mukta",system-ui,sans-serif;color:var(--tx);letter-spacing:-1px;padding:0}
 .amtin span{font-size:18px;color:var(--mu);font-weight:600}
 
 .amtrow{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13.5px;color:var(--mu);font-weight:500}
@@ -210,7 +210,7 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 .camtr{text-align:center;color:var(--mu);font-size:14px;font-weight:500}
 
 .kv{margin-top:14px;background:var(--bg);border-radius:18px;padding:2px 16px}
-.kv>div{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14px;gap:10px}
+.kv>div{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:17px;gap:10px}
 .kv span{color:var(--mu);font-weight:500}
 .kv b{font-weight:600;text-align:right}
 
@@ -220,7 +220,7 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 .addr em{font-style:normal;color:var(--green);font-weight:700;font-size:13.5px}
 
 .sc{margin-top:12px;display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:12px 14px}
-.sc b{display:block;font-size:14px}
+.sc b{display:block;font-size:17px}
 .sc small{font-size:12.5px;font-weight:500;line-height:1.45;display:block}
 
 .sc.ok{background:var(--soft);color:var(--green)}
@@ -275,13 +275,13 @@ html[data-theme=dark] .sc.warn{background:#0F2A17;color:#4CF07A}
 
 .wc{margin:14px 20px 0;border-radius:22px;padding:16px;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);color:var(--tx);display:flex;align-items:center;gap:12px;width:calc(100% - 40px);text-align:left}
 .wc img{width:44px;height:44px;border-radius:13px}
-.wc b{display:block;font-size:16px}
+.wc b{display:block;font-size:17px}
 .wc small{font-size:12.5px;color:var(--mu)}
 
 .srow{display:flex;align-items:center;gap:12px;padding:11px 16px;width:100%;text-align:left;text-decoration:none;color:var(--tx)}
 .srow .si{width:36px;height:36px;border-radius:11px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.srow b{flex:1;min-width:0;text-align:left;font-size:16px;font-weight:500}
-.srow em{margin-left:auto;flex-shrink:0;white-space:nowrap;font-style:normal;font-size:14px;color:var(--mu);font-weight:500}
+.srow b{flex:1;min-width:0;text-align:left;font-size:17px;font-weight:500}
+.srow em{margin-left:auto;flex-shrink:0;white-space:nowrap;font-style:normal;font-size:17px;color:var(--mu);font-weight:500}
 /* a long status (e.g. Security key: "Not on yet. …") wraps inside its own space instead of pushing over the label */
 .srow em.wrap{white-space:normal;max-width:58%;text-align:right;line-height:1.3}
 .sw{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex-shrink:0;transition:background .2s}
@@ -291,7 +291,7 @@ html[data-theme=dark] .sc.warn{background:#0F2A17;color:#4CF07A}
 
 .ver{text-align:center;font-size:12px;color:var(--mu);margin:16px 0 0}
 
-textarea.w12{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:12px;font:500 15px "Space Grotesk", "Mukta",system-ui,sans-serif;background:var(--bg);color:var(--tx);margin-top:10px;outline:0}
+textarea.w12{width:100%;min-height:110px;border:1px solid var(--line);border-radius:14px;padding:12px;font:500 15px "General Sans", "Mukta",system-ui,sans-serif;background:var(--bg);color:var(--tx);margin-top:10px;outline:0}
 
 .faq{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .faq button{padding:8px 13px;border-radius:16px;background:var(--soft);font-size:13px;font-weight:600}
@@ -303,7 +303,7 @@ textarea.w12{width:100%;min-height:110px;border:1px solid var(--line);border-rad
 .lb3{font-size:12px;font-weight:600;color:var(--mu);padding:10px 16px 0;text-transform:uppercase;letter-spacing:.5px}
 .one .inp{padding:4px 10px 10px 16px}
 .big3{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:26px 20px 4px}
-.big3 input{width:2ch;max-width:260px;text-align:center;border:0;outline:0;background:none;font:700 46px "Space Grotesk", "Mukta",system-ui,sans-serif;color:var(--tx);letter-spacing:-1.5px;padding:0}
+.big3 input{width:2ch;max-width:260px;text-align:center;border:0;outline:0;background:none;font:700 46px "General Sans", "Mukta",system-ui,sans-serif;color:var(--tx);letter-spacing:-1.5px;padding:0}
 .big3 span{font-size:20px;color:var(--mu);font-weight:600}
 .big3 .rs{font-size:40px;color:var(--tx);font-weight:700}
 .sub3{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mu);font-size:13.5px;font-weight:500}
@@ -427,7 +427,7 @@ html[data-theme=dark] .aifab{box-shadow:none!important}
 .qzx{margin-top:12px;padding:12px;border-radius:14px;font-size:14px;line-height:1.5}.qzx.ok{background:rgba(0,168,107,.1)}.qzx.no{background:rgba(76,240,122,.12)}
 
 /* ---- strong lock (password) ---- */
-.passw{display:flex;flex-direction:column;gap:12px;margin-top:18px;width:100%}.passw input{width:100%;height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 16px;font:600 17px "Space Grotesk", "Mukta",system-ui,sans-serif;text-align:center;letter-spacing:2px}.passw input:focus{outline:none;border-color:var(--tx)}
+.passw{display:flex;flex-direction:column;gap:12px;margin-top:18px;width:100%}.passw input{width:100%;height:52px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 16px;font:600 17px "General Sans", "Mukta",system-ui,sans-serif;text-align:center;letter-spacing:2px}.passw input:focus{outline:none;border-color:var(--tx)}
 
 .chmode{display:flex;gap:6px;margin-top:10px;background:var(--soft);padding:4px;border-radius:14px}.chmode button{flex:1;padding:8px;border-radius:10px;font-weight:600;font-size:13.5px;color:var(--mu);background:none}.chmode button.on{background:var(--card);color:var(--tx);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 
@@ -537,7 +537,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .hd .bdot{top:7px;right:7px;box-shadow:0 0 0 2px var(--soft)}
 .who{gap:11px}
 .who>img{width:42px!important;height:42px!important;border-radius:13px}
-.who b{font-size:15.5px;letter-spacing:-.1px}
+.who b{font-size:17px;letter-spacing:-.1px}
 .who small{font-size:12px;letter-spacing:.15px;opacity:.9}
 
 /* ---------- browser ---------- */
@@ -626,7 +626,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .brwpin{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .brwpin2{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;
   background:var(--soft);border:1px solid var(--line);color:var(--tx);
-  font:600 12.5px "Space Grotesk", "Mukta",system-ui,sans-serif;white-space:nowrap}
+  font:600 12.5px "General Sans", "Mukta",system-ui,sans-serif;white-space:nowrap}
 .brwpin2.add{color:var(--greenDeep);border-style:dashed}
 .brwpin2:active{transform:scale(.98)}
 
@@ -634,7 +634,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .baddr{display:flex;align-items:center;gap:8px;flex:1;min-width:0;
   background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 14px;height:42px}
 .binput{flex:1;min-width:0;border:0;outline:0;background:none;
-  font:500 13.5px "Space Grotesk", "Mukta",system-ui,sans-serif;color:var(--tx)}
+  font:500 13.5px "General Sans", "Mukta",system-ui,sans-serif;color:var(--tx)}
 .binput::placeholder{color:var(--mu)}
 .baddr:focus-within{border-color:var(--greenDeep)}
 
@@ -655,7 +655,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .brwpin2 img{width:18px;height:18px;object-fit:contain;display:block;margin-right:2px}
 
 /* wallet placeholder: first letter of the wallet name, until its own mark is in place */
-.av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#dfe7e2;color:#1c2420;font:600 16px/1 "Space Grotesk", "Mukta",sans-serif;flex:0 0 auto}
+.av{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:#dfe7e2;color:#1c2420;font:600 16px/1 "General Sans", "Mukta",sans-serif;flex:0 0 auto}
 html[data-theme="dark"] .av{background:#26332B;color:#F2F5F4}
 
 /* node status sheet: one colour dot per endpoint (same colours as the network chip) */
@@ -725,7 +725,7 @@ html[data-theme=dark] .hero{border:1px solid #2A2A2E}
 .acts .a svg{stroke-width:2.4}
 
 /* PIN screen: brand line at the top, larger PIN boxes sitting lower, a little more room between the keys. */
-.pin-brand{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:"Britney","Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:.01em;text-indent:.01em;color:var(--tx)}
+.pin-brand{position:absolute;top:18px;left:0;right:0;text-align:center;font-family:"Britney","General Sans",system-ui,sans-serif;font-weight:700;font-size:26px;letter-spacing:.01em;text-indent:.01em;color:var(--tx)}
 .pinscr .dots{margin-top:34px;gap:10px}
 .pinscr .dots i{width:44px;height:56px;border-radius:13px}
 .pinscr .dots i.f:after{width:14px;height:14px}
@@ -783,3 +783,5 @@ button.sw:disabled{opacity:.45;cursor:not-allowed}
 /* About: one row of social icons, each in its brand colour, no names */
 .ab-soc{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:nowrap;margin:18px auto 8px}
 .ab-ico{width:38px;height:38px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--tx);flex:0 0 auto}
+/* Headings: Clash Display (Fontshare, ITF Free Font License) — the welcome heading, screen titles and sheet titles */
+.wel h1,.tb b,.sht{font-family:"Clash Display","General Sans","Mukta",system-ui,sans-serif}

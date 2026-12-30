@@ -17,7 +17,7 @@ html[data-theme=dark]{
   --tz-s1:8px;--tz-s2:16px;--tz-s3:24px;--tz-s4:32px;--tz-s5:40px;--tz-s6:48px;
   --tz-r-sm:12px;--tz-r-md:16px;--tz-r-lg:20px;--tz-r-pill:999px;
   --tz-bw:1px;
-  --tz-font:"Space Grotesk","Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --tz-font:"General Sans","Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
   --tz-fs-sm:13px;--tz-fs-md:15px;--tz-fs-lg:17px;--tz-fs-xl:24px;
   --tz-h-btn:52px;--tz-h-field:56px;--tz-h-icon:44px;
 }
