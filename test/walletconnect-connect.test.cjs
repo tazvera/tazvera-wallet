@@ -154,6 +154,23 @@ test("required signing methods are served; optional ones we support are kept, on
   assert.equal(JSON.stringify(ns.eip155.methods), JSON.stringify(["eth_sendTransaction", "personal_sign", "wallet_addEthereumChain", "eth_accounts"]));
 });
 
+test("switching to a wallet-supported but session-unapproved chain is refused before showing confirmation", () => {
+  const { ctx, calls } = loadConnect({
+    NETS: { "bsc-testnet": { name: "BNB Testnet", chainId: "0x61", dec: 97 } },
+    sheet: () => { calls.sheets++; },
+  });
+  ctx.WC_KIT = {
+    getActiveSessions: () => ({ topic1: { namespaces: { eip155: {
+      chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR],
+      methods: ["wallet_switchEthereumChain"]
+    } } } })
+  };
+  let failure = null;
+  ctx.wcSwitchChain("topic1", [{ chainId: "0x61" }], () => {}, (code, message) => { failure = { code, message }; }, "wallet_switchEthereumChain");
+  assert.equal(failure.code, 4100);
+  assert.equal(calls.sheets, 0);
+});
+
 test("a proposal while the wallet is locked is rejected, not shown", () => {
   const { ctx, calls } = loadConnect({ CPW: { unlocked: () => false, address: () => ADDR } });
   ctx.wcOnProposal({ id: 7, params: { id: 7, requiredNamespaces: { eip155: { chains: ["eip155:56"] } } } });
