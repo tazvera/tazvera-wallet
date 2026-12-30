@@ -82,7 +82,7 @@ test("an unknown network is still refused, without asking", () => {
   const h = make("ethereum");
   h.ctx.wcOnRequest(req("eip155:999999", "personal_sign"));
   assert.equal(h.sheets.length, 0);
-  assert.equal(h.replies.at(-1).err.code, 4902);
+  assert.equal(h.replies.at(-1).err.code, 4100, "a chain outside the approved session is refused before network switching");
 });
 
 test("Shardeum Mainnet cannot be switched to by a dApp before the one-time real-money check", async () => {
