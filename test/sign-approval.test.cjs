@@ -35,7 +35,7 @@ function setup() {
   sb.Date = class extends Date { static now() { return sb.now; } };
   sb.window = sb;
   sb.ethers = ethers;
-  sb.TzKeystore = { open: async () => fakeWallet, seal: async () => "{}" };
+  sb.TzKeystore = { open: async () => fakeWallet, openStored: async () => fakeWallet, seal: async () => "{}" };
   sb.localStorage.setItem("cp3_inapp_keystore", JSON.stringify({ address: ADDR.slice(2) }));
   sb.setTimeout = () => 0;
   sb.localStorage.setItem("tz_mn_ok", "1");
