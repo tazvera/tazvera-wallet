@@ -93,7 +93,7 @@ var SwapPanel=(function(){
     if(st.busy)return "<span class=\"tz-swap-muted\">Getting quote…</span>";
     if(st.err)return "<span class=\"tz-swap-err\">"+esc2(st.err)+"</span>";
     if(st.out==null)return "<span class=\"tz-swap-muted\">Enter an amount to see the price</span>";
-    var min=st.out*(10000n-SLIP_BPS)/10000n;
+    var min=PancakeRouter.minOut(st.out,SLIP_BPS);
     return "<b class=\"tz-swap-out\">"+esc2(tokenText(st.out,b.decimals))+" "+esc2(b.symbol)+"</b><small>Minimum received ("+esc2(slipText())+" slippage): "+esc2(tokenText(min,b.decimals))+" "+esc2(b.symbol)+"</small>";
   }
   /* the token card shows only the logo; the full list opens in a sheet */
@@ -176,7 +176,7 @@ var SwapPanel=(function(){
   function plan(){
     var a=byId(st.from),b=byId(st.to);
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
-    return {a:a,b:b,base:base,min:st.out*(10000n-SLIP_BPS)/10000n};
+    return {a:a,b:b,base:base,min:PancakeRouter.minOut(st.out,SLIP_BPS)};
   }
   function kindOf(a,b){return a.id===NATIVE?"ethForTokens":(b.id===NATIVE?"tokensForEth":"tokensForTokens")}
   function swapTx(p){

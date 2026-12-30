@@ -85,3 +85,25 @@ test("swap layout: amount, min out, path offset, recipient, deadline, then the p
   assert.equal(w(5), (2).toString(16).padStart(64, "0"));
   assert.equal(P.swapData("nope", 1n, 1n, [TOK, USDT], ME, dl), null);
 });
+
+test("minOut: amount out minus slippage, rounded down; 0 to 50% only", () => {
+  const P = load();
+  assert.equal(P.minOut(1000n, 50), 995n);      // 0.5%
+  assert.equal(P.minOut(1000n, 0), 1000n);      // no slippage
+  assert.equal(P.minOut(1000n, 100), 990n);     // 1%
+  assert.equal(P.minOut(1000n, 5000), 500n);    // 50% is the largest allowed
+  assert.equal(P.minOut(1n, 50), 0n);           // rounds down, never above the quote
+  assert.equal(P.minOut(0n, 50), 0n);
+  assert.equal(P.minOut("123456789012345678901234567890", 10) > 0n, true); // big amounts stay exact
+  assert.throws(() => P.minOut(1000n, -1), /out of range/);
+  assert.throws(() => P.minOut(1000n, 5001), /out of range/);
+});
+
+test("minOut is never more than the quoted amount, for every allowed choice", () => {
+  const P = load();
+  for (const bps of [10, 50, 100, 5000]) {
+    for (const out of [1n, 999n, 10n ** 18n]) {
+      assert.ok(P.minOut(out, bps) <= out, "bps " + bps + " out " + out);
+    }
+  }
+});
