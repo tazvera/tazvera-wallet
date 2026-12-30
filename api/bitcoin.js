@@ -64,8 +64,8 @@ module.exports = async function handler(req, res) {
       list = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
     if (!Array.isArray(list)) { res.status(502).json({ error: "upstream" }); return; }
-    const utxos = list.slice(0, 200).filter(u => u && TXID.test(u.txid) && Number.isSafeInteger(u.vout) && Number.isSafeInteger(u.value) && u.value > 0)
-      .map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
+    const utxos = list.slice(0, 200).filter(u => u && TXID.test(u.txid) && Number.isSafeInteger(u.vout) && Number.isSafeInteger(u.value) && u.value > 0 && u.status && typeof u.status.confirmed === "boolean")
+      .map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: u.status.confirmed }));
     res.status(200).json({ utxos });
     return;
   }
