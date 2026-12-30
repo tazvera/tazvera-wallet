@@ -58,6 +58,8 @@ test("each provider method gets a real answer from the bridge, not 4200", async 
   }
   assert.deepEqual(out["" + providerMethods.indexOf("net_version")], { result: "56" });
   const raw = fetched.map((f) => f.body.method).sort();
-  assert.deepEqual(raw, ["eth_getTransactionByHash", "eth_getTransactionReceipt"], "receipts and tx-by-hash go to the network RPC");
+  /* read-only queries that go straight to the network RPC (never signed) */
+  const RAW = ["eth_getBlockByHash", "eth_getBlockByNumber", "eth_getCode", "eth_feeHistory", "eth_getLogs", "eth_getStorageAt", "eth_getTransactionByHash", "eth_getTransactionCount", "eth_getTransactionReceipt", "eth_maxPriorityFeePerGas"].sort();
+  assert.deepEqual(raw, RAW, "read-only queries go to the network RPC");
   assert.equal(fetched[0].url, "https://rpc.example");
 });

@@ -9,7 +9,7 @@
   var seq = 0;
   var waiting = {};
   /* read-only calls give up after 15 s; a signing or send request waits for the person (sheet and PIN), so it has no timer (M94) */
-  var READ_ONLY = { eth_call: 1, eth_getBalance: 1, eth_blockNumber: 1, eth_chainId: 1, eth_gasPrice: 1, eth_estimateGas: 1, eth_getTransactionReceipt: 1, eth_getTransactionByHash: 1, net_version: 1 };
+  var READ_ONLY = { eth_call: 1, eth_getBalance: 1, eth_blockNumber: 1, eth_chainId: 1, eth_gasPrice: 1, eth_estimateGas: 1, eth_getTransactionReceipt: 1, eth_getTransactionByHash: 1, net_version: 1, eth_getCode: 1, eth_getTransactionCount: 1, eth_getBlockByNumber: 1, eth_getBlockByHash: 1, eth_getLogs: 1, eth_feeHistory: 1, eth_maxPriorityFeePerGas: 1, eth_getStorageAt: 1 };
   var listeners = {};
   var connected = false;
   /* events the shell may push; anything else is ignored */

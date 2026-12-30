@@ -11,7 +11,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
   /* read-only chain queries: answered by the in-app provider, never signed */
   var READ_RPC = ["eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas"];
   /* read-only queries the in-app provider does not answer: sent as plain JSON-RPC to the current network's RPC */
-  var RAW_RPC = ["eth_getTransactionReceipt", "eth_getTransactionByHash"];
+  var RAW_RPC = ["eth_getTransactionReceipt", "eth_getTransactionByHash", "eth_getCode", "eth_getTransactionCount", "eth_getBlockByNumber", "eth_getBlockByHash", "eth_getLogs", "eth_feeHistory", "eth_maxPriorityFeePerGas", "eth_getStorageAt"];
   /* every method the Android provider (android/app/.../provider.js READ_ONLY) may send must be answered here.
      bridge-covers-provider.test.cjs checks that the two lists match. */
 
