@@ -615,7 +615,7 @@ function wcAskTx(topic, args, addr, ok, bad, requestChainId){
   var warn = "";
   if(data !== "0x"){ var call = wcDecodeCall(data); rows = rows.concat(call.rows); warn = call.warn }
   if(raw.gas != null || raw.gasLimit != null || raw.gasPrice != null || raw.maxFeePerGas != null || raw.maxPriorityFeePerGas != null || raw.type != null || raw.accessList != null)
-    warn = (warn ? warn + " " : "") + "WalletConnect fee and gas overrides are not applied; Tazvera calculates and displays its own network fee.";
+    warn = (warn ? warn + " " : "") + "WalletConnect gas, fee, type and access-list overrides are not applied; Tazvera calculates and displays its own network fee.";
   /* Quote and approve against the same request chain. Re-check after every user-controlled wait and immediately before broadcast. */
   wcFeeRow(tx).then(function(feeRow){
     if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
