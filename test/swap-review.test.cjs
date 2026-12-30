@@ -29,7 +29,7 @@ test("the in-app approval and the send both use the same transaction", () => {
 test("the swap uses the router, the deadline and the minimum received", () => {
   assert.match(src, /PancakeRouter\.router/);
   assert.match(src, /DEADLINE_S=1200/);
-  assert.match(src, /10000n-SLIP_BPS/);
+  assert.match(src, /PancakeRouter\.minOut\(st\.out,SLIP_BPS\)/);
 });
 
 test("a double tap cannot send twice", () => {
