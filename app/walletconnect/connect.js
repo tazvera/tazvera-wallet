@@ -471,10 +471,11 @@ var WC_KNOWN_CALLS = {
   "0xfb3bdb41":{n:"swapETHForExactTokens",swap:true},
   "0xac9650d8":{n:"multicall",swap:true}
 };
-var WC_UINT_MAX_HALF = 0x8000000000000000000000000000000000000000000000000000000000000000n;
+var WC_UINT_MAX = (1n << 256n) - 1n;
 function wcDecodeCall(data){
   var h = String(data || "").toLowerCase(), sel = h.slice(0, 10), body = h.slice(10);
   var k = WC_KNOWN_CALLS[sel], rows = [[t("wcSelT"), sel]];
+  if(!/^0x[0-9a-f]{8,}$/.test(h) || (h.length - 10) % 64 !== 0) return { rows: rows, warn: t("wcMalformedWarn") };
   if(!k) return { rows: rows.concat([[t("wcFnT"), t("wcUnknownFn")]]), warn: t("wcUnknownWarn") };
   rows.push([t("wcFnT"), k.n]);
   if(k.swap) return { rows: rows, warn: t("wcSwapWarn") };
@@ -487,15 +488,19 @@ function wcDecodeCall(data){
       if(w.slice(0, 24) !== "000000000000000000000000") return { rows: rows, warn: t("wcMalformedWarn") };
       vals.push("0x" + w.slice(24));
     } else if(k.a[i] === "bool"){
-      vals.push(BigInt("0x" + w) !== 0n);
+      var bv = BigInt("0x" + w);
+      if(bv !== 0n && bv !== 1n) return { rows: rows, warn: t("wcMalformedWarn") };
+      vals.push(bv === 1n);
     } else {
       vals.push(BigInt("0x" + w));
     }
   }
-  function amt(v){ return v >= WC_UINT_MAX_HALF ? t("wcUnlimT") : v.toString() + " " + t("wcRawT") }
+  function amt(v){ return v === WC_UINT_MAX ? t("wcUnlimT") : v.toString() + " " + t("wcRawT") }
   if(k.n === "approve" || k.n === "increaseAllowance"){
-    var unl = vals[1] >= WC_UINT_MAX_HALF;
+    var unl = vals[1] === WC_UINT_MAX, zeroSpender = /^0x0{40}$/.test(vals[0]);
     rows.push([t("wcSpenderT"), vals[0]], [t("wcAllowT"), amt(vals[1])]);
+    if(zeroSpender) return { rows: rows, warn: t("wcZeroSpenderWarn") };
+    if(k.n === "approve" && vals[1] === 0n) return { rows: rows, warn: t("wcRevokeWarn") };
     return { rows: rows, warn: unl ? t("wcUnlimWarn") : t("wcApproveWarn") };
   }
   if(k.n === "transfer"){
@@ -544,7 +549,7 @@ function wcFeeRow(tx){
     return [t("nfee"), t("wcFeeNA")];
   });
 }
-Object.assign(L.en,{wcFeeNA:"Could not work out the fee right now. The network may reject this transaction."});
+Object.assign(L.en,{wcFeeNA:"Could not work out the fee right now. The network may reject this transaction.",wcRevokeWarn:"ZERO APPROVAL: this sets the spender allowance to zero and can revoke its existing token access. Confirm only if this is what you intend.",wcZeroSpenderWarn:"WARNING: the spender is the zero address. Do not approve this transaction unless you understand why the site requested it."});
 Object.assign(L.hi,{wcFeeNA:"फ़ीस अभी नहीं निकल पाई। नेटवर्क यह लेन-देन ठुकरा सकता है।"});
 Object.assign(L.en,{wcSelT:"Function code",wcFnT:"Action",wcUnknownFn:"UNKNOWN function",wcSpenderT:"Spender (can use your tokens)",wcAllowT:"Amount allowed",wcUnlimT:"UNLIMITED",wcRawT:"(smallest units)",wcRecvT:"Recipient",wcFromT:"From",wcOpT:"Operator",wcApprovedT:"Approved",wcYesT:"Yes",wcNoT:"No",wcUnknownWarn:"WARNING: We cannot tell what this contract call does. It may take your tokens or give away access. Do NOT approve unless you know this exact contract and fully trust this site.",wcApproveWarn:"This lets the spender above use this token from your wallet, up to the amount shown, without asking you again.",wcUnlimWarn:"UNLIMITED: the spender above can take ALL of this token from your wallet at any time. Approve only if you fully trust it.",wcApprAllWarn:"This lets the operator above move ALL your tokens of this collection. Approve only if you trust it.",wcSwapWarn:"This is a swap or router call. Check the site, the amounts it shows, and that the recipient is you.",wcMalformedWarn:"This call data looks malformed. Do not approve it.",wcLenT:"Length",wcCharsT:"characters",wcSiteT:"Site",wcMsgT:"Message",wcToT:"To",wcAmtT:"Amount",wcNetT:"Network",wcSignT:"Sign message",wcTxT:"Approve transaction",wcSignWarn:"Only sign if you trust this site. A signature can give access to your assets.",wcDataWarn:"This is a contract call. Approve only if you trust this site.",wcRejectBtn:"Reject",wcSignBtn:"Confirm",wcPinS:"Enter your PIN to confirm"});
 Object.assign(L.hi,{wcSelT:"फ़ंक्शन कोड",wcFnT:"कार्रवाई",wcUnknownFn:"अज्ञात फ़ंक्शन",wcSpenderT:"खर्च करने वाला पता (आपके टोकन इस्तेमाल कर सकता है)",wcAllowT:"अनुमत रकम",wcUnlimT:"असीमित",wcRawT:"(सबसे छोटी इकाई में)",wcRecvT:"पाने वाला",wcFromT:"किससे",wcOpT:"ऑपरेटर",wcApprovedT:"अनुमति",wcYesT:"हाँ",wcNoT:"नहीं",wcUnknownWarn:"चेतावनी: हम नहीं बता सकते कि यह कॉन्ट्रैक्ट कॉल क्या करती है। यह आपके टोकन ले सकती है या पहुँच दे सकती है। मंज़ूरी तभी दें जब यह कॉन्ट्रैक्ट और साइट आप पूरी तरह जानते हों।",wcApproveWarn:"इससे ऊपर दिया खर्च करने वाला पता आपके वॉलेट से यह टोकन, दिखाई गई रकम तक, आपसे दोबारा पूछे बिना इस्तेमाल कर सकता है।",wcUnlimWarn:"असीमित: ऊपर दिया खर्च करने वाला पता कभी भी आपके वॉलेट से यह पूरा टोकन ले सकता है। तभी मंज़ूर करें जब पूरा भरोसा हो।",wcApprAllWarn:"इससे ऊपर दिया ऑपरेटर इस संग्रह के आपके सभी टोकन ले जा सकता है। तभी दें जब भरोसा हो।",wcSwapWarn:"यह स्वैप या राउटर कॉल है। साइट, दिखाई गई रकम और पाने वाला पता अपना है या नहीं, जाँच लें।",wcMalformedWarn:"यह कॉल डेटा ठीक नहीं लगता। इसे मंज़ूर न करें।",wcLenT:"लंबाई",wcCharsT:"अक्षर",wcSiteT:"साइट",wcMsgT:"संदेश",wcToT:"किसको",wcAmtT:"रकम",wcNetT:"नेटवर्क",wcSignT:"संदेश पर दस्तख़त",wcTxT:"लेन-देन मंज़ूर करें",wcSignWarn:"दस्तख़त तभी करें जब इस साइट पर भरोसा हो। दस्तख़त से आपकी संपत्ति पर पहुँच मिल सकती है।",wcDataWarn:"यह कॉन्ट्रैक्ट कॉल है। मंज़ूरी तभी दें जब इस साइट पर भरोसा हो।",wcRejectBtn:"रोकें",wcSignBtn:"पुष्टि करें",wcPinS:"पुष्टि के लिए PIN डालिए"});
