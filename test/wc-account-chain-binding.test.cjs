@@ -30,6 +30,7 @@ function make({ chains = ["eip155:1", "eip155:56"], accounts, domainChain = "56"
     NETS: {},
     window: { tazveraProvider: { request: async () => null } },
     t: (x) => x,
+    L: { en: {}, hi: {} },
     wcSiteOf: () => "site",
     wcConfirmSheet: (...args) => sheets.push(args),
     typedParse: () => ({ domain: domainChain === null ? {} : { chainId: domainChain }, types: {}, message: {}, primaryType: "Mail" }),
