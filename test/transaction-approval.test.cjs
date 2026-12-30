@@ -175,7 +175,7 @@ test("send rejects the 1.3x gas buffer when it would overflow uint256", async ()
   await ctx.CPW.unlockKs("{}", "pw", address);
   const max = (1n << 256n) - 1n;
   gasNow = { gp: max * 9n / 10n, est: 21000n };
-  ctx.CPW.approveTransaction(tx, { gasPrice: "1", gasLimit: "25200" });
+  ctx.CPW.approveTransaction(tx, { gasPrice: (max * 4n / 10n).toString(), gasLimit: "25200" });
   const before = sends;
   try {
     await assert.rejects(send(), hasMessage("Invalid calculated gas price"));
