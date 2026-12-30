@@ -300,6 +300,26 @@ function wcReject(id, msg){
   try { WC_KIT && WC_KIT.rejectSession({ id: id, reason: { code: 5000, message: msg || "User rejected" } }) } catch(e){}
 }
 
+/* Proposal IDs are one-shot. Keep a bounded replay guard and allow only one
+   approval sheet at a time because the wallet has a single global sheet. */
+var WC_PROPOSAL_SEEN = Object.create(null);
+var WC_PROPOSAL_SEEN_ORDER = [];
+var WC_PROPOSAL_ACTIVE = null;
+function wcProposalClaim(id){
+  var key = String(id);
+  if(WC_PROPOSAL_SEEN[key]) return false;
+  WC_PROPOSAL_SEEN[key] = true;
+  WC_PROPOSAL_SEEN_ORDER.push(key);
+  if(WC_PROPOSAL_SEEN_ORDER.length > 128){
+    var expired = WC_PROPOSAL_SEEN_ORDER.shift();
+    delete WC_PROPOSAL_SEEN[expired];
+  }
+  return true;
+}
+function wcProposalFinish(id){
+  if(WC_PROPOSAL_ACTIVE === String(id)) WC_PROPOSAL_ACTIVE = null;
+}
+
 /* A site asks to connect. Refused when the wallet is locked, the chains or methods cannot be served, or the site's identity does not match. */
 /* the wallet label for the approval sheet: name and short address */
 function wcWalletLabel(addr){
@@ -311,6 +331,12 @@ function wcOnProposal(ev){
   var p = (ev && ev.params) || ev || {};
   var id = p.id != null ? p.id : (ev && ev.id);
   if(id == null) return;
+  if(!wcProposalClaim(id)){ wcTrace("proposal: duplicate ignored"); return }
+  if(WC_PROPOSAL_ACTIVE !== null){
+    wcReject(id, "Another connection request is already being reviewed");
+    wcTrace("proposal: concurrent request rejected");
+    return;
+  }
   if(typeof CPW === "undefined" || !CPW.unlocked()){ wcReject(id, "Wallet is locked"); toast(t("wcLocked")); return }
   wcTrace("proposal: connect sheet");
   var ns = wcBuildNamespaces(p, CPW.address());
@@ -323,12 +349,13 @@ function wcOnProposal(ev){
   var origin = '<div class="srow kvrow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
     '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
   var claim = '<div class="srow kvrow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
+  WC_PROPOSAL_ACTIVE = String(id);
   if(vf.state === "mismatch"){
     wcReject(id, "Site identity mismatch");
     sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+origin+claim+
       '<div class="sgwarn"><b>'+esc(t("wcMismatch"))+'</b></div>'+
       '<div class="sgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button></div>', true);
-    $("wcNo").onclick = function(){ closeSheet() };
+    $("wcNo").onclick = function(){ wcProposalFinish(id); closeSheet() };
     return;
   }
   var badge = vf.state === "verified"
@@ -337,7 +364,7 @@ function wcOnProposal(ev){
   sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+badge+origin+claim+rows+
     '<div class="note2">'+esc(t("wcAskS"))+'</div>'+
     '<div class="sgb wcsgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
-  $("wcNo").onclick = function(){ wcReject(id); closeSheet() };
+  $("wcNo").onclick = function(){ wcReject(id); wcProposalFinish(id); closeSheet() };
   $("wcOk").onclick = function(){
     var btn = $("wcOk");
     if(btn.disabled) return;
@@ -348,10 +375,10 @@ function wcOnProposal(ev){
       try { p = WC_KIT.approveSession({ id: id, namespaces: ns }) } catch(e) { p = Promise.reject(e) }
       /* on failure only a message: no second reject for the same request */
       p.then(
-        function(session){ wcLog("approved", "id", id, "topic", session && session.topic); closeSheet(); toast(t("wcDone")); wcSessRefresh() },
-        function(e){ console.error("[tz-wc] approve failed, id " + id + ": " + wcErrText(e)); closeSheet(); toast(t("wcFail")) });
+        function(session){ wcLog("approved", "id", id, "topic", session && session.topic); wcProposalFinish(id); closeSheet(); toast(t("wcDone")); wcSessRefresh() },
+        function(e){ console.error("[tz-wc] approve failed, id " + id + ": " + wcErrText(e)); wcProposalFinish(id); closeSheet(); toast(t("wcFail")) });
     };
-    if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
+    if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); wcProposalFinish(id); closeSheet(); toast(t("wcLocked")); return }
     if(CPW.unlocked()) return go();
     /* the wallet locked while the sheet stayed open (idle lock): ask the PIN here and continue, instead of rejecting */
     askPin(t("wcOk"), t("wcPinS"), async function(pin, fail){
