@@ -2,12 +2,15 @@
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>दुकान सहायक · Tazvera</title><link rel="stylesheet" href="/dukaan/style.css"></head>
 <body>
-<header><strong>दुकान सहायक</strong><span id="status" role="status">भाव की Excel फ़ाइल जोड़िए</span><button id="owner" type="button">मालिक</button></header>
+<header><a href="/">←</a><a href="/dukaan/grahak/">👤</a><strong data-t="title"></strong><span id="status" role="status">भाव की Excel फ़ाइल जोड़िए</span><select id="lang" aria-label="भाषा / Language"><option value="hi">हिंदी</option><option value="mr">मराठी</option><option value="en">English</option></select><button id="owner" type="button" data-t="owner"></button></header>
+<form id="ask"><input id="q" autocomplete="off" data-p="ask"><button id="mic" type="button" data-t="mic"></button><button data-t="go"></button></form>
+<p id="reply" role="status"></p>
 <main>
-<section><input id="find" type="search" placeholder="सामान खोजिए, जैसे चीनी" autocomplete="off"><div id="items"></div></section>
-<aside id="slip"><h2>पर्ची</h2><p id="when"></p><table><tbody id="lines"></tbody></table><p id="total"></p>
-<div class="act"><button id="print" type="button">पर्ची छापें</button><button id="next" type="button">अगला ग्राहक</button></div></aside>
+<section><input id="find" type="search" data-p="find" autocomplete="off"><div id="items"></div></section>
+<aside id="slip"><h2 data-t="slip"></h2><p id="when"></p><table><tbody id="lines"></tbody></table><p id="total"></p>
+<div class="act"><button id="print" type="button" data-t="print"></button><button id="next" type="button" data-t="next"></button></div></aside>
 </main>
+<p><a href="/dukaan/bhav.xlsx" download data-t="sample"></a></p>
 <input id="pick" type="file" accept=".xlsx" hidden>
-<script src="/dukaan/xlsx-read.js"></script><script src="/dukaan/app.js"></script>
+<script src="/dukaan/xlsx-read.js"></script><script src="/dukaan/lang.js"></script><script src="/dukaan/order.js"></script><script src="/dukaan/app.js"></script>
 </body></html>

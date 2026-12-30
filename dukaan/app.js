@@ -4,6 +4,17 @@
   const $ = function (id) { return document.getElementById(id); };
   const PIN = "tazvera_dukaan_pin";
   let goods = [], cart = new Map(), handle = null, seen = 0;
+  let lang = localStorage.getItem("tazvera_dukaan_lang") || "hi";
+  if (!window.LANGS[lang]) lang = "hi";
+  const T = function (k) { return window.LANGS[lang][k]; };
+  const locale = function () { return lang + "-IN"; };
+  function words() {
+    document.documentElement.lang = lang;
+    document.title = T("title") + " · Tazvera";
+    document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T(e.dataset.t); });
+    document.querySelectorAll("[data-p]").forEach(function (e) { e.placeholder = T(e.dataset.p); });
+    $("status").textContent = goods.length ? goods.length + " " + T("goods") + " · " + new Date(seen).toLocaleString(locale()) : T(handle ? "again" : "start");
+  }
   const rupees = function (p) { return "₹" + (p / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 }); };
   function el(tag, text, cls) { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; }
 
@@ -12,16 +23,18 @@
     try {
       const rows = await readXlsx(file);
       const next = rows.map(function (r) {
-        return { name: String(r[0] || "").trim(), paise: Math.round(Number(r[1]) * 100), unit: String(r[2] || "किलो").trim() };
+        return { name: String(r[0] || "").trim(), paise: Math.round(Number(r[1]) * 100), unit: String(r[2] || "किलो").trim(),
+          also: String(r[3] || "").split(/[,;]/).map(function (x) { return x.trim(); }).filter(Boolean) };
       }).filter(function (g) { return g.name && g.paise > 0; });
       if (!next.length) throw new Error("empty");
       goods = next;
+      localStorage.setItem("tazvera_dukaan_goods", JSON.stringify(goods)); /* the customer screen reads this */
       seen = file.lastModified;
-      $("status").textContent = goods.length + " सामान · भाव " + new Date(seen).toLocaleString("hi-IN");
+      words();
       show();
       draw();
     } catch (e) {
-      $("status").textContent = "फ़ाइल पढ़ी नहीं गई। कॉलम A में नाम, B में भाव रखिए।" + (goods.length ? " पिछले भाव चल रहे हैं।" : "");
+      $("status").textContent = T("bad");
     }
   }
 
@@ -49,11 +62,11 @@
   }
   async function pinOk() {
     const kept = localStorage.getItem(PIN);
-    const typed = window.prompt(kept ? "मालिक का PIN" : "नया PIN बनाइए (4 से 8 अंक)");
+    const typed = window.prompt(T(kept ? "pin" : "newpin"));
     if (!typed || !/^\d{4,8}$/.test(typed)) return false;
     const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("dukaan:" + typed)))).join(",");
     if (!kept) { localStorage.setItem(PIN, hash); return true; }
-    if (hash !== kept) window.alert("PIN गलत है।");
+    if (hash !== kept) window.alert(T("wrong"));
     return hash === kept;
   }
   $("owner").addEventListener("click", async function () {
@@ -77,7 +90,7 @@
     const q = $("find").value.trim().toLowerCase();
     $("items").textContent = "";
     goods.filter(function (g) { return g.name.toLowerCase().indexOf(q) >= 0; }).forEach(function (g) {
-      const card = el("div", "", "item"), qty = el("input"), add = el("button", "जोड़ें");
+      const card = el("div", "", "item"), qty = el("input"), add = el("button", T("add"));
       qty.type = "number"; qty.min = "0.001"; qty.step = "any"; qty.value = "1"; qty.setAttribute("aria-label", g.name + " कितना");
       add.type = "button";
       add.addEventListener("click", function () {
@@ -108,13 +121,13 @@
       tr.append(el("td", name), el("td", n / 1000 + " " + g.unit), el("td", rupees(sum)), last);
       $("lines").appendChild(tr);
     });
-    $("total").textContent = "कुल: " + rupees(total);
+    $("total").textContent = T("total") + ": " + rupees(total);
   }
   $("find").addEventListener("input", show);
   $("print").addEventListener("click", async function () {
     await refresh();
     if (!cart.size) return;
-    $("when").textContent = new Date().toLocaleString("hi-IN");
+    $("when").textContent = new Date().toLocaleString(locale());
     window.print();
   });
   $("next").addEventListener("click", function () { cart = new Map(); $("find").value = ""; show(); draw(); });
@@ -123,8 +136,45 @@
   db("readonly").then(function (h) {
     if (!h) return;
     handle = h;
-    $("status").textContent = "पिछली फ़ाइल पढ़ने के लिए ‘मालिक’ दबाइए";
+    words();
     refresh();
   });
+  function answer(text) {
+    if (!goods.length) { $("reply").textContent = T("start"); return; }
+    const r = window.understand(text, goods);
+    if (r.ask) {
+      $("reply").textContent = r.items.length ? r.items.map(function (g) { return g.name + ": " + rupees(g.paise) + " / " + g.unit; }).join("  ·  ") : T("none");
+      return;
+    }
+    r.add.forEach(function (x) { cart.set(x[0].name, (cart.get(x[0].name) || 0) + Math.round(x[1] * 1000)); });
+    draw();
+    $("reply").textContent = (r.add.length ? T("added") + " " : "") + (r.unclear.length ? T("unclear") + " " + r.unclear.join(", ") : "");
+  }
+  $("ask").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if ($("q").value.trim()) { answer($("q").value); $("q").value = ""; }
+  });
+  const Hear = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Hear) $("mic").hidden = true;
+  $("mic").addEventListener("click", function () {
+    const r = new Hear();
+    r.lang = locale();
+    r.onstart = function () { $("mic").classList.add("on"); };
+    r.onend = function () { $("mic").classList.remove("on"); };
+    r.onerror = function () { $("reply").textContent = T("nomic"); };
+    r.onresult = function (e) { answer(e.results[0][0].transcript); };
+    r.start();
+  });
+  $("lang").value = lang;
+  $("lang").addEventListener("change", function () {
+    lang = this.value;
+    localStorage.setItem("tazvera_dukaan_lang", lang);
+    $("reply").textContent = "";
+    words();
+    show();
+    draw();
+  });
+  $("next").addEventListener("click", function () { $("reply").textContent = ""; });
+  words();
   draw();
 })();
