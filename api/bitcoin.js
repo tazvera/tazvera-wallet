@@ -14,6 +14,7 @@ const BASE = process.env.BITCOIN_DATA_URL || "https://blockstream.info/api";
 const BECH32 = /^bc1[02-9ac-hj-np-z]{11,87}$/;
 const BASE58 = /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const TXID = /^[0-9a-f]{64}$/;
+/* the most satoshi that can ever exist: 21 million BTC * 1e8 */
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
 const MAX_MONEY = 21000000 * 100000000; // Bitcoin consensus supply limit, in satoshi
 
@@ -143,14 +144,32 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       list = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    /* only our own amounts leave the server: no other addresses, no scripts */
-    const txs = (Array.isArray(list) ? list : []).slice(0, 25).map(function (t) {
-      let received = 0, sent = 0;
-      (t.vout || []).forEach(function (o) { if (o && o.scriptpubkey_address === addr) received += Number(o.value) || 0; });
-      (t.vin || []).forEach(function (i) { const p = i && i.prevout; if (p && p.scriptpubkey_address === addr) sent += Number(p.value) || 0; });
+    /* Validate upstream monetary values before arithmetic; never coerce malformed values to zero. */
+    if (!Array.isArray(list)) { res.status(502).json({ error: "upstream" }); return; }
+    const txs = [];
+    for (const t of list.slice(0, 25)) {
+      if (!t || typeof t.txid !== "string" || !TXID.test(t.txid) || !Array.isArray(t.vout) || !Array.isArray(t.vin)) {
+        res.status(502).json({ error: "upstream" }); return;
+      }
+      let received = 0, sent = 0, invalid = false;
+      for (const o of t.vout) {
+        if (!o || !Number.isSafeInteger(o.value) || o.value < 0 || o.value > MAX_MONEY) { invalid = true; break; }
+        if (o.scriptpubkey_address === addr) received += o.value;
+        if (!Number.isSafeInteger(received) || received > MAX_MONEY) { invalid = true; break; }
+      }
+      if (!invalid) for (const i of t.vin) {
+        const p = i && i.prevout;
+        if (!p) continue; // coinbase inputs have no prevout
+        if (!Number.isSafeInteger(p.value) || p.value < 0 || p.value > MAX_MONEY) { invalid = true; break; }
+        if (p.scriptpubkey_address === addr) sent += p.value;
+        if (!Number.isSafeInteger(sent) || sent > MAX_MONEY) { invalid = true; break; }
+      }
+      if (invalid) { res.status(502).json({ error: "upstream" }); return; }
       const confirmed = !!(t.status && t.status.confirmed);
-      return { txid: t.txid, confirmed: confirmed, time: confirmed ? Number(t.status.block_time || 0) : 0, received: received, sent: sent };
-    }).filter(function (x) { return typeof x.txid === "string" && TXID.test(x.txid); });
+      const blockTime = confirmed && t.status ? t.status.block_time : 0;
+      if (confirmed && (!Number.isSafeInteger(blockTime) || blockTime < 0)) { res.status(502).json({ error: "upstream" }); return; }
+      txs.push({ txid: t.txid, confirmed: confirmed, time: confirmed ? blockTime : 0, received: received, sent: sent });
+    }
     res.status(200).json({ txs: txs });
     return;
   }
