@@ -43,7 +43,7 @@ function wbkPwSheet(pin){
  go.onclick=function(){if(go.disabled)return;var pw=p1.value;p1.value=p2.value="";wbkBuild(pin,pw)}}
 async function wbkBuild(pin,pw){var l=wList(),out=[];
  try{for(var i=0;i<l.length;i++){sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("wbkWork"))+'</div><div class="ps">'+(i+1)+' / '+l.length+'</div></div>',true);
-   var w=await TzKeystore.open(l[i].ks,pin);out.push({name:l[i].name,addr:w.address,ks:await TzKeystore.seal(w,pw)})}
+   var w=await TzKeystore.openStored(l[i].ks,pin);out.push({name:l[i].name,addr:w.address,ks:await TzKeystore.seal(w,pw)})}
   var day=new Date().toISOString().slice(0,10),name="tazvera-wallet-backup-"+day+".json",o={app:"Tazvera",type:WBK_TYPE,v:1,time:new Date().toISOString(),note:"Locked with your backup password (standard Ethereum keystore). Keep it private.",wallets:out};
   out.forEach(function(x){try{wbkMark(x.addr)}catch(e){}});
   var b=new Blob([JSON.stringify(o,null,1)],{type:"application/json"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500);
@@ -59,7 +59,7 @@ function wbkPwAsk(o){
  '<div class="lbl2" style="margin:14px 2px 6px">'+esc(t("wbkPw"))+'</div><div class="box inp" style="margin:0"><input id="wbR" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></div><div class="err" id="wbRE" style="margin:8px 2px 0"></div>'+
  '<div style="margin-top:14px"><button class="btn" id="wbRGo">'+esc(t("wbkOpen"))+'</button></div>');
  $("wbRGo").onclick=async function(){var pw=$("wbR").value,btn=this;if(!pw)return;btn.disabled=true;btn.textContent=t("wbkOpening");var ws=[];
-  try{for(var i=0;i<o.wallets.length;i++){var w=await TzKeystore.open(o.wallets[i].ks,pw);ws.push({name:String(o.wallets[i].name||"").slice(0,30),w:w})}}
+  try{for(var i=0;i<o.wallets.length;i++){var w=await TzKeystore.openStored(o.wallets[i].ks,pw);ws.push({name:String(o.wallets[i].name||"").slice(0,30),w:w})}}
   catch(e){btn.disabled=false;btn.textContent=t("wbkOpen");$("wbRE").textContent=t("wbkWrong");return}
   $("wbR").value="";closeSheet();
   if(S.addr&&S.mode==="inapp"){askPin(t("pinT"),t("samePin"),async function(pin,fail){try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}await wbkSave(ws,pin,false)})}

@@ -49,3 +49,52 @@ test("wrapping fails clearly when the device-key module is missing", async () =>
   ctx.DeviceKey = undefined;
   await assert.rejects(ctx.TzKeystore.wrapFor({}, SAMPLE), /device key is not loaded/);
 });
+
+// ---- read side: openStored opens a plain keystore or a wrapped envelope ----
+// ethers is stubbed here: it only checks the PIN. The real crypto is ethers' own; this tests the plumbing.
+function withFakeEthers(ctx) {
+  ctx.window.ethers = { Wallet: { fromEncryptedJson: async (json, secret) => {
+    if (secret !== "1234") throw new Error("incorrect password");
+    return { address: JSON.parse(json).address };
+  } } };
+}
+
+test("openStored opens a plain keystore with the PIN (today's wallets)", async () => {
+  const ctx = load(); withFakeEthers(ctx);
+  const w = await ctx.TzKeystore.openStored(SAMPLE, "1234");
+  assert.equal(w.address, "0xabc");
+});
+
+test("openStored opens an envelope when this device has the key", async () => {
+  const ctx = load(); withFakeEthers(ctx);
+  const key = await newKey();
+  const box = await ctx.TzKeystore.wrapFor(key, SAMPLE);
+  const stored = ctx.TzKeystore.envelope("0xabc", box);
+  ctx.DeviceKey.existing = async () => key;
+  const w = await ctx.TzKeystore.openStored(stored, "1234");
+  assert.equal(w.address, "0xabc");
+});
+
+test("openStored refuses an envelope when the device key is missing", async () => {
+  const ctx = load(); withFakeEthers(ctx);
+  const key = await newKey();
+  const stored = ctx.TzKeystore.envelope("0xabc", await ctx.TzKeystore.wrapFor(key, SAMPLE));
+  ctx.DeviceKey.existing = async () => null;
+  await assert.rejects(ctx.TzKeystore.openStored(stored, "1234"), /device key missing/);
+});
+
+test("openStored still rejects a wrong PIN for an envelope", async () => {
+  const ctx = load(); withFakeEthers(ctx);
+  const key = await newKey();
+  const stored = ctx.TzKeystore.envelope("0xabc", await ctx.TzKeystore.wrapFor(key, SAMPLE));
+  ctx.DeviceKey.existing = async () => key;
+  await assert.rejects(ctx.TzKeystore.openStored(stored, "0000"), /incorrect password/);
+});
+
+test("the envelope keeps the wallet address visible for the sync check", () => {
+  const ctx = load();
+  const env = ctx.TzKeystore.envelope("0xabc", { v: 1, iv: "", ct: "" });
+  assert.equal(JSON.parse(env).address, "0xabc");
+  assert.equal(ctx.TzKeystore.isEnvelope(env), true);
+  assert.equal(ctx.TzKeystore.isEnvelope(SAMPLE), false);
+});

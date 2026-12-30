@@ -19,6 +19,22 @@
     open: function (json, secret) { return eth().Wallet.fromEncryptedJson(json, secret); },
     /* wrap a keystore JSON with this device's non-extractable key (app/js/features/device-key.js).
        Nothing calls these yet: they are the building block for the device-key step. */
+    /* A stored wallet is either the plain keystore JSON (today) or an envelope {v:2, address, dk} whose
+       keystore JSON is wrapped with the device key. The address stays visible so the sync check still works. */
+    envelope: function (address, box) { return JSON.stringify({ v: 2, address: address, dk: box }); },
+    isEnvelope: function (stored) {
+      try { var j = JSON.parse(stored || "null"); return !!j && j.v === 2 && !!j.dk; } catch (e) { return false; }
+    },
+    /* Open a stored wallet with the PIN. An envelope also needs this device's key; rejects if it is missing. */
+    openStored: function (stored, secret) {
+      if (!this.isEnvelope(stored)) return this.open(stored, secret);
+      var self = this;
+      if (!window.DeviceKey) return Promise.reject(new Error("device key is not loaded"));
+      return window.DeviceKey.existing().then(function (key) {
+        if (!key) throw new Error("device key missing");
+        return self.unwrapFor(key, JSON.parse(stored).dk);
+      }).then(function (json) { return self.open(json, secret); });
+    },
     wrapFor: function (deviceKey, json) {
       if (!window.DeviceKey) return Promise.reject(new Error("device key is not loaded"));
       return window.DeviceKey.seal(deviceKey, String(json));
