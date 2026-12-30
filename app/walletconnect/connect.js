@@ -428,9 +428,9 @@ function wcAskTyped(topic, args, addr, ok, bad){
   var d; try { d = typedParse(args[1]) } catch(e) { return bad(-32602, "Invalid typed data") }
   var cid = d.domain && d.domain.chainId;
   if(cid !== undefined && cid !== null && cid !== ""){
-    var want = parseInt(String(cid), String(cid).indexOf("0x") === 0 ? 16 : 10);
-    if(!isFinite(want)) return bad(4902, "Switch the Tazvera wallet to this network first");
-    if(want !== parseInt(CPW.chainHex(), 16)) return wcChainFix(topic, want, function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
+    var want = typedChainId(cid), current = typedChainId(CPW.chainHex());
+    if(want === null || current === null) return bad(-32602, "Invalid typed data chain ID");
+    if(want !== current) return wcChainFix(topic, Number(want), function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
   }
   var r; try { r = typedRows(d) } catch(e) { return bad(-32602, "Invalid typed data") }
   wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
