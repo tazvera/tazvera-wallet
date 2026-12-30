@@ -16,6 +16,11 @@ jobs:
       - name: Install Solana build dependencies (for the Solana tests)
         working-directory: solana-build
         run: npm ci --no-audit --no-fund
+      - name: Temporary cache hash diagnostic
+        run: |
+          node scripts/cache-guard.mjs --write
+          cat sw-cache.json
+          grep 'var CACHE' sw.js
       - run: node test/run.js
       - run: node --test test/cache-guard.test.cjs
       - run: node --test test/solana.test.cjs
