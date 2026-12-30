@@ -386,7 +386,7 @@ test("a site request: reads are answered at once; a transaction waits for confir
   });
   ctx.WC_KIT = {
     respondSessionRequest: r => { replies.push(r.response) },
-    getActiveSessions: () => ({ topic1: { peer: { metadata: { url: "https://pancakeswap.finance" } } } }),
+    getActiveSessions: () => ({ topic1: { peer: { metadata: { url: "https://pancakeswap.finance" } }, namespaces: { eip155: { chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR], methods: ["eth_accounts", "eth_requestAccounts", "eth_chainId", "personal_sign", "eth_sendTransaction", "eth_signTypedData_v4", "eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas", "wallet_switchEthereumChain", "wallet_addEthereumChain", "wallet_watchAsset"] } } } }),
   };
   const req = (id, method, params, chainId) => ({ topic: "topic1", id, params: { chainId: chainId || "eip155:56", request: { method, params: params || [] } } });
 
