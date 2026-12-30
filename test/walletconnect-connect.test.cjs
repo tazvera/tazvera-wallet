@@ -58,11 +58,15 @@ test("the dApps screen starts the connection and shows the status line", () => {
 test("signing requests always go through a confirmation sheet and the PIN before any signature", () => {
   assert.ok(connect.includes('kit.on("session_request", wcOnRequest)'), "session requests are handled");
   for (const fn of ["wcAskSign", "wcAskTx"]) {
-    const body = connect.slice(connect.indexOf("function " + fn + "("), connect.indexOf("function ", connect.indexOf("function " + fn + "(") + 10));
+    const start = connect.indexOf("function " + fn + "(");
+    const end = connect.indexOf("\n}\n", start);
+    assert.ok(start >= 0 && end > start, fn + " function boundaries must be present");
+    const body = connect.slice(start, end + 3);
     assert.ok(body.includes("wcConfirmSheet("), fn + " must show a confirmation first");
     assert.ok(body.includes("askPin("), fn + " must ask the PIN");
-    assert.ok(body.includes("verifyPin"), fn + " must verify the PIN");
-    assert.ok(body.indexOf("await CPW.verifyPin(pin)") < body.indexOf("CPW.signMessage(") || body.indexOf("await CPW.verifyPin(pin)") < body.indexOf("CPW.sendApproved("), fn + " checks the PIN before signing or broadcasting");
+    assert.ok(body.includes("await CPW.verifyPin(pin)"), fn + " must verify the PIN");
+    const action = fn === "wcAskSign" ? "CPW.signMessage(" : "CPW.approveTransaction(";
+    assert.ok(body.indexOf("await CPW.verifyPin(pin)") < body.indexOf(action), fn + " checks the PIN before the protected action");
   }
   assert.ok(!/privateKey|mnemonic|fromPhrase/.test(connect), "connect.js never touches key material");
 });
