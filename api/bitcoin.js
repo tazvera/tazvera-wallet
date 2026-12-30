@@ -14,6 +14,8 @@ const BASE = process.env.BITCOIN_DATA_URL || "https://blockstream.info/api";
 const BECH32 = /^bc1[02-9ac-hj-np-z]{11,87}$/;
 const BASE58 = /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/;
 const TXID = /^[0-9a-f]{64}$/;
+/* the most satoshi that can ever exist: 21 million BTC * 1e8 */
+const MAX_MONEY = 2100000000000000;
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
 
 function sumStats(s) {
