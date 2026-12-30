@@ -110,7 +110,7 @@ module.exports = async function handler(req, res) {
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
     res.setHeader("Cache-Control", "no-store");
     if (body.method === "getMintInfo") {
-      /* only the decimals of a classic SPL mint leave the server; anything else is "not a mint" */
+      /* only the decimals of a mint owned by a supported token program leave the server. */
       const v = j.result && j.result.value;
       const p = v && v.data && v.data.parsed;
       const dec = p && p.type === "mint" && SPL_PROGRAMS.includes(v.owner) && p.info ? p.info.decimals : null;
