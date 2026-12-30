@@ -105,3 +105,35 @@ test("static: the sheet shows, then the PIN is asked, then the signature is made
   const sign = body.indexOf("CPW.signTypedData(");
   assert.ok(sheet > -1 && pin > sheet && verify > pin && sign > verify, "order: sheet, PIN, verify, sign");
 });
+
+
+test("typedParse rejects ambiguous or malformed outer typed-data shapes", () => {
+  const c = load();
+  const d = permit("1");
+  for (const bad of [
+    { ...d, domain: [] },
+    { ...d, message: [] },
+    { ...d, types: [] },
+    { ...d, primaryType: "__proto__" },
+    { ...d, domain: { ...d.domain, chainId: "56junk" } },
+    { ...d, domain: { ...d.domain, chainId: "0x" } },
+    { ...d, domain: { ...d.domain, chainId: Number.MAX_SAFE_INTEGER + 1 } },
+    { ...d, types: { Permit: [{ name: "bad.name", type: "uint256" }] } }
+  ]) assert.throws(() => c.typedParse(bad));
+});
+
+test("typedChainId accepts canonical decimal and hex IDs without parseInt truncation", () => {
+  const c = load();
+  assert.equal(c.typedChainId("56"), 56n);
+  assert.equal(c.typedChainId("0x38"), 56n);
+  for (const bad of ["56junk", "0x38junk", "-1", "1.5", "", Number.MAX_SAFE_INTEGER + 1]) {
+    assert.equal(c.typedChainId(bad), null);
+  }
+});
+
+test("typedClean uses a null-prototype map for untrusted type names", () => {
+  const c = load();
+  const out = c.typedClean({ Permit: [], EIP712Domain: [] });
+  assert.equal(Object.getPrototypeOf(out), null);
+  assert.ok(!Object.prototype.hasOwnProperty.call(out, "EIP712Domain"));
+});

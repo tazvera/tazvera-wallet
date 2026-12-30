@@ -37,10 +37,23 @@ async function broadcastTracked(raw){var tx=null;try{tx=E.Transaction.from(raw)}
 function pendInfo(rec){return{hash:rec.hash,to:rec.to,value:rec.value,data:rec.data,time:rec.t}}
 async function pendRecover(){if(!W)return;var a=pendList();if(!a.length)return;var keep=[],cur=curChain();
  for(var i=0;i<a.length;i++){var rec=a[i];if(rec.chain!==cur){keep.push(rec);continue}
-  if(Date.now()-rec.t>864e5){continue}
-  try{var got=await prov().send("eth_getTransactionByHash",[rec.hash]);if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));continue}
-   await broadcastRaw(rec.raw);window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}))}
-  catch(e){var m=String((e&&(e.shortMessage||e.message))||e);if(transportErr(e)||/already known|known transaction|in the mempool/i.test(m))keep.push(rec)}
+  try{
+   var pv=prov(),receipt=await pv.send("eth_getTransactionReceipt",[rec.hash]);
+   if(receipt){window.dispatchEvent(new CustomEvent("tz-pending-confirmed",{detail:Object.assign(pendInfo(rec),{status:receipt.status,blockNumber:receipt.blockNumber})}));continue}
+   var got=await pv.send("eth_getTransactionByHash",[rec.hash]);
+   if(got){window.dispatchEvent(new CustomEvent("tz-pending-found",{detail:pendInfo(rec)}));keep.push(rec);continue}
+   await broadcastRaw(rec.raw);
+   window.dispatchEvent(new CustomEvent("tz-pending-sent",{detail:pendInfo(rec)}));
+   keep.push(rec);
+  }catch(e){
+   var m=String((e&&(e.shortMessage||e.message))||e);
+   if(/nonce too low|nonce has already been used/i.test(m)){
+    try{var latest=BigInt(await prov().send("eth_getTransactionCount",[rec.from,"latest"]));
+     if(latest>BigInt(rec.nonce)){window.dispatchEvent(new CustomEvent("tz-pending-replaced",{detail:pendInfo(rec)}));continue}
+    }catch(checkError){}
+   }
+   keep.push(rec);
+  }
  }
  pendSave(keep);}
 /* The nonce for a new send: the node's count including transactions it has not mined yet ("pending"), and above any signed
@@ -128,7 +141,7 @@ approveTransaction:function(tx,fee){inSync();if(!W)throw{code:4100,message:"Wall
 verifyPin:async function(pin){var x=await TzKeystore.openStored(ks(),pin);if(!W||x.address.toLowerCase()!==W.address.toLowerCase())throw new Error("wrong pin");return true},
 chainHex:function(){return curChain()},
 approveMessage:function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!d||(d.kind!=="personal"&&d.kind!=="typed"))throw new Error("Invalid signing details. Nothing was approved.");MSG_PERMIT={key:msgKey(d),until:Date.now()+30000};return true},
-signTypedData:async function(domain,types,value,primaryType){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};if(!takeMsgPermit(msgKey({kind:"typed",domain:domain,types:types,value:value,primaryType:primaryType})))throw{code:4001,message:"Not approved. Nothing was signed."};var enc=E.TypedDataEncoder.from(types);if(primaryType&&enc.primaryType!==primaryType)throw{code:4200,message:"Typed data does not match its primary type"};var dc=domain&&domain.chainId;if(dc!==undefined&&dc!==null&&dc!==""){var dn=String(dc).indexOf("0x")===0?parseInt(String(dc),16):parseInt(String(dc),10);if(!isFinite(dn)||"0x"+dn.toString(16)!==curChain())throw{code:4901,message:"This signature is for another network. Switch the wallet first."}}return W.signTypedData(domain,types,value)},
+signTypedData:async function(domain,types,value,primaryType){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};if(!takeMsgPermit(msgKey({kind:"typed",domain:domain,types:types,value:value,primaryType:primaryType})))throw{code:4001,message:"Not approved. Nothing was signed."};var enc=E.TypedDataEncoder.from(types);if(primaryType&&enc.primaryType!==primaryType)throw{code:4200,message:"Typed data does not match its primary type"};var dc=domain&&domain.chainId;if(dc!==undefined&&dc!==null&&dc!==""){var dn=null;try{if(typeof dc==="bigint")dn=dc;else if(typeof dc==="number"&&Number.isSafeInteger(dc)&&dc>=0)dn=BigInt(dc);else if(typeof dc==="string"&&/^(0x[0-9a-fA-F]+|[0-9]+)$/.test(dc))dn=BigInt(dc)}catch(e){}var active=null;try{active=BigInt(curChain())}catch(e){}if(dn===null||dn<0n||dn>((1n<<256n)-1n)||active===null||dn!==active)throw{code:4901,message:"This signature is for another network. Switch the wallet first."}}return W.signTypedData(domain,types,value)},
 signMessage:async function(msg){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(mnGate())throw{code:4001,message:"Shardeum Mainnet needs your one-time real-money check first."};var m=String(msg);if(!takeMsgPermit(msgKey({kind:"personal",msg:m})))throw{code:4001,message:"Not approved. Nothing was signed."};return W.signMessage(/^0x[0-9a-fA-F]*$/.test(m)?E.getBytes(m):m)},
 /* WalletConnect transactions: the same approval rule as the in-app send (approve, then send with the gas we quoted) */
 /* the fee the confirmation screen shows; approval is a separate step that the caller makes after the user confirms */
