@@ -398,9 +398,8 @@ test("a site request: reads are answered at once; a transaction waits for confir
   assert.equal(replies.at(-1).error.code, -32602, "a different address is refused");
   const sheetsBeforeNet = sheets.length;
   ctx.wcOnRequest(req(4, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }], "eip155:97"));
-  assert.equal(sheets.length, sheetsBeforeNet + 1, "another network is asked about, not refused at once");
-  els.wcSNo.onclick();
-  assert.equal(replies.at(-1).error.code, 4001, "saying no to the network switch refuses the request");
+  assert.equal(sheets.length, sheetsBeforeNet, "a chain outside the approved session is blocked without a confirmation sheet");
+  assert.equal(replies.at(-1).error.code, 4100, "an unapproved chain is rejected");
 
   const before = sheets.length;
   ctx.wcOnRequest(req(5, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }]));
