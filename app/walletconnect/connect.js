@@ -201,10 +201,12 @@ function wcChainName(c){ return wcChainMap()[c] || "" }
 /* every chain in networks.js is offered; there is no beta gate for Shardeum Mainnet any more (removed in #109) */
 function wcChainOk(c){ return !!wcChainMap()[c] }
 /* a dApp asks to switch network: the user confirms on the same sheet as the Android bridge. No key, no signature. */
-function wcSwitchChain(topic, args, ok, bad){
+function wcSwitchChain(topic, args, ok, bad, method){
   var want = String((args[0] && args[0].chainId) || "").toLowerCase(), net = null, list = (typeof NETS !== "undefined" && NETS) || {};
   Object.keys(list).forEach(function(k){ if(String(list[k].chainId).toLowerCase() === want) net = list[k] });
   if(!net) return bad(4902, "This network is not in the Tazvera wallet");
+  /* A supported wallet network is not automatically part of this dApp's approved session. */
+  if(!wcSessionPermission(topic, "eip155:" + String(net.dec), method, "")) return bad(4100, "Target network is outside the approved WalletConnect session");
   if(typeof window === "undefined" || !window.tazveraProvider) return bad(4900, "Wallet is not ready");
   wcConfirmSheet(t("wcNetT"), wcSiteOf(topic), [[t("wcNetT"), net.name]], "", function(){
     window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] }).then(function(){
@@ -298,6 +300,26 @@ function wcReject(id, msg){
   try { WC_KIT && WC_KIT.rejectSession({ id: id, reason: { code: 5000, message: msg || "User rejected" } }) } catch(e){}
 }
 
+/* Proposal IDs are one-shot. Keep a bounded replay guard and allow only one
+   approval sheet at a time because the wallet has a single global sheet. */
+var WC_PROPOSAL_SEEN = Object.create(null);
+var WC_PROPOSAL_SEEN_ORDER = [];
+var WC_PROPOSAL_ACTIVE = null;
+function wcProposalClaim(id){
+  var key = String(id);
+  if(WC_PROPOSAL_SEEN[key]) return false;
+  WC_PROPOSAL_SEEN[key] = true;
+  WC_PROPOSAL_SEEN_ORDER.push(key);
+  if(WC_PROPOSAL_SEEN_ORDER.length > 128){
+    var expired = WC_PROPOSAL_SEEN_ORDER.shift();
+    delete WC_PROPOSAL_SEEN[expired];
+  }
+  return true;
+}
+function wcProposalFinish(id){
+  if(WC_PROPOSAL_ACTIVE === String(id)) WC_PROPOSAL_ACTIVE = null;
+}
+
 /* A site asks to connect. Refused when the wallet is locked, the chains or methods cannot be served, or the site's identity does not match. */
 /* the wallet label for the approval sheet: name and short address */
 function wcWalletLabel(addr){
@@ -309,6 +331,12 @@ function wcOnProposal(ev){
   var p = (ev && ev.params) || ev || {};
   var id = p.id != null ? p.id : (ev && ev.id);
   if(id == null) return;
+  if(!wcProposalClaim(id)){ wcTrace("proposal: duplicate ignored"); return }
+  if(WC_PROPOSAL_ACTIVE !== null){
+    wcReject(id, "Another connection request is already being reviewed");
+    wcTrace("proposal: concurrent request rejected");
+    return;
+  }
   if(typeof CPW === "undefined" || !CPW.unlocked()){ wcReject(id, "Wallet is locked"); toast(t("wcLocked")); return }
   wcTrace("proposal: connect sheet");
   var ns = wcBuildNamespaces(p, CPW.address());
@@ -321,12 +349,13 @@ function wcOnProposal(ev){
   var origin = '<div class="srow kvrow"><span>'+esc(t("wcOriginT"))+'</span><b>'+esc(vf.host || t("wcOriginNone"))+'</b></div>'+
     '<div class="srow kvrow"><span>'+esc(t("wcsWallet"))+'</span><b>'+esc(wcWalletLabel(CPW.address()))+'</b></div>';
   var claim = '<div class="srow kvrow"><span>'+esc(t("wcClaimT"))+'</span><b>'+esc(vf.claim || "-")+'</b></div>';
+  WC_PROPOSAL_ACTIVE = String(id);
   if(vf.state === "mismatch"){
     wcReject(id, "Site identity mismatch");
     sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+origin+claim+
       '<div class="sgwarn"><b>'+esc(t("wcMismatch"))+'</b></div>'+
       '<div class="sgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button></div>', true);
-    $("wcNo").onclick = function(){ closeSheet() };
+    $("wcNo").onclick = function(){ wcProposalFinish(id); closeSheet() };
     return;
   }
   var badge = vf.state === "verified"
@@ -335,7 +364,7 @@ function wcOnProposal(ev){
   sheet('<div class="grab"></div><div class="sht">'+esc(t("wcAskT"))+'</div>'+badge+origin+claim+rows+
     '<div class="note2">'+esc(t("wcAskS"))+'</div>'+
     '<div class="sgb wcsgb"><button class="btnw" id="wcNo">'+esc(t("wcNo"))+'</button><button class="btn" id="wcOk">'+esc(t("wcOk"))+'</button></div>', true);
-  $("wcNo").onclick = function(){ wcReject(id); closeSheet() };
+  $("wcNo").onclick = function(){ wcReject(id); wcProposalFinish(id); closeSheet() };
   $("wcOk").onclick = function(){
     var btn = $("wcOk");
     if(btn.disabled) return;
@@ -346,10 +375,10 @@ function wcOnProposal(ev){
       try { p = WC_KIT.approveSession({ id: id, namespaces: ns }) } catch(e) { p = Promise.reject(e) }
       /* on failure only a message: no second reject for the same request */
       p.then(
-        function(session){ wcLog("approved", "id", id, "topic", session && session.topic); closeSheet(); toast(t("wcDone")); wcSessRefresh() },
-        function(e){ console.error("[tz-wc] approve failed, id " + id + ": " + wcErrText(e)); closeSheet(); toast(t("wcFail")) });
+        function(session){ wcLog("approved", "id", id, "topic", session && session.topic); wcProposalFinish(id); closeSheet(); toast(t("wcDone")); wcSessRefresh() },
+        function(e){ console.error("[tz-wc] approve failed, id " + id + ": " + wcErrText(e)); wcProposalFinish(id); closeSheet(); toast(t("wcFail")) });
     };
-    if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); closeSheet(); toast(t("wcLocked")); return }
+    if(typeof CPW === "undefined"){ wcReject(id, "Wallet is locked"); wcProposalFinish(id); closeSheet(); toast(t("wcLocked")); return }
     if(CPW.unlocked()) return go();
     /* the wallet locked while the sheet stayed open (idle lock): ask the PIN here and continue, instead of rejecting */
     askPin(t("wcOk"), t("wcPinS"), async function(pin, fail){
@@ -392,22 +421,45 @@ function wcChainFix(topic, want, retry, bad){
 }
 Object.assign(L.en, { wcNeedNetT: "Switch network?", wcNeedNetWhy: "This site wants to work on" });
 Object.assign(L.hi, { wcNeedNetT: "नेटवर्क बदलें?", wcNeedNetWhy: "यह साइट इस नेटवर्क पर काम करना चाहती है" });
+/* A WalletConnect event is not itself proof of permission. Re-check the negotiated
+   session namespace for every request before touching the provider or wallet. */
+function wcSessionPermission(topic, chainId, method, address){
+  try {
+    if(!WC_KIT || typeof WC_KIT.getActiveSessions !== "function") return false;
+    var sessions = WC_KIT.getActiveSessions() || {}, session = sessions[topic];
+    if(!session) return false;
+    var ns = session.namespaces && session.namespaces.eip155;
+    if(!ns) return false;
+    var chain = String(chainId || "");
+    if(!/^eip155:[1-9][0-9]*$/.test(chain)) return false;
+    if((ns.chains || []).indexOf(chain) < 0) return false;
+    if((ns.methods || []).indexOf(method) < 0) return false;
+    var accounts = ns.accounts || [];
+    var prefix = chain + ":";
+    if(!accounts.some(function(a){ return typeof a === "string" && a.indexOf(prefix) === 0 &&
+      (!address || a.toLowerCase() === (prefix + address).toLowerCase()); })) return false;
+    return true;
+  } catch(e){ return false }
+}
 function wcOnRequest(ev){
   var topic = ev.topic, id = ev.id, p = (ev.params && ev.params.request) || {}, m = p.method, args = p.params || [];
   wcTrace("request: " + m + " on " + String(topic || "").slice(0, 6) + " chain " + String((ev.params && ev.params.chainId) || ""));
-  var chainNum = String((ev.params && ev.params.chainId) || "").split(":")[1] || "";
+  var chainId = String((ev.params && ev.params.chainId) || "");
+  var chainNum = chainId.split(":")[1] || "";
   function ok(r){ wcReply(topic, id, r) }
   function bad(code, msg){ wcReply(topic, id, null, { code: code, message: msg }) }
+  if(!wcSessionPermission(topic, chainId, m, "")) return bad(4100, "Request is outside the approved WalletConnect session");
   /* while locked, two calls need no key: "no accounts" (a locked wallet never gives its address) and the chain number */
   if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_accounts") return ok([]);
   if(typeof CPW !== "undefined" && !CPW.unlocked() && m === "eth_chainId") return ok(CPW.chainHex());
   if(typeof CPW === "undefined" || !CPW.unlocked()) return bad(4100, "Wallet is locked");
   var addr = CPW.address();
+  if(!wcSessionPermission(topic, chainId, m, addr)) return bad(4100, "Account is not approved for this WalletConnect session");
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
-  if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad, m);
   /* adding a chain: only the chains Tazvera already has (anything else is refused with 4902) */
-  if(m === "wallet_addEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  if(m === "wallet_addEthereumChain") return wcSwitchChain(topic, args, ok, bad, m);
   /* showing a token: confirmed by the user; the symbol comes from the chain, never from the dApp */
   if(m === "wallet_watchAsset") return watchAssetFlow(args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
