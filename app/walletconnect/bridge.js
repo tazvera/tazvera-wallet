@@ -43,7 +43,7 @@ Object.assign(L.hi, { brAcc: "खाता" });
       fetch(urls[i], { method: "POST", headers: { "content-type": "application/json" }, body: body, signal: c.signal })
         .then(function (r) {
           clearTimeout(timer);
-          if (!r || !r.ok) {
+          if (r && r.ok === false) {
             var status = r && Number(r.status);
             /* Rate limits and server errors are endpoint failures: try the next configured RPC.
                A 4xx request error is not repaired by another endpoint, so return it directly. */
