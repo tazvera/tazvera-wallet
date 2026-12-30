@@ -26,7 +26,7 @@ function make({ chains = ["eip155:1", "eip155:56"], accounts, domainChain = "56"
   };
   const ctx = vm.createContext({
     WC_KIT: { getActiveSessions: () => ({ topic: { namespaces: { eip155: namespace } } }) },
-    CPW: { chainHex: () => walletChain },
+    CPW: { unlocked: () => true, address: () => ADDR, chainHex: () => walletChain },
     NETS: {},
     window: { tazveraProvider: { request: async () => null } },
     t: (x) => x,
@@ -41,7 +41,7 @@ function make({ chains = ["eip155:1", "eip155:56"], accounts, domainChain = "56"
     closeSheet: () => {},
     wcSessionPermission: null
   });
-  vm.runInContext([slice("wcSessionPermission"), slice("wcChainFix"), slice("wcAskTyped")].join("\n"), ctx);
+  vm.runInContext([slice("wcSessionPermission"), slice("wcSigningAuthorized"), slice("wcChainFix"), slice("wcAskTyped")].join("\n"), ctx);
   ctx.wcSessionPermission = ctx.wcSessionPermission;
   const bad = (code, message) => errors.push({ code, message });
   const ok = (value) => approvals.push(value);
