@@ -239,6 +239,47 @@ test("Reject sends the right id and creates no session", () => {
   assert.equal(calls.approve.length, 0);
 });
 
+test("a repeated proposal ID cannot open a second approval sheet", () => {
+  const { ctx, calls } = loadConnect();
+  const ev = { id: 31, params: bsc({ id: 31 }) };
+  ctx.wcOnProposal(ev);
+  ctx.wcOnProposal(ev);
+  assert.equal(calls.sheets, 1);
+  assert.equal(calls.reject.length, 0);
+  assert.equal(calls.approve.length, 0);
+});
+
+test("a second proposal is rejected while the first approval sheet is active", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcOnProposal({ id: 32, params: bsc({ id: 32 }) });
+  ctx.wcOnProposal({ id: 33, params: bsc({ id: 33 }) });
+  assert.equal(calls.sheets, 1);
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 33);
+  assert.match(calls.reject[0].reason.message, /already being reviewed/);
+});
+
+test("rejecting a proposal releases the approval slot for the next request", () => {
+  const { ctx, calls, els } = loadConnect();
+  ctx.wcOnProposal({ id: 34, params: bsc({ id: 34 }) });
+  els.wcNo.onclick();
+  ctx.wcOnProposal({ id: 35, params: bsc({ id: 35 }) });
+  assert.equal(calls.sheets, 2);
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 34);
+});
+
+test("an approval failure releases the approval slot without sending a second reject", async () => {
+  const { ctx, calls } = loadConnect({});
+  ctx.__approveResult = Promise.reject(new Error("relay"));
+  ctx.wcOnProposal({ id: 36, params: bsc({ id: 36 }) });
+  ctx.$("wcOk").onclick();
+  await tick();
+  ctx.wcOnProposal({ id: 37, params: bsc({ id: 37 }) });
+  assert.equal(calls.sheets, 2);
+  assert.equal(calls.reject.length, 0);
+});
+
 test("a second tap while approval is pending sends no second request; the button shows it is waiting", async () => {
   const { ctx, calls, els } = loadConnect({});
   ctx.__approveResult = new Promise(() => {});
