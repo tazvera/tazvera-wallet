@@ -429,7 +429,7 @@ function wcAskTyped(topic, args, addr, ok, bad){
   var cid = d.domain && d.domain.chainId;
   if(cid !== undefined && cid !== null && cid !== ""){
     var want = typedChainId(cid), current = typedChainId(CPW.chainHex());
-    if(want === null || current === null) return bad(-32602, "Invalid typed data chain ID");
+    if(want === null || current === null || want > BigInt(Number.MAX_SAFE_INTEGER)) return bad(-32602, "Invalid typed data chain ID");
     if(want !== current) return wcChainFix(topic, Number(want), function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
   }
   var r; try { r = typedRows(d) } catch(e) { return bad(-32602, "Invalid typed data") }
