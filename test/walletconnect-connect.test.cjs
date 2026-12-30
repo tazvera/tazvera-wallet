@@ -155,9 +155,10 @@ test("required signing methods are served; optional ones we support are kept, on
 });
 
 test("switching to a wallet-supported but session-unapproved chain is refused before showing confirmation", () => {
-  const { ctx, calls } = loadConnect({
+  const sheets = [];
+  const { ctx } = loadConnect({
     NETS: { "bsc-testnet": { name: "BNB Testnet", chainId: "0x61", dec: 97 } },
-    sheet: () => { calls.sheets++; },
+    sheet: html => { sheets.push(html); },
   });
   ctx.WC_KIT = {
     getActiveSessions: () => ({ topic1: { namespaces: { eip155: {
@@ -168,7 +169,7 @@ test("switching to a wallet-supported but session-unapproved chain is refused be
   let failure = null;
   ctx.wcSwitchChain("topic1", [{ chainId: "0x61" }], () => {}, (code, message) => { failure = { code, message }; }, "wallet_switchEthereumChain");
   assert.equal(failure.code, 4100);
-  assert.equal(calls.sheets, 0);
+  assert.equal(sheets.length, 0);
 });
 
 test("a proposal while the wallet is locked is rejected, not shown", () => {
