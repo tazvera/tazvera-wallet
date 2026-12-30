@@ -62,7 +62,7 @@ test("signing requests always go through a confirmation sheet and the PIN before
     assert.ok(body.includes("wcConfirmSheet("), fn + " must show a confirmation first");
     assert.ok(body.includes("askPin("), fn + " must ask the PIN");
     assert.ok(body.includes("verifyPin"), fn + " must verify the PIN");
-    assert.ok(body.indexOf("verifyPin") < body.indexOf("sign") || body.indexOf("verifyPin") < body.indexOf("send"), fn + " checks the PIN before signing");
+    assert.ok(body.indexOf("await CPW.verifyPin(pin)") < body.indexOf("CPW.signMessage(") || body.indexOf("await CPW.verifyPin(pin)") < body.indexOf("CPW.sendApproved("), fn + " checks the PIN before signing or broadcasting");
   }
   assert.ok(!/privateKey|mnemonic|fromPhrase/.test(connect), "connect.js never touches key material");
 });
