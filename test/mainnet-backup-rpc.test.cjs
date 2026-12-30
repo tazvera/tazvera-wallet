@@ -17,3 +17,12 @@ test("CSP connect-src allows rpc.shardeum.org in index.html and vercel.json", ()
   assert.ok(read("index.html").includes("https://rpc.shardeum.org"), "index.html CSP");
   assert.ok(read("vercel.json").includes("https://rpc.shardeum.org"), "vercel.json CSP");
 });
+
+
+test("Ethereum has a distinct backup RPC and both endpoints are allowed by CSP", () => {
+  const networks = read("app/browser/networks/networks.js");
+  assert.ok(networks.includes('rpc:"https://ethereum-rpc.publicnode.com",alt:["https://eth.drpc.org"]'), "Ethereum primary and backup RPC");
+  assert.ok(read("scripts/rpc-candidates.json").includes('"alternates": [\n      "https://eth.drpc.org"\n    ]'), "backup RPC is included in the live endpoint check");
+  assert.ok(read("index.html").includes("https://eth.drpc.org"), "index.html CSP");
+  assert.ok(read("vercel.json").includes("https://eth.drpc.org"), "vercel.json CSP");
+});
