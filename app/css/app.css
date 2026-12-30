@@ -147,7 +147,7 @@ html[data-theme=dark] .wel{background:#000}
 
 .wel-hero{flex:1;display:flex;flex-direction:column;justify-content:center}
 .wel-site{display:block;margin-top:18px;font-size:13px;font-weight:600;color:var(--mu);text-decoration:none}
-.wel h1{font-size:32px;line-height:1.15;margin:30px 0 0;font-weight:700;letter-spacing:-1px}
+.wel h1{font-size:40px;line-height:1.12;margin:30px 0 0;font-weight:700;letter-spacing:-1px}
 .wel h1 em{font-style:normal;color:var(--green)}
 .wel p{font-size:12.5px;color:var(--mu);line-height:1.5;margin:12px 0 0;font-weight:500;max-width:300px}
 /* welcome: the second button needs a clear edge and a readable surface (scoped here, other screens unchanged) */
@@ -344,7 +344,7 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .apick-o.on{background:rgba(240,109,13,.14);border-color:#F06D0D;color:#F06D0D}
 /* settings page: no card behind the groups or the icons; plain rows with a thin divider */
 .tab-set .setrows{display:flex;flex-direction:column;margin:0 20px}
-.tab-set .setrows .srow{padding:14px 0;border-bottom:1px solid var(--line);background:none}
+.tab-set .setrows .srow{padding:17px 0;border-bottom:1px solid var(--line);background:none}
 .tab-set .setrows .srow:last-child{border-bottom:0}
 .tab-set .setrows .srow .si{background:none;width:auto;height:auto}
 .tab-set .setrows .srow b{font-size:17px;font-weight:500}
@@ -577,7 +577,7 @@ button,[role="button"],[data-dapp-open],.tz-dapp-row{-webkit-user-select:none;us
 .card > .srow{padding-left:16px;padding-right:16px}
 .card > .srow:not(:last-child){background-image:linear-gradient(var(--line),var(--line));background-repeat:no-repeat;background-size:calc(100% - 32px) 1px;background-position:16px 100%}
 /* the floating assistant button sits over the bottom of these lists; keep the last row clear of it */
-.scr.tab-helpc,.scr.tab-dapps,.scr.tab-exp{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
+.scr.tab-helpc,.scr.tab-dapps,.scr.tab-exp,.scr.tab-set{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
 .sgwarn{margin-top:12px;background:#0F2A17;border:1px solid #1F4D2C;border-radius:12px;padding:11px 13px}
 .sgwarn b{color:#4CF07A;font-size:12px;display:block}
 .sgwarn span{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:var(--mu)}
