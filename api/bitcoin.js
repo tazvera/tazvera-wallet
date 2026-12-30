@@ -190,7 +190,8 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       data = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    res.status(200).json({ confirmed: !!(data && data.confirmed), known: true });
+    if (!data || typeof data.confirmed !== "boolean") { res.status(502).json({ error: "upstream" }); return; }
+    res.status(200).json({ confirmed: data.confirmed, known: true });
     return;
   }
 
