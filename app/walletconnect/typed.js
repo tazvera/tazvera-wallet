@@ -51,7 +51,7 @@ function typedParse(input){
   Object.keys(d.types).forEach(function(k){
     if(!/^[A-Za-z_][A-Za-z0-9_]*$/.test(k) || !Array.isArray(d.types[k])) throw new Error("bad typed fields");
     d.types[k].forEach(function(f){
-      if(!typedPlainObject(f) || typeof f.name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name) || typeof f.type !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*(\\[[0-9]*\\])?$/.test(f.type)) throw new Error("bad typed field");
+      if(!typedPlainObject(f) || typeof f.name !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(f.name) || typeof f.type !== "string" || !/^[A-Za-z_][A-Za-z0-9_]*(\[[0-9]*\])?$/.test(f.type)) throw new Error("bad typed field");
     });
   });
   if(domain.chainId !== undefined && domain.chainId !== null && domain.chainId !== "" && typedChainId(domain.chainId) === null) throw new Error("bad typed chain id");
