@@ -67,7 +67,7 @@ function wbkPwAsk(o){
 async function wbkSave(ws,pin,fresh){
  var busy='<div class="wel"><h1 style="font-size:20px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
  try{try{wSyncActive()}catch(e){}var l=fresh?[]:wList(),have={},added=0,first=null;l.forEach(function(x){have[String(x.addr).toLowerCase()]=1});
-  for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await TzKeystore.seal(ws[i].w,pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
+  for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await dkSealAs(ws[i].w,pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
   if(!added){if(!fresh)closeSheet();toast(t("wbkNone"));if(fresh)render();return}
   wSave(l);var act=fresh?l[0]:first;rawSet("cp3_inapp_keystore",act.ks);rawSet("cp3_v2_active",act.id);
   await CPW.unlock(pin);try{sessionStorage.setItem("v2_unl","1")}catch(e){}S.addr=CPW.address();S.mode="inapp";netReset();S.tab="home";

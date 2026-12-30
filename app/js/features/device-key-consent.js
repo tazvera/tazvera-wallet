@@ -119,6 +119,19 @@ function dkPhraseMatches(ph){
   if(!TzKeystore.isEnvelope(s))return true;
   try{var want=JSON.parse(s).address;return dkNorm(ethers.Wallet.fromPhrase(ph).address)===dkNorm(want)}catch(e){return false}
 }
+/* step 6: seal a wallet for storage. Wrapped with the device key when the user agreed for its address,
+   and only if the new envelope opens with the same PIN to the same address; otherwise the plain keystore. */
+async function dkSealAs(w,pin){
+  var plainJson=await TzKeystore.seal(w,pin);
+  if(!window.DeviceKey||dkChoice(dkAddr0x(w.address))!=="on")return plainJson;
+  try{
+    var key=await DeviceKey.load();
+    var env=TzKeystore.envelope(String(w.address).replace(/^0x/,""),await TzKeystore.wrapFor(key,plainJson));
+    var back=await TzKeystore.openStored(env,pin);
+    if(dkNorm(back.address)!==dkNorm(w.address))return plainJson;
+    return env;
+  }catch(e){return plainJson}
+}
 /* on the lock screen: if the wallet is wrapped and this phone's device key is gone, offer the 12-word restore */
 async function dkRestoreHint(){
   try{
