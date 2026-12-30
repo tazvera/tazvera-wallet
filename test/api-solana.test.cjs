@@ -135,6 +135,11 @@ test("the answer names its network, and a devnet request never gets a mainnet an
 });
 
 test("getTokenAccountsByOwner combines Classic SPL and Token-2022 accounts", async () => {
+  global.fetch = async (url, opts) => {
+    calls.push({ url, body: JSON.parse(opts.body) });
+    const programId = JSON.parse(opts.body).params[1].programId;
+    return { json: async () => ({ result: { context: { slot: 1 }, value: [{ programId }] } }) };
+  };
   const main = await run({ method: "getTokenAccountsByOwner", params: [ADDR] });
   assert.equal(main.statusCode, 200);
   assert.equal(calls.length, 2);
