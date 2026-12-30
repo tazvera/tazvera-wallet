@@ -6,7 +6,7 @@ const fs = require("node:fs");
 test("bitcoin broadcast: gateway errors and fetch failures map to unknown (504), not rejected", () => {
   const api = fs.readFileSync("api/bitcoin.js", "utf8");
   assert.match(api, /res\.status\(504\)\.json\(\{ error: "unknown" \}\)/);
-  assert.match(api, /r\.status >= 500 \|\| r\.status === 429/);
+  assert.match(api, /r\.status !== 400/);
 });
 
 test("solana sendTransaction: timeouts are unknown, RPC refusals are rejected", () => {
