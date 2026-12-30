@@ -18,7 +18,8 @@ const ADDR = "0x2222222222222222222222222222222222222222";
 function wcLoad(locked){
   const replies = [], calls = [];
   const start = connect.indexOf("function wcSessionPermission(");
-  const requestStart = connect.indexOf("function wcOnRequest(", start + 10);\n  const end = connect.indexOf("\nfunction ", requestStart + 10);
+  const requestStart = connect.indexOf("function wcOnRequest(", start + 10);
+  const end = connect.indexOf("\nfunction ", requestStart + 10);
   const ctx = vm.createContext({
     CPW: { unlocked: () => !locked, has: () => true, address: () => ADDR, chainHex: () => "0x38" },
     wcReply: (topic, id, result, err) => replies.push({ id, result, err }),
