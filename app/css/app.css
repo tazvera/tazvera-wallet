@@ -351,6 +351,10 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .sheet.smallsh .stk .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D;height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .stk .btnw{height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .dz{display:block;width:100%;margin-top:20px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--red);font-size:14px;font-weight:500;text-align:left;font-family:inherit;cursor:pointer}
+/* address book: plain text actions (Send in orange, Delete in red) instead of pill buttons */
+.bkact{background:none;border:0;padding:6px 4px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer}
+.bkact.s{color:#F06D0D}
+.bkact.d{color:var(--red)}
 /* settings page: no card behind the groups or the icons; plain rows with a thin divider */
 .tab-set .setrows{display:flex;flex-direction:column;margin:0 20px}
 .tab-set .setrows .srow{padding:17px 0;border-bottom:1px solid var(--line);background:none}
