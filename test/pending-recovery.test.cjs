@@ -29,7 +29,7 @@ function load(records, send, broadcastRaw = async () => "0xabc") {
     CustomEvent: function(name, init) { this.type = name; this.detail = init.detail; }
   };
   vm.createContext(ctx);
-  vm.runInContext(recovery + "\\n;globalThis.__recover=pendRecover;", ctx);
+  vm.runInContext(recovery + String.fromCharCode(10) + ";globalThis.__recover=pendRecover;", ctx);
   return { ctx, events, records: () => JSON.parse(store.tz_pending_tx || "[]") };
 }
 
