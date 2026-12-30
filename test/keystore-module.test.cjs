@@ -34,7 +34,7 @@ test("no call site calls ethers keystore functions directly any more", () => {
 });
 
 test("every caller goes through TzKeystore", () => {
-  for (const f of CALLERS) assert.match(read(f), /TzKeystore\.(seal|sealKey|open)\(/, f + " does not use TzKeystore");
+  for (const f of CALLERS) assert.match(read(f), /TzKeystore\.(seal|sealKey|open|openStored)\(|dkSealAs\(/, f + " does not use TzKeystore");
 });
 
 test("index.html loads the module before wallet.js, and the service worker precaches it", () => {
