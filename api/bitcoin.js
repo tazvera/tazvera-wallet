@@ -74,11 +74,20 @@ function validBech32(address) {
   return version === 0 ? polymod === 1 : polymod === 0x2bc830a3;
 }
 const RAW_TX = /^(?:[0-9a-fA-F]{2}){50,400000}$/; // even length, between 50 bytes and 400 KB
+const MAX_MONEY = 21000000 * 100000000; // Bitcoin consensus supply limit, in satoshi
 
-function sumStats(s) {
-  const f = Number((s && s.funded_txo_sum) || 0), p = Number((s && s.spent_txo_sum) || 0);
-  return f - p;
+/* One side of an address (chain_stats or mempool_stats): funded minus spent.
+   The mempool side is legitimately negative while a send is pending, because
+   the coins it spends are already confirmed. So only the two sums are range
+   checked here; the sign is checked on the total by the caller. */
+function netStats(s) {
+  if (!s || !Number.isSafeInteger(s.funded_txo_sum) || !Number.isSafeInteger(s.spent_txo_sum)) return null;
+  if (s.funded_txo_sum < 0 || s.spent_txo_sum < 0 || s.funded_txo_sum > MAX_MONEY || s.spent_txo_sum > MAX_MONEY) return null;
+  const net = s.funded_txo_sum - s.spent_txo_sum;
+  return Number.isSafeInteger(net) ? net : null;
 }
+/* bech32 is case-insensitive, but the data service only answers to the lowercase form */
+function canonAddr(a) { return typeof a === "string" && validBech32(a) ? a.toLowerCase() : a; }
 function validAddr(a) { return typeof a === "string" && (validBech32(a) || validBase58Check(a)); }
 
 module.exports = async function handler(req, res) {
@@ -97,7 +106,7 @@ module.exports = async function handler(req, res) {
   };
 
   if (action === "balance") {
-    const addr = body.address;
+    const addr = canonAddr(body.address);
     if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
     let data;
     try {
@@ -106,14 +115,16 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       data = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    const sats = sumStats(data.chain_stats) + sumStats(data.mempool_stats);
-    if (!Number.isFinite(sats) || sats < 0) { res.status(502).json({ error: "upstream" }); return; }
+    const chain = netStats(data.chain_stats), mempool = netStats(data.mempool_stats);
+    const sats = chain === null || mempool === null ? null : chain + mempool;
+    /* confirmed coins can never be negative; the total must be a valid amount */
+    if (chain === null || chain < 0 || !Number.isSafeInteger(sats) || sats < 0 || sats > MAX_MONEY) { res.status(502).json({ error: "upstream" }); return; }
     res.status(200).json({ sats: String(sats) });
     return;
   }
 
   if (action === "utxo") {
-    const addr = body.address;
+    const addr = canonAddr(body.address);
     if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
     let list;
     try {
@@ -123,8 +134,14 @@ module.exports = async function handler(req, res) {
       list = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
     if (!Array.isArray(list)) { res.status(502).json({ error: "upstream" }); return; }
-    const utxos = list.slice(0, 200).filter(u => u && TXID.test(u.txid) && Number.isSafeInteger(u.vout) && Number.isSafeInteger(u.value) && u.value > 0)
-      .map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
+    const seen = new Set();
+    const utxos = list.slice(0, 200).filter(u => {
+      if (!u || !TXID.test(u.txid) || !Number.isSafeInteger(u.vout) || u.vout < 0 || !Number.isSafeInteger(u.value) || u.value <= 0 || u.value > MAX_MONEY) return false;
+      const outpoint = u.txid + ":" + u.vout;
+      if (seen.has(outpoint)) return false;
+      seen.add(outpoint);
+      return true;
+    }).map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
     res.status(200).json({ utxos });
     return;
   }
@@ -178,7 +195,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (action === "history") {
-    const addr = body.address;
+    const addr = canonAddr(body.address);
     if (!validAddr(addr)) { res.status(400).json({ error: "bad_address" }); return; }
     let list;
     try {
@@ -187,14 +204,32 @@ module.exports = async function handler(req, res) {
       if (!r.ok) { res.status(502).json({ error: "upstream" }); return; }
       list = await r.json();
     } catch (e) { res.status(502).json({ error: "upstream" }); return; }
-    /* only our own amounts leave the server: no other addresses, no scripts */
-    const txs = (Array.isArray(list) ? list : []).slice(0, 25).map(function (t) {
-      let received = 0, sent = 0;
-      (t.vout || []).forEach(function (o) { if (o && o.scriptpubkey_address === addr) received += Number(o.value) || 0; });
-      (t.vin || []).forEach(function (i) { const p = i && i.prevout; if (p && p.scriptpubkey_address === addr) sent += Number(p.value) || 0; });
+    /* Validate upstream monetary values before arithmetic; never coerce malformed values to zero. */
+    if (!Array.isArray(list)) { res.status(502).json({ error: "upstream" }); return; }
+    const txs = [];
+    for (const t of list.slice(0, 25)) {
+      if (!t || typeof t.txid !== "string" || !TXID.test(t.txid) || !Array.isArray(t.vout) || !Array.isArray(t.vin)) {
+        res.status(502).json({ error: "upstream" }); return;
+      }
+      let received = 0, sent = 0, invalid = false;
+      for (const o of t.vout) {
+        if (!o || !Number.isSafeInteger(o.value) || o.value < 0 || o.value > MAX_MONEY) { invalid = true; break; }
+        if (o.scriptpubkey_address === addr) received += o.value;
+        if (!Number.isSafeInteger(received) || received > MAX_MONEY) { invalid = true; break; }
+      }
+      if (!invalid) for (const i of t.vin) {
+        const p = i && i.prevout;
+        if (!p) continue; // coinbase inputs have no prevout
+        if (!Number.isSafeInteger(p.value) || p.value < 0 || p.value > MAX_MONEY) { invalid = true; break; }
+        if (p.scriptpubkey_address === addr) sent += p.value;
+        if (!Number.isSafeInteger(sent) || sent > MAX_MONEY) { invalid = true; break; }
+      }
+      if (invalid) { res.status(502).json({ error: "upstream" }); return; }
       const confirmed = !!(t.status && t.status.confirmed);
-      return { txid: t.txid, confirmed: confirmed, time: confirmed ? Number(t.status.block_time || 0) : 0, received: received, sent: sent };
-    }).filter(function (x) { return typeof x.txid === "string" && TXID.test(x.txid); });
+      const blockTime = confirmed && t.status ? t.status.block_time : 0;
+      if (confirmed && (!Number.isSafeInteger(blockTime) || blockTime < 0)) { res.status(502).json({ error: "upstream" }); return; }
+      txs.push({ txid: t.txid, confirmed: confirmed, time: confirmed ? blockTime : 0, received: received, sent: sent });
+    }
     res.status(200).json({ txs: txs });
     return;
   }

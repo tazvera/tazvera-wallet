@@ -136,8 +136,103 @@ test("broadcast: anything that is not hex is refused before any call", async () 
   assert.equal(calls.length, 0);
 });
 
+
+test("history: returns only address-owned values after validating safe satoshi integers", async () => {
+  reply = { status: 200, json: [{
+    txid: TXID,
+    status: { confirmed: true, block_time: 1700000000 },
+    vout: [
+      { scriptpubkey_address: ADDR, value: 9000 },
+      { scriptpubkey_address: "other", value: 7000 },
+    ],
+    vin: [
+      { prevout: { scriptpubkey_address: ADDR, value: 12000 } },
+      { prevout: { scriptpubkey_address: "other", value: 4000 } },
+    ],
+  }] };
+  const r = await run({ action: "history", address: ADDR });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body.txs, [{ txid: TXID, confirmed: true, time: 1700000000, received: 9000, sent: 12000 }]);
+});
+
+test("history: unsafe, negative, malformed, or overflowing output values fail closed", async () => {
+  const tx = { txid: TXID, status: {}, vout: [], vin: [] };
+  for (const value of [Number.MAX_SAFE_INTEGER + 1, -1, "1000", 2100000000000001]) {
+    reply = { status: 200, json: [{ ...tx, vout: [{ scriptpubkey_address: ADDR, value }] }] };
+    assert.equal((await run({ action: "history", address: ADDR })).statusCode, 502, String(value));
+  }
+  reply = { status: 200, json: [{ ...tx, vout: [
+    { scriptpubkey_address: ADDR, value: 2100000000000000 },
+    { scriptpubkey_address: ADDR, value: 1 },
+  ] }] };
+  assert.equal((await run({ action: "history", address: ADDR })).statusCode, 502);
+  reply = { status: 200, json: [{ ...tx, vin: [{ prevout: { scriptpubkey_address: ADDR, value: Number.MAX_SAFE_INTEGER + 1 } }] }] };
+  assert.equal((await run({ action: "history", address: ADDR })).statusCode, 502);
+});
+
+test("history: malformed transaction records are not silently converted into empty history", async () => {
+  reply = { status: 200, json: [{ txid: "bad", vout: [], vin: [], status: {} }] };
+  assert.equal((await run({ action: "history", address: ADDR })).statusCode, 502);
+  reply = { status: 200, json: { txs: [] } };
+  assert.equal((await run({ action: "history", address: ADDR })).statusCode, 502);
+});
+
+test("utxo: duplicate outpoints and values above Bitcoin's supply limit are refused", async () => {
+  const duplicate = { txid: TXID, vout: 2, value: 5000, status: { confirmed: true } };
+  reply = { status: 200, json: [
+    duplicate,
+    { ...duplicate, value: 9000 },
+    { txid: "cd".repeat(32), vout: 0, value: 2100000000000001, status: { confirmed: true } },
+    { txid: "ef".repeat(32), vout: -1, value: 1000, status: { confirmed: true } },
+  ] };
+  const r = await run({ action: "utxo", address: ADDR });
+  assert.equal(r.statusCode, 200);
+  assert.deepEqual(r.body.utxos, [{ txid: TXID, vout: 2, value: 5000, confirmed: true }]);
+});
+
+test("balance: malformed, unsafe, or over-supply upstream monetary totals fail closed", async () => {
+  reply = { status: 200, json: {
+    chain_stats: { funded_txo_sum: Number.MAX_SAFE_INTEGER + 1, spent_txo_sum: 0 },
+    mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 },
+  } };
+  assert.equal((await run({ address: ADDR })).statusCode, 502);
+  reply = { status: 200, json: {
+    chain_stats: { funded_txo_sum: 2100000000000000, spent_txo_sum: 0 },
+    mempool_stats: { funded_txo_sum: 1, spent_txo_sum: 0 },
+  } };
+  assert.equal((await run({ address: ADDR })).statusCode, 502);
+  reply = { status: 200, json: {
+    chain_stats: { funded_txo_sum: 1000, spent_txo_sum: 2000 },
+    mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 },
+  } };
+  assert.equal((await run({ address: ADDR })).statusCode, 502);
+});
+
 test("an unknown action is refused", async () => {
   const res = await run({ action: "sign", address: ADDR });
   assert.equal(res.statusCode, 400);
   assert.equal(res.body.error, "bad_action");
+});
+
+test("balance while a send is pending: the mempool side is negative but the total is returned", async () => {
+  // 100000 confirmed. A pending send spends 100000 and returns 10000 change: mempool net is -90000.
+  reply = { status: 200, json: { chain_stats: { funded_txo_sum: 100000, spent_txo_sum: 0 }, mempool_stats: { funded_txo_sum: 10000, spent_txo_sum: 100000 } } };
+  const res = await run({ action: "balance", address: ADDR });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.sats, "10000");
+});
+
+test("balance: a negative confirmed (chain) side still fails closed", async () => {
+  reply = { status: 200, json: { chain_stats: { funded_txo_sum: 100, spent_txo_sum: 200 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } } };
+  const res = await run({ action: "balance", address: ADDR });
+  assert.equal(res.statusCode, 502);
+});
+
+test("history with an uppercase bech32 address matches the lowercase owner address in the output", async () => {
+  // The data service answers with lowercase addresses; an uppercase request must still match its own outputs.
+  const tx = { txid: TXID, status: { confirmed: true, block_time: 1700000000 }, vin: [], vout: [{ scriptpubkey_address: ADDR, value: 9000 }] };
+  reply = { status: 200, json: [tx] };
+  const r = await run({ action: "history", address: ADDR.toUpperCase() });
+  assert.equal(r.statusCode, 200);
+  assert.equal(r.body.txs[0].received, 9000);
 });

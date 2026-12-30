@@ -25,7 +25,8 @@ function make({ beta = false, provider = true } = {}){
     window: win, NETS: undefined, TAZVERA_SHARDEUM: undefined, CG: {}, SHMLOGO: "",
     t: (k) => k, beta: () => beta, wcSiteOf: () => "pancakeswap.finance",
     wcConfirmSheet: (title, site, rows, warn, onOk) => { calls.sheet.push(rows); onOk() },
-    WC_KIT: { emitSessionEvent: (a) => calls.emit.push(a) }
+    WC_KIT: { emitSessionEvent: (a) => calls.emit.push(a) },
+    wcSessionPermission: () => true
   });
   vm.runInContext(netsSrc + ";this.NETS=NETS;", ctx);
   ctx.window.NETS = ctx.NETS;
