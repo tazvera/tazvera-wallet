@@ -14,7 +14,7 @@ test("UTXO response: confirmed coins are validated, deduplicated, and bounded by
   const source = send.slice(send.indexOf("function btcValidateUtxos"), send.indexOf("async function btcCoins"));
   const ctx = { Object, Array, Number, Error };
   vm.createContext(ctx);
-  vm.runInContext(source + "\\nglobalThis.validate=btcValidateUtxos;", ctx);
+  vm.runInContext(source + "\nglobalThis.validate=btcValidateUtxos;", ctx);
   const txid = "ab".repeat(32);
   const result = ctx.validate([
     { txid, vout: 0, value: 5000, confirmed: true },
