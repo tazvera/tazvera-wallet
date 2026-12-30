@@ -31,7 +31,7 @@ var TZ_PERMIT = ["Permit", "PermitSingle", "PermitBatch", "PermitTransferFrom", 
 var TZ_HALF = BigInt("0x8000000000000000000000000000000000000000000000000000000000000000");
 
 /* parses the request (a JSON string or an object) and checks its outer shape */
-function typedPlainObject(v){ return !!v && typeof v === "object" && !Array.isArray(v) && (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null); }
+function typedPlainObject(v){ if(!v || typeof v !== "object" || Array.isArray(v) || Object.prototype.toString.call(v) !== "[object Object]") return false; var p = Object.getPrototypeOf(v); return p === null || (!!p && Object.prototype.hasOwnProperty.call(p, "constructor") && p.constructor && p.constructor.name === "Object"); }
 function typedChainId(v){
   try {
     var n;
