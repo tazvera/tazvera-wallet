@@ -15,9 +15,9 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console };
+const ctx = { SOL_TX_CACHE: {}, SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows"), fn("solCacheTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;this.solCacheTxRows=solCacheTxRows;", ctx);
 
 test("amounts print without floating point: lamports and USDC base units", () => {
   assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
@@ -49,6 +49,18 @@ test("history: SOL is the change without the fee we paid; USDC is the token chan
   const r3 = ctx.solTxRows(failed, me, { signature: "S3", blockTime: 300 });
   assert.equal(r3.length, 1);
   assert.equal(r3[0].ok, false);
+});
+
+test("history: null or incomplete RPC responses are retried, not cached as empty", () => {
+  assert.deepEqual(ctx.solCacheTxRows("NULL", null, []), []);
+  assert.deepEqual(ctx.solCacheTxRows("NO-META", { transaction: {} }, []), []);
+  assert.equal(Object.hasOwn(ctx.SOL_TX_CACHE, "NULL"), false);
+  assert.equal(Object.hasOwn(ctx.SOL_TX_CACHE, "NO-META"), false);
+
+  const emptyButComplete = { meta: { err: null }, transaction: { message: { accountKeys: [] } } };
+  const rows = [];
+  assert.equal(ctx.solCacheTxRows("COMPLETE", emptyButComplete, rows), rows);
+  assert.equal(ctx.SOL_TX_CACHE.COMPLETE, rows);
 });
 
 test("proxy: history methods are read-only and check their input", () => {
