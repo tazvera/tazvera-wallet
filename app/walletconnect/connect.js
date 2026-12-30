@@ -177,7 +177,7 @@ function wcStart(){
     /* Reown: the relay socket closes on its own until a pairing needs it. That is normal, so it is idle, not a failure. */
     core.relayer.on("relayer_disconnect", function(){ if(WC_STATE!=="failed") wcSet("idle") });
     return W.WalletKit.init({ core: core, metadata: WC_META }).then(function(kit){
-      WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_delete", wcSessRefresh);
+      WC_KIT = kit; kit.on("session_proposal", wcOnProposal); kit.on("session_request", wcOnRequest); kit.on("session_update", wcSessRefresh); kit.on("session_delete", wcSessRefresh); kit.on("session_expire", wcSessRefresh);
       /* WalletKit opens the relay itself when a pairing needs it. We do not call core.relayer.connect(): it is internal,
          and a second socket closes the first one. Ready once init resolves; an unpaired wallet may show a disconnect, which is normal. */
       clearTimeout(timer); wcSet("connected");
@@ -224,19 +224,28 @@ function wcEmitChain(topic, dec){
    user's own "change wallet" action calls this; nothing changes on its own. Returns a promise. */
 function wcSetAccount(topic, addr){
   var a = String(addr || "");
-  if(!/^0x[0-9a-fA-F]{40}$/.test(a) || !WC_KIT) return Promise.reject(new Error("no account"));
+  if(!/^0x[0-9a-fA-F]{40}$/.test(a) || !WC_KIT ||
+     typeof WC_KIT.getActiveSessions !== "function" ||
+     typeof WC_KIT.updateSession !== "function" ||
+     typeof WC_KIT.emitSessionEvent !== "function") return Promise.reject(new Error("invalid account update"));
   var ss = WC_KIT.getActiveSessions() || {}, s = ss[topic];
   if(!s || !s.namespaces || !s.namespaces.eip155) return Promise.reject(new Error("no session"));
-  var eip = s.namespaces.eip155, chains = (eip.chains || []).slice();
-  /* the new account goes first on every chain, the old ones are kept after it */
-  var accounts = chains.map(function(c){
-    var rest = (eip.accounts || []).filter(function(x){ return String(x).indexOf(c + ":") === 0 && String(x).split(":")[2].toLowerCase() !== a.toLowerCase() });
-    return [c + ":" + a].concat(rest);
-  }).reduce(function(all, list){ return all.concat(list) }, []);
-  var ns = { eip155: { chains: chains, methods: eip.methods || [], events: eip.events || [], accounts: accounts } };
-  return WC_KIT.updateSession({ topic: topic, namespaces: ns }).then(function(){
-    var chain = chains[0] || "eip155:1";
-    return WC_KIT.emitSessionEvent({ topic: topic, event: { name: "accountsChanged", data: [a] }, chainId: chain });
+  var eip = s.namespaces.eip155;
+  var chains = Array.isArray(eip.chains) ? eip.chains.slice() : [];
+  if(!chains.length || chains.some(function(c){ return typeof c !== "string" || !/^eip155:[1-9][0-9]*$/.test(c) }) ||
+     chains.some(function(c, i){ return chains.indexOf(c) !== i })) return Promise.reject(new Error("invalid session chains"));
+  /* A wallet account change revokes every previously shared account. Only the newly selected
+     account remains authorized on each chain in the session. */
+  var accounts = chains.map(function(c){ return c + ":" + a });
+  var ns = { eip155: { chains: chains, methods: Array.isArray(eip.methods) ? eip.methods.slice() : [],
+    events: Array.isArray(eip.events) ? eip.events.slice() : [], accounts: accounts } };
+  return Promise.resolve(WC_KIT.updateSession({ topic: topic, namespaces: ns })).then(function(){
+    /* WalletConnect events are chain-scoped: notify every chain in the updated namespace. */
+    return chains.reduce(function(p, chain){
+      return p.then(function(){
+        return WC_KIT.emitSessionEvent({ topic: topic, event: { name: "accountsChanged", data: [a] }, chainId: chain });
+      });
+    }, Promise.resolve());
   });
 }
 
