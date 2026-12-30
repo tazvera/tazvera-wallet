@@ -201,10 +201,12 @@ function wcChainName(c){ return wcChainMap()[c] || "" }
 /* every chain in networks.js is offered; there is no beta gate for Shardeum Mainnet any more (removed in #109) */
 function wcChainOk(c){ return !!wcChainMap()[c] }
 /* a dApp asks to switch network: the user confirms on the same sheet as the Android bridge. No key, no signature. */
-function wcSwitchChain(topic, args, ok, bad){
+function wcSwitchChain(topic, args, ok, bad, method){
   var want = String((args[0] && args[0].chainId) || "").toLowerCase(), net = null, list = (typeof NETS !== "undefined" && NETS) || {};
   Object.keys(list).forEach(function(k){ if(String(list[k].chainId).toLowerCase() === want) net = list[k] });
   if(!net) return bad(4902, "This network is not in the Tazvera wallet");
+  /* A supported wallet network is not automatically part of this dApp's approved session. */
+  if(!wcSessionPermission(topic, "eip155:" + String(net.dec), method, "")) return bad(4100, "Target network is outside the approved WalletConnect session");
   if(typeof window === "undefined" || !window.tazveraProvider) return bad(4900, "Wallet is not ready");
   wcConfirmSheet(t("wcNetT"), wcSiteOf(topic), [[t("wcNetT"), net.name]], "", function(){
     window.tazveraProvider.request({ method: "wallet_switchEthereumChain", params: [{ chainId: net.chainId }] }).then(function(){
@@ -428,9 +430,9 @@ function wcOnRequest(ev){
   if(!wcSessionPermission(topic, chainId, m, addr)) return bad(4100, "Account is not approved for this WalletConnect session");
   if(m === "eth_accounts" || m === "eth_requestAccounts") return ok([addr]);
   if(m === "eth_chainId") return ok(CPW.chainHex());
-  if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  if(m === "wallet_switchEthereumChain") return wcSwitchChain(topic, args, ok, bad, m);
   /* adding a chain: only the chains Tazvera already has (anything else is refused with 4902) */
-  if(m === "wallet_addEthereumChain") return wcSwitchChain(topic, args, ok, bad);
+  if(m === "wallet_addEthereumChain") return wcSwitchChain(topic, args, ok, bad, m);
   /* showing a token: confirmed by the user; the symbol comes from the chain, never from the dApp */
   if(m === "wallet_watchAsset") return watchAssetFlow(args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
