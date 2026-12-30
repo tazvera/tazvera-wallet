@@ -47,6 +47,17 @@ async function pendRecover(){if(!W)return;var a=pendList();if(!a.length)return;v
    transaction of this wallet (same chain) that is still on this device, so two sends never take the same nonce. */
 async function nextNonce(addr){var n=BigInt(await prov().send("eth_getTransactionCount",[addr,"pending"]));var cur=curChain(),me=String(addr).toLowerCase();
  pendList().forEach(function(r){if(r.chain!==cur||String(r.from).toLowerCase()!==me||r.nonce==null)return;var k=BigInt(r.nonce);if(k>=n)n=k+1n});return n}
+/* Serialize transaction signing/submission per chain+account. Web Locks also coordinates separate tabs; the promise queue is the fallback in this tab. */
+var SEND_LOCKS=Object.create(null);
+async function withSendLock(key,fn){
+  var name="tazvera-send:"+String(key);
+  if(typeof navigator!=="undefined"&&navigator.locks&&typeof navigator.locks.request==="function")return navigator.locks.request(name,{mode:"exclusive"},fn);
+  var prior=SEND_LOCKS[name]||Promise.resolve();
+  var run=prior.then(fn,fn);
+  var tail=run.then(function(){},function(){});
+  SEND_LOCKS[name]=tail;
+  try{return await run}finally{if(SEND_LOCKS[name]===tail)delete SEND_LOCKS[name]}
+}
 function gasPick(ap,cp,buf){if(cp>ap*3n)return null;var t=cp*buf/10n;return t>ap?t:ap}
 /* The private key is never written to browser storage. A refresh asks for the PIN again. keepS only stamps the activity time; clearS removes the key that older versions left in sessionStorage. */
 function keepS(){try{if(W)sessionStorage.setItem("v2_act",String(Date.now()))}catch(e){}}
@@ -87,7 +98,7 @@ if(m==="eth_accounts")return W?[W.address]:[];
 inSync();if(!W)throw{code:4100,message:"Wallet is locked"};
 switch(m){
 case"eth_requestAccounts":return[W.address];
-case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var sg=W.connect(prov());var base={to:t.to,data:t.data,value:t.value,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?await nextNonce(W.address):BigInt(t.nonce)};var pop=await sg.populateTransaction(Object.assign({type:2,maxFeePerGas:gp,maxPriorityFeePerGas:gp},base));var raw=await sg.signTransaction(pop);try{return await broadcastTracked(raw)}catch(e){var m=(e&&(e.shortMessage||e.message))||String(e);if(!/tx type|transaction type|unsupported (transaction )?type|not supported|eip-?1559/i.test(m)){var tg="";try{var dx=E.Transaction.from(raw);var sb=BigInt(await prov().send("eth_getBalance",[dx.from,"latest"]));tg=" [diag: chainId "+dx.chainId+", sender "+dx.from+", value "+dx.value+" wei, gas "+dx.gasLimit+", maxFee "+dx.maxFeePerGas+" wei, tip "+dx.maxPriorityFeePerGas+" wei, nonce "+dx.nonce+", type "+dx.type+", node balance of sender "+sb.toString()+" wei]"}catch(y){tg=" [diag: could not decode the signed transaction]"}throw Object.assign(new Error(m+tg),{shortMessage:m+tg,code:e&&e.code})}var pop0=await sg.populateTransaction(Object.assign({type:0,gasPrice:gp},base));var raw0=await sg.signTransaction(pop0);return await broadcastTracked(raw0)}}
+case"eth_sendTransaction":{var t=p[0],pm=SEND_PERMIT;clearSendPermit();if(!t||typeof t!=="object"||Array.isArray(t))throw{code:-32602,message:"Invalid transaction parameters."};if(!pm||pm.until<Date.now()||pm.base!==txKey(t,""))throw{code:4001,message:"Transaction needs a fresh approval in the Tazvera confirmation screen."};return await withSendLock(String(curChain())+"|"+String(W.address).toLowerCase(),async function(){var cp=BigInt(await prov().send("eth_gasPrice",[]));var gp=gasPick(BigInt(pm.gp),cp,13n);if(gp===null)throw{code:4001,message:"Gas rose more than 3 times since approval. Approve the transaction again."};var sg=W.connect(prov());var base={to:t.to,data:t.data,value:t.value,gasLimit:BigInt(pm.gl),nonce:t.nonce==null?await nextNonce(W.address):BigInt(t.nonce)};var pop=await sg.populateTransaction(Object.assign({type:2,maxFeePerGas:gp,maxPriorityFeePerGas:gp},base));var raw=await sg.signTransaction(pop);try{return await broadcastTracked(raw)}catch(e){var m=(e&&(e.shortMessage||e.message))||String(e);if(!/tx type|transaction type|unsupported (transaction )?type|not supported|eip-?1559/i.test(m)){var tg="";try{var dx=E.Transaction.from(raw);var sb=BigInt(await prov().send("eth_getBalance",[dx.from,"latest"]));tg=" [diag: chainId "+dx.chainId+", sender "+dx.from+", value "+dx.value+" wei, gas "+dx.gasLimit+", maxFee "+dx.maxFeePerGas+" wei, tip "+dx.maxPriorityFeePerGas+" wei, nonce "+dx.nonce+", type "+dx.type+", node balance of sender "+sb.toString()+" wei]"}catch(y){tg=" [diag: could not decode the signed transaction]"}throw Object.assign(new Error(m+tg),{shortMessage:m+tg,code:e&&e.code})}var pop0=await sg.populateTransaction(Object.assign({type:0,gasPrice:gp},base));var raw0=await sg.signTransaction(pop0);return await broadcastTracked(raw0)}}); }
 default:throw{code:-32601,message:"Not supported: "+m}}},
 on:function(){},removeListener:function(){}};
 function ks(){return localStorage.getItem(KS)}
