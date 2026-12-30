@@ -21,7 +21,7 @@ function run(stored, chainDec, chainFails) {
     ls: (k, d) => (k === "customTokens" ? stored : d),
     rpc: async (url, method, [call]) => {
       rpcCalls.push(call.data.slice(0, 10));
-      if (call.data.startsWith("0x70a08231")) return "0x" + (1000000n).toString(16);
+      if (call.data.startsWith("0x70a08231")) return "0x" + (1000000n).toString(16).padStart(64, "0");
       if (chainFails) throw new Error("rpc down");
       return chainDec;
     },
