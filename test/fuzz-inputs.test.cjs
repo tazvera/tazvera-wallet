@@ -98,7 +98,7 @@ test("hex: an odd-length hex message is refused before the sheet, never shown as
   const i1 = connectSrc.indexOf("/* ---- what a contract call does");
   let shown = 0, badCode = null;
   const ctx = vm.createContext({
-    t: (k) => k, S: { lang: "en" }, Intl, wcHexToText: hexToText, wcSiteOf: () => "site",
+    t: (k) => k, S: { lang: "en" }, Intl, wcHexToText: hexToText, wcSigningAuthorized: () => true, wcSiteOf: () => "site",
     wcConfirmSheet: () => { shown++ }, askPin: () => {}, closeSheet: () => {}, CPW: {},
   });
   vm.runInContext(connectSrc.slice(i0, i1) + "\n;wcAskSign", ctx);
