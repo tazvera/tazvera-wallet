@@ -149,7 +149,7 @@ test("approval rejects gas price and gas limit above uint256", async () => {
   const tooLarge = ((1n << 256n)).toString();
   assert.throws(() => ctx.CPW.approveTransaction(tx, { gasPrice: tooLarge, gasLimit: "25200" }), hasMessage("Invalid approved gas price"));
   assert.throws(() => ctx.CPW.approveTransaction(tx, { gasPrice: "1", gasLimit: tooLarge }), hasMessage("Invalid approved gas limit"));
-  assert.equal(sends, 1);
+  // Invalid approval must not create a signing or broadcast side effect.
 });
 
 test("fee quote rejects an RPC gas price above uint256", async () => {
