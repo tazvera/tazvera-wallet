@@ -405,7 +405,9 @@ function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
 /* A dApp asks for a signature or a transaction on a network the screen is not showing. The request is not refused:
    the user is asked once; "yes" switches the wallet (the same switch the screen uses) and then the same request goes on.
    "no", an unknown network, or a failed switch refuses it. Returns nothing; calls retry or bad. */
-function wcChainFix(topic, want, retry, bad){
+function wcChainFix(topic, want, retry, bad, method, address){
+  var chain = "eip155:" + String(want);
+  if(!method || !wcSessionPermission(topic, chain, method, address || "")) return bad(4100, "Target network or account is outside the approved WalletConnect session");
   var hex = "0x" + Number(want).toString(16), key = "", list = (typeof NETS !== "undefined" && NETS) || {};
   Object.keys(list).forEach(function(k){ if(list[k] && parseInt(list[k].chainId, 16) === Number(want)) key = k });
   if(!key) return bad(4902, "Switch the Tazvera wallet to this network first");
@@ -464,25 +466,32 @@ function wcOnRequest(ev){
   if(m === "wallet_watchAsset") return watchAssetFlow(args, ok, bad);
   var READ = ["eth_getBalance","eth_call","eth_blockNumber","eth_gasPrice","eth_estimateGas"];
   if(m !== "personal_sign" && m !== "eth_sendTransaction" && m !== "eth_signTypedData_v4" && READ.indexOf(m) < 0) return bad(4200, "Unsupported method");
-  if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(topic, chainNum, function(){ wcOnRequest(ev) }, bad);
+  if(String(parseInt(CPW.chainHex(), 16)) !== chainNum) return wcChainFix(topic, chainNum, function(){ wcOnRequest(ev) }, bad, m, addr);
   if(READ.indexOf(m) >= 0){
     if(!window.tazveraProvider) return bad(4900, "Wallet is not ready");
     return window.tazveraProvider.request({ method: m, params: args }).then(ok, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Request failed")) });
   }
   if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
-  if(m === "eth_signTypedData_v4") return wcAskTyped(topic, args, addr, ok, bad);
+  if(m === "eth_signTypedData_v4") return wcAskTyped(topic, args, addr, ok, bad, chainId);
   return wcAskTx(topic, args, addr, ok, bad);
 }
 /* eth_signTypedData_v4: the request is read into rows first; the sheet shows every field and any warning; then the PIN; then the signature. */
-function wcAskTyped(topic, args, addr, ok, bad){
+function wcAskTyped(topic, args, addr, ok, bad, requestChainId){
   var from = String(args[0] || "");
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
   var d; try { d = typedParse(args[1]) } catch(e) { return bad(-32602, "Invalid typed data") }
   var cid = d.domain && d.domain.chainId;
   if(cid !== undefined && cid !== null && cid !== ""){
-    var want = parseInt(String(cid), String(cid).indexOf("0x") === 0 ? 16 : 10);
-    if(!isFinite(want)) return bad(4902, "Switch the Tazvera wallet to this network first");
-    if(want !== parseInt(CPW.chainHex(), 16)) return wcChainFix(topic, want, function(){ wcAskTyped(topic, args, addr, ok, bad) }, bad);
+    var rawChain = String(cid), want = "";
+    try {
+      if(/^0x[0-9a-f]+$/i.test(rawChain)) want = BigInt(rawChain).toString(10);
+      else if(/^[0-9]+$/.test(rawChain)) want = BigInt(rawChain).toString(10);
+    } catch(e){}
+    if(!want || want === "0") return bad(-32602, "Invalid typed data chain");
+    var domainChain = "eip155:" + want;
+    if(domainChain !== String(requestChainId || "")) return bad(4100, "Typed data chain does not match the approved request chain");
+    if(!wcSessionPermission(topic, domainChain, "eth_signTypedData_v4", addr)) return bad(4100, "Typed data chain or account is outside the approved WalletConnect session");
+    if(String(parseInt(CPW.chainHex(), 16)) !== want) return bad(4902, "Wallet network does not match the approved request chain");
   }
   var r; try { r = typedRows(d) } catch(e) { return bad(-32602, "Invalid typed data") }
   wcConfirmSheet(t("wcTypedT"), wcSiteOf(topic), r.rows, r.warn.map(function(w){ return t(w) }).join(" "), function(){
