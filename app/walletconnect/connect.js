@@ -524,6 +524,8 @@ var WC_KNOWN_CALLS = {
   "0xac9650d8":{n:"multicall",swap:true}
 };
 var WC_UINT_MAX = (1n << 256n) - 1n;
+// Any approval at or above 2^255 is treated as unlimited (same rule as the common wallets).
+var WC_UNLIMITED_MIN = 1n << 255n;
 function wcDecodeCall(data){
   var h = String(data || "").toLowerCase(), sel = h.slice(0, 10), body = h.slice(10);
   var k = WC_KNOWN_CALLS[sel], rows = [[t("wcSelT"), sel]];
@@ -547,9 +549,9 @@ function wcDecodeCall(data){
       vals.push(BigInt("0x" + w));
     }
   }
-  function amt(v){ return v === WC_UINT_MAX ? t("wcUnlimT") : v.toString() + " " + t("wcRawT") }
+  function amt(v){ return v >= WC_UNLIMITED_MIN ? t("wcUnlimT") : v.toString() + " " + t("wcRawT") }
   if(k.n === "approve" || k.n === "increaseAllowance"){
-    var unl = vals[1] === WC_UINT_MAX, zeroSpender = /^0x0{40}$/.test(vals[0]);
+    var unl = vals[1] >= WC_UNLIMITED_MIN, zeroSpender = /^0x0{40}$/.test(vals[0]);
     rows.push([t("wcSpenderT"), vals[0]], [t("wcAllowT"), amt(vals[1])]);
     if(zeroSpender) return { rows: rows, warn: t("wcZeroSpenderWarn") };
     if(k.n === "approve" && vals[1] === 0n) return { rows: rows, warn: t("wcRevokeWarn") };

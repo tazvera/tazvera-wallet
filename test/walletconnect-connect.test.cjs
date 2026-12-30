@@ -545,8 +545,11 @@ test("ERC-20 approve review marks zero approval as a revoke and exact uint256 ma
   const max = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 256n) - 1n));
   assert.equal(max.rows.at(-1)[1], "wcUnlimT");
   assert.equal(max.warn, "wcUnlimWarn");
-  const largeFinite = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) + 10n));
-  assert.match(largeFinite.rows.at(-1)[1], /wcRawT/i, "a large but finite amount is shown in smallest units");
+  const belowHalf = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) - 1n));
+  assert.match(belowHalf.rows.at(-1)[1], /wcRawT/i, "an amount just below 2^255 is shown in smallest units");
+  const aboveHalf = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) + 10n));
+  assert.equal(aboveHalf.rows.at(-1)[1], "wcUnlimT", "an amount at or above 2^255 is shown as UNLIMITED");
+  assert.equal(aboveHalf.warn, "wcUnlimWarn");
 });
 
 test("ERC-20 approval review rejects zero spender and malformed ABI bool values", () => {
