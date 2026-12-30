@@ -56,7 +56,10 @@ function flowCtx({ chainSym, known = false, reserved = false, lookalike = false,
   };
   if (reserved) ctx.ethers.AbiCoder.defaultAbiCoder = () => ({ decode: () => ["BNB"] });
   vm.createContext(ctx);
-  vm.runInContext(part + ";this.watchAssetFlow=watchAssetFlow;", ctx);
+  /* PR 577: the flow now decodes decimals and balances with the strict ABI readers from 02-core.js */
+  const core = read("app/js/02-core.js");
+  const helpers = core.slice(core.indexOf("function readErc20Uint256(v)"), core.indexOf("/* Tazvera wallet"));
+  vm.runInContext(helpers + "\n" + part + ";this.watchAssetFlow=watchAssetFlow;", ctx);
   return { ctx, made, els, store };
 }
 

@@ -27,7 +27,9 @@ function run(stored, chainDec, chainFails) {
     },
   };
   vm.createContext(ctx);
-  vm.runInContext([tokDecLine, customsSrc, loaderSrc, ";this.loadCustoms=loadCustoms;"].join("\n"), ctx);
+  /* PR 577: loadCustoms now decodes the decimals answer with the strict ABI readers from 02-core.js */
+  const helpers = src.slice(src.indexOf("function readErc20Uint256(v)"), src.indexOf("/* Tazvera wallet"));
+  vm.runInContext([tokDecLine, helpers, customsSrc, loaderSrc, ";this.loadCustoms=loadCustoms;"].join("\n"), ctx);
   return ctx.loadCustoms().then(() => ctx.S.cust);
 }
 

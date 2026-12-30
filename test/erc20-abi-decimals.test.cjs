@@ -6,13 +6,15 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const src = fs.readFileSync(path.join(__dirname, "..", "app/js/02-core.js"), "utf8");
-const uintFn = src.match(/function readErc20Uint256\(v\)\{[^}]*\}/);
-const decimalsFn = src.match(/function readErc20Decimals\(v\)\{[^}]*\}/);
+/* take the whole source line: the body holds a regex with {64}, so [^}]* would cut it short */
+const lineOf = (name) => { const i = src.indexOf("function " + name + "(v)"); if (i < 0) return null; return src.slice(i, src.indexOf("\n", i)); };
+const uintFn = lineOf("readErc20Uint256");
+const decimalsFn = lineOf("readErc20Decimals");
 assert.ok(uintFn, "readErc20Uint256 exists");
 assert.ok(decimalsFn, "readErc20Decimals exists");
 const ctx = { BigInt, Number };
 vm.createContext(ctx);
-vm.runInContext(uintFn[0] + "\n" + decimalsFn[0], ctx);
+vm.runInContext(uintFn + "\n" + decimalsFn, ctx);
 
 const word = (n) => "0x" + BigInt(n).toString(16).padStart(64, "0");
 
