@@ -78,7 +78,11 @@ function solAddSheet(){
     var info=await solMintInfo(m);
     if(info.status==="not_mint"){e.textContent=t("solMintNo");return}
     if(!info.ok){e.textContent=t("solMintErr");return}
-    e.textContent="";r.textContent=t("solMintFound").replace("%d",info.decimals);
+    e.textContent="";
+    /* one Add button at a time: a second Find replaces the first */
+    var old=document.getElementById("solMintAdd");if(old)old.remove();
+    /* not on a verified list: say so in the sheet, before the user can add it */
+    r.innerHTML=esc(t("solMintFound").replace("%d",info.decimals))+'<div class="note2" style="margin-top:8px;color:var(--warn,#F5A623)">'+esc(t("solMintUnv"))+'</div>';
     var go=document.createElement("button");go.className="btn";go.id="solMintAdd";go.style.marginTop="10px";go.textContent=t("solMintAdd");$("solMintR").after(go);
     go.onclick=function(){SolCustomMints.add({mint:m,decimals:info.decimals});setShownFor("solana",solAllTokens(),m,true);closeSheet();toast(t("solMintAdded"));load();manageTokSheet("solana")};
   };
@@ -134,3 +138,6 @@ async function watchAssetFlow(args,ok,bad){
 
 Object.assign(L.en,{waTitle:"Add this token?",waUnv:"Tazvera has not verified this token. Check the address before you add it.",waSym:"Symbol",waNet:"Network",waAddr:"Address",waAdd:"Add token",waCancel:"Cancel"});
 Object.assign(L.hi,{waTitle:"यह टोकन जोड़ें?",waUnv:"Tazvera ने इस टोकन की पुष्टि नहीं की है। जोड़ने से पहले पता जाँच लें।",waSym:"Symbol",waNet:"नेटवर्क",waAddr:"पता",waAdd:"टोकन जोड़ें",waCancel:"रद्द करें"});
+
+Object.assign(L.en,{solMintUnv:"Tazvera has not verified this token. Check the mint address against the project's official source before you add it."});
+Object.assign(L.hi,{solMintUnv:"Tazvera ने इस टोकन की पुष्टि नहीं की है। जोड़ने से पहले mint पते को प्रोजेक्ट के आधिकारिक स्रोत से मिलाएँ।"});
