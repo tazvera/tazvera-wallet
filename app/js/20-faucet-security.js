@@ -3,8 +3,8 @@
 /* ---------- PART 1: faucet, add SHM, words, PIN, fingerprint, auto-lock, about, beta ---------- */
 function human(e){e=String(e||"");if(/24 hours|already/i.test(e))return t("fLimit");return t("fErr")}
 async function fourth(){var n=N();
- if(S.net==="bsc-testnet"){window.open("https://www.bnbchain.org/en/testnet-faucet","_blank","noopener");return}
- if(S.net==="sepolia"){window.open("https://cloud.google.com/application/web3/faucet/ethereum/sepolia","_blank","noopener");return}
+ if(S.net==="bsc-testnet"){tzOpenExt("https://www.bnbchain.org/en/testnet-faucet");return}
+ if(S.net==="sepolia"){tzOpenExt("https://cloud.google.com/application/web3/faucet/ethereum/sepolia");return}
  if(S.net==="shardeum"){sheet('<div class="grab"></div><div class="sht">'+esc(t("addT"))+'</div><div class="ans" style="font-size:14px">1. '+esc(t("add1"))+'<br>2. '+esc(t("add2"))+'<br>3. '+esc(t("add3"))+'</div><div class="ad" style="text-align:center">'+esc(S.addr)+'</div><div style="margin-top:14px"><button class="btn" data-copy="1">'+ic("copy",19)+esc(t("copyMy"))+'</button><button class="btnw" data-go="recv" id="aRecv">'+esc(t("recv"))+'</button></div>');var r=$("aRecv");if(r)r.addEventListener("click",closeSheet);return}
  sheet('<div class="grab"></div><div class="done"><div class="ok2">'+ic("drop",34)+'</div><h3>'+esc(t("fSend"))+'</h3></div>',true);
  try{var r2=await tzFetch("/api/airdrop?address="+S.addr),d=await r2.json();
