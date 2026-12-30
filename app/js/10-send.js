@@ -29,8 +29,10 @@ function ffee(f){if(f==null)return"…";return money(f,"")}
 function rsOK(){var n=N();return !n.test&&S.inr>0&&S.snd.tok==="native"&&curC()==="inr"}
 function amtInr(){var n=N(),a=parseFloat(S.snd.amt);var px=npx();if(n.test||!px||!a||S.snd.tok!=="native")return"";return (S.snd.cur==="inr"&&rsOK())?"= "+money(parseFloat(a),n.sym):"≈ "+money(a*px)}
 function feeTxt(){var n=N();if(S.snd.fee==null)return"…";var f=S.snd.fee;if(!n.test&&npx())return t("upTo")+" ≈ "+money(f*npx())+" ("+ffee(f)+" "+n.sym+")";return t("upTo")+" ≈ "+ffee(f)+" "+n.sym}
-async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null;try{var gp=BigInt(await rpc(n.rpc,"eth_gasPrice",[]));var gas=null;
- try{var to=/^0x[0-9a-fA-F]{40}$/.test(S.snd.to)?S.snd.to:S.addr;var wei=amtWei(S.snd.amt,tokDec(k.dec))||0n;var tx=EvmAdapter.estimateTx(S.addr,k,to,wei);var g=BigInt(await rpc(n.rpc,"eth_estimateGas",[tx]));if(g>0n)gas=k.id==="native"?g:g*12n/10n}catch(e){}
+async function estFee(){var n=N(),k=curTok(),fq=S.snd.feeSeq=(S.snd.feeSeq||0)+1;S.snd.feeW=null;S.snd.gasP=null;S.snd.gasL=null;try{/* the gas price and the gas limit do not depend on each other: ask for both at once (one round trip, not two) */
+ var pGp=rpc(n.rpc,"eth_gasPrice",[]);
+ var pGas=(async function(){try{var to=/^0x[0-9a-fA-F]{40}$/.test(S.snd.to)?S.snd.to:S.addr;var wei=amtWei(S.snd.amt,tokDec(k.dec))||0n;var tx=EvmAdapter.estimateTx(S.addr,k,to,wei);var g=BigInt(await rpc(n.rpc,"eth_estimateGas",[tx]));if(g>0n)return k.id==="native"?g:g*12n/10n;return null}catch(e){return null}})();
+ var gp=BigInt(await pGp);var gas=await pGas;
  if(fq!==S.snd.feeSeq)return; /* a newer estimate replaced this one */
  /* no estimate: no fee and no send. A guessed limit (21,000 or 65,000) can run out of gas and still cost the fee. */
  if(gas==null)throw new Error("fee estimate failed");
