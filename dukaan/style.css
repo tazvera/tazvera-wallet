@@ -18,3 +18,11 @@ main{display:grid;grid-template-columns:1fr 360px;gap:16px;padding:0 20px 20px;a
 #total{font-size:22px;font-weight:700;text-align:right}
 .act{display:flex;gap:8px}.act #print{margin:0;flex:1}
 @media print{@page{margin:4mm}body{background:#fff;color:#000;font-size:13px}header,section,.act,.drop{display:none}main{display:block;padding:0}#slip{border:0;padding:0;max-width:72mm}#total{font-size:16px}}
+#ask{display:flex;gap:8px;padding:0 20px}
+#q{flex:1;min-width:0;font-size:19px}
+#ask button:last-child{background:#0F8A5F;border-color:#0F8A5F;color:#fff;font-weight:700}
+#mic[hidden]{display:none}#mic.on{background:#c62828;color:#fff}
+#reply{margin:8px 20px;min-height:1.5em;font-size:19px;font-weight:700;color:#0F5A43}
+@media print{#ask,#reply{display:none}}
+#report{margin:0 20px 16px;padding:16px;background:#fff;border:1px solid #CDE7D6;border-radius:16px}#report[hidden]{display:none}#report td:last-child{text-align:right}
+@media print{#report{display:none}}
