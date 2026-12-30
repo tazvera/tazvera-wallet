@@ -473,7 +473,7 @@ function wcOnRequest(ev){
   }
   if(m === "personal_sign") return wcAskSign(topic, args, addr, ok, bad);
   if(m === "eth_signTypedData_v4") return wcAskTyped(topic, args, addr, ok, bad, chainId);
-  return wcAskTx(topic, args, addr, ok, bad);
+  return wcAskTx(topic, args, addr, ok, bad, chainId);
 }
 /* eth_signTypedData_v4: the request is read into rows first; the sheet shows every field and any warning; then the PIN; then the signature. */
 function wcAskTyped(topic, args, addr, ok, bad, requestChainId){
@@ -573,28 +573,69 @@ function wcDecodeCall(data){
   }
   return { rows: rows, warn: t("wcDataWarn") };
 }
-function wcAskTx(topic, args, addr, ok, bad){
+function wcAskTx(topic, args, addr, ok, bad, requestChainId){
   var raw = args[0] || {}, from = String(raw.from || ""), to = String(raw.to || "");
   if(from.toLowerCase() !== addr.toLowerCase()) return bad(-32602, "Address does not match the wallet");
   if(!/^0x[0-9a-fA-F]{40}$/.test(to)) return bad(-32602, "Invalid recipient");
-  var value = (raw.value && raw.value !== "0x") ? String(raw.value) : "0x0", data = (raw.data && raw.data !== "0x") ? String(raw.data) : "0x";
-  if(!/^0x[0-9a-fA-F]+$/.test(value) || !/^0x[0-9a-fA-F]*$/.test(data)) return bad(-32602, "Invalid transaction");
-  var amt; try { amt = ethers.formatEther(BigInt(value)) } catch(e) { return bad(-32602, "Invalid amount") }
-  var tx = { from: addr, to: to, value: value, data: data };
+  var allowed = ["from","to","value","data","nonce","chainId","gas","gasLimit","gasPrice","maxFeePerGas","maxPriorityFeePerGas","type","accessList"];
+  if(Object.keys(raw).some(function(k){ return allowed.indexOf(k) < 0 })) return bad(-32602, "Transaction contains unsupported fields");
+  function quantity(v, name){
+    if(v === undefined || v === null || v === "") return null;
+    var s = String(v);
+    if(!/^(0x[0-9a-fA-F]+|[0-9]+)$/.test(s)) throw new Error("Invalid " + name);
+    var n = BigInt(s);
+    if(n < 0n) throw new Error("Invalid " + name);
+    return n;
+  }
+  var value, data, nonce;
+  try {
+    value = raw.value == null || raw.value === "" || raw.value === "0x" ? 0n : quantity(raw.value, "value");
+    data = raw.data == null || raw.data === "" ? "0x" : String(raw.data);
+    nonce = quantity(raw.nonce, "nonce");
+    ["gas","gasLimit","gasPrice","maxFeePerGas","maxPriorityFeePerGas","type"].forEach(function(k){ if(raw[k] != null) quantity(raw[k], k) });
+    if(raw.chainId != null){
+      var suppliedChain = quantity(raw.chainId, "chainId");
+      if(!suppliedChain || "eip155:" + suppliedChain.toString(10) !== String(requestChainId || "")) return bad(4100, "Transaction chain does not match the approved WalletConnect request chain");
+    }
+  } catch(e) { return bad(-32602, String(e.message || "Invalid transaction quantity")) }
+  if(!/^0x(?:[0-9a-fA-F]{2})*$/.test(data)) return bad(-32602, "Invalid transaction data");
+  var tx = { from: addr, to: to, value: "0x" + value.toString(16), data: data };
+  if(nonce !== null) tx.nonce = "0x" + nonce.toString(16);
+  function stillAuthorized(){
+    try {
+      return typeof CPW !== "undefined" && CPW.unlocked() &&
+        String(CPW.address()).toLowerCase() === String(addr).toLowerCase() &&
+        BigInt(CPW.chainHex()).toString(10) === String(requestChainId).split(":")[1] &&
+        wcSessionPermission(topic, requestChainId, "eth_sendTransaction", addr);
+    } catch(e) { return false }
+  }
+  if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
+  var amt; try { amt = ethers.formatEther(value) } catch(e) { return bad(-32602, "Invalid amount") }
   var rows = [[t("wcToT"), to], [t("wcAmtT"), amt + " " + N().sym], [t("wcNetT"), N().name]];
   var warn = "";
   if(data !== "0x"){ var call = wcDecodeCall(data); rows = rows.concat(call.rows); warn = call.warn }
-  /* the network fee is quoted before the sheet opens, so the user sees what they pay before the PIN */
+  if(raw.gas != null || raw.gasLimit != null || raw.gasPrice != null || raw.maxFeePerGas != null || raw.maxPriorityFeePerGas != null || raw.type != null || raw.accessList != null)
+    warn = (warn ? warn + " " : "") + "WalletConnect fee and gas overrides are not applied; Tazvera calculates and displays its own network fee.";
+  /* Quote and approve against the same request chain. Re-check after every user-controlled wait and immediately before broadcast. */
   wcFeeRow(tx).then(function(feeRow){
+    if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
     rows.push(feeRow);
     wcConfirmSheet(t("wcTxT"), wcSiteOf(topic), rows, warn, function(){
+      if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
       askPin(t("wcTxT"), t("wcPinS"), async function(pin, fail){
         try { await CPW.verifyPin(pin) } catch(e) { return fail(t("pinBad")) }
         closeSheet();
-        try { var fee = await CPW.quoteFee(tx); CPW.approveTransaction(tx, fee); ok(await CPW.sendApproved(tx)) } catch(e) { bad(-32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
+        try {
+          if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
+          var fee = await CPW.quoteFee(tx);
+          if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
+          CPW.approveTransaction(tx, fee);
+          if(!stillAuthorized()) return bad(4100, "Wallet account, network, or session changed; request a new transaction");
+          ok(await CPW.sendApproved(tx));
+        } catch(e) { bad((e && e.code) || -32603, String((e && (e.message || e.shortMessage)) || "Transaction failed")) }
       })
     }, function(){ bad(4001, "User rejected") });
-  });
+  }, function(e){ bad((e && e.code) || -32603, String((e && e.message) || "Could not quote transaction fee")) });
 }
 /* the row for the network fee on the confirmation sheet: gas price x gas limit, in the network's coin */
 function wcFeeRow(tx){
