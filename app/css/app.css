@@ -351,6 +351,24 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .sheet.smallsh .stk .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D;height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .stk .btnw{height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .dz{display:block;width:100%;margin-top:20px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--red);font-size:14px;font-weight:500;text-align:left;font-family:inherit;cursor:pointer}
+/* address book */
+.abhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}
+.abplus{width:40px;height:40px;border-radius:14px;border:0;background:#F06D0D;color:#06120E;font-size:22px;font-weight:600;line-height:1;cursor:pointer;flex-shrink:0}
+.abav{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:600;flex-shrink:0}
+.abgrp{font-size:12px;font-weight:600;color:var(--mu);margin:16px 2px 4px}
+.abrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--tx);text-align:left;font-family:inherit;cursor:pointer}
+.abnm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abaddr{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mu)}
+.abchev{color:var(--mu);font-size:18px}
+.abempty{text-align:center;padding:28px 8px 8px}
+.abicon{width:64px;height:64px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.abtop{display:flex;align-items:center;gap:12px;margin-top:6px}
+.abfull{margin-top:14px;background:var(--soft);border-radius:12px;padding:12px;font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;line-height:1.5}
+.abrow2{display:flex;gap:10px;margin-top:14px}
+.abrow2 button{flex:1;height:48px;border-radius:14px;margin:0}
+.abline{padding:14px 2px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.abdel{color:var(--red)}
+.abnote{font-size:12px;color:var(--mu);min-height:16px;margin-top:6px;line-height:1.5}
 /* settings page: no card behind the groups or the icons; plain rows with a thin divider */
 .tab-set .setrows{display:flex;flex-direction:column;margin:0 20px}
 .tab-set .setrows .srow{padding:17px 0;border-bottom:1px solid var(--line);background:none}
