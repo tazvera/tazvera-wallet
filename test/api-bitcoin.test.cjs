@@ -42,7 +42,24 @@ test("a real address gives the balance in satoshi (chain + mempool)", async () =
   assert.equal(calls[0], "https://blockstream.info/api/address/" + ADDR);
 });
 
-test("a bad address never reaches the data service", async () => {
+
+test("balance: malformed, coercible, negative, and over-supply stats fail closed", async () => {
+  const invalid = [
+    { chain_stats: { funded_txo_sum: "150000", spent_txo_sum: 50000 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } },
+    { chain_stats: { funded_txo_sum: 100, spent_txo_sum: -1 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } },
+    { chain_stats: { funded_txo_sum: 99, spent_txo_sum: 100 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } },
+    { chain_stats: { funded_txo_sum: 2100000000000001, spent_txo_sum: 0 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } },
+    { chain_stats: { funded_txo_sum: 2100000000000000, spent_txo_sum: 0 }, mempool_stats: { funded_txo_sum: 1, spent_txo_sum: 0 } },
+    { chain_stats: { funded_txo_sum: 100 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } },
+  ];
+  for (const json of invalid) {
+    reply = { status: 200, json };
+    const res = await run({ address: ADDR });
+    assert.equal(res.statusCode, 502, JSON.stringify(json));
+    assert.deepEqual(res.body, { error: "upstream" });
+  }
+});
+\ntest("a bad address never reaches the data service", async () => {
   for (const bad of ["", "bc1", "../../etc/passwd", "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu?x=1", "0x" + "a".repeat(40), 42]) {
     const r = await run({ address: bad });
     assert.equal(r.statusCode, 400, JSON.stringify(bad));
