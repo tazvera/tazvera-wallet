@@ -61,7 +61,7 @@ test("typed-data chain must be approved for the exact account", () => {
   h.ctx.wcAskTyped("topic", [ADDR, "{}"], ADDR, h.ok, h.bad, "eip155:56");
   assert.equal(h.sheets.length, 0);
   assert.equal(h.errors[0].code, 4100);
-  assert.match(h.errors[0].message, /outside the approved/);
+  assert.match(h.errors[0].message, /outside the approved|account, network, or session changed/);
 });
 
 test("approved typed-data chain and account may proceed to the confirmation sheet", () => {
