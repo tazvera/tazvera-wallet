@@ -351,6 +351,9 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .sheet.smallsh .stk .btn{background:#F06D0D;color:#06120E;border-color:#F06D0D;height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .stk .btnw{height:50px;border-radius:16px;margin:0}
 .sheet.smallsh .dz{display:block;width:100%;margin-top:20px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--red);font-size:14px;font-weight:500;text-align:left;font-family:inherit;cursor:pointer}
+/* network picker: a bottom sheet as tall as its list (max 82% of the screen), not full screen */
+.sheet.netsh{top:auto;bottom:0;height:auto;max-height:82vh;max-height:82dvh;max-width:440px;border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));overflow:hidden}
+.sheet.netsh #nList{max-height:calc(82vh - 130px);max-height:calc(82dvh - 130px);overflow-y:auto}
 /* address book */
 .abhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}
 .abplus{width:40px;height:40px;border-radius:14px;border:0;background:#F06D0D;color:#06120E;font-size:22px;font-weight:600;line-height:1;cursor:pointer;flex-shrink:0}
