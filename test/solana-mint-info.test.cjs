@@ -15,8 +15,9 @@ test("getMintInfo checks the address and reads the parsed account", () => {
   assert.match(src, /encoding: "jsonParsed", commitment: "confirmed" \}\];\n\s*\}\s*$|encoding: "jsonParsed", commitment: "confirmed" \}\];/);
 });
 
-test("only a classic SPL mint owned by the token program gives decimals", () => {
-  assert.match(src, /p\.type === "mint" && v\.owner === SPL_TOKEN_PROGRAM/);
+test("mint ownership accepts only Classic SPL or Token-2022 programs", () => {
+  assert.match(src, /p\.type === "mint" && SPL_PROGRAMS\.includes\(v\.owner\)/);
+  assert.match(src, /const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"/);
   assert.match(src, /res\.status\(404\)\.json\(\{ error: "not_a_mint" \}\)/);
 });
 
