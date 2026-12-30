@@ -137,11 +137,13 @@ module.exports = async function handler(req, res) {
     const seen = new Set();
     const utxos = list.slice(0, 200).filter(u => {
       if (!u || !TXID.test(u.txid) || !Number.isSafeInteger(u.vout) || u.vout < 0 || !Number.isSafeInteger(u.value) || u.value <= 0 || u.value > MAX_MONEY) return false;
+      /* an unknown confirmation state is refused, not treated as confirmed */
+      if (!u.status || typeof u.status.confirmed !== "boolean") return false;
       const outpoint = u.txid + ":" + u.vout;
       if (seen.has(outpoint)) return false;
       seen.add(outpoint);
       return true;
-    }).map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: !!(u.status && u.status.confirmed) }));
+    }).map(u => ({ txid: u.txid, vout: u.vout, value: u.value, confirmed: u.status.confirmed }));
     res.status(200).json({ utxos });
     return;
   }
