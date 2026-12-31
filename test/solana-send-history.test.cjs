@@ -130,8 +130,8 @@ test("send: the form keeps Send off until it is valid, with the Solana messages"
 });
 
 test("confirm sheet shows the network Solana and the fee on its own row", () => {
-  assert.match(sol, /t\("solNetRow"\)\)\+'<\/span><b>'\+esc\(t\("solNetVal"\)\)/);
-  assert.match(sol, /t\("solFeeRow"\)\)\+'<\/span><b>'\+esc\(solUnitStr\(BigInt\(SOL_FEE_LAM\),9\)\)\+' SOL/);
+  assert.match(sol, /tzInfoRowHTML\(t\("solNetRow"\),t\("solNetVal"\)\)/);
+  assert.match(sol, /tzInfoRowHTML\(t\("solFeeRow"\),solUnitStr\(BigInt\(SOL_FEE_LAM\),9\)\+" SOL"\)/);
   assert.doesNotMatch(sol, /gas/i);
 });
 

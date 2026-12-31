@@ -190,12 +190,19 @@ function solSendClick(){
 }
 function solConfirmSheet(sym,to,amtS){
   var tk=solKeyTok(sym),base=solAmtBase(sym,amtS);
-  var rows='<div class="kv"><div><span>'+esc(t("solTo"))+'</span><b style="word-break:break-all">'+esc(to)+'</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solAmtG"))+'</span><b>'+esc(amtS)+' '+esc(tk?tk.sym:sym)+'</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solNetRow"))+'</span><b>'+esc(t("solNetVal"))+'</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solFeeRow"))+'</span><b>'+esc(solUnitStr(BigInt(SOL_FEE_LAM),9))+' SOL</b></div></div>'+
-    (sym==="SOL"?'':'<div class="kv" style="margin-top:8px"><div><span>'+esc(t("solRentRow"))+'</span><b>~0.002 SOL</b></div></div><small style="display:block;margin-top:10px;color:var(--mu)">'+esc(t("solRentNote"))+'</small>');
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("solConfT"))+'</div>'+rows+'<button class="btnw" id="solConfOk" style="margin-top:12px;width:100%">'+esc(t("solConfirm"))+'</button>');
+  var rows=[
+    tzInfoRowHTML(t("solTo"),to),
+    tzInfoRowHTML(t("solAmtG"),amtS+" "+(tk?tk.sym:sym)),
+    tzInfoRowHTML(t("solNetRow"),t("solNetVal")),
+    tzInfoRowHTML(t("solFeeRow"),solUnitStr(BigInt(SOL_FEE_LAM),9)+" SOL")
+  ];
+  if(sym!=="SOL")rows.push(tzInfoRowHTML(t("solRentRow"),"~0.002 SOL"));
+  sheet(tzSheetHTML({
+    title:t("solConfT"),
+    note:sym==="SOL"?"":t("solRentNote"),
+    body:rows,
+    actions:[tzButtonHTML(t("solConfirm"),{variant:"primary",id:"solConfOk"})]
+  }));
   var ok=document.getElementById("solConfOk");if(!ok)return;
   ok.onclick=function(){
     askPin(t("pinT"),t("solPinSub"),async function(pin,fail){
