@@ -124,3 +124,9 @@ test("the status action exists and is read only", () => {
   assert.match(api, /action === "status"/);
   assert.match(api, /BASE \+ "\/tx\/" \+ txid \+ "\/status"/);
 });
+
+
+test("locking or removing the wallet revokes any pending Bitcoin signing approval", () => {
+  assert.match(wallet, /lock:function\(\)\{BTC_PERMIT=null;W=null;clearSendPermit\(\);clearS\(\)\}/);
+  assert.match(wallet, /remove:function\(\)\{BTC_PERMIT=null;localStorage.removeItem\(KS\);W=null;clearSendPermit\(\);clearS\(\)\}/);
+});

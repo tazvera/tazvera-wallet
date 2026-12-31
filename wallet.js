@@ -150,7 +150,7 @@ quoteFee:async function(tx){inSync();if(!W)throw{code:4100,message:"Wallet is lo
 sendApproved:async function(tx){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};return P.request({method:"eth_sendTransaction",params:[tx]})},
 btcApprove:function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!d||typeof d.to!=="string"||!/^[0-9]+$/.test(String(d.amount))||!/^[1-9][0-9]*$/.test(String(d.feeRate))||!Array.isArray(d.utxos)||!d.utxos.length)throw new Error("Invalid Bitcoin send details. Nothing was approved.");BTC_PERMIT={key:btcKey(d),until:Date.now()+30000};return true},
 btcSign:async function(d){inSync();if(!W)throw{code:4100,message:"Wallet is locked"};if(!BTC_PERMIT||BTC_PERMIT.key!==btcKey(d)||Date.now()>BTC_PERMIT.until){BTC_PERMIT=null;throw new Error("Not approved. Nothing was signed.")}BTC_PERMIT=null;var b=window.TAZVERA_BTC,seed=solSeedHex();if(!b||!b.buildSend||!seed)throw new Error("Bitcoin engine is not loaded. Nothing was signed.");return b.buildSend({seedHex:seed,utxos:d.utxos,to:d.to,amount:Number(d.amount),feeRate:Number(d.feeRate),changeIndex:0})},
-lock:function(){W=null;clearSendPermit();clearS()},remove:function(){localStorage.removeItem(KS);W=null;clearSendPermit();clearS()}};
+lock:function(){BTC_PERMIT=null;W=null;clearSendPermit();clearS()},remove:function(){BTC_PERMIT=null;localStorage.removeItem(KS);W=null;clearSendPermit();clearS()}};
 /* Bitcoin send: a 30-second, single-use approval for one exact send (to, amount, fee rate and the coins used). The seed is used
    only inside btcSign and never leaves this file. */
 var BTC_PERMIT=null;
