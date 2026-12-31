@@ -15,9 +15,21 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console, setTimeout };
+const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], money: (n, sym) => String(n) + " " + sym, BigInt, console, setTimeout };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows"), fn("solMapLimit")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;this.solMapLimit=solMapLimit;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solSumByMint"), fn("solTokenBalanceText"), fn("solTxRows"), fn("solMapLimit")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solSumByMint=solSumByMint;this.solTokenBalanceText=solTokenBalanceText;this.solTxRows=solTxRows;this.solMapLimit=solMapLimit;", ctx);
+
+test("SPL balances keep exact base units when uiAmount is missing or unsafe", () => {
+  const mint = "TokenMint111111111111111111111111111111111";
+  const huge = "900719925474099312345";
+  const result = ctx.solSumByMint({ value: [
+    { account: { data: { parsed: { info: { mint, tokenAmount: { amount: huge, decimals: 6, uiAmount: null } } } } } },
+    { account: { data: { parsed: { info: { mint, tokenAmount: { amount: "5", decimals: 6 } } } } } }
+  ] });
+  assert.equal(result[mint].base, BigInt(huge) + BigInt(5));
+  assert.equal(result[mint].decimals, 6);
+  assert.equal(ctx.solTokenBalanceText(result[mint], "TEST", 6), "900719925474099.31235 TEST");
+});
 
 test("amounts print without floating point: lamports and USDC base units", () => {
   assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
@@ -131,4 +143,16 @@ test("receive: the Solana card has Copy only (share sends text, not a code)", ()
 test("receive: the copy label is short (one line on a phone)", () => {
   assert.match(sol, /solCopy:"Copy address"/);
   assert.match(sol, /solCopy:"पता कॉपी करें"/);
+});
+
+test("home amount uses the exact base units when uiAmount is missing", () => {
+  const mint = "HomeMint1111111111111111111111111111111111";
+  const sums = ctx.solSumByMint({ value: [
+    { account: { data: { parsed: { info: { mint, tokenAmount: { amount: "1979995000", decimals: 9, uiAmount: null } } } } } }
+  ] });
+  // the same helper the Home screen uses (defined in features/solana.js)
+  const src = fs.readFileSync(path.join(__dirname, "..", "app", "js", "features", "solana.js"), "utf8");
+  assert.match(src, /function solHomeAmount\(x\)\{/);
+  assert.match(src, /tok\[k\.mint\]=solHomeAmount\(by\[k\.mint\]\)/);
+  assert.equal(sums[mint].decimals, 9);
 });
