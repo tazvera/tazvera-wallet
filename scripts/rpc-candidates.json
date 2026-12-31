@@ -244,5 +244,15 @@
     "rpc": "https://rpc.memecore.net",
     "sourceUrl": "https://chainlist.org/chain/4352",
     "alternates": []
+  },
+  {
+    "name": "Robinhood Chain",
+    "chainId": 4663,
+    "rpc": "https://rpc.mainnet.chain.robinhood.com",
+    "sourceUrl": "https://chainlist.org/chain/4663",
+    "alternates": [
+      "https://robinhood-rpc.publicnode.com",
+      "https://robinhood.drpc.org"
+    ]
   }
 ]
