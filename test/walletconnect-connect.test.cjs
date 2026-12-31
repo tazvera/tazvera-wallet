@@ -154,6 +154,24 @@ test("required signing methods are served; optional ones we support are kept, on
   assert.equal(JSON.stringify(ns.eip155.methods), JSON.stringify(["eth_sendTransaction", "personal_sign", "wallet_addEthereumChain", "eth_accounts"]));
 });
 
+test("switching to a wallet-supported but session-unapproved chain is refused before showing confirmation", () => {
+  const sheets = [];
+  const { ctx } = loadConnect({
+    NETS: { "bsc-testnet": { name: "BNB Testnet", chainId: "0x61", dec: 97 } },
+    sheet: html => { sheets.push(html); },
+  });
+  ctx.WC_KIT = {
+    getActiveSessions: () => ({ topic1: { namespaces: { eip155: {
+      chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR],
+      methods: ["wallet_switchEthereumChain"]
+    } } } })
+  };
+  let failure = null;
+  ctx.wcSwitchChain("topic1", [{ chainId: "0x61" }], () => {}, (code, message) => { failure = { code, message }; }, "wallet_switchEthereumChain");
+  assert.equal(failure.code, 4100);
+  assert.equal(sheets.length, 0);
+});
+
 test("a proposal while the wallet is locked is rejected, not shown", () => {
   const { ctx, calls } = loadConnect({ CPW: { unlocked: () => false, address: () => ADDR } });
   ctx.wcOnProposal({ id: 7, params: { id: 7, requiredNamespaces: { eip155: { chains: ["eip155:56"] } } } });
@@ -219,6 +237,47 @@ test("Reject sends the right id and creates no session", () => {
   assert.equal(calls.reject.length, 1);
   assert.equal(calls.reject[0].id, 12);
   assert.equal(calls.approve.length, 0);
+});
+
+test("a repeated proposal ID cannot open a second approval sheet", () => {
+  const { ctx, calls } = loadConnect();
+  const ev = { id: 31, params: bsc({ id: 31 }) };
+  ctx.wcOnProposal(ev);
+  ctx.wcOnProposal(ev);
+  assert.equal(calls.sheets, 1);
+  assert.equal(calls.reject.length, 0);
+  assert.equal(calls.approve.length, 0);
+});
+
+test("a second proposal is rejected while the first approval sheet is active", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcOnProposal({ id: 32, params: bsc({ id: 32 }) });
+  ctx.wcOnProposal({ id: 33, params: bsc({ id: 33 }) });
+  assert.equal(calls.sheets, 1);
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 33);
+  assert.match(calls.reject[0].reason.message, /already being reviewed/);
+});
+
+test("rejecting a proposal releases the approval slot for the next request", () => {
+  const { ctx, calls, els } = loadConnect();
+  ctx.wcOnProposal({ id: 34, params: bsc({ id: 34 }) });
+  els.wcNo.onclick();
+  ctx.wcOnProposal({ id: 35, params: bsc({ id: 35 }) });
+  assert.equal(calls.sheets, 2);
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 34);
+});
+
+test("an approval failure releases the approval slot without sending a second reject", async () => {
+  const { ctx, calls } = loadConnect({});
+  ctx.__approveResult = Promise.reject(new Error("relay"));
+  ctx.wcOnProposal({ id: 36, params: bsc({ id: 36 }) });
+  ctx.$("wcOk").onclick();
+  await tick();
+  ctx.wcOnProposal({ id: 37, params: bsc({ id: 37 }) });
+  assert.equal(calls.sheets, 2);
+  assert.equal(calls.reject.length, 0);
 });
 
 test("a second tap while approval is pending sends no second request; the button shows it is waiting", async () => {
@@ -386,7 +445,7 @@ test("a site request: reads are answered at once; a transaction waits for confir
   });
   ctx.WC_KIT = {
     respondSessionRequest: r => { replies.push(r.response) },
-    getActiveSessions: () => ({ topic1: { peer: { metadata: { url: "https://pancakeswap.finance" } } } }),
+    getActiveSessions: () => ({ topic1: { peer: { metadata: { url: "https://pancakeswap.finance" } }, namespaces: { eip155: { chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR], methods: ["eth_accounts", "eth_requestAccounts", "eth_chainId", "personal_sign", "eth_sendTransaction", "eth_signTypedData_v4", "eth_getBalance", "eth_call", "eth_blockNumber", "eth_gasPrice", "eth_estimateGas", "wallet_switchEthereumChain", "wallet_addEthereumChain", "wallet_watchAsset"] } } } }),
   };
   const req = (id, method, params, chainId) => ({ topic: "topic1", id, params: { chainId: chainId || "eip155:56", request: { method, params: params || [] } } });
 
@@ -398,9 +457,8 @@ test("a site request: reads are answered at once; a transaction waits for confir
   assert.equal(replies.at(-1).error.code, -32602, "a different address is refused");
   const sheetsBeforeNet = sheets.length;
   ctx.wcOnRequest(req(4, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }], "eip155:97"));
-  assert.equal(sheets.length, sheetsBeforeNet + 1, "another network is asked about, not refused at once");
-  els.wcSNo.onclick();
-  assert.equal(replies.at(-1).error.code, 4001, "saying no to the network switch refuses the request");
+  assert.equal(sheets.length, sheetsBeforeNet, "a chain outside the approved session is blocked without a confirmation sheet");
+  assert.equal(replies.at(-1).error.code, 4100, "an unapproved chain is rejected");
 
   const before = sheets.length;
   ctx.wcOnRequest(req(5, "eth_sendTransaction", [{ from: ADDR, to: "0x3333333333333333333333333333333333333333", value: "0x1" }]));
@@ -475,4 +533,48 @@ test("the relay closing does not hide a real init failure", async () => {
   rejectInit(new Error("boom"));
   await sleepMs(5);
   assert.equal(status.attrs["data-reason"], "init");
+});
+
+
+test("ERC-20 approve review marks zero approval as a revoke and exact uint256 max as unlimited", () => {
+  const { ctx } = loadConnect();
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const spender = "2222222222222222222222222222222222222222";
+  const zero = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word(0));
+  assert.equal(zero.warn, "wcRevokeWarn");
+  const max = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 256n) - 1n));
+  assert.equal(max.rows.at(-1)[1], "wcUnlimT");
+  assert.equal(max.warn, "wcUnlimWarn");
+  const belowHalf = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) - 1n));
+  assert.match(belowHalf.rows.at(-1)[1], /wcRawT/i, "an amount just below 2^255 is shown in smallest units");
+  const aboveHalf = ctx.wcDecodeCall("0x095ea7b3" + spender.padStart(64, "0") + word((1n << 255n) + 10n));
+  assert.equal(aboveHalf.rows.at(-1)[1], "wcUnlimT", "an amount at or above 2^255 is shown as UNLIMITED");
+  assert.equal(aboveHalf.warn, "wcUnlimWarn");
+});
+
+test("ERC-20 approval review rejects zero spender and malformed ABI bool values", () => {
+  const { ctx } = loadConnect();
+  const word = n => BigInt(n).toString(16).padStart(64, "0");
+  const zeroSpender = ctx.wcDecodeCall("0x095ea7b3" + word(0) + word(1));
+  assert.equal(zeroSpender.warn, "wcZeroSpenderWarn");
+  const badBool = ctx.wcDecodeCall("0xa22cb465" + "2".padStart(64, "0") + word(2));
+  assert.equal(badBool.warn, "wcMalformedWarn");
+  assert.equal(ctx.wcDecodeCall("0x095ea7b3" + "g".repeat(128)).warn, "wcMalformedWarn");
+});
+
+test("locking the wallet while a proposal sheet is open releases the approval slot", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcOnProposal({ id: 40, params: bsc({ id: 40 }) });
+  assert.equal(calls.sheets, 1);
+  ctx.wcProposalCancelOnLock();
+  assert.equal(calls.reject.length, 1);
+  assert.equal(calls.reject[0].id, 40);
+  ctx.wcOnProposal({ id: 41, params: bsc({ id: 41 }) });
+  assert.equal(calls.sheets, 2, "the next connection gets a sheet instead of a permanent refusal");
+});
+
+test("the lock hook does nothing when no proposal is open", () => {
+  const { ctx, calls } = loadConnect();
+  ctx.wcProposalCancelOnLock();
+  assert.equal(calls.reject.length, 0);
 });
