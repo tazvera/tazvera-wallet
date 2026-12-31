@@ -143,3 +143,42 @@ test("a speed-up keeps the nonce: the approval is bound to it and the send uses 
   ctx.CPW.approveTransaction(withNonce, { gasPrice: "2000", gasLimit: "25200" });
   await assert.rejects(send({ ...tx, nonce: "0x6" }), hasMessage("fresh approval"));
 });
+
+test("approval rejects gas price and gas limit above uint256", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  const tooLarge = ((1n << 256n)).toString();
+  assert.throws(() => ctx.CPW.approveTransaction(tx, { gasPrice: tooLarge, gasLimit: "25200" }), hasMessage("Invalid approved gas price"));
+  assert.throws(() => ctx.CPW.approveTransaction(tx, { gasPrice: "1", gasLimit: tooLarge }), hasMessage("Invalid approved gas limit"));
+  // Invalid approval must not create a signing or broadcast side effect.
+});
+
+test("fee quote rejects an RPC gas price above uint256", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  gasNow = { gp: 1n << 256n, est: 21000n };
+  try {
+    await assert.rejects(ctx.CPW.quoteFee(tx), hasMessage("Invalid network gas price"));
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
+});
+
+test("send rejects an RPC gas price above uint256 before signing or broadcasting", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  ctx.CPW.approveTransaction(tx, screenGas);
+  gasNow = { gp: 1n << 256n, est: 21000n };
+  const before = sends;
+  try {
+    await assert.rejects(send(), hasMessage("Invalid network gas price"));
+    assert.equal(sends, before);
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
+});
+
+test("send rejects the 1.3x gas buffer when it would overflow uint256", async () => {
+  await ctx.CPW.unlockKs("{}", "pw", address);
+  const max = (1n << 256n) - 1n;
+  gasNow = { gp: max * 9n / 10n, est: 21000n };
+  ctx.CPW.approveTransaction(tx, { gasPrice: (max * 4n / 10n).toString(), gasLimit: "25200" });
+  const before = sends;
+  try {
+    await assert.rejects(send(), hasMessage("Invalid calculated gas price"));
+    assert.equal(sends, before);
+  } finally { gasNow = { gp: 1n, est: 21000n }; }
+});

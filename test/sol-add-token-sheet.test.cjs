@@ -22,3 +22,12 @@ test("the warning text exists in English and Hindi", () => {
   assert.match(src, /L\.en,\{solMintUnv:"Tazvera has not verified this token/);
   assert.match(src, /L\.hi,\{solMintUnv:"Tazvera ने इस टोकन की पुष्टि नहीं की है/);
 });
+
+test("a new Find removes the Add button from the last mint before it looks anything up", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "app", "tokens", "add-token.js"), "utf8");
+  const start = src.indexOf('var m=$("solMintA").value.trim()');
+  assert.ok(start > -1, "find handler present");
+  const removeAt = src.indexOf('getElementById("solMintAdd");if(old0)old0.remove()', start);
+  const lookupAt = src.indexOf("solFindMint", start) > -1 ? src.indexOf("solFindMint", start) : src.indexOf("await", start);
+  assert.ok(removeAt > start && removeAt < lookupAt, "stale button removed before the lookup");
+});

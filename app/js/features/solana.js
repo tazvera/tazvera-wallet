@@ -254,21 +254,52 @@ function solTxRows(tx,addr,s){
     if(d!==0)rows.push(Object.assign({},base,{type:d<0?"out":"in",amt:solUnitStr(BigInt(Math.abs(d)),9),symbol:"SOL"}));
   }
   var um=solToken("USDC").mint[SOL_NET];
-  var held=function(list){var v=0;(list||[]).forEach(function(x){if(x&&x.owner===addr&&x.mint===um){var u=x.uiTokenAmount||{};v+=Number(u.uiAmountString||u.uiAmount||0)}});return v};
-  var du=held(meta.postTokenBalances)-held(meta.preTokenBalances);
-  if(Math.abs(du)>1e-9)rows.push(Object.assign({},base,{type:du<0?"out":"in",amt:String(Math.abs(du)),symbol:"USDC"}));
+  var held=function(list){
+    var amount=BigInt(0),decimals=null;
+    (list||[]).forEach(function(x){
+      if(!x||x.owner!==addr||x.mint!==um)return;
+      var u=x.uiTokenAmount||{};
+      if(!/^\d+$/.test(String(u.amount||""))||!Number.isInteger(u.decimals)||u.decimals<0||u.decimals>255)return;
+      if(decimals===null)decimals=u.decimals;
+      if(decimals!==u.decimals)return;
+      amount+=BigInt(u.amount);
+    });
+    return {amount:amount,decimals:decimals===null?6:decimals};
+  };
+  var post=held(meta.postTokenBalances),pre=held(meta.preTokenBalances),du=post.amount-pre.amount;
+  if(du!==BigInt(0))rows.push(Object.assign({},base,{type:du<0?"out":"in",amt:solUnitStr(du<0?-du:du,post.decimals),symbol:"USDC"}));
   if(!rows.length&&meta.err)rows.push(Object.assign({},base,{type:"out",amt:"0",symbol:"SOL"}));
   return rows;
+}
+/* Run a small number of RPC detail reads at once; keep results in input order. */
+function solMapLimit(items,limit,worker){
+  var out=new Array(items.length),next=0,active=0;
+  limit=Math.max(1,Math.floor(Number(limit)||1));
+  return new Promise(function(resolve,reject){
+    if(!items.length){resolve(out);return}
+    function pump(){
+      while(active<limit&&next<items.length){
+        (function(i){
+          active++;
+          Promise.resolve().then(function(){return worker(items[i],i)}).then(function(value){
+            out[i]=value;active--;
+            if(next===items.length&&active===0)resolve(out);else pump();
+          },reject);
+        })(next++);
+      }
+    }
+    pump();
+  });
 }
 function solLoadHistory(){
   return solNow().then(function(a){
     if(!a)return;
     return solApi("getSignaturesForAddress",[a]).then(function(list){
       var sigs=(Array.isArray(list)?list:[]).slice(0,10);
-      return Promise.all(sigs.map(function(s){
+      return solMapLimit(sigs,3,function(s){
         var c=SOL_TX_CACHE[s.signature];if(c)return c;
         return solApi("getTransaction",[s.signature]).then(function(tx){var rows=solTxRows(tx,a,s);SOL_TX_CACHE[s.signature]=rows;return rows}).catch(function(){return []});
-      })).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
+      }).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
     });
   }).catch(function(){});
 }
