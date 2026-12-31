@@ -15,9 +15,9 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], money: (n, sym) => String(n) + " " + sym, BigInt, console, setTimeout };
+const ctx = { SOL_TX_CACHE: {}, SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], money: (n, sym) => String(n) + " " + sym, BigInt, console, setTimeout };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solSumByMint"), fn("solTokenBalanceText"), fn("solTxRows"), fn("solMapLimit")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solSumByMint=solSumByMint;this.solTokenBalanceText=solTokenBalanceText;this.solTxRows=solTxRows;this.solMapLimit=solMapLimit;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solSumByMint"), fn("solTokenBalanceText"), fn("solTxRows"), fn("solMapLimit"), fn("solCacheTxRows")].join("\n") + "\nthis.solCacheTxRows=solCacheTxRows;this.SOL_TX_CACHE=SOL_TX_CACHE;this.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solSumByMint=solSumByMint;this.solTokenBalanceText=solTokenBalanceText;this.solTxRows=solTxRows;this.solMapLimit=solMapLimit;", ctx);
 
 test("SPL balances keep exact base units when uiAmount is missing or unsafe", () => {
   const mint = "TokenMint111111111111111111111111111111111";
@@ -155,4 +155,16 @@ test("home amount uses the exact base units when uiAmount is missing", () => {
   assert.match(src, /function solHomeAmount\(x\)\{/);
   assert.match(src, /tok\[k\.mint\]=solHomeAmount\(by\[k\.mint\]\)/);
   assert.equal(sums[mint].decimals, 9);
+});
+
+test("history: null or incomplete RPC responses are retried, not cached as empty", () => {
+  assert.deepEqual(ctx.solCacheTxRows("NULL", null, []), []);
+  assert.deepEqual(ctx.solCacheTxRows("NO-META", { transaction: {} }, []), []);
+  assert.equal(Object.hasOwn(ctx.SOL_TX_CACHE, "NULL"), false);
+  assert.equal(Object.hasOwn(ctx.SOL_TX_CACHE, "NO-META"), false);
+
+  const emptyButComplete = { meta: { err: null }, transaction: { message: { accountKeys: [] } } };
+  const rows = [];
+  assert.equal(ctx.solCacheTxRows("COMPLETE", emptyButComplete, rows), rows);
+  assert.equal(ctx.SOL_TX_CACHE.COMPLETE, rows);
 });

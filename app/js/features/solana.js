@@ -324,6 +324,11 @@ Object.assign(L.hi,{solMax:"अधिकतम",solOverBal:"रकम आपक�
 /* History: the latest 10 signatures of this wallet, each transaction read once (cached by signature).
    Rows show the change for this wallet: SOL without the fee we paid, and USDC. Shape matches the EVM rows. */
 var SOL_TX_CACHE={};
+/* A null/incomplete RPC result is retryable; cache only a confirmed transaction response with metadata. */
+function solCacheTxRows(signature,tx,rows){
+  if(tx&&tx.meta)SOL_TX_CACHE[signature]=rows;
+  return rows;
+}
 function solTxUrl(h){return "https://solscan.io/tx/"+encodeURIComponent(h)+(SOL_NET==="devnet"?"?cluster=devnet":"")}
 function solTxRows(tx,addr,s){
   var meta=tx&&tx.meta;if(!meta)return [];
@@ -379,7 +384,7 @@ function solLoadHistory(){
       var sigs=(Array.isArray(list)?list:[]).slice(0,10);
       return solMapLimit(sigs,3,function(s){
         var c=SOL_TX_CACHE[s.signature];if(c)return c;
-        return solApi("getTransaction",[s.signature]).then(function(tx){var rows=solTxRows(tx,a,s);SOL_TX_CACHE[s.signature]=rows;return rows}).catch(function(){return []});
+        return solApi("getTransaction",[s.signature]).then(function(tx){var rows=solTxRows(tx,a,s);return solCacheTxRows(s.signature,tx,rows)}).catch(function(){return []});
       }).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
     });
   }).catch(function(){});
