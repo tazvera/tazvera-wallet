@@ -69,8 +69,32 @@ function solSendOptions(pick){
 }
 /* "12.5" with 6 decimals -> "12500000" (base units, no float); null if not a valid amount */
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
-/* The token accounts of an owner, summed per mint: { mint: {sum, base} }. The page reads every token it shows from one call. */
-function solSumByMint(r){var out={};((r&&r.value)||[]).forEach(function(x){var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;if(!info||!info.mint)return;var o=out[info.mint]||(out[info.mint]={sum:0,base:BigInt(0)}),ta=info.tokenAmount;if(ta&&typeof ta.uiAmount==="number")o.sum+=ta.uiAmount;if(ta&&/^\d+$/.test(String(ta.amount||"")))o.base+=BigInt(ta.amount)});return out}
+/* The token accounts of an owner, summed per mint: { mint: {sum, base, decimals} }.
+   sum is the RPC's uiAmount total (a JS number, as before); base is the exact integer in base units. */
+function solSumByMint(r){
+  var out={};
+  ((r&&r.value)||[]).forEach(function(x){
+    var info=x&&x.account&&x.account.data&&x.account.data.parsed&&x.account.data.parsed.info;
+    if(!info||!info.mint)return;
+    var o=out[info.mint]||(out[info.mint]={sum:0,base:BigInt(0),decimals:null}),ta=info.tokenAmount;
+    if(ta&&typeof ta.uiAmount==="number")o.sum+=ta.uiAmount;
+    if(ta&&/^\d+$/.test(String(ta.amount||"")))o.base+=BigInt(ta.amount);
+    if(ta&&Number.isInteger(ta.decimals)&&ta.decimals>=0&&ta.decimals<=36)o.decimals=ta.decimals;
+  });
+  return out;
+}
+/* Keep large SPL balances exact when the RPC omits uiAmount or the base-unit integer exceeds JS safe precision. */
+/* Home amount: from the exact base units when the decimals are known, so a missing uiAmount does not show 0. */
+function solHomeAmount(x){
+  if(!x)return 0;
+  if(Number.isInteger(x.decimals))return Number(solUnitStr(x.base,x.decimals));
+  return x.sum;
+}
+function solTokenBalanceText(x,sym,dec){
+  if(!x)return money(0,sym);
+  var d=Number.isInteger(x.decimals)?x.decimals:dec,n=Number(x.base);
+  return Number.isSafeInteger(n)?money(Number(solUnitStr(x.base,d)),sym):solUnitStr(x.base,d)+" "+sym;
+}
 function solListRowId(sym){return "solL_"+sym}
 /* a failed Solana balance: a retry line that reloads just these balances */
 function solRetryHTML(){return '<button class="bretry" data-solretry="1">'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>'}
@@ -78,10 +102,10 @@ document.addEventListener("click",function(e){if(e.target.closest("[data-solretr
 function solUsdcBalance(a){
   var el=document.getElementById("solUsdc");if(!a||!el)return;
   solApi("getTokenAccountsByOwner",[a]).then(function(r){
-    var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{sum:0,base:BigInt(0)};
-    solTokBase.USDC=u.base;el.innerHTML=esc(money(u.sum,"USDC"));
+    var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{base:BigInt(0),decimals:6};
+    solTokBase.USDC=u.base;el.innerHTML=esc(solTokenBalanceText(u,"USDC",6));
     /* the listed tokens: matched by mint; no balance means 0.00 */
-    shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=esc(money(x?x.sum:0,k.symbol))});
+    shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=esc(solTokenBalanceText(x,k.symbol,k.decimals))});
     solCheckForm();
   })
     .catch(function(){el.innerHTML=solRetryHTML();shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=solRetryHTML()})});
@@ -228,8 +252,8 @@ function solHomeLoad(){
       var lp=r[0]&&r[0].value;H.SOL=(typeof lp==="number"&&isFinite(lp))?lp/1e9:null;
       var by=solSumByMint(r[1]),tok={};
       /* every known token, including the user's own mints, so their balances show on home */
-      solAllTokens().forEach(function(k){tok[k.mint]=by[k.mint]?by[k.mint].sum:0});
-      var um=solToken("USDC").mint[SOL_NET];tok[um]=by[um]?by[um].sum:0;H.tok=tok;
+      solAllTokens().forEach(function(k){tok[k.mint]=solHomeAmount(by[k.mint])});
+      var um=solToken("USDC").mint[SOL_NET];tok[um]=solHomeAmount(by[um]);H.tok=tok;
     });
   }).then(function(){S.balErr=false;S.balDone=true},function(){S.balErr=true;S.balDone=true}).catch(function(){}).then(function(){
     if(S.net==="solana"&&S.tab==="home"&&typeof render==="function")render();
@@ -254,9 +278,20 @@ function solTxRows(tx,addr,s){
     if(d!==0)rows.push(Object.assign({},base,{type:d<0?"out":"in",amt:solUnitStr(BigInt(Math.abs(d)),9),symbol:"SOL"}));
   }
   var um=solToken("USDC").mint[SOL_NET];
-  var held=function(list){var v=0;(list||[]).forEach(function(x){if(x&&x.owner===addr&&x.mint===um){var u=x.uiTokenAmount||{};v+=Number(u.uiAmountString||u.uiAmount||0)}});return v};
-  var du=held(meta.postTokenBalances)-held(meta.preTokenBalances);
-  if(Math.abs(du)>1e-9)rows.push(Object.assign({},base,{type:du<0?"out":"in",amt:String(Math.abs(du)),symbol:"USDC"}));
+  var held=function(list){
+    var amount=BigInt(0),decimals=null;
+    (list||[]).forEach(function(x){
+      if(!x||x.owner!==addr||x.mint!==um)return;
+      var u=x.uiTokenAmount||{};
+      if(!/^\d+$/.test(String(u.amount||""))||!Number.isInteger(u.decimals)||u.decimals<0||u.decimals>255)return;
+      if(decimals===null)decimals=u.decimals;
+      if(decimals!==u.decimals)return;
+      amount+=BigInt(u.amount);
+    });
+    return {amount:amount,decimals:decimals===null?6:decimals};
+  };
+  var post=held(meta.postTokenBalances),pre=held(meta.preTokenBalances),du=post.amount-pre.amount;
+  if(du!==BigInt(0))rows.push(Object.assign({},base,{type:du<0?"out":"in",amt:solUnitStr(du<0?-du:du,post.decimals),symbol:"USDC"}));
   if(!rows.length&&meta.err)rows.push(Object.assign({},base,{type:"out",amt:"0",symbol:"SOL"}));
   return rows;
 }
