@@ -271,15 +271,35 @@ function solTxRows(tx,addr,s){
   if(!rows.length&&meta.err)rows.push(Object.assign({},base,{type:"out",amt:"0",symbol:"SOL"}));
   return rows;
 }
+/* Run a small number of RPC detail reads at once; keep results in input order. */
+function solMapLimit(items,limit,worker){
+  var out=new Array(items.length),next=0,active=0;
+  limit=Math.max(1,Math.floor(Number(limit)||1));
+  return new Promise(function(resolve,reject){
+    if(!items.length){resolve(out);return}
+    function pump(){
+      while(active<limit&&next<items.length){
+        (function(i){
+          active++;
+          Promise.resolve().then(function(){return worker(items[i],i)}).then(function(value){
+            out[i]=value;active--;
+            if(next===items.length&&active===0)resolve(out);else pump();
+          },reject);
+        })(next++);
+      }
+    }
+    pump();
+  });
+}
 function solLoadHistory(){
   return solNow().then(function(a){
     if(!a)return;
     return solApi("getSignaturesForAddress",[a]).then(function(list){
       var sigs=(Array.isArray(list)?list:[]).slice(0,10);
-      return Promise.all(sigs.map(function(s){
+      return solMapLimit(sigs,3,function(s){
         var c=SOL_TX_CACHE[s.signature];if(c)return c;
         return solApi("getTransaction",[s.signature]).then(function(tx){var rows=solTxRows(tx,a,s);SOL_TX_CACHE[s.signature]=rows;return rows}).catch(function(){return []});
-      })).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
+      }).then(function(all){REMOTE.solana=[].concat.apply([],all);if(S.net==="solana"&&(S.tab==="home"||S.tab==="act"))render()});
     });
   }).catch(function(){});
 }
