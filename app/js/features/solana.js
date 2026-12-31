@@ -33,7 +33,7 @@ function solNow(){
 }
 function solCardHTML(a){
   if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
-  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
+  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola" style="text-align:center;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
 }
 Object.assign(L.en,{solBal:"Balance",solUsdcNote:"A USDC account needs about 0.002 SOL the first time. Keep a little SOL in this wallet to receive and send USDC.",solUsdcSolWarn:"There is no SOL in this wallet. USDC needs SOL for its account and for sending. Add some SOL first."});
 Object.assign(L.hi,{solBal:"बैलेंस",solUsdcNote:"USDC अकाउंट पहली बार खुलने में लगभग 0.002 SOL लगता है। USDC पाने और भेजने के लिए इस वॉलेट में थोड़ा SOL रखें।",solUsdcSolWarn:"इस वॉलेट में SOL नहीं है। USDC के अकाउंट और भेजने के लिए SOL चाहिए। पहले थोड़ा SOL डालें।"});
@@ -136,7 +136,7 @@ function solSheet(pick){
     '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
     '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><label id="solAmtLbl" style="font-size:13px;color:var(--mu)">'+esc(t("solAmt"))+'</label><button id="solMax" type="button" style="background:none;border:0;color:var(--green);font:inherit;font-weight:600;cursor:pointer">'+esc(t("solMax"))+'</button></div><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
     '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
-    '<button class="btnw" id="solGo" disabled style="margin-top:6px;width:100%">'+esc(t("solSend"))+'</button>');
+    '<div style="margin-top:6px">'+tzButtonHTML(t("solSend"),{variant:"primary",id:"solGo",disabled:true})+'</div>');
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
   var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.options[tokSel.selectedIndex].text+")";solCheckForm()};
   /* opened from a token's own page: that token is the one picked */
