@@ -1,5 +1,6 @@
 // Verify configured JSON-RPC endpoints against their expected EVM chain IDs.
 import { readFileSync } from "node:fs";
+import { parseRpcChainIdResponse } from "./rpc-response.mjs";
 
 const list = JSON.parse(readFileSync(new URL("./rpc-candidates.json", import.meta.url), "utf8"));
 const networkArg = process.argv.indexOf("--network");
@@ -25,14 +26,7 @@ async function chainIdOf(url) {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_chainId", params: [] }),
       signal: AbortSignal.timeout(10000),
     });
-    if (!response.ok) return { error: `HTTP ${response.status}` };
-
-    const payload = await response.json();
-    if (payload.error) return { error: `JSON-RPC error: ${JSON.stringify(payload.error)}` };
-    if (typeof payload.result !== "string" || !/^0x[0-9a-f]+$/i.test(payload.result)) {
-      return { error: "Invalid eth_chainId response" };
-    }
-    return { chainId: Number.parseInt(payload.result, 16) };
+    return { chainId: await parseRpcChainIdResponse(response) };
   } catch (error) {
     return { error: error.message };
   }
