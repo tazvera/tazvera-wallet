@@ -65,3 +65,15 @@ test("the swap deadline comes from the saved setting, not a fixed number", () =>
   assert.match(panel, /Math\.floor\(Date\.now\(\)\/1000\)\+DL_MIN\*60/);
   assert.match(panel, /DL_MIN_MIN=1,DL_MAX_MIN=60/);
 });
+
+test("fixed places: the settings gear is inside the card header, not the page header", () => {
+  const head = panel.slice(panel.indexOf('class=\\"tz-sw-head\\"'), panel.indexOf('class=\\"tz-sw-card\\"'));
+  const card = panel.slice(panel.indexOf('class=\\"tz-sw-card\\"'), panel.indexOf('class=\\"tz-sw-rows\\"'));
+  assert.equal(head.includes("tzSwapSettings"), false, "gear must not be in the page header");
+  assert.ok(card.indexOf("tzSwapSettings") > -1 && card.indexOf("tzSwapSettings") < card.indexOf("tzSwapFlip"), "gear sits in the card header, above the From field");
+});
+
+test("fixed places: MAX sits on the From balance line, not between the amount and the token", () => {
+  const from = panel.slice(panel.indexOf('<span>From</span>'), panel.indexOf('id=\\"tzSwapFlip\\"'));
+  assert.ok(from.indexOf("tzSwapMax") > -1 && from.indexOf("tzSwapMax") < from.indexOf('tzSwapAmt'), "MAX is on the top line, before the amount row");
+});

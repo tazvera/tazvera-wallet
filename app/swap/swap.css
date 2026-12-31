@@ -48,3 +48,8 @@
 .tz-sw-max{flex:0 0 auto;padding:var(--tz-s1) var(--tz-s2);border:var(--tz-bw) solid var(--tz-accent);border-radius:var(--tz-r-pill);background:transparent;color:var(--tz-accent);font-weight:600;font-size:var(--tz-fs-sm);cursor:pointer}
 .tz-sw-max:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
 .tz-dl{margin-top:var(--tz-s2)}
+/* card header: "Swap" on the left, the settings gear on the right (fixed place, inside the card) */
+.tz-sw-cardhead{display:flex;align-items:center;justify-content:space-between;gap:var(--tz-s2)}
+.tz-sw-cardtitle{font-size:var(--tz-fs-md);font-weight:600;color:var(--tz-text)}
+/* top line of a card field: the balance and, on From, the MAX button */
+.tz-sw-topright{display:inline-flex;align-items:center;gap:var(--tz-s2);white-space:nowrap}

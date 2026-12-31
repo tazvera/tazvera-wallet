@@ -162,13 +162,17 @@ var SwapPanel=(function(){
     var ready=canReview();
     var key=NET+"|"+(S.addr||"")+"|"+st.from+"|"+st.to;
     if(key!==balKey){balKey=key;setTimeout(loadBal,0)}
+    /* Fixed layout, top to bottom. Each control has one place:
+       page header: back (left), title (middle). Nothing on the right.
+       card header: "Swap" (left), settings gear (right).
+       From: label + balance + MAX (top line); amount + token button (amount line).
+       flip button (centre), To: label + balance (top line); amount + token button (amount line). */
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
-      "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div>"+
-        "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
+      "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
-        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span></div>"+
+        "<div class=\"tz-sw-cardhead\"><span class=\"tz-sw-cardtitle\">Swap</span><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("settings",22)+"</button></div>"+
+        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button></span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
-          "<button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button>"+
           pickerHTML("from",st.from)+"</div></div>"+
         "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
         "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>To</span><span class=\"tz-sw-bal\" id=\"tzBalto\">"+esc2(balText(st.to))+"</span></div>"+
