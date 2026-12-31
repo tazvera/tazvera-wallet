@@ -11,7 +11,9 @@ var SwapPanel=(function(){
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
   /* the chosen slippage is kept across app restarts; a stored value that is not one of the choices is ignored */
-  try{var savedSlip=Number(localStorage.getItem("cp3_swap_slip"));if(SLIP_CHOICES.map(Number).indexOf(savedSlip)>=0)SLIP_BPS=BigInt(savedSlip)}catch(e){}
+  /* a custom value is allowed from 0.01 % (1 bp) to 5 % (500 bp); anything else in storage is ignored */
+  var SLIP_MIN_BPS=1,SLIP_MAX_BPS=500;
+  try{var savedSlip=Number(localStorage.getItem("cp3_swap_slip"));if(Number.isInteger(savedSlip)&&savedSlip>=SLIP_MIN_BPS&&savedSlip<=SLIP_MAX_BPS)SLIP_BPS=BigInt(savedSlip)}catch(e){}
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -99,7 +101,8 @@ var SwapPanel=(function(){
   /* the token card shows only the logo; the full list opens in a sheet */
   function pickerHTML(side,sel){
     var t=byId(sel);
-    return "<button type=\"button\" class=\"tz-token tz-pick\" id=\"tzPick"+side+"\" aria-label=\""+(side==="from"?"From":"To")+" token: "+esc2(t?t.symbol:"")+"\">"+logoHTML(t,"tz-pick-logo")+"</button>";
+    var chevron='<svg class="tz-pick-chev" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return "<button type=\"button\" class=\"tz-pick tz-pick-pill\" id=\"tzPick"+side+"\" aria-label=\""+(side==="from"?"From":"To")+" token: "+esc2(t?t.symbol:"")+"\">"+logoHTML(t,"tz-pick-logo")+"<span class=\"tz-pick-sym\">"+esc2(t?t.symbol:"Select")+"</span>"+chevron+"</button>";
   }
   function pickSheet(side){
     var cur=side==="from"?st.from:st.to;
@@ -114,7 +117,8 @@ var SwapPanel=(function(){
       var on=bp===SLIP_BPS;
       return '<button type="button" class="tz-btn tz-btn--'+(on?"primary":"secondary")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>';
     });
-    sheet(tzSheetHTML({title:"Slippage",note:"The most price change you accept. If the price moves more than this, the swap is cancelled.",body:[],actions:btns}));
+    var custom='<div class="tz-field tz-slip-custom"><div class="tz-field-row"><input class="tz-field-amount" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5" aria-label="Custom slippage in percent"><span class="tz-slip-unit">%</span></div></div>';
+    sheet(tzSheetHTML({title:"Slippage",note:"The most price change you accept. If the price moves more than this, the swap is cancelled. Custom: 0.01 % to 5 %.",body:[custom],actions:btns.concat([tzButtonHTML("Apply custom",{variant:"secondary",id:"tzSlipApply"})])}));
   }
   function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
@@ -304,6 +308,13 @@ var SwapPanel=(function(){
       closeSheet();rerender();return;
     }
     if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
+    if(e.target.closest("#tzSlipApply")){
+      var raw=(document.getElementById("tzSlipInput")||{}).value||"";
+      var pct=Number(String(raw).trim().replace(",","."));
+      var bp=Math.round(pct*100);
+      if(!raw.trim()||!Number.isFinite(pct)||bp<SLIP_MIN_BPS||bp>SLIP_MAX_BPS){toast("Enter a slippage from 0.01 % to 5 %.");return}
+      SLIP_BPS=BigInt(bp);try{localStorage.setItem("cp3_swap_slip",String(bp))}catch(e){}closeSheet();rerender();return;
+    }
     var slip=e.target.closest("[data-slip]");
     if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
     if(e.target.closest("#tzSwapFlip")){

@@ -6,9 +6,9 @@ const fs = require("fs");
 const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "app/js/features/solana.js"), "utf8");
 
-test("the sheet lists shown tokens, not the whole Solana list", () => {
-  const fn = src.slice(src.indexOf("function solListHTML("), src.indexOf("function solListHTML(") + 300);
-  assert.match(fn, /shownSolana\(\)\.map/);
+test("the send page lists SOL, USDC and the shown tokens, not the whole Solana list", () => {
+  const fn = src.slice(src.indexOf("function solPgKeys("), src.indexOf("function solPgKeys(") + 300);
+  assert.match(fn, /shownSolana\(\)\.forEach/);
   assert.ok(!/SOL_TOKEN_LIST\.map/.test(fn));
 });
 
