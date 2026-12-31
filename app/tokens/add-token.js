@@ -26,7 +26,7 @@ function mtRows(key){
   if(key==="solana"){var on=shownSolana().map(tokAddr);var all=solAllTokens();return all.map(function(x){return {addr:x.mint,sym:x.symbol,name:x.name,img:x.logo||"",on:on.indexOf(tokAddr(x))>=0,list:all}})}
   if(key==="tron"){var tl=(typeof TRON_BUILTIN!=="undefined"?TRON_BUILTIN:[]);var tsh=tronShownAddrs();return tl.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:x.cmcId?tronLogoUrl(x.cmcId):"",on:tsh.indexOf(tokAddr(x))>=0,list:tl,chain:"tron"}})}
   var ck=NETS[key].chainId;
-  var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return sortByCap(list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:"app/assets/tokens/"+tokAddr(x)+".png",on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}}),capOfMt)
+  var list=(TOKEN_LIST&&TOKEN_LIST[ck])||[];var sh=shownBuiltins(ck).map(tokAddr);return sortByCap(list.map(function(x){return {addr:x.address,sym:x.symbol,name:x.name||"",img:tokLogoSrc(tokAddr(x)),on:sh.indexOf(tokAddr(x))>=0,list:list,chain:ck}}),capOfMt)
 }
 /* ALL: the rows of every network, one after another. Each row remembers its own network (mk) so a switch saves to the right place. */
 function mtAllRows(){var out=[];mtNets().forEach(function(c){mtRows(c.key).forEach(function(r){r.mk=c.key;r.netLogo=c.logo||"";r.netChain=c.chainKey||c.key;out.push(r)})});return out}

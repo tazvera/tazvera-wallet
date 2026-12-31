@@ -19,7 +19,23 @@ import csv, json, os, re, shutil, sys
 repo, folder, chain_hex = sys.argv[1], sys.argv[2], sys.argv[3]
 allow_path = sys.argv[4] if len(sys.argv) > 4 else None
 src_dir = os.path.join(repo, "blockchains", folder)
-tokens = json.load(open(os.path.join(src_dir, "tokenlist.json"), encoding="utf-8"))["tokens"]
+tl_path = os.path.join(src_dir, "tokenlist.json")
+if os.path.exists(tl_path):
+    tokens = json.load(open(tl_path, encoding="utf-8"))["tokens"]
+else:
+    # chains without a tokenlist.json (e.g. robinhoodchain): one folder per token with info.json.
+    # Meme coins are left out: they are not verified, and they must not be listed as verified tokens.
+    tokens = []
+    assets_dir = os.path.join(src_dir, "assets")
+    for folder_name in sorted(os.listdir(assets_dir)):
+        info_path = os.path.join(assets_dir, folder_name, "info.json")
+        if not os.path.exists(info_path):
+            continue
+        info = json.load(open(info_path, encoding="utf-8"))
+        tags = [str(x).lower() for x in info.get("tags", [])]
+        if info.get("status") != "active" or "memes" in tags:
+            continue
+        tokens.append({"address": folder_name, "symbol": info.get("symbol"), "name": info.get("name"), "decimals": info.get("decimals")})
 
 allow = None
 if allow_path:

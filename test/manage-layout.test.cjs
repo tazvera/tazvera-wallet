@@ -12,7 +12,8 @@ test("rows are compact and have no full-width divider line", () => {
 });
 
 test("BNB and Ethereum rows use the token logo from the repo", () => {
-  assert.match(src, /img:"app\/assets\/tokens\/"\+tokAddr\(x\)\+"\.png"/);
+  assert.match(src, /img:tokLogoSrc\(tokAddr\(x\)\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, "..", "app/js/00-config.js"), "utf8"), /function tokLogoSrc\(addr\)\{[^}]*TOKEN_SVG\[a\]\?"\.svg":"\.png"/);
 });
 
 test("the network chips and the switch still drive the list", () => {

@@ -28,12 +28,12 @@ var SwapPanel=(function(){
     NET=PancakeRouter.info().net;return true;
   }
   function slipText(){return (Number(SLIP_BPS)/100)+"%"}
-  /* token logo: app/assets/tokens/<address-lower>.png; the letter under it shows if the logo is missing */
+  /* token logo: app/assets/tokens/<address-lower>.svg or .png (tokLogoSrc); the letter under it shows if the logo is missing */
   function logoHTML(t,cls){
     if(!t)return "";
     var letter=esc2(String(t.symbol||"?").charAt(0));
     /* the native coin uses its chain logo; other tokens use their own PNG */
-    var src=t.id===NATIVE?nativeLogo():"app/assets/tokens/"+String(t.addr).toLowerCase()+".png";
+    var src=t.id===NATIVE?nativeLogo():tokLogoSrc(t.addr);
     return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="'+esc2(src)+'"></span>';
   }
   /* LI.FI mode: the wallet's network has no router here, so LI.FI quotes it. Its native coin is the zero address in LI.FI. */
