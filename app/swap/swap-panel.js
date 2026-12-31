@@ -7,13 +7,19 @@ var SwapPanel=(function(){
   var NET="bsc";
   var NATIVE="native";
   var USDT="0x55d398326f99059fF775485246999027B3197955";
-  var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0};
+  var st={from:NATIVE,to:USDT,amt:"",out:null,impact:null,busy:false,err:"",req:0,bal:{}};
   var SLIP_BPS=50n; /* 0.5 % default slippage, shown to the user; changed only from the slippage sheet */
   var SLIP_CHOICES=[10n,50n,100n];
   /* the chosen slippage is kept across app restarts; a stored value that is not one of the choices is ignored */
   /* a custom value is allowed from 0.01 % (1 bp) to 5 % (500 bp); anything else in storage is ignored */
   var SLIP_MIN_BPS=1,SLIP_MAX_BPS=500;
   try{var savedSlip=Number(localStorage.getItem("cp3_swap_slip"));if(Number.isInteger(savedSlip)&&savedSlip>=SLIP_MIN_BPS&&savedSlip<=SLIP_MAX_BPS)SLIP_BPS=BigInt(savedSlip)}catch(e){}
+  /* the swap is refused by the router after this many minutes (default 20). Set in the same sheet as slippage: 1 to 60 minutes. */
+  var DL_MIN=20,DL_MIN_MIN=1,DL_MAX_MIN=60;
+  try{var savedDl=Number(localStorage.getItem("cp3_swap_deadline"));if(Number.isInteger(savedDl)&&savedDl>=DL_MIN_MIN&&savedDl<=DL_MAX_MIN)DL_MIN=savedDl}catch(e){}
+  /* MAX keeps this much native coin for the network fee (0.003 BNB or ETH), so the send can still pay for gas */
+  var GAS_RESERVE=3000000000000000n;
+  var balReq=0,balKey="";
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -118,7 +124,8 @@ var SwapPanel=(function(){
       return '<button type="button" class="tz-btn tz-btn--'+(on?"primary":"secondary")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>';
     });
     var custom='<div class="tz-field tz-slip-custom"><div class="tz-field-row"><input class="tz-field-amount" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5" aria-label="Custom slippage in percent"><span class="tz-slip-unit">%</span></div></div>';
-    sheet(tzSheetHTML({title:"Slippage",note:"The most price change you accept. If the price moves more than this, the swap is cancelled. Custom: 0.01 % to 5 %.",body:[custom],actions:btns.concat([tzButtonHTML("Apply custom",{variant:"secondary",id:"tzSlipApply"})])}));
+    var dead='<div class="tz-field tz-dl"><div class="tz-field-top"><span>Deadline</span></div><div class="tz-field-row"><input class="tz-field-amount" id="tzDlInput" type="text" inputmode="numeric" autocomplete="off" value="'+String(DL_MIN)+'" aria-label="Deadline in minutes"><span class="tz-slip-unit">minutes</span></div></div>';
+    sheet(tzSheetHTML({title:"Slippage and deadline",note:"Slippage: the most price change you accept. Deadline: the swap is cancelled if it is not confirmed in this time. Slippage 0.01 % to 5 %, deadline 1 to 60 minutes.",body:[custom,dead],actions:btns.concat([tzButtonHTML("Save",{variant:"secondary",id:"tzSlipApply"})])}));
   }
   function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
@@ -128,18 +135,43 @@ var SwapPanel=(function(){
     return canReview()?"Review swap":"No quote";
   }
   function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
+  /* the balance line under a card label: "--" with no wallet, "…" while loading */
+  function balText(id){
+    var t=byId(id);if(!t)return "";
+    if(!S.addr)return "Balance --";
+    var b=st.bal[id];if(b===undefined)return "Balance …";
+    return "Balance "+tokenText(b,t.decimals)+" "+t.symbol;
+  }
+  /* reads the balances of only the two selected tokens (native coin or ERC-20 balanceOf). A newer request replaces an older one. */
+  async function loadBal(){
+    var my=++balReq;
+    if(!S.addr||!syncChain())return;
+    var net=NetworkRegistry.resolve(NET),out={};
+    await Promise.all([st.from,st.to].map(async function(id){
+      var t=byId(id);if(!t)return;
+      try{
+        var r=id===NATIVE?await rpc(net.rpc,"eth_getBalance",[S.addr,"latest"]):await rpc(net.rpc,"eth_call",[{to:t.addr,data:EvmAdapter.balanceOfData(S.addr)},"latest"]);
+        out[id]=BigInt(r||"0x0");
+      }catch(e){}
+    }));
+    if(my!==balReq)return;
+    st.bal=out;draw();
+  }
   function panelHTML(){
     if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
     var ready=canReview();
+    var key=NET+"|"+(S.addr||"")+"|"+st.from+"|"+st.to;
+    if(key!==balKey){balKey=key;setTimeout(loadBal,0)}
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
       "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div>"+
         "<div class=\"tz-sw-tools\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage settings\">"+tzIcon("settings",22)+"</button></div></header>"+
       "<div class=\"tz-sw-card\">"+
-        "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>From</span></div>"+
-          "<div class=\"tz-field-row\"><input class=\"tz-field-amount\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
+        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span></div>"+
+          "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
+          "<button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button>"+
           pickerHTML("from",st.from)+"</div></div>"+
         "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
-        "<div class=\"tz-field\"><div class=\"tz-field-top\"><span>To</span></div>"+
+        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>To</span><span class=\"tz-sw-bal\" id=\"tzBalto\">"+esc2(balText(st.to))+"</span></div>"+
           "<div class=\"tz-field-row\"><div class=\"tz-sw-out\" id=\"tzSwapOut\" aria-live=\"polite\">"+outLine()+"</div>"+
           pickerHTML("to",st.to)+"</div></div>"+
       "</div>"+
@@ -155,6 +187,8 @@ var SwapPanel=(function(){
     var el=document.getElementById("tzSwapPanel");
     if(!el)return;
     var out=document.getElementById("tzSwapOut");if(out)out.innerHTML=outLine();
+    var bf=document.getElementById("tzBalfrom");if(bf)bf.textContent=balText(st.from);
+    var bt=document.getElementById("tzBalto");if(bt)bt.textContent=balText(st.to);
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
@@ -174,7 +208,6 @@ var SwapPanel=(function(){
     var res=await rpc(net.rpc,"eth_call",[{to:c.to,data:c.data},"latest"]);
     return BigInt(res||"0x0");
   }
-  var DEADLINE_S=1200; /* 20 minutes: the router refuses the swap after this */
   var TX_WAIT_MS=180000;
   var busy=false;
   function plan(){
@@ -185,7 +218,7 @@ var SwapPanel=(function(){
   function kindOf(a,b){return a.id===NATIVE?"ethForTokens":(b.id===NATIVE?"tokensForEth":"tokensForTokens")}
   function swapTx(p){
     var path=PancakeRouter.path(p.a.addr,p.b.addr);
-    var data=PancakeRouter.swapData(kindOf(p.a,p.b),p.base,p.min,path,S.addr,Math.floor(Date.now()/1000)+DEADLINE_S);
+    var data=PancakeRouter.swapData(kindOf(p.a,p.b),p.base,p.min,path,S.addr,Math.floor(Date.now()/1000)+DL_MIN*60);
     if(!data)throw Object.assign(new Error("No route for this pair. Nothing was sent."),{appSide:true});
     return {from:S.addr,to:PancakeRouter.router,value:p.a.id===NATIVE?"0x"+p.base.toString(16):"0x0",data:data};
   }
@@ -241,7 +274,7 @@ var SwapPanel=(function(){
           if(st2==="ok")resultSheet("Approved","Now tap Review again to confirm the swap.","Review again",function(){review()},hash,"ok");
           else resultSheet(st2==="fail"?"Approval failed":"Still pending","Nothing was swapped. Check the transaction on the explorer.","Close",function(){closeSheet()},hash,st2==="fail"?"bad":"warn");
         }else{
-          if(st2==="ok")resultSheet("Swap successful","Your balance updates after the next refresh.","Done",function(){closeSheet();quote()},hash,"ok");
+          if(st2==="ok")resultSheet("Swap successful","Your balance updates after the next refresh.","Done",function(){closeSheet();quote();loadBal()},hash,"ok");
           else resultSheet(st2==="fail"?"Swap failed":"Still pending","Check the transaction on the explorer before trying again.","Close",function(){closeSheet();quote()},hash,st2==="fail"?"bad":"warn");
         }
       }catch(e){
@@ -309,14 +342,31 @@ var SwapPanel=(function(){
     }
     if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
     if(e.target.closest("#tzSlipApply")){
+      /* the custom slippage box is optional: empty keeps the current value. The deadline must be a whole number of minutes. */
       var raw=(document.getElementById("tzSlipInput")||{}).value||"";
-      var pct=Number(String(raw).trim().replace(",","."));
-      var bp=Math.round(pct*100);
-      if(!raw.trim()||!Number.isFinite(pct)||bp<SLIP_MIN_BPS||bp>SLIP_MAX_BPS){toast("Enter a slippage from 0.01 % to 5 %.");return}
-      SLIP_BPS=BigInt(bp);try{localStorage.setItem("cp3_swap_slip",String(bp))}catch(e){}closeSheet();rerender();return;
+      var dlRaw=((document.getElementById("tzDlInput")||{}).value||"").trim();
+      var dl=Number(dlRaw);
+      if(!Number.isInteger(dl)||dl<DL_MIN_MIN||dl>DL_MAX_MIN){toast("Enter a deadline from 1 to 60 minutes.");return}
+      if(raw.trim()){
+        var pct=Number(String(raw).trim().replace(",","."));
+        var bp=Math.round(pct*100);
+        if(!Number.isFinite(pct)||bp<SLIP_MIN_BPS||bp>SLIP_MAX_BPS){toast("Enter a slippage from 0.01 % to 5 %.");return}
+        SLIP_BPS=BigInt(bp);try{localStorage.setItem("cp3_swap_slip",String(bp))}catch(e){}
+      }
+      DL_MIN=dl;try{localStorage.setItem("cp3_swap_deadline",String(dl))}catch(e){}
+      closeSheet();rerender();return;
     }
     var slip=e.target.closest("[data-slip]");
     if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
+    if(e.target.closest("#tzSwapMax")){
+      var ma=byId(st.from),mb=st.bal[st.from];
+      if(!ma||mb===undefined){toast("Balance is still loading.");return}
+      var max=ma.id===NATIVE?(mb>GAS_RESERVE?mb-GAS_RESERVE:0n):mb;
+      if(max<=0n){toast("Not enough balance to swap.");return}
+      st.amt=tokenText(max,ma.decimals);
+      var inp=document.getElementById("tzSwapAmt");if(inp)inp.value=st.amt;
+      quote();return;
+    }
     if(e.target.closest("#tzSwapFlip")){
       var a=st.from;st.from=st.to;st.to=a;
       rerender();

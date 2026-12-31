@@ -15,7 +15,7 @@ test("the action is the shared primary button, with the state label", () => {
 });
 
 test("the card uses the shared field and info rows", () => {
-  assert.match(panel, /class=\\"tz-field\\"/);
+  assert.match(panel, /class=\\"tz-field[ \\"]/);
   assert.match(panel, /tzInfoRowHTML\("Route"/);
   assert.match(panel, /tzInfoRowHTML\("Fee",PancakeRouter\.info\(\)\.fee/);
 });
@@ -48,4 +48,20 @@ test("the review sheet uses the shared sheet, rows and buttons, with the estimat
   assert.match(panel, /tzButtonHTML\("Approve "/);
   assert.match(panel, /tzButtonHTML\("Confirm swap"/);
   assert.match(panel, /"Network fee","Shown when you confirm"|Network fee","Shown when you confirm/);
+});
+
+test("balances, MAX and the deadline setting are wired", () => {
+  for (const id of ["tzBalfrom", "tzBalto", "tzSwapMax", "tzDlInput", "tzSlipApply"]) {
+    assert.ok(panel.includes(id), id);
+  }
+  assert.match(panel, /balanceOfData\(S\.addr\)/);
+  assert.match(panel, /eth_getBalance/);
+  assert.match(panel, /GAS_RESERVE/);
+  assert.match(panel, /cp3_swap_deadline/);
+});
+
+test("the swap deadline comes from the saved setting, not a fixed number", () => {
+  assert.equal(/DEADLINE_S/.test(panel), false);
+  assert.match(panel, /Math\.floor\(Date\.now\(\)\/1000\)\+DL_MIN\*60/);
+  assert.match(panel, /DL_MIN_MIN=1,DL_MAX_MIN=60/);
 });
