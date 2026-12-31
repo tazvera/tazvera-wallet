@@ -24,14 +24,21 @@ test("esc escapes single quotes as well as & < > \"", () => {
   assert.equal(esc(12), "12");
 });
 
-test("the saved slippage is loaded only when it is one of the choices", () => {
+test("the saved slippage is loaded only when it is a whole value from 0.01 % to 5 %", () => {
   const src = read("app/swap/swap-panel.js");
   assert.match(src, /var SLIP_CHOICES=\[10n,50n,100n\];/);
-  // load runs after the choices list is defined, and compares numbers (the choices are BigInt)
-  const iChoices = src.indexOf("var SLIP_CHOICES=");
+  assert.match(src, /var SLIP_MIN_BPS=1,SLIP_MAX_BPS=500;/);
+  // load runs after the limits are defined
+  const iLimits = src.indexOf("var SLIP_MIN_BPS=");
   const iLoad = src.indexOf('localStorage.getItem("cp3_swap_slip")');
-  assert.ok(iLoad > iChoices, "load comes after the choices list");
-  assert.match(src, /SLIP_CHOICES\.map\(Number\)\.indexOf\(savedSlip\)>=0/);
+  assert.ok(iLoad > iLimits, "load comes after the limits");
+  assert.match(src, /Number\.isInteger\(savedSlip\)&&savedSlip>=SLIP_MIN_BPS&&savedSlip<=SLIP_MAX_BPS/);
+});
+
+test("a custom slippage is checked against the same limits before it is saved", () => {
+  const src = read("app/swap/swap-panel.js");
+  assert.match(src, /id:"tzSlipApply"/);
+  assert.match(src, /bp<SLIP_MIN_BPS\|\|bp>SLIP_MAX_BPS/);
 });
 
 test("picking a slippage saves it", () => {
