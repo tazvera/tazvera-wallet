@@ -76,6 +76,23 @@ test("devnet works only with SOLANA_DEVNET=1", async () => {
   assert.equal(calls[0].url, "https://api.devnet.solana.com");
 });
 
+
+test("HTTP 429 and 5xx RPC responses become a generic upstream error without parsing their bodies", async () => {
+  for (const status of [429, 500, 503]) {
+    global.fetch = async () => ({ ok: false, status, json: async () => { throw new Error("must not parse HTTP error body"); } });
+    const r = await run({ method: "getBalance", params: [ADDR] });
+    assert.equal(r.statusCode, 502);
+    assert.deepEqual(r.body, { error: "rpc_error" });
+  }
+});
+
+test("sendTransaction HTTP failure reports unknown because the cluster may have accepted it", async () => {
+  global.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: "gateway secret" }) });
+  const r = await run({ method: "sendTransaction", params: [TX] });
+  assert.equal(r.statusCode, 502);
+  assert.deepEqual(r.body, { error: "unknown" });
+});
+
 test("an RPC error becomes 502 and nothing else leaks", async () => {
   global.fetch = async () => { throw new Error("boom with secret detail"); };
   const r = await run({ method: "getBalance", params: [ADDR] });
