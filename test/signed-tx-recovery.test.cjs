@@ -24,7 +24,11 @@ test("recovery checks the chain first and keeps records on transport errors", ()
   const body = wallet.slice(wallet.indexOf("async function pendRecover"), wallet.indexOf("function gasPick"));
   assert.match(body, /eth_getTransactionByHash/);
   assert.match(body, /if\(got\)/);
-  assert.match(body, /transportErr\(e\)\|\|\/already known/);
+  /* PR 576: a record is kept on every unclear answer (keep.push(rec)); a nonce that was used up is checked
+     against the latest nonce count and only then marked replaced. */
+  assert.match(body, /keep\.push\(rec\)/, "an unclear answer keeps the record");
+  assert.match(body, /nonce too low|nonce has already been used/);
+  assert.match(body, /tz-pending-replaced/);
   assert.match(body, /rec\.chain!==cur/, "only records of the current chain are sent");
 });
 
