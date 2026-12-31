@@ -16,16 +16,15 @@ test("tokDetail no longer returns early to the Solana sheet", () => {
 
 test("Send is offered for every Solana token (the send form lists all listed tokens)", () => {
   assert.doesNotMatch(read("app/js/26-v8-trust.js"), /solSend/);
-  assert.match(read("app/js/features/solana.js"), /function solSendOptions\(pick\)/);
+  assert.match(read("app/js/features/solana.js"), /function solPgKeys\(\)/);
 });
 
 test("Send and Receive on Solana route to the Solana sheet with the token picked", () => {
   const src = read("app/js/26-v8-trust.js");
   assert.match(src, /if\(d\.tksend&&N\(\)\.kind==="solana"\)\{closeSheet\(\);tzSolSheet\(solKeyOf\(d\.tksend\)\);return\}/);
   const sol = read("app/js/features/solana.js");
-  assert.match(sol, /function solSheet\(pick\)\{/);
-  assert.match(sol, /solSendOptions\(pick\)/);
-  assert.match(sol, /window\.tzSolSheet=function\(pick\)\{solSheet\(typeof pick==="string"\?pick:""\)\}/);
+  assert.match(sol, /function solPgOpen\(pick\)\{/);
+  assert.match(sol, /window\.tzSolSheet=function\(pick\)\{solPgOpen\(typeof pick==="string"\?pick:""\)\};/);
 });
 
 test("Solana Receive shows only logo, name, QR and copy (solRecvSheet)", () => {
