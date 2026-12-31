@@ -11,7 +11,24 @@ function btcFmtSats(n){var w=Math.floor(n/1e8),f=String(n%1e8).padStart(8,"0").r
 async function btcApi(body){var r=await fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});var j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j:j}}
 async function btcFees(){if(BTC_FEES&&Date.now()-BTC_FEES_T<60000)return BTC_FEES;var x=await btcApi({action:"fees"});if(!x.ok)throw new Error("fees");BTC_FEES=x.j;BTC_FEES_T=Date.now();return BTC_FEES}
 /* confirmed coins of the receive address (index 0) only */
-async function btcCoins(addr){var x=await btcApi({action:"utxo",address:addr});if(!x.ok)throw new Error("utxo");return (x.j.utxos||[]).filter(function(u){return u.confirmed}).map(function(u){return{txid:u.txid,vout:u.vout,value:u.value,index:0}})}
+function btcValidateUtxos(list){
+  var maxMoney=2100000000000000,seen=Object.create(null),total=0,out=[];
+  if(!Array.isArray(list)||list.length>200)throw new Error("Invalid UTXO response");
+  for(var i=0;i<list.length;i++){
+    var u=list[i];
+    if(!u||typeof u.txid!=="string"||!/^[0-9a-f]{64}$/.test(u.txid)||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff||!Number.isSafeInteger(u.value)||u.value<=0||u.value>maxMoney||typeof u.confirmed!=="boolean")throw new Error("Invalid UTXO");
+    var key=u.txid+":"+u.vout;
+    if(seen[key])throw new Error("Duplicate UTXO");
+    seen[key]=true;
+    if(u.confirmed){
+      total+=u.value;
+      if(!Number.isSafeInteger(total)||total>maxMoney)throw new Error("Invalid UTXO total");
+      out.push({txid:u.txid,vout:u.vout,value:u.value,index:0});
+    }
+  }
+  return out;
+}
+async function btcCoins(addr){var x=await btcApi({action:"utxo",address:addr});if(!x.ok)throw new Error("utxo");return btcValidateUtxos(x.j&&x.j.utxos)}
 function btcPendingGet(){try{return JSON.parse(localStorage.getItem(BTC_PENDING_KEY)||"null")}catch(e){return null}}
 function btcPendingSet(p){try{if(p)localStorage.setItem(BTC_PENDING_KEY,JSON.stringify(p));else localStorage.removeItem(BTC_PENDING_KEY)}catch(e){}}
 /* one history row per txid */
