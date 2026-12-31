@@ -30,7 +30,7 @@ test("in dApp mode: dApp Back first, then the sheet, then the wallet", () => {
 });
 
 test("the page closes the sheet through tzBack and reports the result", () => {
-  assert.match(back, /window\.tzBack=function\(\)\{(?:var m=[^\n]*?)?var el=document\.getElementById\("sheet"\);if\(!el\|\|!el\.classList\.contains\("on"\)\)return false;/);
+  assert.match(back, /window\.tzBack=function\(\)\{(?:var m=[^\n]*?)?var el=document\.getElementById\("sheet"\);if\(!el\|\|!el\.classList\.contains\("on"\)\)\{return !!\(window\.solPgClose&&solPgClose\(false\)\)\}/);
   assert.match(back, /function tzSheetFlag\(open\)\{try\{if\(window\.TazveraApp&&TazveraApp\.sheetState\)TazveraApp\.sheetState\(!!open\)\}catch\(e\)\{\}\}/);
 });
 

@@ -17,11 +17,13 @@ const ADDR = "0x2222222222222222222222222222222222222222";
 
 function wcLoad(locked){
   const replies = [], calls = [];
-  const start = connect.indexOf("function wcOnRequest(");
-  const end = connect.indexOf("\nfunction ", start + 10);
+  const start = connect.indexOf("function wcSessionPermission(");
+  const requestStart = connect.indexOf("function wcOnRequest(", start + 10);
+  const end = connect.indexOf("\nfunction ", requestStart + 10);
   const ctx = vm.createContext({
     CPW: { unlocked: () => !locked, has: () => true, address: () => ADDR, chainHex: () => "0x38" },
     wcReply: (topic, id, result, err) => replies.push({ id, result, err }),
+    WC_KIT: { getActiveSessions: () => ({ t: { namespaces: { eip155: { chains: ["eip155:56"], accounts: ["eip155:56:" + ADDR], methods: ["eth_accounts", "eth_requestAccounts", "eth_chainId", "wallet_switchEthereumChain", "eth_getBalance", "personal_sign", "eth_sendTransaction", "eth_signTypedData_v4"] } } } }) },
     wcTrace: () => {},
     wcAskSign: () => calls.push("sign"), wcAskTx: () => calls.push("tx"),
     wcAskTyped: () => calls.push("typed"), wcSwitchChain: () => calls.push("switch"),
@@ -63,6 +65,35 @@ test("unlocked: eth_accounts still answers with the address", () => {
   const h = wcLoad(false);
   h.ctx.wcOnRequest(req("eth_accounts"));
   assert.strictEqual(JSON.stringify(h.replies[0].result), JSON.stringify([ADDR]));
+});
+
+test("an unknown session topic cannot read accounts or invoke wallet methods", () => {
+  const h = wcLoad(false);
+  const request = req("eth_accounts"); request.topic = "attacker-topic";
+  h.ctx.wcOnRequest(request);
+  assert.equal(h.replies[0].err.code, 4100);
+  assert.equal(h.calls.length, 0);
+});
+
+test("a method not included in the approved namespace is refused", () => {
+  const h = wcLoad(false);
+  h.ctx.wcOnRequest(req("eth_sendRawTransaction"));
+  assert.equal(h.replies[0].err.code, 4100);
+  assert.equal(h.calls.length, 0);
+});
+
+test("a chain not included in the approved namespace is refused", () => {
+  const h = wcLoad(false);
+  const request = req("eth_accounts"); request.params.chainId = "eip155:1";
+  h.ctx.wcOnRequest(request);
+  assert.equal(h.replies[0].err.code, 4100);
+});
+
+test("an account not approved for the session cannot access the wallet", () => {
+  const h = wcLoad(false);
+  h.ctx.CPW.address = () => "0x3333333333333333333333333333333333333333";
+  h.ctx.wcOnRequest(req("eth_accounts"));
+  assert.equal(h.replies[0].err.code, 4100);
 });
 
 test("Android bridge, locked: eth_accounts is an empty list and eth_chainId is the chain, with no PIN asked", () => {

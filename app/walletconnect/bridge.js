@@ -41,12 +41,24 @@ Object.assign(L.hi, { brAcc: "खाता" });
       if (i >= urls.length) return done({ code: -32603, message: "Request failed" });
       var c = new AbortController(), timer = setTimeout(function () { c.abort(); }, 15000);
       fetch(urls[i], { method: "POST", headers: { "content-type": "application/json" }, body: body, signal: c.signal })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
+        .then(function (r) {
           clearTimeout(timer);
-          if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
-          if (!j || j.result === undefined) return tryAt(i + 1);
-          done(null, j.result);
+          if (r && r.ok === false) {
+            var status = Number(r.status);
+            /* Rate limits and server errors are endpoint failures: try the next configured RPC. */
+            if (status === 429 || status >= 500) return tryAt(i + 1);
+            /* Other 4xx: keep the node's JSON-RPC error if it sent one (the request itself is wrong, another node
+               will not fix it); a 4xx without a JSON error body is an endpoint problem, so try the next one. */
+            return r.json().then(function (j) {
+              if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
+              return tryAt(i + 1);
+            }, function () { return tryAt(i + 1); });
+          }
+          return r.json().then(function (j) {
+            if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
+            if (!j || j.result === undefined) return tryAt(i + 1);
+            done(null, j.result);
+          });
         })
         .catch(function () { clearTimeout(timer); tryAt(i + 1); });
     })(0);
