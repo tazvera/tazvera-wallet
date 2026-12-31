@@ -30,7 +30,7 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
    Missing value (null, NaN, "") → "—". Nothing else in the app formats a number. */
 /* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
-var NATIVE_PRICE_ID={BTC:"bitcoin",SOL:"solana",ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle",XRP:"ripple",ADA:"cardano",SUI:"sui",NEAR:"near",TRX:"tron"};
+var NATIVE_PRICE_ID={BTC:"bitcoin",SOL:"solana",ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle",XRP:"ripple",ADA:"cardano",SUI:"sui",NEAR:"near",HBAR:"hedera-hashgraph",ETC:"ethereum-classic",XDC:"xdce-crowd-sale",M:"memecore",TRX:"tron"};
 /* A price under 0.0001 writes its run of zeros as a small subscript count: 0.00000003 shows as 0.0₇3, so a tiny price
    never shows as 0.00. Three significant digits. Zero, 1 and above use money(). */
 function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||Math.abs(v)>=1)return money(p);
