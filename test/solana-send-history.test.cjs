@@ -15,15 +15,31 @@ const fn = (name) => {
   return m[0];
 };
 
-const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console };
+const ctx = { SOL_NET: "mainnet", SOL_TOKENS: [{ sym: "SOL", dec: 9 }, { sym: "USDC", dec: 6, mint: { mainnet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" } }], solTokBase: {}, solAllTokens: () => [], BigInt, console, setTimeout };
 vm.createContext(ctx);
-vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;", ctx);
+vm.runInContext([fn("solToken"), fn("solKeyTok"), fn("solUnitStr"), fn("solTxRows"), fn("solMapLimit")].join("\n") + "\nthis.solToken=solToken;this.solKeyTok=solKeyTok;this.solUnitStr=solUnitStr;this.solTxRows=solTxRows;this.solMapLimit=solMapLimit;", ctx);
 
 test("amounts print without floating point: lamports and USDC base units", () => {
   assert.equal(ctx.solUnitStr(BigInt(1979995000), 9), "1.979995");
   assert.equal(ctx.solUnitStr(BigInt(5000), 9), "0.000005");
   assert.equal(ctx.solUnitStr(BigInt(18900000), 6), "18.9");
   assert.equal(ctx.solUnitStr(BigInt(2000000000), 9), "2");
+});
+
+test("history RPC reads are limited to three concurrent requests and retain signature order", async () => {
+  let active = 0, peak = 0;
+  const result = await ctx.solMapLimit([1, 2, 3, 4, 5, 6, 7], 3, (value) => {
+    active++;
+    peak = Math.max(peak, active);
+    return new Promise(resolve => setTimeout(() => {
+      active--;
+      resolve(value * 10);
+    }, (8 - value) * 2));
+  });
+  assert.equal(peak, 3);
+  assert.deepEqual(Array.from(result), [10, 20, 30, 40, 50, 60, 70]);
+  assert.deepEqual(Array.from(await ctx.solMapLimit([], 3, () => 1)), []);
+  assert.match(sol, /solMapLimit\(sigs,3,function\(s\)/);
 });
 
 test("history: SOL is the change without the fee we paid; USDC is the token change", () => {
