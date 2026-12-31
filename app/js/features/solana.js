@@ -62,11 +62,6 @@ function solKeyTok(key){
 function solIdOf(key){return key==="SOL"?"native":"sol:"+(key==="USDC"?solToken("USDC").mint[SOL_NET]:key)}
 function solKeyOf(id){if(id==="native")return "SOL";var m=String(id).replace(/^sol:/,"");return m===solToken("USDC").mint[SOL_NET]?"USDC":m}
 /* the Send token list: SOL, USDC, then every listed token (value = key, label = symbol) */
-function solSendOptions(pick){
-  var usdc=solToken("USDC").mint[SOL_NET],o=[{v:"SOL",l:"SOL"},{v:"USDC",l:"USDC"}];
-  shownSolana().forEach(function(k){if(k.mint!==usdc)o.push({v:k.mint,l:k.symbol})});
-  return o.map(function(x){return '<option value="'+esc(x.v)+'"'+(x.v===pick?' selected':'')+'>'+esc(x.l)+'</option>'}).join("");
-}
 /* "12.5" with 6 decimals -> "12500000" (base units, no float); null if not a valid amount */
 function solDecToBase(s,dec){var m=/^(\d+)(?:\.(\d+))?$/.exec(String(s||"").trim());if(!m)return null;var f=m[2]||"";if(f.length>dec)return null;var b=(m[1]+f+"0".repeat(dec-f.length)).replace(/^0+/,"");return (b&&b!=="0")?b:null}
 /* The token accounts of an owner, summed per mint: { mint: {sum, base, decimals} }.
@@ -100,10 +95,10 @@ function solListRowId(sym){return "solL_"+sym}
 function solRetryHTML(){return '<button class="bretry" data-solretry="1">'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>'}
 document.addEventListener("click",function(e){if(e.target.closest("[data-solretry]")&&solAddr)solBalance(solAddr)});
 function solUsdcBalance(a){
-  var el=document.getElementById("solUsdc");if(!a||!el)return;
+  var el=document.getElementById("solUsdc");if(!a)return;
   solApi("getTokenAccountsByOwner",[a]).then(function(r){
     var by=solSumByMint(r),u=by[solToken("USDC").mint[SOL_NET]]||{base:BigInt(0),decimals:6};
-    solTokBase.USDC=u.base;el.innerHTML=esc(solTokenBalanceText(u,"USDC",6));
+    solTokBase.USDC=u.base;Object.keys(by).forEach(function(m){solTokBase[m]=by[m].base});if(el)el.innerHTML=esc(solTokenBalanceText(u,"USDC",6));solCheckForm();
     /* the listed tokens: matched by mint; no balance means 0.00 */
     shownSolana().forEach(function(k){var x=by[k.mint];solTokBase[k.mint]=x?x.base:BigInt(0);var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=esc(solTokenBalanceText(x,k.symbol,k.decimals))});
     solCheckForm();
@@ -111,7 +106,6 @@ function solUsdcBalance(a){
     .catch(function(){el.innerHTML=solRetryHTML();shownSolana().forEach(function(k){var d=document.getElementById(solListRowId(k.mint));if(d)d.innerHTML=solRetryHTML()})});
 }
 /* one row per listed token: symbol, balance, and a price slot that stays "—" until a price source is set (cmcId is null) */
-function solListHTML(){return shownSolana().map(function(k){return '<div class="kv" style="margin-top:8px"><div><span>'+esc(k.symbol)+' <small style="color:var(--mu)">\u2014</small></span><b id="'+solListRowId(k.mint)+'">'+balSpin()+'</b></div></div>'}).join("")}
 /* The note under USDC: a warning when this wallet has no SOL (it cannot open or send a USDC account). */
 function solUsdcNoteNow(){
   var n=document.getElementById("solUsdcNote");if(!n||solLamports===null)return;
@@ -121,38 +115,94 @@ function solUsdcNoteNow(){
   n.style.color=low?"#C62828":"var(--mu)";n.style.fontWeight=low?"600":"400";
 }
 function solBalance(a){
-  solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a||!el)return;
+  solAddr=a||solAddr;var el=document.getElementById("solBal");if(!a)return;
   solUsdcBalance(a);
   /* same request as sending: solApi always puts net:SOL_NET in the body */
-  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();el.innerHTML=(typeof lp==="number"&&isFinite(lp))?esc(money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:"")):solRetryHTML()})
-    .catch(function(){el.innerHTML=solRetryHTML()});
+  solApi("getBalance",[a]).then(function(r){var lp=r&&r.value;if(typeof lp==="number"&&isFinite(lp))solLamports=lp;solUsdcNoteNow();solCheckForm();if(el)el.innerHTML=(typeof lp==="number"&&isFinite(lp))?esc(money(lp/1e9,"SOL")+(SOL_TAG?"  "+SOL_TAG:"")):solRetryHTML()})
+    .catch(function(){if(el)el.innerHTML=solRetryHTML()});
 }
-function solSheet(pick){
-  sheet('<div class="grab"></div><div class="sht"><img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:24px;height:24px;vertical-align:middle;margin-right:8px">'+esc(t("solNetT"))+'</div><div id="solBody"></div><div class="kv" style="margin-top:12px"><div><span>'+esc(t("solBal"))+'</span><b id="solBal">'+balSpin()+'</b></div></div>'+
-    '<div class="kv" style="margin-top:8px"><div><span>USDC</span><b id="solUsdc">'+balSpin()+'</b></div></div><small id="solUsdcNote" style="display:block;margin-top:6px;font-size:12.5px;color:var(--mu)">'+esc(t("solUsdcNote"))+'</small>'+
-    solListHTML()+
-    '<div class="sc warn" style="margin-top:12px">'+ic("info",18)+'<div><small style="font-size:13.5px;font-weight:600">'+esc(t("solOnly"))+'</small></div></div>'+
-    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTokT"))+'</label><select id="solTok" style="'+SOL_INP+'">'+solSendOptions(pick)+'</select></div>'+
-    '<div style="margin-top:12px"><label style="display:block;font-size:13px;color:var(--mu);margin-bottom:6px">'+esc(t("solTo"))+'</label><input id="solTo" autocomplete="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'" style="'+SOL_INP+'"></div>'+
-    '<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><label id="solAmtLbl" style="font-size:13px;color:var(--mu)">'+esc(t("solAmt"))+'</label><button id="solMax" type="button" style="background:none;border:0;color:var(--green);font:inherit;font-weight:600;cursor:pointer">'+esc(t("solMax"))+'</button></div><input id="solAmt" inputmode="decimal" placeholder="0.01" style="'+SOL_INP+'"></div>'+
-    '<small id="solErr" style="display:block;margin-top:8px;min-height:18px;color:#C62828"></small>'+
-    '<div style="margin-top:6px">'+tzButtonHTML(t("solSend"),{variant:"primary",id:"solGo",disabled:true})+'</div>');
+/* Solana send page: the same layout as the BNB/ETH send screen (token, To, amount, fee, Continue).
+   One token per page. The token row opens a short list to pick another; the QR and the token list are not shown here. */
+function solPgKeys(){
+  var usdc=solToken("USDC").mint[SOL_NET],o=["SOL","USDC"];
+  shownSolana().forEach(function(k){if(k.mint!==usdc)o.push(k.mint)});
+  return o;
+}
+function solPgBalText(key){
+  if(key==="SOL")return solLamports===null?"…":solUnitStr(BigInt(solLamports),9)+" SOL";
+  if(solTokBase[key]===undefined)return "…";
+  var tk=solKeyTok(key);return tk?solUnitStr(solTokBase[key],tk.dec)+" "+tk.sym:"…";
+}
+function solPgLogo(key){
+  if(key==="SOL")return '<img src="app/browser/layout/logos/coins/solana.png" alt="" style="width:40px;height:40px;border-radius:50%">';
+  var tk=solKeyTok(key);return '<span class="ci"><b>'+esc(tk?tk.sym.slice(0,1):"?")+'</b></span>';
+}
+function solPgHTML(key){
+  var tk=solKeyTok(key)||{sym:"SOL"};
+  return '<style>#solGo:not(:disabled){background:#F06D0D;color:#06120E;border-color:#F06D0D}</style>'+
+  '<div class="tb"><button class="ib" id="solPgBack" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("send"))+'</b><span style="margin-left:auto;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap">'+esc(t("solNetT"))+'</span></div>'+
+  '<div class="one"><div class="lb3">'+esc(t("coin"))+'</div><button class="tok" id="solPgTok">'+solPgLogo(key)+'<div style="flex:1;text-align:left"><b>'+esc(tk.sym)+'</b><small>'+esc(t("solBal"))+' <span id="solPgBal">'+esc(solPgBalText(key))+'</span></small></div>'+ic("chev",20)+'</button>'+
+  '<div class="lb3">'+esc(t("solTo"))+'</div><div class="inp"><input id="solTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'"></div></div>'+
+  '<div class="big3"><input id="solAmt" inputmode="decimal" placeholder="0"><span id="solPgSym">'+esc(tk.sym)+'</span></div>'+
+  '<div class="sub3"><button class="max" id="solMax" type="button">'+esc(t("solMax"))+'</button></div>'+
+  '<div class="fee"><span>'+esc(t("solFeeRow"))+'</span><b>'+esc(solUnitStr(BigInt(SOL_FEE_LAM),9))+' SOL</b></div>'+
+  '<div class="err" id="solErr" aria-live="polite"></div>'+
+  '<input type="hidden" id="solTok" value="'+esc(key)+'">'+
+  '<div class="bar"><button class="btn" id="solGo" disabled>'+esc(t("cont"))+'</button></div>';
+}
+/* keeps the page's own state: the token key lives in the hidden solTok field, as the form reads it */
+function solPgRefresh(){
+  var b=document.getElementById("solPgBal"),k=document.getElementById("solTok");
+  if(b&&k)b.textContent=solPgBalText(k.value);
+}
+function solPgWire(){
+  var back=document.getElementById("solPgBack");if(back)back.onclick=function(){solPgClose(false)};
+  var tok=document.getElementById("solPgTok");if(tok)tok.onclick=solPgPick;
+  var to=document.getElementById("solTo"),am=document.getElementById("solAmt");
+  if(to)to.oninput=solCheckForm;if(am)am.oninput=solCheckForm;
+  var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var k=document.getElementById("solTok");if(am){am.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
-  var tokSel=document.getElementById("solTok");if(tokSel)tokSel.onchange=function(){var l=document.getElementById("solAmtLbl");if(l)l.textContent=t("solAmtG")+" ("+tokSel.options[tokSel.selectedIndex].text+")";solCheckForm()};
-  /* opened from a token's own page: that token is the one picked */
-  if(tokSel&&pick&&pick!=="SOL"){tokSel.value=pick;var l0=document.getElementById("solAmtLbl");if(l0)l0.textContent=t("solAmtG")+" ("+tokSel.options[tokSel.selectedIndex].text+")"}
-  var to=document.getElementById("solTo");if(to)to.oninput=solCheckForm;
-  var am=document.getElementById("solAmt");if(am)am.oninput=solCheckForm;
-  var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var s2=document.getElementById("solAmt"),k=document.getElementById("solTok");if(s2){s2.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
-  solNow().then(function(a){
-    var b=document.getElementById("solBody");if(!b)return;
-    b.innerHTML=solCardHTML(a);
-    solBalance(a);
-    if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
-  });
-  solCheckForm();
+  solPgRefresh();solCheckForm();
 }
-var SOL_INP="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--tx);font:inherit;font-size:15px";
+/* Opens the page for one token ("SOL" by default). Opening again with another token keeps what was typed in To. */
+function solPgOpen(pick){
+  var key=pick&&solKeyTok(pick)?pick:"SOL";
+  var host=document.getElementById("solSendPg");
+  var keepTo=document.getElementById("solTo")?document.getElementById("solTo").value:"";
+  if(!host){
+    host=document.createElement("div");host.id="solSendPg";
+    host.style.cssText="position:fixed;inset:0;z-index:35;background:var(--bg,var(--card));overflow-y:auto;max-width:440px;margin:0 auto";
+    document.body.appendChild(host);
+    if(!H.solpg){H.solpg=true;hPush()}
+  }
+  host.innerHTML=solPgHTML(key);
+  var to=document.getElementById("solTo");if(to&&keepTo)to.value=keepTo;
+  solPgWire();
+  solNow().then(function(a){if(a)solBalance(a)}).catch(function(){});
+}
+/* closes the page; fromBack = the phone's Back already moved the history, so nothing more to pop */
+function solPgClose(fromBack){
+  var host=document.getElementById("solSendPg");
+  if(!H.solpg&&!host)return false;
+  H.solpg=false;if(host)host.remove();
+  if(!fromBack)hBack();
+  return true;
+}
+/* the token list for the page: SOL, USDC, then the listed tokens. Picking one switches the page to it. */
+function solPgPick(){
+  var keys=solPgKeys();
+  var body=keys.map(function(k,i){return tzButtonHTML(solKeyTok(k)?solKeyTok(k).sym:k,{variant:"secondary",id:"solPk"+i})});
+  sheet(tzSheetHTML({title:t("coin"),body:body}));
+  keys.forEach(function(k,i){var b=document.getElementById("solPk"+i);if(!b)return;b.onclick=function(){closeSheet();solPgSwitch(k)}});
+}
+function solPgSwitch(key){
+  var to=document.getElementById("solTo");var keepTo=to?to.value:"";
+  var host=document.getElementById("solSendPg");if(!host)return;
+  host.innerHTML=solPgHTML(key);
+  var to2=document.getElementById("solTo");if(to2)to2.value=keepTo;
+  solPgWire();
+}
+window.tzSolSheet=function(pick){solPgOpen(typeof pick==="string"?pick:"")};
 /* Send (SOL and USDC): the form checks as you type and keeps Send off until it is valid.
    Send opens the confirm sheet (address, amount, network, fee), then the PIN, then it signs and sends. */
 var SOL_FEE_LAM=5000;
@@ -164,6 +214,7 @@ function solMaxStr(sym){
   if(solTokBase[sym]===undefined)return "";var tk=solKeyTok(sym);return tk?solUnitStr(solTokBase[sym],tk.dec):"";
 }
 function solCheckForm(){
+  solPgRefresh();
   var go=document.getElementById("solGo");if(!go)return;
   var to=((document.getElementById("solTo")||{}).value||"").trim(),amtS=((document.getElementById("solAmt")||{}).value||"").trim(),sym=(document.getElementById("solTok")||{}).value||"SOL";
   var msg="",ok=false,addrOk=SOL_RE.test(to)&&to!==solAddr;
@@ -229,8 +280,7 @@ function solShowSent(sig){
     if(n<20)setTimeout(poll,2000);else el.textContent=t("solPending");
   }).catch(function(){var el=document.getElementById("solSt");if(el)el.textContent=t("solPending")})})();
 }
-/* a symbol from the token page (SOL, USDC); anything else opens the sheet with SOL picked */
-window.tzSolSheet=function(pick){solSheet(typeof pick==="string"?pick:"")};
+
 
 document.addEventListener("click",function(e){
   var el=e.target.closest?e.target.closest("[data-solcopy]"):null;if(!el)return;
