@@ -83,6 +83,11 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: body.method, params: rpcParams }),
       signal: AbortSignal.timeout(8000),
     });
+    /* HTTP failures are not JSON-RPC results. A send may have reached the cluster before an upstream 5xx, so its outcome is unknown. */
+    if (r && r.ok === false) {
+      if (body.method === "sendTransaction") { res.status(502).json({ error: "unknown" }); return; }
+      res.status(502).json({ error: "rpc_error" }); return;
+    }
     const j = await r.json();
     if (body.method === "sendTransaction" && j && j.error) { res.status(400).json({ error: "rejected", reason: String((j.error && j.error.message) || "").slice(0, 120) }); return; }
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
