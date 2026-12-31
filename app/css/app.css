@@ -204,7 +204,10 @@ html[data-theme=dark] .wel .btnw{background:#0F130F;border:1.5px solid #4A5C4E;c
 
 .bar{position:fixed;left:50%;transform:translateX(-50%);width:calc(100% - 40px);max-width:400px;bottom:calc(22px + env(safe-area-inset-bottom,0));z-index:15}
 
-.btn[disabled]{opacity:.45}
+/* the main action of a sheet (Review, Send, Confirm) is orange when it can be tapped; the base sheet rule made it card-coloured, so it looked missing */
+.sheet:not(.pinlock)>button.btn:not([disabled]){background:#F06D0D;color:#06120E;border-color:#F06D0D}
+/* disabled send/continue buttons: a clear grey pill with muted text, so they never look broken on dark (even inside the orange sheet rules) */
+.btn[disabled],.btnw[disabled]{background:var(--soft,#1F2622)!important;color:var(--mu)!important;border-color:var(--line,#2A332E)!important;opacity:1}
 
 .camt{text-align:center;margin:10px 0 0;font-size:36px;font-weight:700;letter-spacing:-1px}
 .camtr{text-align:center;color:var(--mu);font-size:14px;font-weight:500}
@@ -378,6 +381,8 @@ html[data-theme=dark] .warn3{background:#0F2A17;color:#4CF07A}
 .tab-set .setrows .srow:last-child{border-bottom:0}
 .tab-set .setrows .srow .si{background:none;width:auto;height:auto}
 .tab-set .setrows .srow b{font-size:17px;font-weight:500}
+.tab-set .setrows .srow .si{width:24px;display:inline-flex;align-items:center;justify-content:center}
+.tab-set .setrows .srow .si svg{width:22px;height:22px}
 html[data-theme] .tab-set .setrows{background:none!important;border:0!important;box-shadow:none!important}
 .sheet{top:0;bottom:auto;height:100vh;height:100dvh;max-height:100dvh;max-width:none;border-radius:0;overflow-y:auto}
 .sheet .tz-sheet{background:transparent;padding:0;border-radius:0;min-height:100%}

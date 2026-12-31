@@ -14,9 +14,13 @@ const fn=src.slice(start,end);
 function fakeCtx(n,delay){
   const calls=[];
   const tokens=Array.from({length:n},(_,i)=>({addr:"0x"+String(i+1).padStart(40,"0"),symbol:"T"+i,decimals:18,unv:i%2===0}));
+  /* PR 577: loadCustoms decodes the answers with the strict ABI readers from 02-core.js, so the fake
+     RPC answers must be canonical 32-byte words and the readers must exist in this context. */
+  const word=(v)=>"0x"+BigInt(v).toString(16).padStart(64,"0");
+  const helpers=src.slice(src.indexOf("function readErc20Uint256(v)"),src.indexOf("/* Tazvera wallet"));
   const ctx={S:{addr:"0x1111111111111111111111111111111111111111"},N:()=>({rpc:"https://x"}),customs:()=>tokens,BigInt,Number,Math,parseInt,Promise,console,
-    rpc:async(url,m,p)=>{calls.push(p[0].data.slice(0,10));await new Promise(r=>setTimeout(r,delay));return p[0].data==="0x313ce567"?"0x12":"0x"+(1000n+BigInt(calls.length)).toString(16)}};
-  vm.createContext(ctx);vm.runInContext(fn,ctx);
+    rpc:async(url,m,p)=>{calls.push(p[0].data.slice(0,10));await new Promise(r=>setTimeout(r,delay));return p[0].data==="0x313ce567"?word(18):word(1000n+BigInt(calls.length))}};
+  vm.createContext(ctx);vm.runInContext(helpers+"\n"+fn,ctx);
   return {ctx,calls,tokens};
 }
 test("14 token balances load in parallel, not one after another",async()=>{
@@ -29,7 +33,8 @@ test("14 token balances load in parallel, not one after another",async()=>{
 test("list order is kept and tokens that return nothing are skipped",async()=>{
   const {ctx,tokens}=fakeCtx(5,1);
   const wrap=ctx.customs;ctx.customs=()=>tokens;
-  ctx.rpc=async(url,m,p)=>p[0].to===tokens[2].addr?"0x":"0x05";
+  const w=(v)=>"0x"+BigInt(v).toString(16).padStart(64,"0");
+  ctx.rpc=async(url,m,p)=>p[0].to===tokens[2].addr?"0x":(p[0].data==="0x313ce567"?w(18):w(5));
   await ctx.loadCustoms();
   assert.deepEqual(ctx.S.cust.map(c=>c.addr),[tokens[0].addr,tokens[1].addr,tokens[3].addr,tokens[4].addr]);
   assert.equal(typeof wrap,"function");
