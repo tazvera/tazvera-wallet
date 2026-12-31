@@ -77,3 +77,7 @@ test("fixed places: MAX sits on the From balance line, not between the amount an
   const from = panel.slice(panel.indexOf('<span>From</span>'), panel.indexOf('id=\\"tzSwapFlip\\"'));
   assert.ok(from.indexOf("tzSwapMax") > -1 && from.indexOf("tzSwapMax") < from.indexOf('tzSwapAmt'), "MAX is on the top line, before the amount row");
 });
+
+test("the To line messages are small, only the quoted amount is big", () => {
+  assert.match(css, /\.tz-sw-out \.tz-swap-muted,\.tz-sw-out \.tz-swap-err\{[^}]*font-size:var\(--tz-fs-md\)/);
+});

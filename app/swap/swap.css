@@ -53,3 +53,6 @@
 .tz-sw-cardtitle{font-size:var(--tz-fs-md);font-weight:600;color:var(--tz-text)}
 /* top line of a card field: the balance and, on From, the MAX button */
 .tz-sw-topright{display:inline-flex;align-items:center;gap:var(--tz-s2);white-space:nowrap}
+/* the messages in the To line ("Enter an amount…", "Getting quote…", errors) are small text, not the big amount */
+.tz-sw-out .tz-swap-muted,.tz-sw-out .tz-swap-err{display:block;font-size:var(--tz-fs-md);font-weight:400;color:var(--tz-text-2);line-height:1.4}
+.tz-sw-out .tz-swap-err{color:var(--tz-danger,var(--tz-text-2))}
