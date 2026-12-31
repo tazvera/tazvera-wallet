@@ -1,5 +1,9 @@
 /* Decimals of a token: 0 is a valid value (0 decimals is common for some tokens); anything not a whole number 0..36 counts as unknown and uses 18. */
 function tokDec(v){return (typeof v==="number"&&Math.floor(v)===v&&v>=0&&v<=36)?v:18}
+/* Decode a canonical 32-byte ABI uint256 result. Token balances and decimals must never be
+   inferred from truncated, malformed, or non-ABI RPC data. */
+function readErc20Uint256(v){if(typeof v!=="string"||!/^0x[0-9a-fA-F]{64}$/.test(v))return null;try{return BigInt(v)}catch(e){return null}}
+function readErc20Decimals(v){var n=readErc20Uint256(v);return n!==null&&n<=36n?Number(n):null}
 /* Tazvera wallet · 02-core.js · MIT License · https://github.com/tazvera/tazvera-wallet */
 "use strict";
 function t(k){return (L[S.lang]||L.en)[k]||L.en[k]||k}
@@ -26,7 +30,7 @@ function sh(a){return a?a.slice(0,6)+"…"+a.slice(-4):""}
    Missing value (null, NaN, "") → "—". Nothing else in the app formats a number. */
 /* Market id of each network's native coin, as in api/market.js COINS. Every main network is here. SHM has its own feed (api/price.js).
    Testnet coins have no value, so they are not priced. */
-var NATIVE_PRICE_ID={BTC:"bitcoin",SOL:"solana",ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle",TRX:"tron"};
+var NATIVE_PRICE_ID={BTC:"bitcoin",SOL:"solana",ETH:"ethereum",SepoliaETH:"ethereum",BNB:"binancecoin",tBNB:"binancecoin",POL:"polygon-ecosystem-token",AVAX:"avalanche-2",CRO:"crypto-com-chain",XDAI:"xdai",CELO:"celo",MNT:"mantle",XRP:"ripple",ADA:"cardano",SUI:"sui",NEAR:"near",HBAR:"hedera-hashgraph",ETC:"ethereum-classic",XDC:"xdce-crowd-sale",M:"memecore",TRX:"tron"};
 /* A price under 0.0001 writes its run of zeros as a small subscript count: 0.00000003 shows as 0.0₇3, so a tiny price
    never shows as 0.00. Three significant digits. Zero, 1 and above use money(). */
 function pxMoney(p){var v=Number(p),usd=curC()==="usd";if(!isFinite(v)||v===0||Math.abs(v)>=1)return money(p);
@@ -105,7 +109,7 @@ function tokensRaw(){var n=N();if(n.kind==="solana")return solTokens();if(n.kind
  (S.cust||[]).forEach(function(c){var L=listedToken(c.addr,n.chainId);a.push({id:"c:"+c.addr.toLowerCase(),sym:L?L.symbol:(c.symbol||"TOKEN"),name:L?L.name:(c.symbol||"Token"),bal:c.bal,raw:c.raw==null?null:c.raw,img:L?"app/assets/tokens/"+c.addr.toLowerCase()+".png":(c.img||""),addr:c.addr,dec:tokDec(c.dec),custom:true,listed:!!L,noLetter:!!c.unv})});return a}
 /* the verified tokens of this network (EXTRA_TOKEN_LIST) show without adding them; a token the user also added is shown once */
 function customs(){var l=ls("customTokens",[]);if(!Array.isArray(l))l=[];var n=N();var listed=(EXTRA_TOKEN_LIST[n.chainId]||[]).map(function(x){return {addr:x.address,symbol:x.symbol,decimals:x.decimals,net:S.net}});var unv=(((typeof EXTRA_UNVERIFIED_LIST!=="undefined")&&EXTRA_UNVERIFIED_LIST[n.chainId])||[]).map(function(x){return {addr:x.address,symbol:x.symbol,decimals:x.decimals,net:S.net,unv:true}});var top=shownBuiltins(n.chainId).map(function(x){return {addr:x.address,symbol:x.symbol,decimals:x.decimals,net:S.net,unv:true}});return listed.concat(unv,top,l).map(function(x){return typeof x==="string"?{addr:x,symbol:"TOKEN"}:x}).filter(function(x,i,all){return x&&(!x.net||x.net===S.net)&&/^0x[0-9a-fA-F]{40}$/.test(x.addr||"")&&!(n.tzt&&x.addr.toLowerCase()===n.tzt.toLowerCase())&&!(n.tzv&&x.addr.toLowerCase()===n.tzv.toLowerCase())&&all.findIndex(function(y){return y&&y.addr&&y.addr.toLowerCase()===x.addr.toLowerCase()})===i})}
-async function loadCustoms(){var n=N(),net0=S.net,list=customs();var got=await Promise.all(list.map(async function(c){try{var d="0x70a08231"+S.addr.slice(2).toLowerCase().padStart(64,"0");var r=await rpc(n.rpc,"eth_call",[{to:c.addr,data:d},"latest"]);if(!r||r==="0x")return null;var dec=(typeof c.decimals==="number"&&Math.floor(c.decimals)===c.decimals&&c.decimals>=0&&c.decimals<=36)?c.decimals:null;try{var dr=await rpc(n.rpc,"eth_call",[{to:c.addr,data:"0x313ce567"},"latest"]);if(dr&&dr!=="0x"){var dd=parseInt(dr,16);if(dd>=0&&dd<=36)dec=dd}}catch(e){}if(dec==null)return null;return {addr:c.addr,symbol:c.symbol,dec:dec,raw:BigInt(r),bal:Number(BigInt(r))/Math.pow(10,dec),img:"",unv:!!c.unv}}catch(e){return null}}));if(S.net!==net0)return;S.cust=got.filter(Boolean)}
+async function loadCustoms(){var n=N(),net0=S.net,list=customs();var got=await Promise.all(list.map(async function(c){try{var d="0x70a08231"+S.addr.slice(2).toLowerCase().padStart(64,"0");var r=await rpc(n.rpc,"eth_call",[{to:c.addr,data:d},"latest"]);var raw=readErc20Uint256(r);if(raw===null)return null;var dec=(typeof c.decimals==="number"&&Math.floor(c.decimals)===c.decimals&&c.decimals>=0&&c.decimals<=36)?c.decimals:null;try{var dr=await rpc(n.rpc,"eth_call",[{to:c.addr,data:"0x313ce567"},"latest"]);var dd=readErc20Decimals(dr);if(dd!==null)dec=dd}catch(e){}if(dec==null)return null;return {addr:c.addr,symbol:c.symbol,dec:dec,raw:raw,bal:Number(raw)/Math.pow(10,dec),img:"",unv:!!c.unv}}catch(e){return null}}));if(S.net!==net0)return;S.cust=got.filter(Boolean)}
 /* balance states: a spinner while loading, the retry line when it failed, never a dash */
 function balSpin(){return '<span class="bspin" role="status" aria-label="Loading"></span>'}
 function balRetry(attr){return '<button class="bretry" '+(attr||'data-reload="1"')+'>'+esc(S.lang==="hi"?"⟳ फिर कोशिश":"⟳ Retry")+'</button>'}
@@ -139,9 +143,9 @@ function rcvK(){var a=tokens();return a.find(function(x){return x.id===RCV.tok})
 /* Native coin: plain address (every wallet reads it). Token: standard ethereum: transfer link, which Tazvera's scanner reads too. */
 function rcvURI(){var k=rcvK(),n=N();return (k.id==="native"||!/^0x[0-9a-fA-F]{40}$/.test(k.addr||""))?S.addr:"ethereum:"+k.addr+"@"+n.dec+"/transfer?address="+S.addr}
 /* The address in groups of 4 (first group is 0x + 4): it wraps only between groups, never inside one. */
-function adGroups(a){var mid=a.slice(6,-4),g=[];for(var i=0;i<mid.length;i+=4)g.push(esc(mid.slice(i,i+4)));return '<em>'+esc(a.slice(0,6))+'</em> '+g.join(' ')+' <em>'+esc(a.slice(-4))+'</em>'}
+function adGroups(a){a=String(a||"");var mid=a.slice(6,-4),g=[];for(var i=0;i<mid.length;i+=4)g.push(esc(mid.slice(i,i+4)));return '<em>'+esc(a.slice(0,6))+'</em> '+g.join(' ')+' <em>'+esc(a.slice(-4))+'</em>'}
 function recvHTML(){var n=N(),a=S.addr,k=rcvK();return '<div class="tb"><button class="ib" data-tab="home" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("recv"))+'</b></div>'+
- '<div class="chips">'+tokens().map(function(x){return '<button class="chip2" data-rcvtok="'+x.id+'" aria-pressed="'+(x.id===k.id)+'" style="'+(x.id===k.id?'border-color:var(--green);color:var(--green)':'')+'">'+(x.img?'<img src="'+x.img+'" alt="" style="width:24px;height:24px;border-radius:50%">':'<span class="tav">'+esc(String(x.sym||"?").slice(0,1))+'</span>')+''+esc(x.sym)+'</button>'}).join("")+'</div>'+
- '<div class="qrc"><span class="netp">'+(k.img?'<img src="'+k.img+'" alt="">':'<span class="tav">'+esc(String(k.sym||"?").slice(0,1))+'</span>')+''+esc(k.sym+" · "+n.name)+'</span><div class="qr"><div id="qrbox"></div><img class="l" src="'+LOGO+'" alt=""></div>'+
- '<div class="ad">'+adGroups(a)+'</div></div>'+
+ '<div class="chips">'+tokens().map(function(x){return '<button class="chip2" data-rcvtok="'+x.id+'" aria-pressed="'+(x.id===k.id)+'" style="'+(x.id===k.id?'border-color:var(--green);color:var(--green)':'')+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" style="width:24px;height:24px;border-radius:50%">':'<span class="tav">'+esc(String(x.sym||"?").slice(0,1))+'</span>')+''+esc(x.sym)+'</button>'}).join("")+'</div>'+
+ '<div class="qrc"><span class="netp">'+(k.img?'<img src="'+esc(k.img)+'" alt="">':'<span class="tav">'+esc(String(k.sym||"?").slice(0,1))+'</span>')+''+esc(k.sym+" · "+n.name)+'</span><div class="qr"><div id="qrbox"></div><img class="l" src="'+LOGO+'" alt=""></div>'+
+ '<div class="ad">'+(a?adGroups(a):'')+'</div></div>'+
  '<div class="tip">'+ic("info",18)+'<span>'+esc(t("tip").replace("%s",k.sym).replace("%n",n.name))+'</span></div>'+'<div class="recvact"><div style="margin:0 20px"><button class="b2 g" data-copy="1" style="width:100%">'+ic("copy",19)+esc(t("copy"))+'</button></div></div>'}

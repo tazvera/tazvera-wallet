@@ -1,0 +1,9 @@
+/* Bitcoin send form: uses the shared tokens and the shared field and button components. */
+.tz-btc-addr{font-size:var(--tz-fs-md);word-break:break-all}
+.tz-btc-feehead{margin:var(--tz-s2) var(--tz-s1) var(--tz-s1);font-size:var(--tz-fs-sm);font-weight:600;color:var(--tz-text-2)}
+.tz-btc-fee{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--tz-s1)}
+.tz-btc-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:var(--tz-h-btn);padding:var(--tz-s1);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-md);background:var(--tz-surface);color:var(--tz-text);font-family:var(--tz-font);font-size:var(--tz-fs-md);font-weight:600;line-height:1.2;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tz-btc-opt small{font-size:var(--tz-fs-sm);font-weight:400;color:var(--tz-text-2)}
+.tz-btc-opt.is-on{background:var(--tz-accent);border-color:var(--tz-accent);color:var(--tz-on-accent)}
+.tz-btc-opt.is-on small{color:var(--tz-on-accent)}
+.tz-btc-opt:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}

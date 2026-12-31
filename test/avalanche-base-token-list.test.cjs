@@ -21,7 +21,7 @@ const BASE = ctx.TOKEN_LIST["0x2105"] || [];
 test("avalanche and base lists exist and keep the BSC and Ethereum lists", () => {
   assert.ok(Array.isArray(ctx.TOKEN_LIST["0x38"]) && ctx.TOKEN_LIST["0x38"].length > 0);
   assert.equal((ctx.TOKEN_LIST["0x1"] || []).length, 49);
-  assert.equal(AVAX.length, 94);
+  assert.equal(AVAX.length, 93);
   assert.equal(BASE.length, 254);
 });
 

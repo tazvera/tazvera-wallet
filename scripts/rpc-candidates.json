@@ -18,7 +18,9 @@
     "chainId": 1,
     "rpc": "https://ethereum-rpc.publicnode.com",
     "sourceUrl": "https://chainlist.org/chain/1",
-    "alternates": []
+    "alternates": [
+      "https://eth.drpc.org"
+    ]
   },
   {
     "name": "Polygon",
@@ -207,6 +209,40 @@
     "chainId": 146,
     "rpc": "https://rpc.soniclabs.com",
     "sourceUrl": "https://chainlist.org/chain/146",
+    "alternates": []
+  },
+  {
+    "name": "Hedera",
+    "chainId": 295,
+    "rpc": "https://mainnet.hashio.io/api",
+    "sourceUrl": "https://chainlist.org/chain/295",
+    "alternates": [
+      "https://hedera.linkpool.pro"
+    ]
+  },
+  {
+    "name": "Ethereum Classic",
+    "chainId": 61,
+    "rpc": "https://etc.rivet.link",
+    "sourceUrl": "https://chainlist.org/chain/61",
+    "alternates": [
+      "https://geth-at.etc-network.info"
+    ]
+  },
+  {
+    "name": "XDC Network",
+    "chainId": 50,
+    "rpc": "https://rpc.xinfin.network",
+    "sourceUrl": "https://chainlist.org/chain/50",
+    "alternates": [
+      "https://rpc.xdc.org"
+    ]
+  },
+  {
+    "name": "MemeCore",
+    "chainId": 4352,
+    "rpc": "https://rpc.memecore.net",
+    "sourceUrl": "https://chainlist.org/chain/4352",
     "alternates": []
   }
 ]

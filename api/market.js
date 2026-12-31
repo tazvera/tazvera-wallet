@@ -46,7 +46,15 @@ const COINS = [
   { id: "dai" },
   { id: "stellar" },
   { id: "near" },
+  { id: "sui" },
   { id: "bitcoin-cash" },
+  { id: "hedera-hashgraph" },
+  { id: "ethereum-classic" },
+  { id: "xdce-crowd-sale" },
+  { id: "hedera-hashgraph" },
+  { id: "ethereum-classic" },
+  { id: "memecore" },
+  { id: "memecore" },
 ];
 /* CoinMarketCap symbol for each coin. A coin CMC does not list (or does not answer for) keeps the old path. */
 const CMC_SYM = { bitcoin: "BTC", ethereum: "ETH", binancecoin: "BNB", tether: "USDT", "polygon-ecosystem-token": "POL",

@@ -55,12 +55,9 @@ test("the same symbol on another mint is never counted for a listed token", () =
   bundled().forEach((t) => assert.equal(by[t.mint], undefined, t.symbol));
 });
 
-test("the screen has one row per shown token (like the other networks), with no logo image, and the price slot", () => {
-  assert.match(sol, /function solListHTML\(\)\{return shownSolana\(\)\.map/);
-  const fn = sol.slice(sol.indexOf("function solListHTML()"), sol.indexOf("\n", sol.indexOf("function solListHTML()")));
-  assert.doesNotMatch(fn, /<img/, "no logo image in the row");
-  assert.match(fn, /\\u2014|—/, "price placeholder");
-  assert.match(sol, /solListHTML\(\)\+/, "rows are placed under USDC");
+test("the send page has no token list (one token per page, picked from a short list)", () => {
+  assert.doesNotMatch(sol, /solListHTML/);
+  assert.match(sol, /function solPgPick\(\)/);
 });
 
 test("the send token list is unchanged: SOL and USDC only", () => {
