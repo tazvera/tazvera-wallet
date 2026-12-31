@@ -15,13 +15,15 @@ const ALLOWED = {
   getLatestBlockhash: { params: 0 }, // []
   sendTransaction: { params: 1 },    // [base64 signed transaction]
   getSignatureStatuses: { params: 1 }, // [[signature]]
-  getTokenAccountsByOwner: { params: 1 }, // [owner]: all SPL token accounts of that owner
+  getTokenAccountsByOwner: { params: 1 }, // [owner]: all classic SPL and Token-2022 accounts of that owner
   getSignaturesForAddress: { params: 1 }, // [address]: the latest signatures (history), at most 10
   getTransaction: { params: 1 },    // [signature]: one parsed transaction, for the history
-  getMintInfo: { params: 1 },       // [mint]: decimals of one classic SPL token mint (answers only {decimals})
+  getMintInfo: { params: 1 },       // [mint]: decimals of one SPL or Token-2022 mint (answers only {decimals})
 };
 /* the classic SPL Token program: every token account of an owner is listed under it */
 const SPL_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const TOKEN_2022_PROGRAM = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
+const SPL_PROGRAMS = [SPL_TOKEN_PROGRAM, TOKEN_2022_PROGRAM];
 /* a signed Solana transaction is at most 1232 bytes: 1644 base64 characters */
 const TX_B64 = /^[A-Za-z0-9+\/]{20,1644}={0,2}$/;
 /* base58 transaction signature: 64 bytes, 87 to 88 characters (allow a little more) */
@@ -77,26 +79,46 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const r = await fetch(RPC[net], {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: body.method, params: rpcParams }),
-      signal: AbortSignal.timeout(8000),
-    });
-    /* HTTP failures are not JSON-RPC results. A send may have reached the cluster before an upstream 5xx, so its outcome is unknown. */
-    if (r && r.ok === false) {
-      if (body.method === "sendTransaction") { res.status(502).json({ error: "unknown" }); return; }
-      res.status(502).json({ error: "rpc_error" }); return;
+    /* One upstream call. A non-2xx answer is reported as httpError, not parsed as a JSON-RPC result. */
+    const rpcCall = async (method, callParams) => {
+      const r = await fetch(RPC[net], {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: callParams }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (r && r.ok === false) return { httpError: true };
+      return r.json();
+    };
+    let j;
+    if (body.method === "getTokenAccountsByOwner") {
+      /* SPL_PROGRAMS[0] is the classic token program and is required. Token-2022 is best effort:
+         if its call fails, the classic balances are still shown. */
+      const [classic, t22] = await Promise.all(SPL_PROGRAMS.map((programId, idx) => {
+        const call = rpcCall(body.method, [params[0], { programId }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+        return idx === 0 ? call : call.catch(() => null);
+      }));
+      if (!classic || classic.httpError || classic.error || !classic.result || !Array.isArray(classic.result.value)) {
+        res.status(502).json({ error: "rpc_error" }); return;
+      }
+      const extra = t22 && !t22.httpError && !t22.error && t22.result && Array.isArray(t22.result.value) ? t22.result.value : [];
+      j = { result: { context: classic.result.context, value: classic.result.value.concat(extra) } };
+    } else {
+      j = await rpcCall(body.method, rpcParams);
+      if (!j || j.httpError) {
+        /* a send may have reached the cluster before an upstream error, so its outcome is unknown */
+        if (body.method === "sendTransaction") { res.status(502).json({ error: "unknown" }); return; }
+        res.status(502).json({ error: "rpc_error" }); return;
+      }
     }
-    const j = await r.json();
     if (body.method === "sendTransaction" && j && j.error) { res.status(400).json({ error: "rejected", reason: String((j.error && j.error.message) || "").slice(0, 120) }); return; }
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
     res.setHeader("Cache-Control", "no-store");
     if (body.method === "getMintInfo") {
-      /* only the decimals of a classic SPL mint leave the server; anything else is "not a mint" */
+      /* only the decimals of a mint owned by a supported token program leave the server. */
       const v = j.result && j.result.value;
       const p = v && v.data && v.data.parsed;
-      const dec = p && p.type === "mint" && v.owner === SPL_TOKEN_PROGRAM && p.info ? p.info.decimals : null;
+      const dec = p && p.type === "mint" && SPL_PROGRAMS.includes(v.owner) && p.info ? p.info.decimals : null;
       if (!Number.isInteger(dec) || dec < 0 || dec > 36) { res.status(404).json({ error: "not_a_mint" }); return; }
       res.status(200).json({ result: { decimals: dec } });
       return;
