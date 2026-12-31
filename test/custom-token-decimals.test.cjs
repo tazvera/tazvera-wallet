@@ -21,13 +21,15 @@ function run(stored, chainDec, chainFails) {
     ls: (k, d) => (k === "customTokens" ? stored : d),
     rpc: async (url, method, [call]) => {
       rpcCalls.push(call.data.slice(0, 10));
-      if (call.data.startsWith("0x70a08231")) return "0x" + (1000000n).toString(16);
+      if (call.data.startsWith("0x70a08231")) return "0x" + (1000000n).toString(16).padStart(64, "0");
       if (chainFails) throw new Error("rpc down");
       return chainDec;
     },
   };
   vm.createContext(ctx);
-  vm.runInContext([tokDecLine, customsSrc, loaderSrc, ";this.loadCustoms=loadCustoms;"].join("\n"), ctx);
+  /* PR 577: loadCustoms now decodes the decimals answer with the strict ABI readers from 02-core.js */
+  const helpers = src.slice(src.indexOf("function readErc20Uint256(v)"), src.indexOf("/* Tazvera wallet"));
+  vm.runInContext([tokDecLine, helpers, customsSrc, loaderSrc, ";this.loadCustoms=loadCustoms;"].join("\n"), ctx);
   return ctx.loadCustoms().then(() => ctx.S.cust);
 }
 

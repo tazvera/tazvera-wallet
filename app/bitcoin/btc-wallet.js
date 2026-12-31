@@ -20,16 +20,19 @@ function btcAddrNow(){
   return btcLib().then(function(){return (typeof CPW!=="undefined"&&CPW.btcAddress)?CPW.btcAddress():""});
 }
 /* one balance call; a locked wallet or a failure shows a dash */
+var BTC_BALANCE_LOAD=0;
 function btcHomeLoad(){
+  var loadId=++BTC_BALANCE_LOAD;
   if(typeof loadMk==="function")loadMk().catch(function(){});
   if(typeof btcResendPending==="function")btcResendPending();if(typeof btcCheckRows==="function")btcCheckRows();
   return btcAddrNow().then(function(a){
+    if(loadId!==BTC_BALANCE_LOAD)return;
     BTC_STATE.addr=a;
     if(!a){BTC_STATE.sats=null;return}
     return fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address:a}),signal:AbortSignal.timeout(15000)})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
-      .then(function(j){BTC_STATE.sats=Number(j.sats);S.balErr=false});
-  }).catch(function(){BTC_STATE.sats=null;S.balErr=true}).then(function(){S.balDone=true;if(N().kind==="bitcoin"&&safeRerender())render()});
+      .then(function(j){if(loadId!==BTC_BALANCE_LOAD||BTC_STATE.addr!==a)return;BTC_STATE.sats=Number(j.sats);S.balErr=false});
+  }).catch(function(){if(loadId===BTC_BALANCE_LOAD){BTC_STATE.sats=null;S.balErr=true}}).then(function(){if(loadId!==BTC_BALANCE_LOAD)return;S.balDone=true;if(N().kind==="bitcoin"&&safeRerender())render()});
 }
 /* the one home row: BTC, its balance in whole bitcoin */
 function btcTokens(){
@@ -66,11 +69,13 @@ function btcTxRows(list){
   return out;
 }
 /* the wallet's Bitcoin activity, kept in REMOTE like the other networks; a locked wallet or a failure leaves it empty */
+var BTC_HISTORY_LOAD=0;
 function btcLoadHistory(){
+  var loadId=++BTC_HISTORY_LOAD;
   return btcAddrNow().then(function(a){
-    if(!a)return;
+    if(loadId!==BTC_HISTORY_LOAD||!a)return;
     return fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"history",address:a}),signal:AbortSignal.timeout(15000)})
       .then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})
-      .then(function(j){REMOTE.bitcoin=btcTxRows(j.txs);if(S.net==="bitcoin"&&(S.tab==="home"||S.tab==="act"))render()});
+      .then(function(j){if(loadId!==BTC_HISTORY_LOAD)return;REMOTE.bitcoin=btcTxRows(j.txs);if(S.net==="bitcoin"&&(S.tab==="home"||S.tab==="act"))render()});
   }).catch(function(){});
 }
