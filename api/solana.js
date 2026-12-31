@@ -79,32 +79,37 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const callRpc = async (method, callParams) => {
-      const response = await fetch(RPC[net], {
+    /* One upstream call. A non-2xx answer is reported as httpError, not parsed as a JSON-RPC result. */
+    const rpcCall = async (method, callParams) => {
+      const r = await fetch(RPC[net], {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params: callParams }),
         signal: AbortSignal.timeout(8000),
       });
-      if (response && response.ok === false) throw new Error("rpc_http_error");
-      return response.json();
+      if (r && r.ok === false) return { httpError: true };
+      return r.json();
     };
     let j;
     if (body.method === "getTokenAccountsByOwner") {
-      /* Both programs use the same parsed account shape; merge their values for the existing UI. */
-      const results = await Promise.all(SPL_PROGRAMS.map(programId =>
-        callRpc(body.method, [params[0], { programId }, { encoding: "jsonParsed", commitment: "confirmed" }])
-      ));
-      if (results.some(x => !x || x.error || !x.result || !Array.isArray(x.result.value))) {
-        j = { error: true };
-      } else {
-        j = { result: {
-          context: results[0].result.context,
-          value: results.reduce((all, x) => all.concat(x.result.value), []),
-        } };
+      /* SPL_PROGRAMS[0] is the classic token program and is required. Token-2022 is best effort:
+         if its call fails, the classic balances are still shown. */
+      const [classic, t22] = await Promise.all(SPL_PROGRAMS.map((programId, idx) => {
+        const call = rpcCall(body.method, [params[0], { programId }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+        return idx === 0 ? call : call.catch(() => null);
+      }));
+      if (!classic || classic.httpError || classic.error || !classic.result || !Array.isArray(classic.result.value)) {
+        res.status(502).json({ error: "rpc_error" }); return;
       }
+      const extra = t22 && !t22.httpError && !t22.error && t22.result && Array.isArray(t22.result.value) ? t22.result.value : [];
+      j = { result: { context: classic.result.context, value: classic.result.value.concat(extra) } };
     } else {
-      j = await callRpc(body.method, rpcParams);
+      j = await rpcCall(body.method, rpcParams);
+      if (!j || j.httpError) {
+        /* a send may have reached the cluster before an upstream error, so its outcome is unknown */
+        if (body.method === "sendTransaction") { res.status(502).json({ error: "unknown" }); return; }
+        res.status(502).json({ error: "rpc_error" }); return;
+      }
     }
     if (body.method === "sendTransaction" && j && j.error) { res.status(400).json({ error: "rejected", reason: String((j.error && j.error.message) || "").slice(0, 120) }); return; }
     if (!j || j.error || j.result === undefined) { res.status(502).json({ error: "rpc_error" }); return; }
