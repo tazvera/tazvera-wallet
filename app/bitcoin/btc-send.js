@@ -11,7 +11,24 @@ function btcFmtSats(n){var w=Math.floor(n/1e8),f=String(n%1e8).padStart(8,"0").r
 async function btcApi(body){var r=await fetch("/api/bitcoin",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});var j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j:j}}
 async function btcFees(){if(BTC_FEES&&Date.now()-BTC_FEES_T<60000)return BTC_FEES;var x=await btcApi({action:"fees"});if(!x.ok)throw new Error("fees");BTC_FEES=x.j;BTC_FEES_T=Date.now();return BTC_FEES}
 /* confirmed coins of the receive address (index 0) only */
-async function btcCoins(addr){var x=await btcApi({action:"utxo",address:addr});if(!x.ok)throw new Error("utxo");return (x.j.utxos||[]).filter(function(u){return u.confirmed}).map(function(u){return{txid:u.txid,vout:u.vout,value:u.value,index:0}})}
+function btcValidateUtxos(list){
+  var maxMoney=2100000000000000,seen=Object.create(null),total=0,out=[];
+  if(!Array.isArray(list)||list.length>200)throw new Error("Invalid UTXO response");
+  for(var i=0;i<list.length;i++){
+    var u=list[i];
+    if(!u||typeof u.txid!=="string"||!/^[0-9a-f]{64}$/.test(u.txid)||!Number.isSafeInteger(u.vout)||u.vout<0||u.vout>0xffffffff||!Number.isSafeInteger(u.value)||u.value<=0||u.value>maxMoney||typeof u.confirmed!=="boolean")throw new Error("Invalid UTXO");
+    var key=u.txid+":"+u.vout;
+    if(seen[key])throw new Error("Duplicate UTXO");
+    seen[key]=true;
+    if(u.confirmed){
+      total+=u.value;
+      if(!Number.isSafeInteger(total)||total>maxMoney)throw new Error("Invalid UTXO total");
+      out.push({txid:u.txid,vout:u.vout,value:u.value,index:0});
+    }
+  }
+  return out;
+}
+async function btcCoins(addr){var x=await btcApi({action:"utxo",address:addr});if(!x.ok)throw new Error("utxo");return btcValidateUtxos(x.j&&x.j.utxos)}
 function btcPendingGet(){try{return JSON.parse(localStorage.getItem(BTC_PENDING_KEY)||"null")}catch(e){return null}}
 function btcPendingSet(p){try{if(p)localStorage.setItem(BTC_PENDING_KEY,JSON.stringify(p));else localStorage.removeItem(BTC_PENDING_KEY)}catch(e){}}
 /* one history row per txid */
@@ -36,15 +53,12 @@ function btcCheckRows(){var rows=txsAll().filter(function(x){return x.net==="bit
 function btcSendSheet(){
   if(!BTC_STATE.addr){btcAddrNow().then(function(a){BTC_STATE.addr=a;if(a)btcSendSheet();else toast(t("btcNoAddr"))});return}
   var bal=BTC_STATE.sats;
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("btcSendT"))+'</div>'+
-    '<div class="lbl2" style="margin-top:10px">'+esc(t("btcTo"))+'</div><div class="box inp" style="margin:0"><input id="bsTo" autocapitalize="off" spellcheck="false" autocomplete="off"></div><div class="err" id="bsE1" style="margin:6px 2px 0"></div>'+
-    '<div class="lbl2" style="margin-top:12px">'+esc(t("btcAmt"))+'</div><div class="box inp" style="margin:0"><input id="bsAmt" inputmode="decimal" placeholder="0.0001" autocomplete="off"></div>'+
-    '<small class="soln">'+esc(t("btcAvail"))+': '+esc(bal==null?"…":btcFmtSats(bal))+' BTC</small>'+
-    '<div class="lbl2" style="margin-top:12px">'+esc(t("btcFee"))+'</div><div id="bsFee" style="display:flex;gap:8px"><button class="b2" data-bf="slow" style="flex:1">…</button><button class="b2" data-bf="normal" style="flex:1">…</button><button class="b2" data-bf="fast" style="flex:1">…</button></div>'+
-    '<div class="err" id="bsE2" style="margin:8px 2px 0"></div>'+
-    '<button class="btn" id="bsGo" style="margin-top:14px">'+esc(t("btcReview"))+'</button>');
+  var toField='<div class="tz-field"><div class="tz-field-top"><span>'+esc(t("btcTo"))+'</span></div><div class="tz-field-row"><input class="tz-field-amount tz-btc-addr" id="bsTo" type="text" autocapitalize="off" spellcheck="false" autocomplete="off" placeholder="bc1…" aria-label="'+esc(t("btcTo"))+'"></div></div><div class="err" id="bsE1"></div>';
+  var amtField='<div class="tz-field"><div class="tz-field-top"><span>'+esc(t("btcAmt"))+'</span><span>'+esc(t("btcAvail"))+': '+esc(bal==null?"…":btcFmtSats(bal))+' BTC</span></div><div class="tz-field-row"><input class="tz-field-amount" id="bsAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0001" aria-label="'+esc(t("btcAmt"))+'"></div></div>';
+  var feeBlock='<div class="tz-btc-feehead">'+esc(t("btcFee"))+'</div><div class="tz-btc-fee" id="bsFee" role="group" aria-label="'+esc(t("btcFee"))+'"><button type="button" class="tz-btc-opt" data-bf="slow" aria-pressed="false">…</button><button type="button" class="tz-btc-opt" data-bf="normal" aria-pressed="false">…</button><button type="button" class="tz-btc-opt" data-bf="fast" aria-pressed="false">…</button></div><div class="err" id="bsE2"></div>';
+  sheet(tzSheetHTML({title:t("btcSendT"),body:[toField,amtField,feeBlock],actions:[tzButtonHTML(t("btcReview"),{variant:"primary",id:"bsGo"})]}));
   var sel="normal",rates=null;
-  function paint(){[].forEach.call(document.querySelectorAll("#bsFee [data-bf]"),function(b){var k=b.getAttribute("data-bf");b.className=k===sel?"b2 g":"b2";b.innerHTML=esc(t("btcFee_"+k))+(rates?" · "+rates[k]+" sat/vB":"")})}
+  function paint(){[].forEach.call(document.querySelectorAll("#bsFee [data-bf]"),function(b){var k=b.getAttribute("data-bf"),on=k===sel;b.className=on?"tz-btc-opt is-on":"tz-btc-opt";b.setAttribute("aria-pressed",on?"true":"false");b.innerHTML="<span class=\"tz-btc-name\">"+esc(t("btcFee_"+k))+"</span>"+(rates?"<small>"+esc(String(rates[k]))+" sat/vB</small>":"")})}
   paint();
   btcFees().then(function(r){rates=r;paint()}).catch(function(){var e=document.getElementById("bsE2");if(e)e.textContent=t("btcNoFee")});
   [].forEach.call(document.querySelectorAll("#bsFee [data-bf]"),function(b){b.onclick=function(){sel=b.getAttribute("data-bf");paint()}});
@@ -66,15 +80,15 @@ function btcSendSheet(){
 
 function btcReviewSheet(d){
   var total=d.amount+d.fee;
-  sheet('<div class="grab"></div><div class="sht">'+esc(t("btcConfirmT"))+'</div>'+
-    '<div class="sol btca" style="word-break:break-all;margin-top:10px;font-size:13px">'+esc(d.to)+'</div>'+
-    '<div class="rowk" style="display:flex;justify-content:space-between;margin-top:14px"><small>'+esc(t("btcAmt"))+'</small><b>'+esc(btcFmtSats(d.amount))+' BTC</b></div>'+
-    '<div class="rowk" style="display:flex;justify-content:space-between;margin-top:8px"><small>'+esc(t("btcFee"))+'</small><b>'+esc(btcFmtSats(d.fee))+' BTC</b></div>'+
-    (d.change>0?'<div class="rowk" style="display:flex;justify-content:space-between;margin-top:8px"><small>'+esc(t("btcChange"))+'</small><b>'+esc(btcFmtSats(d.change))+' BTC</b></div>':'')+
-    '<div class="rowk" style="display:flex;justify-content:space-between;margin-top:8px;border-top:1px solid var(--line,#ccc);padding-top:8px"><small>'+esc(t("btcTotal"))+'</small><b>'+esc(btcFmtSats(total))+' BTC</b></div>'+
-    '<small class="soln" style="display:block;margin-top:12px">'+esc(t("btcWarn2"))+' '+esc(t("btcWarn"))+'</small>'+
-    '<div class="err" id="bsE3" style="margin:8px 2px 0"></div>'+
-    '<button class="btn" id="bsSend" style="margin-top:14px">'+esc(t("btcSend"))+'</button>');
+  var rows=[
+    tzInfoRowHTML(t("btcTo"),d.to),
+    tzInfoRowHTML(t("btcAmt"),btcFmtSats(d.amount)+" BTC"),
+    tzInfoRowHTML(t("btcFee"),btcFmtSats(d.fee)+" BTC")
+  ];
+  if(d.change>0)rows.push(tzInfoRowHTML(t("btcChange"),btcFmtSats(d.change)+" BTC"));
+  rows.push(tzInfoRowHTML(t("btcTotal"),btcFmtSats(total)+" BTC"));
+  rows.push('<div class="err" id="bsE3"></div>');
+  sheet(tzSheetHTML({title:t("btcConfirmT"),note:t("btcWarn2")+" "+t("btcWarn"),body:rows,actions:[tzButtonHTML(t("btcSend"),{variant:"primary",id:"bsSend"})]}));
   document.getElementById("bsSend").onclick=function(){btcPinStep(d)};
 }
 

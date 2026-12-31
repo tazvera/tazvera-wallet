@@ -44,11 +44,15 @@ Object.assign(L.hi, { brAcc: "खाता" });
         .then(function (r) {
           clearTimeout(timer);
           if (r && r.ok === false) {
-            var status = r && Number(r.status);
-            /* Rate limits and server errors are endpoint failures: try the next configured RPC.
-               A 4xx request error is not repaired by another endpoint, so return it directly. */
+            var status = Number(r.status);
+            /* Rate limits and server errors are endpoint failures: try the next configured RPC. */
             if (status === 429 || status >= 500) return tryAt(i + 1);
-            return done({ code: -32603, message: "RPC HTTP " + (status || "error") });
+            /* Other 4xx: keep the node's JSON-RPC error if it sent one (the request itself is wrong, another node
+               will not fix it); a 4xx without a JSON error body is an endpoint problem, so try the next one. */
+            return r.json().then(function (j) {
+              if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });
+              return tryAt(i + 1);
+            }, function () { return tryAt(i + 1); });
           }
           return r.json().then(function (j) {
             if (j && j.error) return done({ code: j.error.code || -32603, message: String(j.error.message || "Request failed") });

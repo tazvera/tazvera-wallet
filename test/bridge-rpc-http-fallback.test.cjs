@@ -56,3 +56,18 @@ test("JSON-RPC application errors are returned without retrying another node", a
   assert.equal(s.calls.length, 1);
   assert.deepEqual(s.out, [{ id: "rpc-1", out: { error: { code: -32000, message: "invalid params" } } }]);
 });
+
+test("HTTP 400 with a JSON-RPC error keeps that error and does not retry", async () => {
+  const s = setup([response(400, { jsonrpc: "2.0", id: 1, error: { code: -32602, message: "bad params" } }), response(200, { result: "0x6000" })]);
+  await runRead(s);
+  assert.equal(s.calls.length, 1);
+  assert.deepEqual(s.out, [{ id: "rpc-1", out: { error: { code: -32602, message: "bad params" } } }]);
+});
+
+test("HTTP 400 with a non-JSON body fails over to the next configured RPC", async () => {
+  const bad = { ok: false, status: 400, json: async () => { throw new SyntaxError("not json"); } };
+  const s = setup([bad, response(200, { jsonrpc: "2.0", id: 1, result: "0x6000" })]);
+  await runRead(s);
+  assert.deepEqual(s.calls.map(x => x.url), ["https://rpc-primary.test", "https://rpc-backup.test"]);
+  assert.deepEqual(s.out, [{ id: "rpc-1", out: { result: "0x6000" } }]);
+});

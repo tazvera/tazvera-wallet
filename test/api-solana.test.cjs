@@ -76,6 +76,23 @@ test("devnet works only with SOLANA_DEVNET=1", async () => {
   assert.equal(calls[0].url, "https://api.devnet.solana.com");
 });
 
+
+test("HTTP 429 and 5xx RPC responses become a generic upstream error without parsing their bodies", async () => {
+  for (const status of [429, 500, 503]) {
+    global.fetch = async () => ({ ok: false, status, json: async () => { throw new Error("must not parse HTTP error body"); } });
+    const r = await run({ method: "getBalance", params: [ADDR] });
+    assert.equal(r.statusCode, 502);
+    assert.deepEqual(r.body, { error: "rpc_error" });
+  }
+});
+
+test("sendTransaction HTTP failure reports unknown because the cluster may have accepted it", async () => {
+  global.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: "gateway secret" }) });
+  const r = await run({ method: "sendTransaction", params: [TX] });
+  assert.equal(r.statusCode, 502);
+  assert.deepEqual(r.body, { error: "unknown" });
+});
+
 test("an RPC error becomes 502 and nothing else leaks", async () => {
   global.fetch = async () => { throw new Error("boom with secret detail"); };
   const r = await run({ method: "getBalance", params: [ADDR] });
@@ -134,13 +151,26 @@ test("the answer names its network, and a devnet request never gets a mainnet an
   assert.equal(off2.headers["X-Solana-Net"], "devnet");
 });
 
-test("getTokenAccountsByOwner asks for all SPL token accounts of the owner, in one call", async () => {
+test("getTokenAccountsByOwner combines Classic SPL and Token-2022 accounts", async () => {
+  global.fetch = async (url, opts) => {
+    calls.push({ url, body: JSON.parse(opts.body) });
+    const programId = JSON.parse(opts.body).params[1].programId;
+    return { json: async () => ({ result: { context: { slot: 1 }, value: [{ programId }] } }) };
+  };
   const main = await run({ method: "getTokenAccountsByOwner", params: [ADDR] });
   assert.equal(main.statusCode, 200);
-  assert.deepEqual(calls[0].body.params, [ADDR, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed", commitment: "confirmed" }]);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls.map(x => x.body.params[1].programId).sort(), [
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  ].sort());
+  assert.equal(main.body.result.value.length, 2);
   process.env.SOLANA_DEVNET = "1";
-  await run({ net: "devnet", method: "getTokenAccountsByOwner", params: [ADDR] });
-  assert.deepEqual(calls[1].body.params[1], { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" });
+  calls = [];
+  const dev = await run({ net: "devnet", method: "getTokenAccountsByOwner", params: [ADDR] });
+  assert.equal(dev.statusCode, 200);
+  assert.equal(calls.length, 2);
+  assert.ok(calls.every(x => x.url === "https://api.devnet.solana.com"));
   delete process.env.SOLANA_DEVNET;
 });
 
@@ -149,4 +179,27 @@ test("getTokenAccountsByOwner refuses a bad owner address", async () => {
   const r = await run({ method: "getTokenAccountsByOwner", params: ["not-an-address"] });
   assert.equal(r.statusCode, 400);
   assert.equal(calls.length, before);
+});
+
+
+test("getMintInfo accepts only parsed mints owned by either supported token program", async () => {
+  const owners = [
+    "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+    "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+  ];
+  for (const owner of owners) {
+    global.fetch = async () => ({ json: async () => ({ result: { value: {
+      owner, data: { parsed: { type: "mint", info: { decimals: 9 } } }
+    } } }) });
+    const r = await run({ method: "getMintInfo", params: [ADDR] });
+    assert.equal(r.statusCode, 200);
+    assert.deepEqual(r.body, { result: { decimals: 9 } });
+  }
+  global.fetch = async () => ({ json: async () => ({ result: { value: {
+    owner: "11111111111111111111111111111111",
+    data: { parsed: { type: "mint", info: { decimals: 9 } } }
+  } } }) });
+  const rejected = await run({ method: "getMintInfo", params: [ADDR] });
+  assert.equal(rejected.statusCode, 404);
+  assert.deepEqual(rejected.body, { error: "not_a_mint" });
 });

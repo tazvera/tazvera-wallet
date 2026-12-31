@@ -46,6 +46,7 @@ const COINS = [
   { id: "dai" },
   { id: "stellar" },
   { id: "near" },
+  { id: "sui" },
   { id: "bitcoin-cash" },
 ];
 /* CoinMarketCap symbol for each coin. A coin CMC does not list (or does not answer for) keeps the old path. */
