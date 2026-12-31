@@ -48,8 +48,8 @@ test("the send reads the current price once and uses gasPick; the limit is the a
   const j = wallet.indexOf("\ndefault:", i);
   const seg = wallet.slice(i, j > i ? j : i + 1500);
   assert.equal((seg.match(/eth_gasPrice/g) || []).length, 1, "one price read");
-  assert.match(seg, /gasPick\(BigInt\(pm\.gp\),cp,13n\)/);
-  assert.match(seg, /gasLimit:BigInt\(pm\.gl\)/);
+  assert.match(seg, /gasPick\(positiveUint256\(pm\.gp,"approved gas price"\),cp,13n\)/);
+  assert.match(seg, /gasLimit:positiveUint256\(pm\.gl,"approved gas limit"\)/);
   assert.ok(!/estimateGas|gasFor\(/.test(seg), "no estimate at send time");
 });
 
