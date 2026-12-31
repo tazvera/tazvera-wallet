@@ -18,7 +18,9 @@
     "chainId": 1,
     "rpc": "https://ethereum-rpc.publicnode.com",
     "sourceUrl": "https://chainlist.org/chain/1",
-    "alternates": []
+    "alternates": [
+      "https://eth.drpc.org"
+    ]
   },
   {
     "name": "Polygon",

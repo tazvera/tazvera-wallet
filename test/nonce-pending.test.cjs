@@ -22,7 +22,7 @@ function load(nodeCount, records) {
     broadcastRaw: async () => "0x",
   };
   vm.createContext(ctx);
-  vm.runInContext(fns() + "\n;globalThis.__n=nextNonce;", ctx);
+  vm.runInContext(fns() + "\n;globalThis.__n=nextNonce;globalThis.__lock=withSendLock;", ctx);
   return ctx;
 }
 const rec = (nonce, extra = {}) => Object.assign({ hash: "0x" + nonce, raw: "0x", chain: "0x1", from: "0xME", nonce: String(nonce), t: Date.now() }, extra);
@@ -51,4 +51,29 @@ test("records of another chain or another address are ignored", async () => {
 test("wallet.js: new sends use nextNonce; speed-up keeps its explicit nonce", () => {
   assert.match(wallet, /nonce:t\.nonce==null\?await nextNonce\(W\.address\):BigInt\(t\.nonce\)/);
   assert.doesNotMatch(wallet, /eth_getTransactionCount",\[W\.address,"latest"\]/);
+});
+
+test("concurrent sends for the same account are serialized", async () => {
+  const c = load(0n, []);
+  let active = 0, maxActive = 0;
+  await Promise.all(Array.from({ length: 8 }, (_, i) => c.__lock("0x1|0xme", async () => {
+    active++;
+    maxActive = Math.max(maxActive, active);
+    await new Promise(resolve => setImmediate(resolve));
+    active--;
+    return i;
+  })));
+  assert.equal(maxActive, 1);
+});
+
+test("different accounts do not share the nonce submission lock", async () => {
+  const c = load(0n, []);
+  let active = 0, maxActive = 0;
+  await Promise.all(["0x1|0xa", "0x1|0xb"].map(key => c.__lock(key, async () => {
+    active++;
+    maxActive = Math.max(maxActive, active);
+    await new Promise(resolve => setImmediate(resolve));
+    active--;
+  })));
+  assert.equal(maxActive, 2);
 });
