@@ -1,0 +1,55 @@
+/* Tazvera wallet · app/swap/lifi.js · MIT License · https://github.com/tazvera/tazvera-wallet
+   LI.FI quote client, read-only: it checks the inputs, builds the /quote request, and reads the answer.
+   Nothing here signs or sends a transaction. Approve and swap are a separate step. */
+"use strict";
+var LiFi=(function(){
+  var BASE="https://li.quest/v1";
+  var TIMEOUT_MS=9000;
+  var MAX_SLIPPAGE=0.05;
+  var ADDR=/^0x[0-9a-fA-F]{40}$/;
+  /* amounts are base units (a whole number as text), never a decimal string */
+  var UINT=/^[1-9][0-9]*$/;
+  function need(ok,msg){if(!ok)throw new Error(msg)}
+  /* the /quote URL. Throws on a bad input, so a malformed request is never sent. */
+  function quoteUrl(p){
+    p=p||{};
+    need(Number.isInteger(p.fromChain)&&p.fromChain>0,"fromChain must be a chain id");
+    need(Number.isInteger(p.toChain)&&p.toChain>0,"toChain must be a chain id");
+    need(ADDR.test(String(p.fromToken)),"fromToken must be a 0x address");
+    need(ADDR.test(String(p.toToken)),"toToken must be a 0x address");
+    need(ADDR.test(String(p.fromAddress)),"fromAddress must be a 0x address");
+    need(UINT.test(String(p.fromAmount)),"fromAmount must be a whole number in base units");
+    var slip=p.slippage==null?0.005:Number(p.slippage);
+    need(slip>0&&slip<=MAX_SLIPPAGE,"slippage must be above 0 and at most 5 %");
+    var q=new URLSearchParams({fromChain:String(p.fromChain),toChain:String(p.toChain),fromToken:String(p.fromToken),toToken:String(p.toToken),fromAmount:String(p.fromAmount),fromAddress:String(p.fromAddress),slippage:String(slip)});
+    return BASE+"/quote?"+q.toString();
+  }
+  /* reads the answer: the amount out, the minimum out, which tool routes it, and USD values when LI.FI gives them */
+  function parse(j){
+    need(j&&j.estimate&&j.estimate.toAmount!=null,"no estimate in the answer");
+    var e=j.estimate;
+    return {
+      toAmount:String(e.toAmount),
+      toAmountMin:e.toAmountMin!=null?String(e.toAmountMin):null,
+      tool:(j.toolDetails&&j.toolDetails.name)||j.tool||"",
+      fromAmountUSD:e.fromAmountUSD||null,
+      toAmountUSD:e.toAmountUSD||null
+    };
+  }
+  /* asks LI.FI for a quote. fetchFn is the app's fetch (injected so it can be tested). A timeout and a clear error for every failure. */
+  async function quote(p,fetchFn){
+    var url=quoteUrl(p);
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},TIMEOUT_MS);
+    try{
+      var r=await fetchFn(url,{method:"GET",signal:ac.signal,headers:{"Accept":"application/json"}});
+      if(!r.ok){
+        var msg="LI.FI answered "+r.status;
+        try{var body=await r.json();if(body&&body.message)msg=String(body.message)}catch(e){}
+        throw new Error(msg);
+      }
+      return parse(await r.json());
+    }finally{clearTimeout(tm)}
+  }
+  return {quoteUrl:quoteUrl,parse:parse,quote:quote,BASE:BASE};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=LiFi;
