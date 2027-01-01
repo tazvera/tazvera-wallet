@@ -139,7 +139,7 @@ function solPgLogo(key){
 }
 function solPgHTML(key){
   var tk=solKeyTok(key)||{sym:"SOL"};
-  return '<style>#solGo:not(:disabled){background:#F06D0D;color:#06120E;border-color:#F06D0D}</style>'+
+  return '<style>#solGo:not(:disabled){background:var(--tz-accent);color:var(--tz-on-accent);border-color:var(--tz-accent)}</style>'+
   '<div class="tb"><button class="ib" id="solPgBack" aria-label="back">'+ic("back",20)+'</button><b>'+esc(t("send"))+'</b><span style="margin-left:auto;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;white-space:nowrap">'+esc(t("solNetT"))+'</span></div>'+
   '<div class="one"><div class="lb3">'+esc(t("coin"))+'</div><button class="tok" id="solPgTok">'+solPgLogo(key)+'<div style="flex:1;text-align:left"><b>'+esc(tk.sym)+'</b><small>'+esc(t("solBal"))+' <span id="solPgBal">'+esc(solPgBalText(key))+'</span></small></div>'+ic("chev",20)+'</button>'+
   '<div class="lb3">'+esc(t("solTo"))+'</div><div class="inp"><input id="solTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+esc(t("solToPh"))+'"></div></div>'+
