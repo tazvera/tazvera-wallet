@@ -2,7 +2,7 @@
    Light is the default; html[data-theme=dark] switches the same names. Spacing follows an 8-point grid.
    Names start with --tz- so they do not clash with the older --dz- and --bg tokens still in use. */
 :root{
-  --tz-bg:#F5F5F7;--tz-surface:#FFFFFF;--tz-border:#E8ECF2;--tz-card-edge:#FBD3B5;
+  --tz-bg:#EEF2F8;--tz-surface:#FFFFFF;--tz-border:#DDE3EC;--tz-card-edge:#FBD3B5;
   --tz-text:#111114;--tz-text-2:#4A515C;--tz-text-3:#7A8290;
   --tz-accent:#F06D0D;--tz-on-accent:#111114;--tz-accent-wash:#FFF1E8;
   --tz-qr-bg:#FFFFFF;--tz-qr-ink:#000000;
