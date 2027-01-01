@@ -151,23 +151,23 @@ var SwapPanel=(function(){
   function balText(id){
     var t=byId(id);if(!t)return "";
     if(!S.addr)return "Balance --";
-    var b=st.bal[id];if(b===undefined)return "Balance …";
+    var b=st.bal[id];if(b===undefined)return st.balErr?"Balance --":"Balance …";
     return "Balance "+tokenText(b,t.decimals)+" "+t.symbol;
   }
   /* reads the balances of only the two selected tokens (native coin or ERC-20 balanceOf). A newer request replaces an older one. */
   async function loadBal(){
     var my=++balReq;
     if(!S.addr||!syncChain())return;
-    var net=NetworkRegistry.resolve(NET),out={};
+    var net=NetworkRegistry.resolve(NET),out={},failed=false;
     await Promise.all([st.from,st.to].map(async function(id){
       var t=byId(id);if(!t)return;
       try{
         var r=id===NATIVE?await rpc(net.rpc,"eth_getBalance",[S.addr,"latest"]):await rpc(net.rpc,"eth_call",[{to:t.addr,data:EvmAdapter.balanceOfData(S.addr)},"latest"]);
         out[id]=BigInt(r||"0x0");
-      }catch(e){}
+      }catch(e){failed=true}
     }));
     if(my!==balReq)return;
-    st.bal=out;draw();
+    st.bal=out;st.balErr=failed;draw();
   }
   function panelHTML(){
     if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
@@ -182,7 +182,7 @@ var SwapPanel=(function(){
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
       "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
-        "<div class=\"tz-sw-cardhead\"><span class=\"tz-sw-cardtitle\">Swap</span><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
+        "<div class=\"tz-sw-cardhead\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
         "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button></span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
           pickerHTML("from",st.from)+"</div></div>"+
