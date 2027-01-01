@@ -37,7 +37,7 @@ test("the saved slippage is loaded only when it is a whole value from 0.01 % to 
 
 test("a custom slippage is checked against the same limits before it is saved", () => {
   const src = read("app/swap/swap-panel.js");
-  assert.match(src, /id:"tzSlipApply"/);
+  assert.match(src, /id="tzSlipApply"/);
   assert.match(src, /bp<SLIP_MIN_BPS\|\|bp>SLIP_MAX_BPS/);
 });
 

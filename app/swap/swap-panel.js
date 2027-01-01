@@ -118,14 +118,26 @@ var SwapPanel=(function(){
     });
     sheet(tzSheetHTML({title:side==="from"?"Pay with":"Receive",body:rows,actions:[]}));
   }
-  function settingsSheet(){
-    var btns=SLIP_CHOICES.map(function(bp){
-      var on=bp===SLIP_BPS;
-      return '<button type="button" class="tz-btn tz-btn--'+(on?"primary":"secondary")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>';
-    });
-    var custom='<div class="tz-field tz-slip-custom"><div class="tz-field-row"><input class="tz-field-amount" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5" aria-label="Custom slippage in percent"><span class="tz-slip-unit">%</span></div></div>';
-    var dead='<div class="tz-field tz-dl"><div class="tz-field-top"><span>Deadline</span></div><div class="tz-field-row"><input class="tz-field-amount" id="tzDlInput" type="text" inputmode="numeric" autocomplete="off" value="'+String(DL_MIN)+'" aria-label="Deadline in minutes"><span class="tz-slip-unit">minutes</span></div></div>';
-    sheet(tzSheetHTML({title:"Slippage and deadline",note:"Slippage: the most price change you accept. Deadline: the swap is cancelled if it is not confirmed in this time. Slippage 0.01 % to 5 %, deadline 1 to 60 minutes.",body:[custom,dead],actions:btns.concat([tzButtonHTML("Save",{variant:"secondary",id:"tzSlipApply"})])}));
+  /* Slippage and deadline: a small card under the tune icon, not a full-screen sheet. Closes on a tap outside. */
+  function closeSettingsPop(){
+    var old=document.getElementById("tzSwapPop");if(old)old.remove();
+    document.removeEventListener("click",popOutside,true);
+  }
+  function popOutside(e){var box=document.getElementById("tzSwapPop");if(box&&!box.contains(e.target)&&!(e.target.closest&&e.target.closest("#tzSwapSettings")))closeSettingsPop()}
+  function settingsPop(anchor){
+    closeSettingsPop();
+    var chips=SLIP_CHOICES.map(function(bp){var on=bp===SLIP_BPS;
+      return '<button type="button" class="tz-pop-chip'+(on?" is-on":"")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>'}).join("");
+    var box=document.createElement("div");box.id="tzSwapPop";box.className="tz-pop";box.setAttribute("role","dialog");box.setAttribute("aria-label","Slippage and deadline");
+    box.innerHTML='<div class="tz-pop-sec"><div class="tz-pop-lab">Slippage</div><div class="tz-pop-chips">'+chips+'</div>'+
+      '<div class="tz-pop-row"><input class="tz-pop-in" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Custom" aria-label="Custom slippage in percent"><span class="tz-pop-unit">%</span></div></div>'+
+      '<div class="tz-pop-sec"><div class="tz-pop-lab">Deadline</div><div class="tz-pop-row"><input class="tz-pop-in" id="tzDlInput" type="text" inputmode="numeric" autocomplete="off" value="'+String(DL_MIN)+'" aria-label="Deadline in minutes"><span class="tz-pop-unit">min</span></div></div>'+
+      '<button type="button" class="tz-pop-save" id="tzSlipApply">Save</button>';
+    document.body.appendChild(box);
+    var r=anchor.getBoundingClientRect(),w=box.offsetWidth;
+    box.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+"px";
+    box.style.top=(r.bottom+window.scrollY+6)+"px";
+    setTimeout(function(){document.addEventListener("click",popOutside,true)},0);
   }
   function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
@@ -170,7 +182,7 @@ var SwapPanel=(function(){
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
       "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
-        "<div class=\"tz-sw-cardhead\"><span class=\"tz-sw-cardtitle\">Swap</span><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("settings",22)+"</button></div>"+
+        "<div class=\"tz-sw-cardhead\"><span class=\"tz-sw-cardtitle\">Swap</span><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
         "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button></span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
           pickerHTML("from",st.from)+"</div></div>"+
@@ -344,7 +356,7 @@ var SwapPanel=(function(){
       if(side==="from")st.from=id;else st.to=id;
       closeSheet();rerender();return;
     }
-    if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
+    if(e.target.closest("#tzSwapSettings")){var gear=e.target.closest("#tzSwapSettings");if(document.getElementById("tzSwapPop"))closeSettingsPop();else settingsPop(gear);return}
     if(e.target.closest("#tzSlipApply")){
       /* the custom slippage box is optional: empty keeps the current value. The deadline must be a whole number of minutes. */
       var raw=(document.getElementById("tzSlipInput")||{}).value||"";
@@ -358,10 +370,10 @@ var SwapPanel=(function(){
         SLIP_BPS=BigInt(bp);try{localStorage.setItem("cp3_swap_slip",String(bp))}catch(e){}
       }
       DL_MIN=dl;try{localStorage.setItem("cp3_swap_deadline",String(dl))}catch(e){}
-      closeSheet();rerender();return;
+      closeSettingsPop();rerender();return;
     }
     var slip=e.target.closest("[data-slip]");
-    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
+    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSettingsPop();rerender();return}
     if(e.target.closest("#tzSwapMax")){
       var ma=byId(st.from),mb=st.bal[st.from];
       if(!ma||mb===undefined){toast("Balance is still loading.");return}

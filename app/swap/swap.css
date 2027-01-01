@@ -56,3 +56,17 @@
 /* the messages in the To line ("Enter an amount…", "Getting quote…", errors) are small text, not the big amount */
 .tz-sw-out .tz-swap-muted,.tz-sw-out .tz-swap-err{display:block;font-size:var(--tz-fs-md);font-weight:400;color:var(--tz-text-2);line-height:1.4}
 .tz-sw-out .tz-swap-err{color:var(--tz-danger,var(--tz-text-2))}
+
+/* Slippage and deadline card: small, under the tune icon. Fixed width, tokens only. */
+.tz-pop{position:absolute;z-index:60;width:264px;display:flex;flex-direction:column;gap:var(--tz-s2);padding:var(--tz-s2);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-lg);background:var(--tz-surface);color:var(--tz-text);font-family:var(--tz-font)}
+.tz-pop-sec{display:flex;flex-direction:column;gap:var(--tz-s1)}
+.tz-pop-lab{font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
+.tz-pop-chips{display:flex;gap:var(--tz-s1)}
+.tz-pop-chip{flex:1 1 0;padding:var(--tz-s1) 0;border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-pill);background:transparent;color:var(--tz-text);font-weight:600;font-size:var(--tz-fs-sm);cursor:pointer}
+.tz-pop-chip.is-on{background:var(--tz-accent);border-color:var(--tz-accent);color:var(--tz-surface)}
+.tz-pop-row{display:flex;align-items:center;gap:var(--tz-s1)}
+.tz-pop-in{flex:1;min-width:0;padding:var(--tz-s1) var(--tz-s2);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-md,var(--tz-r-lg));background:transparent;color:var(--tz-text);font:inherit;font-size:var(--tz-fs-md)}
+.tz-pop-in:focus{outline:2px solid var(--tz-accent);outline-offset:1px}
+.tz-pop-unit{font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
+.tz-pop-save{padding:var(--tz-s1) 0;border:0;border-radius:var(--tz-r-pill);background:var(--tz-accent);color:var(--tz-surface);font-weight:600;font-size:var(--tz-fs-md);cursor:pointer}
+.tz-pop-chip:focus-visible,.tz-pop-save:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}

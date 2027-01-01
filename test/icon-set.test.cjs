@@ -35,11 +35,11 @@ test("every icon renders as a 24 px SVG in one of the two shapes", () => {
   }
 });
 
-test("the Material icons are the 13 that matched; lp and swap stay in-house", () => {
+test("the Material icons are the 13 that matched; lp, swap and tune stay in-house", () => {
   const fill = Object.keys(ctx.TZ_ICONS_FILL).sort();
   assert.equal(fill.length, 13);
   const own = Object.keys(ctx.TZ_ICONS).filter((n) => !ctx.TZ_ICONS_FILL[n]);
-  assert.deepEqual(own.sort(), ["lp", "swap"]);
+  assert.deepEqual(own.sort(), ["lp", "swap", "tune"]);
   for (const n of fill) assert.ok(ctx.TZ_ICONS[n], n + " exists in TZ_ICONS");
 });
 
