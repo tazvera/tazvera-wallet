@@ -17,3 +17,12 @@ test("manageTokSheet declares the network list it renders", () => {
   assert.ok(usesNets, "chips use nets");
   assert.ok(fn.indexOf("var nets=") < fn.indexOf("nets.map("), "declared before use");
 });
+
+test("the scroll position is restored after the full-height class, and a switch does not redraw the list", () => {
+  const tall = fn.indexOf('classList.add("tall")');
+  const restore = fn.indexOf("$(\"sheet\").scrollTop=keepY");
+  assert.ok(tall > -1 && restore > tall, "scroll restored after tall");
+  const toggle = fn.slice(fn.indexOf('[data-mttok]'));
+  assert.equal(/manageTokSheet\(\)/.test(toggle), false, "a switch does not redraw the sheet");
+  assert.match(toggle, /aria-checked/);
+});

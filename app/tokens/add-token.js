@@ -66,8 +66,14 @@ function manageTokSheet(pick){
   document.querySelectorAll("[data-mtnet]").forEach(function(b){b.onclick=function(){manageTokSheet(b.getAttribute("data-mtnet"))}});
   /* the Manage tokens sheet opens full screen */
   $("sheet").classList.add("tall");
+  /* set the scroll position again now that the sheet is full height; before this it was clamped to the short layout and jumped */
+  $("sheet").scrollTop=keepY;
   var rowsNow=mtCur();
-  document.querySelectorAll("[data-mttok]").forEach(function(b){b.onclick=function(){var r=rowsNow[Number(b.getAttribute("data-mttok"))];if(!r)return;if((r.mk||MT_KEY)==="solana"){setShownFor("solana",solAllTokens(),r.addr,!r.on)}else if(r.chain==="tron"){tronSetShown(r.addr,!r.on)}else{setShownFor(r.chain,TOKEN_LIST[r.chain],r.addr,!r.on)}load();manageTokSheet()}});
+  document.querySelectorAll("[data-mttok]").forEach(function(b){b.onclick=function(){var r=rowsNow[Number(b.getAttribute("data-mttok"))];if(!r)return;if((r.mk||MT_KEY)==="solana"){setShownFor("solana",solAllTokens(),r.addr,!r.on)}else if(r.chain==="tron"){tronSetShown(r.addr,!r.on)}else{setShownFor(r.chain,TOKEN_LIST[r.chain],r.addr,!r.on)}
+      /* flip only this switch; the list is not redrawn, so the scroll position stays put */
+      r.on=!r.on;b.setAttribute("aria-checked",r.on?"true":"false");b.style.background=r.on?"rgba(240,109,13,.85)":"var(--line)";
+      var knob=b.querySelector("span");if(knob)knob.style.left=r.on?"18px":"2px";
+      load();}});
   var sab=$("solAddBtn");if(sab)sab.onclick=solAddSheet;
 }
 function solAddSheet(){
