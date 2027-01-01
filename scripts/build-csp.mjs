@@ -13,6 +13,7 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 const SERVICES = [
   "https://api.coingecko.com",
   "https://open.er-api.com",
+  "https://li.quest", // LI.FI swap quotes (read-only in this step; no key, public rate limit)
   "https://relay.walletconnect.com",
   "https://relay.walletconnect.org",
   "wss://relay.walletconnect.com",
