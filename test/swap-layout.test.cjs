@@ -15,7 +15,7 @@ test("the action is the shared primary button, with the state label", () => {
 });
 
 test("the card uses the shared field and info rows", () => {
-  assert.match(panel, /class=\\"tz-field\\"/);
+  assert.match(panel, /class=\\"tz-field[ \\"]/);
   assert.match(panel, /tzInfoRowHTML\("Route"/);
   assert.match(panel, /tzInfoRowHTML\("Fee",PancakeRouter\.info\(\)\.fee/);
 });
@@ -48,4 +48,36 @@ test("the review sheet uses the shared sheet, rows and buttons, with the estimat
   assert.match(panel, /tzButtonHTML\("Approve "/);
   assert.match(panel, /tzButtonHTML\("Confirm swap"/);
   assert.match(panel, /"Network fee","Shown when you confirm"|Network fee","Shown when you confirm/);
+});
+
+test("balances, MAX and the deadline setting are wired", () => {
+  for (const id of ["tzBalfrom", "tzBalto", "tzSwapMax", "tzDlInput", "tzSlipApply"]) {
+    assert.ok(panel.includes(id), id);
+  }
+  assert.match(panel, /balanceOfData\(S\.addr\)/);
+  assert.match(panel, /eth_getBalance/);
+  assert.match(panel, /GAS_RESERVE/);
+  assert.match(panel, /cp3_swap_deadline/);
+});
+
+test("the swap deadline comes from the saved setting, not a fixed number", () => {
+  assert.equal(/DEADLINE_S/.test(panel), false);
+  assert.match(panel, /Math\.floor\(Date\.now\(\)\/1000\)\+DL_MIN\*60/);
+  assert.match(panel, /DL_MIN_MIN=1,DL_MAX_MIN=60/);
+});
+
+test("fixed places: the settings gear is inside the card header, not the page header", () => {
+  const head = panel.slice(panel.indexOf('class=\\"tz-sw-head\\"'), panel.indexOf('class=\\"tz-sw-card\\"'));
+  const card = panel.slice(panel.indexOf('class=\\"tz-sw-card\\"'), panel.indexOf('class=\\"tz-sw-rows\\"'));
+  assert.equal(head.includes("tzSwapSettings"), false, "gear must not be in the page header");
+  assert.ok(card.indexOf("tzSwapSettings") > -1 && card.indexOf("tzSwapSettings") < card.indexOf("tzSwapFlip"), "gear sits in the card header, above the From field");
+});
+
+test("fixed places: MAX sits on the From balance line, not between the amount and the token", () => {
+  const from = panel.slice(panel.indexOf('<span>From</span>'), panel.indexOf('id=\\"tzSwapFlip\\"'));
+  assert.ok(from.indexOf("tzSwapMax") > -1 && from.indexOf("tzSwapMax") < from.indexOf('tzSwapAmt'), "MAX is on the top line, before the amount row");
+});
+
+test("the To line messages are small, only the quoted amount is big", () => {
+  assert.match(css, /\.tz-sw-out \.tz-swap-muted,\.tz-sw-out \.tz-swap-err\{[^}]*font-size:var\(--tz-fs-md\)/);
 });

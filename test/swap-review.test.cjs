@@ -28,7 +28,7 @@ test("the in-app approval and the send both use the same transaction", () => {
 
 test("the swap uses the router, the deadline and the minimum received", () => {
   assert.match(src, /PancakeRouter\.router/);
-  assert.match(src, /DEADLINE_S=1200/);
+  assert.match(src, /Math\.floor\(Date\.now\(\)\/1000\)\+DL_MIN\*60/);
   assert.match(src, /PancakeRouter\.minOut\(st\.out,SLIP_BPS\)/);
 });
 
