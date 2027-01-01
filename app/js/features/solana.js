@@ -32,8 +32,9 @@ function solNow(){
   }).catch(function(){return ""});
 }
 function solCardHTML(a){
-  if(!a)return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><small class="soln">'+esc(t("solNone"))+'</small></div>';
-  return '<div class="sol"><div class="solh">'+esc(t("solT"))+'</div><div class="qr"><div id="solqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sola" style="text-align:center;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px">'+esc(a)+'</div><small class="soln">'+esc(t("solNote"))+'</small><button class="b2 g" data-solcopy="'+esc(a)+'">'+ic("copy",19)+esc(t("solCopy"))+'</button></div>';
+  /* The QR and the address only. The note and the Copy button sit in the sheet (solRecvSheet). */
+  if(!a)return '<p class="tz-recv-state">'+esc(t("solNone"))+'</p>';
+  return '<div class="tz-recv-qr"><div id="solqr"></div><img class="tz-recv-logo" src="'+LOGO+'" alt=""></div><div class="tz-recv-addr"><span class="sola">'+esc(a)+'</span></div><button type="button" class="tz-btn tz-btn--primary" data-solcopy="'+esc(a)+'">'+esc(t("solCopy"))+'</button>';
 }
 Object.assign(L.en,{solBal:"Balance",solUsdcNote:"A USDC account needs about 0.002 SOL the first time. Keep a little SOL in this wallet to receive and send USDC.",solUsdcSolWarn:"There is no SOL in this wallet. USDC needs SOL for its account and for sending. Add some SOL first."});
 Object.assign(L.hi,{solBal:"बैलेंस",solUsdcNote:"USDC अकाउंट पहली बार खुलने में लगभग 0.002 SOL लगता है। USDC पाने और भेजने के लिए इस वॉलेट में थोड़ा SOL रखें।",solUsdcSolWarn:"इस वॉलेट में SOL नहीं है। USDC के अकाउंट और भेजने के लिए SOL चाहिए। पहले थोड़ा SOL डालें।"});
@@ -394,11 +395,13 @@ function solLoadHistory(){
 function solRecvSheet(sym){
   var all=tokens(),k=all.find(function(x){return x.id===solIdOf(sym||"SOL")})||all[0];
   if(!k)return;
-  sheet('<div class="grab"></div><div class="tdh"><span class="ci big">'+(k.img?'<img src="'+k.img+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><div class="nm"><b>'+esc(k.name)+'</b></div><small>'+esc(k.sym+" · Solana")+'</small></div></div><div id="solBody" style="margin-top:14px"></div>');
+  var coin='<div class="tz-recv-coin"><span class="tz-recv-coin-mark">'+(k.img?'<img src="'+esc(k.img)+'" alt="">':'<b>'+esc(k.sym.slice(0,1))+'</b>')+'</span><div><b>'+esc(k.name)+'</b><small>'+esc(k.sym+" · Solana")+'</small></div></div>';
+  sheet(tzSheetHTML({title:k.name,note:t("solNote"),body:[coin,'<div id="solBody"></div>']}));
   solNow().then(function(a){
     var b=document.getElementById("solBody");if(!b)return;
     b.innerHTML=solCardHTML(a);
-    if(a&&window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
+    if(!a)return;
+    if(window.QRCode){try{new QRCode(document.getElementById("solqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   });
 }
 window.tzSolRecv=solRecvSheet;

@@ -42,13 +42,18 @@ function btcTokens(){
 function btcTotal(){var r=btcTokens()[0];if(!r||r.bal==null)return null;if(r.bal===0)return 0;var p=rowPx(r);return p>0?r.bal*p:null}
 /* Receive: the logo, the name, the QR, the address and a copy button. Nothing else. */
 function btcRecvSheet(){
-  sheet('<div class="grab"></div><div class="tdh"><span class="ci big"><img src="'+netLogo("bitcoin")+'" alt=""></span><div><div class="nm"><b>Bitcoin</b></div><small>BTC · Bitcoin</small></div></div><div id="btcBody" style="margin-top:14px"><small class="soln">'+esc(t("btcLoading"))+'</small></div>');
+  sheet(tzSheetHTML({title:"Bitcoin",note:"BTC · Bitcoin",
+    body:['<div id="btcBody"><p class="tz-recv-state">'+esc(t("btcLoading"))+'</p></div>'],
+    actions:[tzButtonHTML(t("btcCopy"),{id:"btcCopyBtn",disabled:true})]}));
   btcAddrNow().then(function(a){
     var b=document.getElementById("btcBody");if(!b)return;
-    if(!a){b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>';return}
-    b.innerHTML='<div class="sol"><div class="qr"><div id="btcqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("btcNote"))+'</small><button class="b2 g" data-btccopy="'+esc(a)+'">'+ic("copy",19)+esc(t("btcCopy"))+'</button></div>';
+    var copy=document.getElementById("btcCopyBtn");
+    if(!a){b.innerHTML='<p class="tz-recv-state">'+esc(t("btcNoAddr"))+'</p>';return}
+    b.innerHTML='<div class="tz-recv-qr"><div id="btcqr"></div><img class="tz-recv-logo" src="'+LOGO+'" alt=""></div>'+
+      '<div class="tz-recv-addr">'+esc(a)+'</div><p class="tz-recv-note">'+esc(t("btcNote"))+'</p>';
+    if(copy){copy.disabled=false;copy.removeAttribute("aria-disabled");copy.setAttribute("data-btccopy",a)}
     if(window.QRCode){try{new QRCode(document.getElementById("btcqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
-  }).catch(function(){var b=document.getElementById("btcBody");if(b)b.innerHTML='<small class="soln">'+esc(t("btcNoAddr"))+'</small>'});
+  }).catch(function(){var b=document.getElementById("btcBody");if(b)b.innerHTML='<p class="tz-recv-state">'+esc(t("btcNoAddr"))+'</p>'});
 }
 document.addEventListener("click",function(e){
   var b=e.target&&e.target.closest?e.target.closest("[data-btccopy]"):null;if(!b)return;

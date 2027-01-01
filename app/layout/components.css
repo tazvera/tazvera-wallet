@@ -25,3 +25,16 @@
 #cGo.btn{background:var(--tz-accent);color:var(--tz-on-accent);border-color:var(--tz-accent)}
 /* Manage tokens: the sheet fills the whole screen */
 .sheet.tall{max-height:100vh;max-height:100dvh;height:100vh;height:100dvh;border-radius:0;overflow-y:auto}
+
+/* Receive sheets (Bitcoin, Solana): QR on a white card, address below, same spacing as other sheets. */
+.tz-recv-coin{display:flex;align-items:center;gap:var(--tz-s2);font-family:var(--tz-font)}
+.tz-recv-coin b{display:block;font-size:var(--tz-fs-md);color:var(--tz-text)}
+.tz-recv-coin small{font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
+.tz-recv-coin-mark{width:40px;height:40px;border-radius:var(--tz-r-pill);background:var(--tz-surface);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.tz-recv-coin-mark img{width:100%;height:100%;object-fit:contain}
+.tz-recv-qr{position:relative;width:228px;max-width:100%;aspect-ratio:1;margin:var(--tz-s2) auto 0;padding:var(--tz-s2);background:var(--tz-qr-bg);border-radius:var(--tz-r-md);box-sizing:border-box}
+.tz-recv-qr canvas,.tz-recv-qr img{display:block;width:100%!important;height:auto!important}
+/* QR colours come from --tz-qr-bg / --tz-qr-ink and stay fixed in every theme: scanners need that contrast. */
+.tz-recv-logo{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:var(--tz-r-sm);border:4px solid var(--tz-qr-bg);background:var(--tz-qr-ink)}
+.tz-recv-addr{margin-top:var(--tz-s2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--tz-fs-sm);line-height:1.6;color:var(--tz-text);text-align:center;word-break:break-all}
+.tz-recv-note,.tz-recv-state{margin:var(--tz-s1) 0 0;font-size:var(--tz-fs-sm);color:var(--tz-text-2);text-align:center;line-height:1.4}
