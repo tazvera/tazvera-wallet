@@ -35,7 +35,8 @@ for m in re.finditer(r'"(0x[0-9a-fA-F]+)":\[|"address":\s*"(0x[0-9a-fA-F]{40})"'
     else:
         pairs.append((chain, m.group(2).lower()))
 
-BAD = re.compile(r"<script|\bon[a-z]+\s*=|javascript:|<foreignObject|xlink:href\s*=\s*['\"]?(?!#)|href\s*=\s*['\"]\s*https?:", re.I)
+# "#id" references stay inside the file and load nothing; any other href/xlink:href is an outside link.
+BAD = re.compile(r"<script|\bon[a-z]+\s*=|javascript:|<foreignObject|(?:xlink:)?href\s*=\s*['\"]\s*(?!#)", re.I)
 
 keep = {}
 skipped_bad = []
