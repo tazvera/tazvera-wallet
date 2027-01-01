@@ -1,0 +1,33 @@
+name: version
+
+# After every merge into main, the patch version grows on its own:
+# 0.1.0 -> 0.1.1 -> 0.1.2 ... and the APK versionCode follows it.
+# Nobody types the number by hand. The commit this workflow makes is by
+# github-actions[bot], so the `if:` below skips it and the loop stops.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Bump APP_VERSION (patch + 1)
+        run: node scripts/bump-version.mjs
+      - name: Keep the service-worker cache in step with 00-config.js
+        run: node scripts/cache-guard.mjs --write
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/js/00-config.js sw.js sw-cache.json
+          git commit -m "Version $(node -e "const c=require('fs').readFileSync('app/js/00-config.js','utf8');console.log(/APP_VERSION=\"([^\"]+)\"/.exec(c)[1])") (auto)"
+          git push
