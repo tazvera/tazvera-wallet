@@ -38,3 +38,8 @@
 .tz-recv-logo{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:var(--tz-r-sm);border:4px solid var(--tz-qr-bg);background:var(--tz-qr-ink)}
 .tz-recv-addr{margin-top:var(--tz-s2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:var(--tz-fs-sm);line-height:1.6;color:var(--tz-text);text-align:center;word-break:break-all}
 .tz-recv-note,.tz-recv-state{margin:var(--tz-s1) 0 0;font-size:var(--tz-fs-sm);color:var(--tz-text-2);text-align:center;line-height:1.4}
+
+/* Plain text input inside a shared field (wallet name, token address). Same height and edge as the amount fields. */
+.tz-input{width:100%;box-sizing:border-box;min-height:var(--tz-h-field);padding:0 var(--tz-s2);border:var(--tz-bw) solid var(--tz-border);border-radius:var(--tz-r-md);background:var(--tz-bg);color:var(--tz-text);font-family:var(--tz-font);font-size:var(--tz-fs-md)}
+.tz-input::placeholder{color:var(--tz-text-3)}
+.tz-input:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
