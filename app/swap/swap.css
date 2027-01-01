@@ -70,3 +70,10 @@
 .tz-pop-unit{font-size:var(--tz-fs-sm);color:var(--tz-text-2)}
 .tz-pop-save{padding:var(--tz-s1) 0;border:0;border-radius:var(--tz-r-pill);background:var(--tz-accent);color:var(--tz-surface);font-weight:600;font-size:var(--tz-fs-md);cursor:pointer}
 .tz-pop-chip:focus-visible,.tz-pop-save:focus-visible{outline:2px solid var(--tz-accent);outline-offset:2px}
+
+/* success mark at the top of the result sheet */
+.tz-sw-mark{display:flex;justify-content:center;padding:var(--tz-s2) 0}
+.tz-sw-mark--ok{color:var(--tz-success)}
+/* 25 % / 50 % / MAX on the balance line */
+.tz-sw-pcts{display:inline-flex;gap:var(--tz-s1);flex-wrap:wrap;justify-content:flex-end}
+.tz-sw-pcts .tz-sw-max{padding:2px var(--tz-s1)}

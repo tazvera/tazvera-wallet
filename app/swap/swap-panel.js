@@ -190,7 +190,7 @@ var SwapPanel=(function(){
       "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
         "<div class=\"tz-sw-cardhead\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
-        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button></span></div>"+
+        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><span class=\"tz-sw-pcts\"><button type=\"button\" class=\"tz-sw-max\" data-pct=\"25\">25%</button><button type=\"button\" class=\"tz-sw-max\" data-pct=\"50\">50%</button><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\" data-pct=\"100\">MAX</button></span></span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
           pickerHTML("from",st.from)+"</div></div>"+
         "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
@@ -278,7 +278,8 @@ var SwapPanel=(function(){
       rows.push(tzInfoRowHTML("Transaction",hash.slice(0,10)+"…"+hash.slice(-6)));
       rows.push('<a class="tz-row tz-row-link" href="'+esc2(PancakeRouter.info().explorer)+'/tx/'+esc2(hash)+'" target="_blank" rel="noopener noreferrer"><span class="tz-row-label">Explorer</span><span class="tz-row-value">View on the explorer</span></a>');
     }
-    sheet(tzSheetHTML({title:title,note:text,body:rows,actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
+    var mark=tone==="ok"?'<div class="tz-sw-mark tz-sw-mark--ok" aria-hidden="true">'+tzIcon("check",40)+'</div>':"";
+    sheet(tzSheetHTML({title:title,note:text,body:(mark?[mark]:[]).concat(rows),actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
     var d=document.getElementById("tzSwapDone");if(d)d.onclick=onBtn;
   }
   /* Signs and sends one transaction after the PIN. Success is shown only when the chain reports a successful receipt. */
@@ -382,12 +383,14 @@ var SwapPanel=(function(){
     }
     var slip=e.target.closest("[data-slip]");
     if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSettingsPop();rerender();return}
-    if(e.target.closest("#tzSwapMax")){
+    var pctBtn=e.target.closest("[data-pct]");
+    if(pctBtn){
       var ma=byId(st.from),mb=st.bal[st.from];
       if(!ma||mb===undefined){toast("Balance is still loading.");return}
       var max=ma.id===NATIVE?(mb>GAS_RESERVE?mb-GAS_RESERVE:0n):mb;
       if(max<=0n){toast("Not enough balance to swap.");return}
-      st.amt=tokenText(max,ma.decimals);
+      var pct=BigInt(pctBtn.getAttribute("data-pct"));
+      st.amt=tokenText(max*pct/100n,ma.decimals);
       var inp=document.getElementById("tzSwapAmt");if(inp)inp.value=st.amt;
       quote();return;
     }

@@ -81,3 +81,9 @@ test("fixed places: MAX sits on the From balance line, not between the amount an
 test("the To line messages are small, only the quoted amount is big", () => {
   assert.match(css, /\.tz-sw-out \.tz-swap-muted,\.tz-sw-out \.tz-swap-err\{[^}]*font-size:var\(--tz-fs-md\)/);
 });
+
+test("the balance line has 25 %, 50 % and MAX; MAX keeps its id", () => {
+  assert.ok(panel.includes('data-pct=\\"25\\"'));
+  assert.ok(panel.includes('data-pct=\\"50\\"'));
+  assert.ok(panel.includes('id=\\"tzSwapMax\\" data-pct=\\"100\\"'));
+});
