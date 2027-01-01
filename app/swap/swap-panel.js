@@ -20,6 +20,8 @@ var SwapPanel=(function(){
   /* MAX keeps this much native coin for the network fee (0.003 BNB or ETH), so the send can still pay for gas */
   var GAS_RESERVE=3000000000000000n;
   var balReq=0,balKey="";
+  /* LI.FI's chain list: read once per page load. lifiState: "" not asked, "loading", "ok", "error". */
+  var lifiChains=null,lifiState="",netSeen=null;
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -34,16 +36,25 @@ var SwapPanel=(function(){
     var src=t.id===NATIVE?nativeLogo():"app/assets/tokens/"+String(t.addr).toLowerCase()+".png";
     return '<span class="'+cls+'"><span class="tz-tok-letter" aria-hidden="true">'+letter+'</span><img alt="" src="'+esc2(src)+'"></span>';
   }
+  /* LI.FI mode: the wallet's network has no router here, so LI.FI quotes it. Its native coin is the zero address in LI.FI. */
+  var ZERO_ADDR="0x0000000000000000000000000000000000000000";
+  function lifiMode(){var n=N();return !!n&&!PancakeRouter.has(n.chainId)}
+  function lifiReady(){return lifiMode()&&lifiState==="ok"&&LiFi.supports(lifiChains,N().dec)}
+  function chainInfo(){
+    if(!lifiMode()){var r=PancakeRouter.info();return {chainId:r.chainId,name:r.name,label:r.label,nativeSym:r.nativeSym,nativeName:r.nativeName,wrapped:PancakeRouter.wbnb,fee:r.fee}}
+    var n=N();return {chainId:n.chainId,name:"LI.FI",label:n.name,nativeSym:n.sym,nativeName:n.sym,wrapped:ZERO_ADDR,fee:"In the quote"};
+  }
   function tokens(){
     syncChain();
-    var info=PancakeRouter.info();
-    var list=[{id:NATIVE,symbol:info.nativeSym,name:info.nativeName,decimals:18,addr:PancakeRouter.wbnb}];
+    var info=chainInfo();
+    var list=[{id:NATIVE,symbol:info.nativeSym,name:info.nativeName,decimals:18,addr:info.wrapped}];
     ((typeof TOKEN_LIST!=="undefined"&&TOKEN_LIST[info.chainId])||[]).forEach(function(t){
-      if(String(t.address).toLowerCase()===PancakeRouter.wbnb.toLowerCase())return;
+      if(String(t.address).toLowerCase()===String(info.wrapped).toLowerCase())return;
       list.push({id:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,addr:t.address});
     });
     /* the saved "To" token may belong to another network (BSC USDT on Ethereum): fall back to a token of this list */
-    if(!list.some(function(t){return t.id===st.to})){st.to=(list[1]||list[0]).id}
+    if(!list.some(function(t){return t.id===st.from}))st.from=NATIVE;
+    if(!list.some(function(t){return t.id===st.to})||st.to===st.from){st.to=(list.find(function(t){return t.id!==st.from})||list[0]).id}
     return list;
   }
   function byId(id){return tokens().find(function(t){return t.id===id})||null}
@@ -56,12 +67,19 @@ var SwapPanel=(function(){
   }
   function esc2(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   async function quote(){
-    var my=++st.req;st.out=null;st.impact=null;st.err="";
-    if(!syncChain()){st.err="Switch the network to BNB Smart Chain or Ethereum to swap.";draw();return}
+    var my=++st.req;st.out=null;st.impact=null;st.err="";st.lifiTool="";st.lifiQuote=null;
+    var viaLifi=lifiMode();
+    if(viaLifi&&!lifiReady()){
+      if(lifiState==="")ensureChains();
+      st.err=lifiState==="error"?"Could not check swap support for this network. Check your connection.":"Checking swap support…";
+      return draw();
+    }
+    if(!viaLifi&&!syncChain()){st.err="Switch the network to a supported network to swap.";draw();return}
     var a=byId(st.from),b=byId(st.to);
     if(!a||!b||a.id===b.id){st.err="Choose two different tokens.";return draw()}
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);
     if(!base||base<=0n){st.busy=false;st.err=st.amt?"Enter a valid amount.":"";return draw()}
+    if(viaLifi)return quoteLifi(my,a,b,base);
     var path=PancakeRouter.path(a.addr,b.addr);
     var q=PancakeRouter.quoteCall(base,path);
     if(!q){st.err="No route for this pair.";return draw()}
@@ -78,6 +96,22 @@ var SwapPanel=(function(){
     if(st.out!=null&&st.out>0n&&!st.err){
       try{var imp=await impactOf(a,b,base,st.out,path);if(my===st.req){st.impact=imp;draw()}}catch(e){}
     }
+  }
+  /* LI.FI quote for a network without a router. Read-only: nothing is signed or sent. */
+  function lifiParams(a,b,base){
+    var n=N();
+    return {fromChain:n.dec,toChain:n.dec,fromToken:a.id===NATIVE?ZERO_ADDR:a.addr,toToken:b.id===NATIVE?ZERO_ADDR:b.addr,fromAmount:base.toString(),fromAddress:S.addr,slippage:Number(SLIP_BPS)/10000};
+  }
+  async function quoteLifi(my,a,b,base){
+    var n=N();st.busy=true;draw();
+    try{
+      var r=await LiFi.quote(lifiParams(a,b,base),function(u,o){return fetch(u,o)});
+      if(my!==st.req)return;
+      st.busy=false;st.lifiTool=r.tool||"";st.lifiQuote=r;
+      var out=BigInt(r.toAmount);
+      if(out<=0n)st.err="No quote on this network for this pair.";else st.out=out;
+    }catch(e){if(my!==st.req)return;st.busy=false;st.err=e&&e.message?e.message:"Could not get a quote. Check your connection and try again."}
+    draw();
   }
   /* price impact: how much this trade's own size moves the price. Compared with a trade of 1% of the amount, at the same moment. */
   async function impactOf(a,b,base,out,path){
@@ -139,9 +173,11 @@ var SwapPanel=(function(){
     box.style.top=(r.bottom+window.scrollY+6)+"px";
     setTimeout(function(){document.addEventListener("click",popOutside,true)},0);
   }
-  function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
+  function lifiSendOn(){return tzFeatureOn("swapLifiSend")}
+  function canReview(){return (!lifiMode()||lifiSendOn())&&!st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
     if(!st.amt)return "Enter an amount";
+    if(lifiMode()&&!lifiSendOn())return st.err?"Unavailable":st.busy?"Getting quote…":st.out?"Swap here: coming next":"No quote";
     if(st.err)return "Unavailable";
     if(st.busy)return "Getting quote…";
     return canReview()?"Review swap":"No quote";
@@ -153,7 +189,7 @@ var SwapPanel=(function(){
     var base=EvmAdapter.amountToBase(st.amt,a.decimals);if(!base||base<=0n)return "—";
     return "1 "+a.symbol+" = "+tokenText(st.out*(10n**BigInt(a.decimals))/base,b.decimals)+" "+b.symbol;
   }
-  function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
+  function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol+(lifiMode()&&st.lifiTool?" · "+st.lifiTool:""):"—"}
   /* the balance line under a card label: "--" with no wallet, "…" while loading */
   function balText(id){
     var t=byId(id);if(!t)return "";
@@ -164,7 +200,7 @@ var SwapPanel=(function(){
   /* reads the balances of only the two selected tokens (native coin or ERC-20 balanceOf). A newer request replaces an older one. */
   async function loadBal(){
     var my=++balReq;
-    if(!S.addr||!syncChain())return;
+    if(!S.addr)return;
     var net=NetworkRegistry.resolve(NET),out={},failed=false;
     await Promise.all([st.from,st.to].map(async function(id){
       var t=byId(id);if(!t)return;
@@ -176,8 +212,26 @@ var SwapPanel=(function(){
     if(my!==balReq)return;
     st.bal=out;st.balErr=failed;draw();
   }
+  /* the network message: the wallet's chain is checked against LI.FI's list; the list is read once, then the panel is redrawn */
+  function ensureChains(){
+    if(lifiState!=="")return;
+    lifiState="loading";
+    LiFi.chains(function(u,o){return fetch(u,o)}).then(function(set){lifiChains=set;lifiState="ok";redrawPanel()},function(){lifiState="error";redrawPanel()});
+  }
+  function redrawPanel(){var el=document.getElementById("tzSwapPanel");if(el)el.outerHTML=panelHTML()}
+  function unsupportedHTML(){
+    var n=N(),name=n?n.name:"this network",msg;
+    if(lifiState==="")ensureChains();
+    if(lifiState==="loading"||lifiState==="")msg="Checking swap support for "+name+"…";
+    else if(lifiState==="error")msg="Could not check swap support for "+name+". Check your connection and try again.";
+    else if(n&&LiFi.supports(lifiChains,n.dec))msg=name+" is on LI.FI. Quotes for this network come in the next step.";
+    else msg="Swap is not available on "+name+" yet.";
+    return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">'+esc2(msg)+'</p></section>';
+  }
   function panelHTML(){
-    if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
+    /* a new network starts with no amount, quote or balance: nothing from the last chain carries over */
+    if(S.net!==netSeen){netSeen=S.net;st.amt="";st.out=null;st.impact=null;st.err="";st.bal={};balKey=""}
+    if(!syncChain()&&!lifiReady())return unsupportedHTML();
     var ready=canReview();
     var key=NET+"|"+(S.addr||"")+"|"+st.from+"|"+st.to;
     if(key!==balKey){balKey=key;setTimeout(loadBal,0)}
@@ -187,7 +241,7 @@ var SwapPanel=(function(){
        From: label + balance + MAX (top line); amount + token button (amount line).
        flip button (centre), To: label + balance (top line); amount + token button (amount line). */
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
-      "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
+      "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(chainInfo().name+" · "+chainInfo().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
         "<div class=\"tz-sw-cardhead\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
         "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><span class=\"tz-sw-pcts\"><button type=\"button\" class=\"tz-sw-max\" data-pct=\"25\">25%</button><button type=\"button\" class=\"tz-sw-max\" data-pct=\"50\">50%</button><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\" data-pct=\"100\">MAX</button></span></span></div>"+
@@ -201,7 +255,7 @@ var SwapPanel=(function(){
       "<div class=\"tz-sw-rows\">"+
         tzInfoRowHTML("Rate",rateText())+
         tzInfoRowHTML("Route",routeText())+
-        tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+
+        tzInfoRowHTML("Fee",chainInfo().fee+(lifiMode()?"":" ("+chainInfo().name+")"))+
         tzInfoRowHTML("Slippage",slipText())+impactRow()+
       "</div>"+
       "<div class=\"tz-sw-action\">"+tzButtonHTML(btnLabel(),{variant:"primary",id:"tzSwapReview",disabled:!ready})+"</div>"+
@@ -216,7 +270,7 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Rate",rateText())+tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
+    if(rows)rows.innerHTML=tzInfoRowHTML("Rate",rateText())+tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",chainInfo().fee+(lifiMode()?"":" ("+chainInfo().name+")"))+tzInfoRowHTML("Slippage",slipText())+impactRow();
   }
   /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
   function rerender(){
@@ -225,9 +279,9 @@ var SwapPanel=(function(){
     quote();
   }
   /* Read-only: asks the token contract how much the router may already spend from this wallet. */
-  async function allowanceOf(a){
+  async function allowanceOf(a,spender){
     if(a.id===NATIVE)return null;
-    var c=PancakeRouter.allowanceCall(S.addr,PancakeRouter.router,a.addr);
+    var c=PancakeRouter.allowanceCall(S.addr,spender||PancakeRouter.router,a.addr);
     var net=NetworkRegistry.resolve(NET);
     var res=await rpc(net.rpc,"eth_call",[{to:c.to,data:c.data},"latest"]);
     return BigInt(res||"0x0");
@@ -246,14 +300,14 @@ var SwapPanel=(function(){
     if(!data)throw Object.assign(new Error("No route for this pair. Nothing was sent."),{appSide:true});
     return {from:S.addr,to:PancakeRouter.router,value:p.a.id===NATIVE?"0x"+p.base.toString(16):"0x0",data:data};
   }
-  function approveTx(p){
-    return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(PancakeRouter.router,p.base)};
+  function approveTx(p,spender){
+    return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(spender||PancakeRouter.router,p.base)};
   }
   /* The wallet must be on BNB Smart Chain (chain id 56); otherwise nothing is sent. */
   async function requireChain(){
-    var want=PancakeRouter.info().chainId;
+    var want=chainInfo().chainId;
     var id=await window.tazveraProvider.request({method:"eth_chainId",params:[]});
-    if(String(id).toLowerCase()!==want)throw Object.assign(new Error("Switch the wallet to "+PancakeRouter.info().label+". Nothing was sent."),{appSide:true});
+    if(String(id).toLowerCase()!==want)throw Object.assign(new Error("Switch the wallet to "+chainInfo().label+". Nothing was sent."),{appSide:true});
   }
   async function gasFor(tx){
     var net=NetworkRegistry.resolve(NET);
@@ -310,8 +364,48 @@ var SwapPanel=(function(){
     });
   }
   /* Opens the summary sheet. If an approval is missing, the first button approves; otherwise it confirms the swap. */
+  /* LI.FI's review: the approval goes to LI.FI's approval address; the swap is re-quoted right before it is sent */
+  async function reviewLifi(p){
+    var q=st.lifiQuote;
+    if(!q||!q.approvalAddress&&p.a.id!==NATIVE){st.err="No quote for this pair. Try again.";return draw()}
+    var need=false,needTxt="No approval needed for "+p.a.symbol;
+    try{
+      if(p.a.id!==NATIVE){var alw=await allowanceOf(p.a,q.approvalAddress);need=alw<p.base;needTxt=need?"Approval needed first":"Already approved for LI.FI"}
+    }catch(e){needTxt="Could not check approval. Try again.";need=null}
+    var action=need===null?"":(need
+      ?tzButtonHTML("Approve "+p.a.symbol,{variant:"primary",id:"tzSwapApprove"})
+      :tzButtonHTML("Confirm swap",{variant:"primary",id:"tzSwapConfirm"}));
+    sheet(tzSheetHTML({
+      title:"Review swap",
+      note:"Input is estimated. You will receive at least "+tokenText(BigInt(q.toAmountMin||"0"),p.b.decimals)+" "+p.b.symbol+", or the transaction will revert.",
+      body:[
+        tzInfoRowHTML("You pay",tokenText(p.base,p.a.decimals)+" "+p.a.symbol),
+        tzInfoRowHTML("You receive (estimated)",tokenText(st.out,p.b.decimals)+" "+p.b.symbol),
+        tzInfoRowHTML("Minimum received",tokenText(BigInt(q.toAmountMin||"0"),p.b.decimals)+" "+p.b.symbol),
+        tzInfoRowHTML("Route",q.tool||"LI.FI"),
+        tzInfoRowHTML("Approval",needTxt),
+        tzInfoRowHTML("Network fee","Shown when you confirm")
+      ],
+      actions:action?[action]:[]
+    }));
+  }
+  /* sends the swap: a fresh quote first. If the minimum received fell below the one shown, nothing is sent. */
+  async function confirmLifi(p){
+    var old=st.lifiQuote;if(!old)return;
+    var fresh;
+    try{fresh=await LiFi.quote(lifiParams(p.a,p.b,p.base),function(u,o){return fetch(u,o)})}
+    catch(e){resultSheet("Not sent","Could not refresh the quote. Nothing was sent.","Close",function(){closeSheet()},"","bad");return}
+    if(BigInt(fresh.toAmountMin||"0")<BigInt(old.toAmountMin||"0")){
+      resultSheet("Price moved","The minimum you would receive went down. Nothing was sent. Review again.","Review again",function(){review()},"","warn");return;
+    }
+    var tx;
+    try{tx=LiFi.checkTx(fresh.transactionRequest,N().dec,S.addr)}
+    catch(e){resultSheet("Not sent",e.message+". Nothing was sent.","Close",function(){closeSheet()},"","bad");return}
+    sendOne(tx,"swap");
+  }
   async function review(){
     var p=plan();
+    if(lifiMode()&&canReview()&&p.a&&p.b&&typeof sheet==="function"&&!busy)return reviewLifi(p);
     if(!canReview()||!p.a||!p.b||typeof sheet!=="function"||busy)return;
     var need=false,needTxt="No approval needed for "+p.a.symbol;
     try{
@@ -345,8 +439,8 @@ var SwapPanel=(function(){
     if(!t)return;
     if(t.id==="tzSwapReview"){review();return}
     var p=plan();
-    if(t.id==="tzSwapApprove")sendOne(approveTx(p),"approve");
-    if(t.id==="tzSwapConfirm")sendOne(swapTx(p),"swap");
+    if(t.id==="tzSwapApprove")sendOne(approveTx(p,lifiMode()&&st.lifiQuote?st.lifiQuote.approvalAddress:null),"approve");
+    if(t.id==="tzSwapConfirm"){if(lifiMode())confirmLifi(p);else sendOne(swapTx(p),"swap")}
   });
   var timer=null;
   /* a short pause after typing, so one quote request covers a burst of keys */

@@ -11,9 +11,9 @@ test("every send goes through the PIN first", () => {
   assert.match(src, /function sendOne\(tx,kind\)\{\s*pinPad\(/);
 });
 
-test("the wallet must be on BNB Smart Chain (0x38) before sending", () => {
+test("the wallet must be on the swap network (router chain or LI.FI network) before sending", () => {
   assert.match(src, /eth_chainId/);
-  assert.match(src, /PancakeRouter\.info\(\)\.chainId/);
+  assert.match(src, /chainInfo\(\)\.chainId/);
 });
 
 test("success is shown only from a successful receipt", () => {

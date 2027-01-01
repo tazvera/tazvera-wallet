@@ -17,7 +17,7 @@ test("the action is the shared primary button, with the state label", () => {
 test("the card uses the shared field and info rows", () => {
   assert.match(panel, /class=\\"tz-field[ \\"]/);
   assert.match(panel, /tzInfoRowHTML\("Route"/);
-  assert.match(panel, /tzInfoRowHTML\("Fee",PancakeRouter\.info\(\)\.fee/);
+  assert.match(panel, /tzInfoRowHTML\("Fee",chainInfo\(\)\.fee/);
 });
 
 test("the flip button swaps the two tokens and re-quotes", () => {
@@ -86,4 +86,32 @@ test("the balance line has 25 %, 50 % and MAX; MAX keeps its id", () => {
   assert.ok(panel.includes('data-pct=\\"25\\"'));
   assert.ok(panel.includes('data-pct=\\"50\\"'));
   assert.ok(panel.includes('id=\\"tzSwapMax\\" data-pct=\\"100\\"'));
+});
+
+test("part 2: the swap follows the wallet network and asks LI.FI which networks it can use", () => {
+  assert.match(panel, /if\(S\.net!==netSeen\)\{netSeen=S\.net;st\.amt="";st\.out=null;/);
+  assert.match(panel, /if\(!list\.some\(function\(t\)\{return t\.id===st\.from\}\)\)st\.from=NATIVE;/);
+  assert.match(panel, /LiFi\.chains\(/);
+  assert.match(panel, /LiFi\.supports\(lifiChains,n\.dec\)/);
+  assert.match(panel, /Swap is not available on "\+name\+" yet\./);
+  assert.equal(/Swap works on BNB Smart Chain and Ethereum/.test(panel), false, "the old fixed message is gone");
+});
+
+test("part 2.5: LI.FI quotes a network without a router, and nothing is sent there", () => {
+  assert.match(panel, /if\(viaLifi\)return quoteLifi\(my,a,b,base\);/);
+  assert.match(panel, /function canReview\(\)\{return \(!lifiMode\(\)\|\|lifiSendOn\(\)\)&&/);
+  assert.match(panel, /"Swap here: coming next"/);
+  assert.match(panel, /fromToken:a\.id===NATIVE\?ZERO_ADDR:a\.addr/);
+  assert.match(panel, /function chainInfo\(\)/);
+  assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app", "swap", "pancake-router.js"), "utf8"), /has:function\(id\)/);
+});
+
+test("part 3: approve and swap on LI.FI networks sit behind the swapLifiSend flag, off by default", () => {
+  const flags = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app", "js", "00-features.js"), "utf8");
+  assert.match(flags, /swapLifiSend:false,/);
+  assert.match(panel, /function lifiSendOn\(\)\{return tzFeatureOn\("swapLifiSend"\)\}/);
+  assert.match(panel, /function canReview\(\)\{return \(!lifiMode\(\)\|\|lifiSendOn\(\)\)&&/);
+  assert.match(panel, /LiFi\.checkTx\(fresh\.transactionRequest,N\(\)\.dec,S\.addr\)/);
+  assert.match(panel, /if\(BigInt\(fresh\.toAmountMin\|\|"0"\)<BigInt\(old\.toAmountMin\|\|"0"\)\)/);
+  assert.match(panel, /var want=chainInfo\(\)\.chainId;/);
 });

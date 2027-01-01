@@ -19,6 +19,8 @@ var PancakeRouter=(function(){
     get wbnb(){return WBNB},
     info:function(){return CUR},
     setChain:function(id){var c=CHAINS[String(id||"").toLowerCase()];if(!c)return false;CUR=c;ROUTER=c.router;WBNB=c.wbnb;return true},
+    /* true when this router covers the chain; no side effects */
+    has:function(id){return !!CHAINS[String(id||"").toLowerCase()]},
     /* the path a swap takes: directly, or through WBNB when neither side is WBNB */
     path:function(tokenIn,tokenOut){
       if(!HEX_ADDR.test(String(tokenIn))||!HEX_ADDR.test(String(tokenOut)))return null;

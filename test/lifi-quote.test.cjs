@@ -32,7 +32,7 @@ test("a bad input is refused before anything is sent", () => {
 
 test("the answer is read: amount out, minimum, tool and USD values", () => {
   const r = LiFi.parse({ estimate: { toAmount: "500", toAmountMin: "497", fromAmountUSD: "1.0", toAmountUSD: "0.99" }, toolDetails: { name: "PancakeSwap" } });
-  assert.deepEqual(r, { toAmount: "500", toAmountMin: "497", tool: "PancakeSwap", fromAmountUSD: "1.0", toAmountUSD: "0.99" });
+  assert.deepEqual(r, { toAmount: "500", toAmountMin: "497", tool: "PancakeSwap", fromAmountUSD: "1.0", toAmountUSD: "0.99", approvalAddress: null, transactionRequest: null });
 });
 
 test("an answer without an estimate is an error, not a zero quote", () => {
@@ -60,4 +60,32 @@ test("the host is allowed by the connect list and the module is precached", () =
   assert.match(html, /connect-src[^;"]*https:\/\/li\.quest/);
   assert.ok(html.includes('src="app/swap/lifi.js"'));
   assert.ok(fs.readFileSync(path.join(root, "sw.js"), "utf8").includes("/app/swap/lifi.js"));
+});
+
+test("the chain list is read, kept for an hour, and a failed read is an error", async () => {
+  LiFi.resetChains();
+  let calls = 0;
+  const fake = async () => { calls++; return { ok: true, json: async () => ({ chains: [{ id: 56, name: "BSC" }, { id: 8453, name: "Base" }, { name: "no id" }] }) }; };
+  const set = await LiFi.chains(fake);
+  assert.equal(set[56], "BSC");
+  assert.equal(LiFi.supports(set, 8453), true);
+  assert.equal(LiFi.supports(set, 999), false);
+  await LiFi.chains(fake);
+  assert.equal(calls, 1, "second call uses the cache");
+  LiFi.resetChains();
+  await assert.rejects(LiFi.chains(async () => ({ ok: false, status: 503 })), /chains 503/);
+  await assert.rejects(LiFi.chains(async () => ({ ok: true, json: async () => ({}) })), /no chain list/);
+});
+
+const goodTx = { from: "0x1111111111111111111111111111111111111111", to: "0x2222222222222222222222222222222222222222", data: "0xabcdef", value: "1000", chainId: 8453 };
+
+test("a transaction is checked before signing: chain, sender, contract and data", () => {
+  const t = LiFi.checkTx(goodTx, 8453, goodTx.from);
+  assert.equal(t.value, "0x3e8");
+  assert.equal(t.chainId, 8453);
+  assert.throws(() => LiFi.checkTx({ ...goodTx, chainId: 1 }, 8453, goodTx.from), /another chain/);
+  assert.throws(() => LiFi.checkTx(goodTx, 8453, "0x3333333333333333333333333333333333333333"), /another sender/);
+  assert.throws(() => LiFi.checkTx({ ...goodTx, to: "0x12" }, 8453, goodTx.from), /contract address/);
+  assert.throws(() => LiFi.checkTx({ ...goodTx, data: "0xzz" }, 8453, goodTx.from), /transaction data/);
+  assert.throws(() => LiFi.checkTx(null, 8453, goodTx.from), /no transaction/);
 });
