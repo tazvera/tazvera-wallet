@@ -50,6 +50,24 @@ var LiFi=(function(){
       return parse(await r.json());
     }finally{clearTimeout(tm)}
   }
-  return {quoteUrl:quoteUrl,parse:parse,quote:quote,BASE:BASE};
+  /* the chains LI.FI can swap on, as { chainId: name }. Kept for an hour; a failed read is an error, not an empty list. */
+  var chainsCache=null,chainsAt=0,CHAINS_TTL=3600000;
+  async function chains(fetchFn){
+    if(chainsCache&&Date.now()-chainsAt<CHAINS_TTL)return chainsCache;
+    var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},TIMEOUT_MS);
+    try{
+      var r=await fetchFn(BASE+"/chains",{method:"GET",signal:ac.signal,headers:{"Accept":"application/json"}});
+      if(!r.ok)throw new Error("LI.FI chains "+r.status);
+      var j=await r.json();
+      need(j&&Array.isArray(j.chains),"no chain list in the answer");
+      var set={};
+      j.chains.forEach(function(c){if(c&&Number.isInteger(c.id))set[c.id]=c.name||String(c.id)});
+      chainsCache=set;chainsAt=Date.now();
+      return set;
+    }finally{clearTimeout(tm)}
+  }
+  function supports(set,chainId){return !!(set&&Number.isInteger(chainId)&&set[chainId])}
+  function resetChains(){chainsCache=null;chainsAt=0}
+  return {quoteUrl:quoteUrl,parse:parse,quote:quote,chains:chains,supports:supports,resetChains:resetChains,BASE:BASE};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=LiFi;

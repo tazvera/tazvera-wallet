@@ -87,3 +87,12 @@ test("the balance line has 25 %, 50 % and MAX; MAX keeps its id", () => {
   assert.ok(panel.includes('data-pct=\\"50\\"'));
   assert.ok(panel.includes('id=\\"tzSwapMax\\" data-pct=\\"100\\"'));
 });
+
+test("part 2: the swap follows the wallet network and asks LI.FI which networks it can use", () => {
+  assert.match(panel, /if\(S\.net!==netSeen\)\{netSeen=S\.net;st\.amt="";st\.out=null;/);
+  assert.match(panel, /if\(!list\.some\(function\(t\)\{return t\.id===st\.from\}\)\)st\.from=NATIVE;/);
+  assert.match(panel, /LiFi\.chains\(/);
+  assert.match(panel, /LiFi\.supports\(lifiChains,n\.dec\)/);
+  assert.match(panel, /Swap is not available on "\+name\+" yet\./);
+  assert.equal(/Swap works on BNB Smart Chain and Ethereum/.test(panel), false, "the old fixed message is gone");
+});

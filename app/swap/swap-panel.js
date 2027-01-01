@@ -20,6 +20,8 @@ var SwapPanel=(function(){
   /* MAX keeps this much native coin for the network fee (0.003 BNB or ETH), so the send can still pay for gas */
   var GAS_RESERVE=3000000000000000n;
   var balReq=0,balKey="";
+  /* LI.FI's chain list: read once per page load. lifiState: "" not asked, "loading", "ok", "error". */
+  var lifiChains=null,lifiState="",netSeen=null;
   /* the swap follows the wallet's network; false when the network has no swap here */
   function syncChain(){
     var n=N();if(!n||!PancakeRouter.setChain(n.chainId))return false;
@@ -43,7 +45,8 @@ var SwapPanel=(function(){
       list.push({id:t.address,symbol:t.symbol,name:t.name,decimals:t.decimals,addr:t.address});
     });
     /* the saved "To" token may belong to another network (BSC USDT on Ethereum): fall back to a token of this list */
-    if(!list.some(function(t){return t.id===st.to})){st.to=(list[1]||list[0]).id}
+    if(!list.some(function(t){return t.id===st.from}))st.from=NATIVE;
+    if(!list.some(function(t){return t.id===st.to})||st.to===st.from){st.to=(list.find(function(t){return t.id!==st.from})||list[0]).id}
     return list;
   }
   function byId(id){return tokens().find(function(t){return t.id===id})||null}
@@ -176,8 +179,26 @@ var SwapPanel=(function(){
     if(my!==balReq)return;
     st.bal=out;st.balErr=failed;draw();
   }
+  /* the network message: the wallet's chain is checked against LI.FI's list; the list is read once, then the panel is redrawn */
+  function ensureChains(){
+    if(lifiState!=="")return;
+    lifiState="loading";
+    LiFi.chains(function(u,o){return fetch(u,o)}).then(function(set){lifiChains=set;lifiState="ok";redrawPanel()},function(){lifiState="error";redrawPanel()});
+  }
+  function redrawPanel(){var el=document.getElementById("tzSwapPanel");if(el)el.outerHTML=panelHTML()}
+  function unsupportedHTML(){
+    var n=N(),name=n?n.name:"this network",msg;
+    if(lifiState==="")ensureChains();
+    if(lifiState==="loading"||lifiState==="")msg="Checking swap support for "+name+"…";
+    else if(lifiState==="error")msg="Could not check swap support for "+name+". Check your connection and try again.";
+    else if(n&&LiFi.supports(lifiChains,n.dec))msg=name+" is on LI.FI. Quotes for this network come in the next step.";
+    else msg="Swap is not available on "+name+" yet.";
+    return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">'+esc2(msg)+'</p></section>';
+  }
   function panelHTML(){
-    if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
+    /* a new network starts with no amount, quote or balance: nothing from the last chain carries over */
+    if(S.net!==netSeen){netSeen=S.net;st.amt="";st.out=null;st.impact=null;st.err="";st.bal={};balKey=""}
+    if(!syncChain())return unsupportedHTML();
     var ready=canReview();
     var key=NET+"|"+(S.addr||"")+"|"+st.from+"|"+st.to;
     if(key!==balKey){balKey=key;setTimeout(loadBal,0)}

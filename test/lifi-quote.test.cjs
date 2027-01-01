@@ -61,3 +61,18 @@ test("the host is allowed by the connect list and the module is precached", () =
   assert.ok(html.includes('src="app/swap/lifi.js"'));
   assert.ok(fs.readFileSync(path.join(root, "sw.js"), "utf8").includes("/app/swap/lifi.js"));
 });
+
+test("the chain list is read, kept for an hour, and a failed read is an error", async () => {
+  LiFi.resetChains();
+  let calls = 0;
+  const fake = async () => { calls++; return { ok: true, json: async () => ({ chains: [{ id: 56, name: "BSC" }, { id: 8453, name: "Base" }, { name: "no id" }] }) }; };
+  const set = await LiFi.chains(fake);
+  assert.equal(set[56], "BSC");
+  assert.equal(LiFi.supports(set, 8453), true);
+  assert.equal(LiFi.supports(set, 999), false);
+  await LiFi.chains(fake);
+  assert.equal(calls, 1, "second call uses the cache");
+  LiFi.resetChains();
+  await assert.rejects(LiFi.chains(async () => ({ ok: false, status: 503 })), /chains 503/);
+  await assert.rejects(LiFi.chains(async () => ({ ok: true, json: async () => ({}) })), /no chain list/);
+});
