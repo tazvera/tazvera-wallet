@@ -118,14 +118,26 @@ var SwapPanel=(function(){
     });
     sheet(tzSheetHTML({title:side==="from"?"Pay with":"Receive",body:rows,actions:[]}));
   }
-  function settingsSheet(){
-    var btns=SLIP_CHOICES.map(function(bp){
-      var on=bp===SLIP_BPS;
-      return '<button type="button" class="tz-btn tz-btn--'+(on?"primary":"secondary")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>';
-    });
-    var custom='<div class="tz-field tz-slip-custom"><div class="tz-field-row"><input class="tz-field-amount" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.5" aria-label="Custom slippage in percent"><span class="tz-slip-unit">%</span></div></div>';
-    var dead='<div class="tz-field tz-dl"><div class="tz-field-top"><span>Deadline</span></div><div class="tz-field-row"><input class="tz-field-amount" id="tzDlInput" type="text" inputmode="numeric" autocomplete="off" value="'+String(DL_MIN)+'" aria-label="Deadline in minutes"><span class="tz-slip-unit">minutes</span></div></div>';
-    sheet(tzSheetHTML({title:"Slippage and deadline",note:"Slippage: the most price change you accept. Deadline: the swap is cancelled if it is not confirmed in this time. Slippage 0.01 % to 5 %, deadline 1 to 60 minutes.",body:[custom,dead],actions:btns.concat([tzButtonHTML("Save",{variant:"secondary",id:"tzSlipApply"})])}));
+  /* Slippage and deadline: a small card under the tune icon, not a full-screen sheet. Closes on a tap outside. */
+  function closeSettingsPop(){
+    var old=document.getElementById("tzSwapPop");if(old)old.remove();
+    document.removeEventListener("click",popOutside,true);
+  }
+  function popOutside(e){var box=document.getElementById("tzSwapPop");if(box&&!box.contains(e.target)&&!(e.target.closest&&e.target.closest("#tzSwapSettings")))closeSettingsPop()}
+  function settingsPop(anchor){
+    closeSettingsPop();
+    var chips=SLIP_CHOICES.map(function(bp){var on=bp===SLIP_BPS;
+      return '<button type="button" class="tz-pop-chip'+(on?" is-on":"")+'" data-slip="'+String(bp)+'" aria-pressed="'+(on?"true":"false")+'">'+esc2((Number(bp)/100)+"%")+'</button>'}).join("");
+    var box=document.createElement("div");box.id="tzSwapPop";box.className="tz-pop";box.setAttribute("role","dialog");box.setAttribute("aria-label","Slippage and deadline");
+    box.innerHTML='<div class="tz-pop-sec"><div class="tz-pop-lab">Slippage</div><div class="tz-pop-chips">'+chips+'</div>'+
+      '<div class="tz-pop-row"><input class="tz-pop-in" id="tzSlipInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Custom" aria-label="Custom slippage in percent"><span class="tz-pop-unit">%</span></div></div>'+
+      '<div class="tz-pop-sec"><div class="tz-pop-lab">Deadline</div><div class="tz-pop-row"><input class="tz-pop-in" id="tzDlInput" type="text" inputmode="numeric" autocomplete="off" value="'+String(DL_MIN)+'" aria-label="Deadline in minutes"><span class="tz-pop-unit">min</span></div></div>'+
+      '<button type="button" class="tz-pop-save" id="tzSlipApply">Save</button>';
+    document.body.appendChild(box);
+    var r=anchor.getBoundingClientRect(),w=box.offsetWidth;
+    box.style.left=Math.max(8,Math.min(r.right-w,window.innerWidth-w-8))+"px";
+    box.style.top=(r.bottom+window.scrollY+6)+"px";
+    setTimeout(function(){document.addEventListener("click",popOutside,true)},0);
   }
   function canReview(){return !st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
@@ -134,28 +146,35 @@ var SwapPanel=(function(){
     if(st.busy)return "Getting quote…";
     return canReview()?"Review swap":"No quote";
   }
+  /* "1 BTC = x ETH" for the amounts on the screen: the same rate the review sheet shows */
+  function rateText(){
+    var a=byId(st.from),b=byId(st.to);
+    if(!a||!b||st.out==null||st.out<=0n)return "—";
+    var base=EvmAdapter.amountToBase(st.amt,a.decimals);if(!base||base<=0n)return "—";
+    return "1 "+a.symbol+" = "+tokenText(st.out*(10n**BigInt(a.decimals))/base,b.decimals)+" "+b.symbol;
+  }
   function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
   /* the balance line under a card label: "--" with no wallet, "…" while loading */
   function balText(id){
     var t=byId(id);if(!t)return "";
     if(!S.addr)return "Balance --";
-    var b=st.bal[id];if(b===undefined)return "Balance …";
+    var b=st.bal[id];if(b===undefined)return st.balErr?"Balance --":"Balance …";
     return "Balance "+tokenText(b,t.decimals)+" "+t.symbol;
   }
   /* reads the balances of only the two selected tokens (native coin or ERC-20 balanceOf). A newer request replaces an older one. */
   async function loadBal(){
     var my=++balReq;
     if(!S.addr||!syncChain())return;
-    var net=NetworkRegistry.resolve(NET),out={};
+    var net=NetworkRegistry.resolve(NET),out={},failed=false;
     await Promise.all([st.from,st.to].map(async function(id){
       var t=byId(id);if(!t)return;
       try{
         var r=id===NATIVE?await rpc(net.rpc,"eth_getBalance",[S.addr,"latest"]):await rpc(net.rpc,"eth_call",[{to:t.addr,data:EvmAdapter.balanceOfData(S.addr)},"latest"]);
         out[id]=BigInt(r||"0x0");
-      }catch(e){}
+      }catch(e){failed=true}
     }));
     if(my!==balReq)return;
-    st.bal=out;draw();
+    st.bal=out;st.balErr=failed;draw();
   }
   function panelHTML(){
     if(!syncChain())return '<section class="tz-sw" id="tzSwapPanel" aria-label="Swap"><p class="tz-sw-sub">Swap works on BNB Smart Chain and Ethereum. Switch the network to use it.</p></section>';
@@ -170,8 +189,8 @@ var SwapPanel=(function(){
     return "<section class=\"tz-sw\" id=\"tzSwapPanel\" aria-label=\"Swap\">"+
       "<header class=\"tz-sw-head\"><button type=\"button\" class=\"tz-sw-back\" data-tab=\"home\" aria-label=\"Back\">"+tzIcon("back",22)+"</button><div><h2 class=\"tz-sw-title\">Swap</h2><p class=\"tz-sw-sub\">"+esc2(PancakeRouter.info().name+" · "+PancakeRouter.info().label)+"</p></div></header>"+
       "<div class=\"tz-sw-card\">"+
-        "<div class=\"tz-sw-cardhead\"><span class=\"tz-sw-cardtitle\">Swap</span><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("settings",22)+"</button></div>"+
-        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\">MAX</button></span></div>"+
+        "<div class=\"tz-sw-cardhead\"><button type=\"button\" class=\"tz-sw-tool\" id=\"tzSwapSettings\" aria-label=\"Slippage and deadline\">"+tzIcon("tune",22)+"</button></div>"+
+        "<div class=\"tz-field tz-sw-side\"><div class=\"tz-field-top\"><span>From</span><span class=\"tz-sw-topright\"><span class=\"tz-sw-bal\" id=\"tzBalfrom\">"+esc2(balText(st.from))+"</span><span class=\"tz-sw-pcts\"><button type=\"button\" class=\"tz-sw-max\" data-pct=\"25\">25%</button><button type=\"button\" class=\"tz-sw-max\" data-pct=\"50\">50%</button><button type=\"button\" class=\"tz-sw-max\" id=\"tzSwapMax\" data-pct=\"100\">MAX</button></span></span></div>"+
           "<div class=\"tz-field-row\"><input class=\"tz-field-amount tz-sw-amt\" id=\"tzSwapAmt\" type=\"text\" inputmode=\"decimal\" autocomplete=\"off\" placeholder=\"0.0\" value=\""+esc2(st.amt)+"\" aria-label=\"Amount\">"+
           pickerHTML("from",st.from)+"</div></div>"+
         "<div class=\"tz-sw-flip\"><button type=\"button\" class=\"tz-sw-flipbtn\" id=\"tzSwapFlip\" aria-label=\"Switch tokens\">"+tzIcon("swap",20)+"</button></div>"+
@@ -180,6 +199,7 @@ var SwapPanel=(function(){
           pickerHTML("to",st.to)+"</div></div>"+
       "</div>"+
       "<div class=\"tz-sw-rows\">"+
+        tzInfoRowHTML("Rate",rateText())+
         tzInfoRowHTML("Route",routeText())+
         tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+
         tzInfoRowHTML("Slippage",slipText())+impactRow()+
@@ -196,7 +216,7 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
+    if(rows)rows.innerHTML=tzInfoRowHTML("Rate",rateText())+tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
   }
   /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
   function rerender(){
@@ -258,7 +278,8 @@ var SwapPanel=(function(){
       rows.push(tzInfoRowHTML("Transaction",hash.slice(0,10)+"…"+hash.slice(-6)));
       rows.push('<a class="tz-row tz-row-link" href="'+esc2(PancakeRouter.info().explorer)+'/tx/'+esc2(hash)+'" target="_blank" rel="noopener noreferrer"><span class="tz-row-label">Explorer</span><span class="tz-row-value">View on the explorer</span></a>');
     }
-    sheet(tzSheetHTML({title:title,note:text,body:rows,actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
+    var mark=tone==="ok"?'<div class="tz-sw-mark tz-sw-mark--ok" aria-hidden="true">'+tzIcon("check",40)+'</div>':"";
+    sheet(tzSheetHTML({title:title,note:text,body:(mark?[mark]:[]).concat(rows),actions:[tzButtonHTML(btn,{variant:"primary",id:"tzSwapDone"})]}));
     var d=document.getElementById("tzSwapDone");if(d)d.onclick=onBtn;
   }
   /* Signs and sends one transaction after the PIN. Success is shown only when the chain reports a successful receipt. */
@@ -344,7 +365,7 @@ var SwapPanel=(function(){
       if(side==="from")st.from=id;else st.to=id;
       closeSheet();rerender();return;
     }
-    if(e.target.closest("#tzSwapSettings")){settingsSheet();return}
+    if(e.target.closest("#tzSwapSettings")){var gear=e.target.closest("#tzSwapSettings");if(document.getElementById("tzSwapPop"))closeSettingsPop();else settingsPop(gear);return}
     if(e.target.closest("#tzSlipApply")){
       /* the custom slippage box is optional: empty keeps the current value. The deadline must be a whole number of minutes. */
       var raw=(document.getElementById("tzSlipInput")||{}).value||"";
@@ -358,16 +379,18 @@ var SwapPanel=(function(){
         SLIP_BPS=BigInt(bp);try{localStorage.setItem("cp3_swap_slip",String(bp))}catch(e){}
       }
       DL_MIN=dl;try{localStorage.setItem("cp3_swap_deadline",String(dl))}catch(e){}
-      closeSheet();rerender();return;
+      closeSettingsPop();rerender();return;
     }
     var slip=e.target.closest("[data-slip]");
-    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSheet();rerender();return}
-    if(e.target.closest("#tzSwapMax")){
+    if(slip){SLIP_BPS=BigInt(slip.getAttribute("data-slip"));try{localStorage.setItem("cp3_swap_slip",String(Number(SLIP_BPS)))}catch(e){}closeSettingsPop();rerender();return}
+    var pctBtn=e.target.closest("[data-pct]");
+    if(pctBtn){
       var ma=byId(st.from),mb=st.bal[st.from];
       if(!ma||mb===undefined){toast("Balance is still loading.");return}
       var max=ma.id===NATIVE?(mb>GAS_RESERVE?mb-GAS_RESERVE:0n):mb;
       if(max<=0n){toast("Not enough balance to swap.");return}
-      st.amt=tokenText(max,ma.decimals);
+      var pct=BigInt(pctBtn.getAttribute("data-pct"));
+      st.amt=tokenText(max*pct/100n,ma.decimals);
       var inp=document.getElementById("tzSwapAmt");if(inp)inp.value=st.amt;
       quote();return;
     }
