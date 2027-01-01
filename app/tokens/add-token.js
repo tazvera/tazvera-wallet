@@ -55,6 +55,8 @@ function manageTokSheet(pick){
   /* re-draws (a switch, or new market caps) keep the scroll position; a new network chip starts at the top */
   var keepY=(!pick&&$("sheet"))?$("sheet").scrollTop:0;
   if(pick)MT_KEY=pick;
+  /* the network chips: ALL first, then every network from mtNets(). This line was lost in #508, so the sheet threw and never opened */
+  var nets=[{key:"all",name:"ALL"}].concat(mtNets());
   var chips=nets.map(function(c){var sel=c.key===MT_KEY;
     var inner=c.key==="all"?"All":(c.logo?'<img src="'+esc(c.logo)+'" alt="" style="width:34px;height:34px;border-radius:50%">':chainIcon(c.chainKey||"bsc",34));
     return '<button type="button" data-mtnet="'+c.key+'" aria-label="'+esc(c.name)+'" aria-pressed="'+(sel?"true":"false")+'" style="display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 6px;border-radius:10px;border:1.5px solid '+(sel?"#F06D0D":"transparent")+';background:'+(sel?"var(--pill)":"transparent")+';color:var(--tx);font-weight:600;font-size:16px;flex-shrink:0">'+inner+'</button>';
