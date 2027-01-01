@@ -67,7 +67,7 @@ var SwapPanel=(function(){
   }
   function esc2(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   async function quote(){
-    var my=++st.req;st.out=null;st.impact=null;st.err="";st.lifiTool="";
+    var my=++st.req;st.out=null;st.impact=null;st.err="";st.lifiTool="";st.lifiQuote=null;
     var viaLifi=lifiMode();
     if(viaLifi&&!lifiReady()){
       if(lifiState==="")ensureChains();
@@ -98,12 +98,16 @@ var SwapPanel=(function(){
     }
   }
   /* LI.FI quote for a network without a router. Read-only: nothing is signed or sent. */
+  function lifiParams(a,b,base){
+    var n=N();
+    return {fromChain:n.dec,toChain:n.dec,fromToken:a.id===NATIVE?ZERO_ADDR:a.addr,toToken:b.id===NATIVE?ZERO_ADDR:b.addr,fromAmount:base.toString(),fromAddress:S.addr,slippage:Number(SLIP_BPS)/10000};
+  }
   async function quoteLifi(my,a,b,base){
     var n=N();st.busy=true;draw();
     try{
-      var r=await LiFi.quote({fromChain:n.dec,toChain:n.dec,fromToken:a.id===NATIVE?ZERO_ADDR:a.addr,toToken:b.id===NATIVE?ZERO_ADDR:b.addr,fromAmount:base.toString(),fromAddress:S.addr,slippage:Number(SLIP_BPS)/10000},function(u,o){return fetch(u,o)});
+      var r=await LiFi.quote(lifiParams(a,b,base),function(u,o){return fetch(u,o)});
       if(my!==st.req)return;
-      st.busy=false;st.lifiTool=r.tool||"";
+      st.busy=false;st.lifiTool=r.tool||"";st.lifiQuote=r;
       var out=BigInt(r.toAmount);
       if(out<=0n)st.err="No quote on this network for this pair.";else st.out=out;
     }catch(e){if(my!==st.req)return;st.busy=false;st.err=e&&e.message?e.message:"Could not get a quote. Check your connection and try again."}
@@ -169,10 +173,11 @@ var SwapPanel=(function(){
     box.style.top=(r.bottom+window.scrollY+6)+"px";
     setTimeout(function(){document.addEventListener("click",popOutside,true)},0);
   }
-  function canReview(){return !lifiMode()&&!st.busy&&!st.err&&st.out!=null&&st.out>0n}
+  function lifiSendOn(){return tzFeatureOn("swapLifiSend")}
+  function canReview(){return (!lifiMode()||lifiSendOn())&&!st.busy&&!st.err&&st.out!=null&&st.out>0n}
   function btnLabel(){
     if(!st.amt)return "Enter an amount";
-    if(lifiMode())return st.err?"Unavailable":st.busy?"Getting quote…":st.out?"Swap here: coming next":"No quote";
+    if(lifiMode()&&!lifiSendOn())return st.err?"Unavailable":st.busy?"Getting quote…":st.out?"Swap here: coming next":"No quote";
     if(st.err)return "Unavailable";
     if(st.busy)return "Getting quote…";
     return canReview()?"Review swap":"No quote";
@@ -274,9 +279,9 @@ var SwapPanel=(function(){
     quote();
   }
   /* Read-only: asks the token contract how much the router may already spend from this wallet. */
-  async function allowanceOf(a){
+  async function allowanceOf(a,spender){
     if(a.id===NATIVE)return null;
-    var c=PancakeRouter.allowanceCall(S.addr,PancakeRouter.router,a.addr);
+    var c=PancakeRouter.allowanceCall(S.addr,spender||PancakeRouter.router,a.addr);
     var net=NetworkRegistry.resolve(NET);
     var res=await rpc(net.rpc,"eth_call",[{to:c.to,data:c.data},"latest"]);
     return BigInt(res||"0x0");
@@ -295,14 +300,14 @@ var SwapPanel=(function(){
     if(!data)throw Object.assign(new Error("No route for this pair. Nothing was sent."),{appSide:true});
     return {from:S.addr,to:PancakeRouter.router,value:p.a.id===NATIVE?"0x"+p.base.toString(16):"0x0",data:data};
   }
-  function approveTx(p){
-    return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(PancakeRouter.router,p.base)};
+  function approveTx(p,spender){
+    return {from:S.addr,to:p.a.addr,value:"0x0",data:PancakeRouter.approveData(spender||PancakeRouter.router,p.base)};
   }
   /* The wallet must be on BNB Smart Chain (chain id 56); otherwise nothing is sent. */
   async function requireChain(){
-    var want=PancakeRouter.info().chainId;
+    var want=chainInfo().chainId;
     var id=await window.tazveraProvider.request({method:"eth_chainId",params:[]});
-    if(String(id).toLowerCase()!==want)throw Object.assign(new Error("Switch the wallet to "+PancakeRouter.info().label+". Nothing was sent."),{appSide:true});
+    if(String(id).toLowerCase()!==want)throw Object.assign(new Error("Switch the wallet to "+chainInfo().label+". Nothing was sent."),{appSide:true});
   }
   async function gasFor(tx){
     var net=NetworkRegistry.resolve(NET);
@@ -359,8 +364,48 @@ var SwapPanel=(function(){
     });
   }
   /* Opens the summary sheet. If an approval is missing, the first button approves; otherwise it confirms the swap. */
+  /* LI.FI's review: the approval goes to LI.FI's approval address; the swap is re-quoted right before it is sent */
+  async function reviewLifi(p){
+    var q=st.lifiQuote;
+    if(!q||!q.approvalAddress&&p.a.id!==NATIVE){st.err="No quote for this pair. Try again.";return draw()}
+    var need=false,needTxt="No approval needed for "+p.a.symbol;
+    try{
+      if(p.a.id!==NATIVE){var alw=await allowanceOf(p.a,q.approvalAddress);need=alw<p.base;needTxt=need?"Approval needed first":"Already approved for LI.FI"}
+    }catch(e){needTxt="Could not check approval. Try again.";need=null}
+    var action=need===null?"":(need
+      ?tzButtonHTML("Approve "+p.a.symbol,{variant:"primary",id:"tzSwapApprove"})
+      :tzButtonHTML("Confirm swap",{variant:"primary",id:"tzSwapConfirm"}));
+    sheet(tzSheetHTML({
+      title:"Review swap",
+      note:"Input is estimated. You will receive at least "+tokenText(BigInt(q.toAmountMin||"0"),p.b.decimals)+" "+p.b.symbol+", or the transaction will revert.",
+      body:[
+        tzInfoRowHTML("You pay",tokenText(p.base,p.a.decimals)+" "+p.a.symbol),
+        tzInfoRowHTML("You receive (estimated)",tokenText(st.out,p.b.decimals)+" "+p.b.symbol),
+        tzInfoRowHTML("Minimum received",tokenText(BigInt(q.toAmountMin||"0"),p.b.decimals)+" "+p.b.symbol),
+        tzInfoRowHTML("Route",q.tool||"LI.FI"),
+        tzInfoRowHTML("Approval",needTxt),
+        tzInfoRowHTML("Network fee","Shown when you confirm")
+      ],
+      actions:action?[action]:[]
+    }));
+  }
+  /* sends the swap: a fresh quote first. If the minimum received fell below the one shown, nothing is sent. */
+  async function confirmLifi(p){
+    var old=st.lifiQuote;if(!old)return;
+    var fresh;
+    try{fresh=await LiFi.quote(lifiParams(p.a,p.b,p.base),function(u,o){return fetch(u,o)})}
+    catch(e){resultSheet("Not sent","Could not refresh the quote. Nothing was sent.","Close",function(){closeSheet()},"","bad");return}
+    if(BigInt(fresh.toAmountMin||"0")<BigInt(old.toAmountMin||"0")){
+      resultSheet("Price moved","The minimum you would receive went down. Nothing was sent. Review again.","Review again",function(){review()},"","warn");return;
+    }
+    var tx;
+    try{tx=LiFi.checkTx(fresh.transactionRequest,N().dec,S.addr)}
+    catch(e){resultSheet("Not sent",e.message+". Nothing was sent.","Close",function(){closeSheet()},"","bad");return}
+    sendOne(tx,"swap");
+  }
   async function review(){
     var p=plan();
+    if(lifiMode()&&canReview()&&p.a&&p.b&&typeof sheet==="function"&&!busy)return reviewLifi(p);
     if(!canReview()||!p.a||!p.b||typeof sheet!=="function"||busy)return;
     var need=false,needTxt="No approval needed for "+p.a.symbol;
     try{
@@ -394,8 +439,8 @@ var SwapPanel=(function(){
     if(!t)return;
     if(t.id==="tzSwapReview"){review();return}
     var p=plan();
-    if(t.id==="tzSwapApprove")sendOne(approveTx(p),"approve");
-    if(t.id==="tzSwapConfirm")sendOne(swapTx(p),"swap");
+    if(t.id==="tzSwapApprove")sendOne(approveTx(p,lifiMode()&&st.lifiQuote?st.lifiQuote.approvalAddress:null),"approve");
+    if(t.id==="tzSwapConfirm"){if(lifiMode())confirmLifi(p);else sendOne(swapTx(p),"swap")}
   });
   var timer=null;
   /* a short pause after typing, so one quote request covers a burst of keys */

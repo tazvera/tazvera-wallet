@@ -99,9 +99,19 @@ test("part 2: the swap follows the wallet network and asks LI.FI which networks 
 
 test("part 2.5: LI.FI quotes a network without a router, and nothing is sent there", () => {
   assert.match(panel, /if\(viaLifi\)return quoteLifi\(my,a,b,base\);/);
-  assert.match(panel, /function canReview\(\)\{return !lifiMode\(\)&&/);
+  assert.match(panel, /function canReview\(\)\{return \(!lifiMode\(\)\|\|lifiSendOn\(\)\)&&/);
   assert.match(panel, /"Swap here: coming next"/);
   assert.match(panel, /fromToken:a\.id===NATIVE\?ZERO_ADDR:a\.addr/);
   assert.match(panel, /function chainInfo\(\)/);
   assert.match(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app", "swap", "pancake-router.js"), "utf8"), /has:function\(id\)/);
+});
+
+test("part 3: approve and swap on LI.FI networks sit behind the swapLifiSend flag, off by default", () => {
+  const flags = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "app", "js", "00-features.js"), "utf8");
+  assert.match(flags, /swapLifiSend:false,/);
+  assert.match(panel, /function lifiSendOn\(\)\{return tzFeatureOn\("swapLifiSend"\)\}/);
+  assert.match(panel, /function canReview\(\)\{return \(!lifiMode\(\)\|\|lifiSendOn\(\)\)&&/);
+  assert.match(panel, /LiFi\.checkTx\(fresh\.transactionRequest,N\(\)\.dec,S\.addr\)/);
+  assert.match(panel, /if\(BigInt\(fresh\.toAmountMin\|\|"0"\)<BigInt\(old\.toAmountMin\|\|"0"\)\)/);
+  assert.match(panel, /var want=chainInfo\(\)\.chainId;/);
 });

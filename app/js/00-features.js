@@ -13,6 +13,7 @@ var TZ_FEATURE_FLAGS={
   tokenPrices:false,   /* price and 24 h change in the token list (needs a price endpoint) */
   homeStats:false,     /* 2 x 2 stat tiles on Home */
   sectionAccent:false, /* one accent-coloured word in section headings */
+  swapLifiSend:false, /* swap on networks without a router through LI.FI. OFF until the owner's own small real-money test. */
   exploreCards:false,  /* illustrated dApp cards with a full-width action on Explore */
   poolCards:false      /* pair cards: overlapping logos, a value and a highlighted rate */
 };

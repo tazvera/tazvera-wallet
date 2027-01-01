@@ -33,8 +33,22 @@ var LiFi=(function(){
       toAmountMin:e.toAmountMin!=null?String(e.toAmountMin):null,
       tool:(j.toolDetails&&j.toolDetails.name)||j.tool||"",
       fromAmountUSD:e.fromAmountUSD||null,
-      toAmountUSD:e.toAmountUSD||null
+      toAmountUSD:e.toAmountUSD||null,
+      approvalAddress:e.approvalAddress||null,
+      transactionRequest:j.transactionRequest||null
     };
+  }
+  /* checks LI.FI's transaction before anything is signed: the chain, the sender and the contract must all be right.
+     Returns the object the wallet signs (value as hex). Throws on anything off. */
+  function checkTx(tx,chainDec,from){
+    need(tx&&typeof tx==="object","no transaction in the answer");
+    need(ADDR.test(String(tx.to)),"bad contract address in the transaction");
+    need(Number(tx.chainId)===chainDec,"the transaction is for another chain");
+    need(tx.from==null||String(tx.from).toLowerCase()===String(from||"").toLowerCase(),"the transaction is for another sender");
+    need(/^0x([0-9a-fA-F]{2})*$/.test(String(tx.data)),"bad transaction data");
+    var v=tx.value==null?"0":String(tx.value),value;
+    try{value=/^0x[0-9a-fA-F]+$/.test(v)?v:"0x"+BigInt(v).toString(16)}catch(e){throw new Error("bad value in the transaction")}
+    return {from:from,to:tx.to,data:tx.data,value:value,chainId:chainDec};
   }
   /* asks LI.FI for a quote. fetchFn is the app's fetch (injected so it can be tested). A timeout and a clear error for every failure. */
   async function quote(p,fetchFn){
@@ -68,6 +82,6 @@ var LiFi=(function(){
   }
   function supports(set,chainId){return !!(set&&Number.isInteger(chainId)&&set[chainId])}
   function resetChains(){chainsCache=null;chainsAt=0}
-  return {quoteUrl:quoteUrl,parse:parse,quote:quote,chains:chains,supports:supports,resetChains:resetChains,BASE:BASE};
+  return {quoteUrl:quoteUrl,parse:parse,quote:quote,checkTx:checkTx,chains:chains,supports:supports,resetChains:resetChains,BASE:BASE};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=LiFi;
