@@ -160,8 +160,10 @@ function solPgWire(){
   var back=document.getElementById("solPgBack");if(back)back.onclick=function(){solPgClose(false)};
   var tok=document.getElementById("solPgTok");if(tok)tok.onclick=solPgPick;
   var to=document.getElementById("solTo"),am=document.getElementById("solAmt");
-  if(to)to.oninput=solCheckForm;if(am)am.oninput=solCheckForm;
-  var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var k=document.getElementById("solTok");if(am){am.value=solMaxStr(k?k.value:"SOL");solCheckForm()}};
+  /* The amount box grows with its text, so a long amount is never cut off on the left. */
+  var fitAmt=function(){if(am)am.style.width=Math.min(10,Math.max(2,am.value.length+1))+"ch"};
+  if(to)to.oninput=solCheckForm;if(am)am.oninput=function(){fitAmt();solCheckForm()};fitAmt();
+  var mx=document.getElementById("solMax");if(mx)mx.onclick=function(){var k=document.getElementById("solTok");if(am){am.value=solMaxStr(k?k.value:"SOL");fitAmt();solCheckForm()}};
   var go=document.getElementById("solGo");if(go)go.onclick=solSendClick;
   solPgRefresh();solCheckForm();
 }
