@@ -14,7 +14,11 @@ function wSheet(){var l=wList(),cur=wActive();var COL=["#4CF07A,#000000","#18923
  '<div class="two" style="margin:14px 0 0;grid-template-columns:1fr 1fr"><button class="b2 w" data-wnew2="1">'+ic("add",18)+esc(t("newW"))+'</button><button class="b2 w" data-wimp2="1">'+ic("key",18)+esc(t("impW"))+'</button></div>');
  /* search filters the wallets on screen by name or address; nothing is stored or sent */
  var sb=document.getElementById("wSrch");if(sb)sb.oninput=function(){var q=sb.value.trim().toLowerCase();document.querySelectorAll("#wList .opt").forEach(function(o){var txt=(o.textContent+" "+(o.getAttribute("data-addr")||"")).toLowerCase();o.style.display=(!q||txt.indexOf(q)>=0)?"":"none"})}}
-function wRename(id){var l=wList(),w=l.find(function(x){return x.id===id});if(!w)return;sheet('<div class="grab"></div><div class="sht">'+esc(t("renameW"))+'</div>'+fld("wN",t("name"),"",w.name)+'<div class="two" style="margin:14px 0 0;grid-template-columns:1fr 1fr"><button class="b2 g" id="wS">'+esc(t("save"))+'</button>'+(l.length>1&&w.id!==(wActive()||{}).id?'<button class="b2 w" id="wD" style="color:var(--red)">'+esc(t("removeW"))+'</button>':'<span></span>')+'</div><div class="note2">'+esc(l.length>1?t("removeNote"):"")+'</div>');
+function wRename(id){var l=wList(),w=l.find(function(x){return x.id===id});if(!w)return;var canRm=l.length>1&&w.id!==(wActive()||{}).id;
+ sheet(tzSheetHTML({title:t("renameW"),
+   body:['<label class="tz-field"><span class="tz-field-top"><span>'+esc(t("name"))+'</span></span><input class="tz-input" id="wN" maxlength="20" autocomplete="off" value="'+esc(w.name||"")+'"></label>',
+     canRm?'<p class="tz-sheet-note">'+esc(t("removeNote"))+'</p>':""],
+   actions:[tzButtonHTML(t("save"),{variant:"primary",id:"wS"})].concat(canRm?[tzButtonHTML(t("removeW"),{variant:"danger",id:"wD"})]:[])}));
  $("wS").onclick=function(){var n=$("wN").value.trim().slice(0,20);if(!n)return;w.name=n;wSave(l);closeSheet();render()};var d=$("wD");if(d)d.onclick=function(){askPin(t("pinT"),t("removeW"),async function(p,fail){try{await CPW.unlock(p)}catch(e){return fail(t("pinBad"))}
   function go(){wRemoveWallet(id);closeSheet();netReset();render();if(S.addr)load();setTimeout(wSheet,250)}
   if(bkDone(w.addr)){if(confirm(t("removeQ")))go();else closeSheet();return}
