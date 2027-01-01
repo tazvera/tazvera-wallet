@@ -146,6 +146,13 @@ var SwapPanel=(function(){
     if(st.busy)return "Getting quote…";
     return canReview()?"Review swap":"No quote";
   }
+  /* "1 BTC = x ETH" for the amounts on the screen: the same rate the review sheet shows */
+  function rateText(){
+    var a=byId(st.from),b=byId(st.to);
+    if(!a||!b||st.out==null||st.out<=0n)return "—";
+    var base=EvmAdapter.amountToBase(st.amt,a.decimals);if(!base||base<=0n)return "—";
+    return "1 "+a.symbol+" = "+tokenText(st.out*(10n**BigInt(a.decimals))/base,b.decimals)+" "+b.symbol;
+  }
   function routeText(){var a=byId(st.from),b=byId(st.to);return a&&b?a.symbol+" → "+b.symbol:"—"}
   /* the balance line under a card label: "--" with no wallet, "…" while loading */
   function balText(id){
@@ -192,6 +199,7 @@ var SwapPanel=(function(){
           pickerHTML("to",st.to)+"</div></div>"+
       "</div>"+
       "<div class=\"tz-sw-rows\">"+
+        tzInfoRowHTML("Rate",rateText())+
         tzInfoRowHTML("Route",routeText())+
         tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+
         tzInfoRowHTML("Slippage",slipText())+impactRow()+
@@ -208,7 +216,7 @@ var SwapPanel=(function(){
     var go=document.getElementById("tzSwapReview");
     if(go){go.disabled=!canReview();go.setAttribute("aria-disabled",canReview()?"false":"true");go.textContent=btnLabel()}
     var rows=document.querySelector("#tzSwapPanel .tz-sw-rows");
-    if(rows)rows.innerHTML=tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
+    if(rows)rows.innerHTML=tzInfoRowHTML("Rate",rateText())+tzInfoRowHTML("Route",routeText())+tzInfoRowHTML("Fee",PancakeRouter.info().fee+" ("+PancakeRouter.info().name+")")+tzInfoRowHTML("Slippage",slipText())+impactRow();
   }
   /* re-draws the whole card (logos, labels, slippage) and asks for a fresh quote */
   function rerender(){
