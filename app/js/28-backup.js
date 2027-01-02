@@ -33,7 +33,7 @@ function wbkPwSheet(pin){
  '<div class="wbbar"><i id="wbBar"></i></div><div class="wbmsg" id="wbMsg"></div>'+
  '<div class="lbl2" style="margin:10px 2px 6px">'+esc(t("wbkP2"))+'</div><div class="box inp" style="margin:0"><input id="wbP2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>'+
  '<label class="tick" style="color:var(--tx)"><input type="checkbox" id="wbShow">'+esc(t("wbkShow"))+'</label><label class="tick" style="color:var(--tx)"><input type="checkbox" id="wbTick">'+esc(t("wbkTick"))+'</label>'+
- '<div style="margin-top:14px"><button class="btn" id="wbGo" disabled>'+ic("dl",19)+esc(t("wbkGo"))+'</button></div>');
+ '<div style="margin-top:14px"><button class="btn" id="wbGo" disabled>'+ic("dl",20)+esc(t("wbkGo"))+'</button></div>');
  var p1=$("wbP1"),p2=$("wbP2"),go=$("wbGo");
  function upd(){var lv=wbkLevel(p1.value,pin),why=wbkWhy(p1.value,p2.value,pin),bar=$("wbBar");bar.className="l"+lv;
   $("wbMsg").textContent=p1.value?(lv===0||lv===1?why:(p2.value&&p2.value!==p1.value?t("wbkSame"):(lv===3?t("wbkStrong"):t("wbkOk")))):"";$("wbMsg").className="wbmsg l"+lv;
@@ -76,7 +76,7 @@ async function wbkSave(ws,pin,fresh){
 
 /* ---- where the buttons live: Settings → Backup & restore, and the welcome screen ---- */
 (function(){var _bk=bkSheet;bkSheet=function(){_bk();var sh=$("sheet"),ttl=sh&&sh.querySelector(".sht");if(!ttl)return;var d=document.createElement("div");d.className="wbk";
- d.innerHTML='<div class="wbkh"><span>'+ic("lock",20)+'</span><div><b>'+esc(t("wbkT"))+'</b><small>'+esc(t("wbkS"))+'</small></div></div>'+(S.mode==="inapp"?'<button class="btn" data-wbke="1">'+ic("dl",19)+esc(t("wbkMake"))+'</button>':'')+'<button class="btnw" data-wbkr="1">'+esc(t("wbkRestore"))+'</button>';
+ d.innerHTML='<div class="wbkh"><span>'+ic("lock",20)+'</span><div><b>'+esc(t("wbkT"))+'</b><small>'+esc(t("wbkS"))+'</small></div></div>'+(S.mode==="inapp"?'<button class="btn" data-wbke="1">'+ic("dl",20)+esc(t("wbkMake"))+'</button>':'')+'<button class="btnw" data-wbkr="1">'+esc(t("wbkRestore"))+'</button>';
  ttl.after(d)}})();
 (function(){var _wel=welHTML;welHTML=function(){var h=_wel();if(h.indexOf('data-wimp="1"')<0)return h;return h.replace(/(<button class="btnw" data-wimp="1">[^<]*<\/button>)/,'$1<button class="wlnk" data-wbkr="1">'+esc(t("wbkRestore"))+'</button>')}})();
 document.addEventListener("click",function(e){var el=e.target.closest("[data-wbke],[data-wbkr]");if(!el)return;if(el.dataset.wbke){closeSheet();setTimeout(wbkMake,250);return}if(S.addr)closeSheet();setTimeout(wbkRestore,S.addr?250:0)});

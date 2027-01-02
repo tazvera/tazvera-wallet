@@ -53,7 +53,7 @@ function tronRecvSheet(){
   tronAddrNow().then(function(a){
     var b=document.getElementById("tronBody");if(!b)return;
     if(!a){b.innerHTML='<small class="soln">'+esc(t("tronNoAddr"))+'</small>';return}
-    b.innerHTML='<div class="sol"><div class="qr"><div id="tronqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("tronNote"))+'</small><button class="b2 g" data-tron-copy="'+esc(a)+'">'+ic("copy",19)+esc(t("tronCopy"))+'</button></div>';
+    b.innerHTML='<div class="sol"><div class="qr"><div id="tronqr"></div><img class="l" src="'+LOGO+'" alt=""></div><div class="sol btca" style="word-break:break-all;text-align:center">'+esc(a)+'</div><small class="soln">'+esc(t("tronNote"))+'</small><button class="b2 g" data-tron-copy="'+esc(a)+'">'+ic("copy",20)+esc(t("tronCopy"))+'</button></div>';
     if(window.QRCode){try{new QRCode(document.getElementById("tronqr"),{text:a,width:212,height:212,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H})}catch(e){}}
   }).catch(function(){var b=document.getElementById("tronBody");if(b)b.innerHTML='<small class="soln">'+esc(t("tronNoAddr"))+'</small>'});
 }

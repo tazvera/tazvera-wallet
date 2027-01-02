@@ -126,7 +126,7 @@ function aiHist(){var l=aiChats();sheet('<div class="grab"></div><button class="
  $("aiHB").onclick=function(){aiSheet2()};[].forEach.call(document.querySelectorAll("#sheet [data-aih]"),function(b){b.onclick=function(){var c=aiChats()[+b.getAttribute("data-aih")];if(c){AI.cur=JSON.parse(JSON.stringify(c))}aiSheet2()}});
  var cl=$("aiClr");if(cl)cl.onclick=function(){if(!confirm(AI_T.clearQ))return;try{localStorage.removeItem(AIH)}catch(e){}aiNew();aiHist()}}
 function aiSheet2(){aiLang();if(!AI.cur)aiNew();
- sheet('<div class="grab"></div><div class="aihd"><button class="ib" data-sx="1" aria-label="back">'+ic("back",20)+'</button><span class="aihav">'+AI_SVG+'</span><div class="aiht"><b>'+esc(AI_T.name)+'</b><small><i></i>'+esc(AI_T.online)+'</small></div><button class="ib" id="aiH" aria-label="'+esc(AI_T.hist)+'">'+ic("act",19)+'</button><button class="ib" id="aiN" aria-label="'+esc(AI_T.newc)+'">'+ic("add",19)+'</button></div>'+
+ sheet('<div class="grab"></div><div class="aihd"><button class="ib" data-sx="1" aria-label="back">'+ic("back",20)+'</button><span class="aihav">'+AI_SVG+'</span><div class="aiht"><b>'+esc(AI_T.name)+'</b><small><i></i>'+esc(AI_T.online)+'</small></div><button class="ib" id="aiH" aria-label="'+esc(AI_T.hist)+'">'+ic("act",20)+'</button><button class="ib" id="aiN" aria-label="'+esc(AI_T.newc)+'">'+ic("add",20)+'</button></div>'+
   '<div id="aiLog" class="ailog"></div>'+
   '<div class="aiin"><input id="aiIn" maxlength="500" autocomplete="off" placeholder="'+esc(AI_T.ph)+'"><button id="aiGo" aria-label="'+esc(AI_T.send)+'">'+ic("up",20,2.4)+'</button></div>'+
   '<div class="note2" style="margin-top:8px">'+esc(AI_T.note2)+'</div>');
