@@ -5,7 +5,7 @@
 .scr.tab-brw .tz-dapp-mark.has-logo .tz-dapp-logo{opacity:1}
 .scr.tab-brw .tz-dapp-mark.has-logo .tz-dapp-fallback{display:none}
 .scr.tab-brw .tz-chain-pop{position:absolute;top:50px;right:0;z-index:40;width:200px;padding:8px;border:1px solid var(--dz-border);border-radius:16px;background:var(--dz-surface);box-shadow:0 12px 28px rgba(0,0,0,.16)}
-.scr.tab-brw .tz-chain-opt{display:flex;align-items:center;gap:10px;width:100%;height:40px;min-height:40px;padding:0 8px;border:0;border-radius:10px;background:transparent;color:var(--dz-text);cursor:pointer;text-align:left}
+.scr.tab-brw .tz-chain-opt{display:flex;align-items:center;gap:12px;width:100%;height:40px;min-height:40px;padding:0 8px;border:0;border-radius:12px;background:transparent;color:var(--dz-text);cursor:pointer;text-align:left}
 .scr.tab-brw .tz-quick-item{min-height:56px}
 .scr.tab-brw .tz-quick-item:active,.scr.tab-brw .tz-dapp-tile:active,.scr.tab-brw .tz-open-inert:active{transform:scale(.97)}
 .scr.tab-brw .tz-dapp-grid .tz-dapp-tile{animation:tz-tile-in .36s ease both;animation-delay:0ms}
@@ -28,14 +28,14 @@
  .scr.tab-brw .tz-cat-row{flex-wrap:wrap;overflow:visible}
  .scr.tab-brw .tz-hero{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin:8px 0 22px}
  .scr.tab-brw .tz-hero>*{align-self:stretch}
- .scr.tab-brw .tz-dapp-feature{flex-direction:column;justify-content:space-between;min-height:250px;padding:28px}
- .scr.tab-brw .tz-dapp-feature-main{flex-direction:row;align-items:center;gap:22px}
+ .scr.tab-brw .tz-dapp-feature{flex-direction:column;justify-content:space-between;min-height:250px;padding:24px}
+ .scr.tab-brw .tz-dapp-feature-main{flex-direction:row;align-items:center;gap:24px}
  .scr.tab-brw .tz-hero-logo{width:120px;height:120px}
  .scr.tab-brw .tz-dapp-mark.hero{width:88px;height:88px;min-width:88px;font-size:28px}
  .scr.tab-brw .tz-dapp-feature-copy h3{font-size:28px}
- .scr.tab-brw .tz-hero-quick{padding:20px;align-content:start}
+ .scr.tab-brw .tz-hero-quick{padding:16px;align-content:start}
  .scr.tab-brw .tz-dapps-section-head h2{font-size:18px}
- .scr.tab-brw .tz-dapp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+ .scr.tab-brw .tz-dapp-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
  .scr.tab-brw .tz-dapp-tile{height:100%}
  .scr.tab-brw .tz-tile-tags{margin-top:auto}
 }

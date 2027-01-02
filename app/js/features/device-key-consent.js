@@ -69,7 +69,7 @@ var dkFails=0,dkLockUntil=0;
 function dkWordsSheet(){
  sheet('<div class="grab"></div><div class="sht">'+esc(t("dkWT"))+'</div>'+
   '<p class="note2" style="text-align:left;margin:6px 2px 0;line-height:1.5">'+esc(t("dkWS"))+'</p>'+
-  '<div style="display:flex;gap:8px;margin-top:10px;align-items:stretch"><input id="dkW" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="12 words" style="flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px"><button type="button" id="dkTog" class="btn sec" style="width:auto;padding:0 14px;white-space:nowrap">'+esc(t("dkShow"))+'</button></div>'+
+  '<div style="display:flex;gap:8px;margin-top:10px;align-items:stretch"><input id="dkW" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="12 words" style="flex:1;min-width:0;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:16px"><button type="button" id="dkTog" class="btn sec" style="width:auto;padding:0 14px;white-space:nowrap">'+esc(t("dkShow"))+'</button></div>'+
   '<p id="dkWMsg" class="err" style="min-height:18px;margin:8px 2px 0"></p>'+
   '<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px"><button class="btn" id="dkWGo">'+esc(t("dkWGo"))+'</button><button class="btn sec" data-dkbk="1">'+esc(t("dkBk"))+'</button></div>');
  var go=document.getElementById("dkWGo");if(go)go.onclick=dkCheckWords;

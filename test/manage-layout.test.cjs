@@ -7,7 +7,7 @@ const path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "app/tokens/add-token.js"), "utf8");
 
 test("rows are compact and have no full-width divider line", () => {
-  assert.match(src, /padding:10px 0">'\+mtLogo\(r\.img,r\.sym\)/);
+  assert.match(src, /padding:12px 0">'\+mtLogo\(r\.img,r\.sym\)/);
   assert.ok(!/padding:12px 0;border-bottom:1px solid var\(--line\)/.test(src));
 });
 

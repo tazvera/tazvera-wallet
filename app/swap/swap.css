@@ -76,4 +76,4 @@
 .tz-sw-mark--ok{color:var(--tz-success)}
 /* 25 % / 50 % / MAX on the balance line */
 .tz-sw-pcts{display:inline-flex;gap:var(--tz-s1);flex-wrap:wrap;justify-content:flex-end}
-.tz-sw-pcts .tz-sw-max{padding:2px var(--tz-s1)}
+.tz-sw-pcts .tz-sw-max{padding:4px var(--tz-s1)}

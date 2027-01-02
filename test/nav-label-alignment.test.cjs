@@ -17,7 +17,7 @@ test("every bottom-bar icon has the same 30px box", () => {
 });
 
 test("the glyph stays inside the box (padding 5px)", () => {
-  assert.match(polish, /\.nav \.nv svg\{[^}]*padding:5px/);
+  assert.match(polish, /\.nav \.nv svg\{[^}]*padding:8px/);
 });
 
 test("nav-polish.css loads after app.css, so its rule wins", () => {

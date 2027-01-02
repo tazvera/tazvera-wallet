@@ -9,4 +9,4 @@
 .nav .nv svg{transition:transform .15s ease,background .2s ease}
 
 /* Same icon box for every item, so all labels sit on one line. The active pill used to be 34px and the rest 22px. */
-.nav .nv svg{width:30px;height:30px;padding:5px;box-sizing:border-box}
+.nav .nv svg{width:30px;height:30px;padding:8px;box-sizing:border-box}

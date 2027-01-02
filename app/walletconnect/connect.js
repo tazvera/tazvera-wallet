@@ -409,7 +409,7 @@ function wcHexToText(h){ try { var b = new Uint8Array(h.slice(2).match(/.{1,2}/g
 function wcConfirmSheet(title, site, rows, warn, onOk, onNo){
   wcTrace("sheet: " + String(title || "").slice(0, 40) + " shown");
   sheet('<div class="grab"></div><div class="sht">'+esc(title)+'</div><div class="srow kvrow"><span>'+esc(t("wcSiteT"))+'</span><b>'+esc(site || "-")+'</b></div>'+
-    rows.map(function(r){ return r[2] ? '<div class="srow kvrow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:10px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow kvrow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
+    rows.map(function(r){ return r[2] ? '<div class="srow kvrow" style="flex-direction:column;align-items:stretch"><span>'+esc(r[0])+'</span><div style="max-height:40vh;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:14px;padding:8px;border:1px solid var(--line,#2a332e);border-radius:12px;margin-top:6px">'+esc(r[1])+'</div></div>' : '<div class="srow kvrow"><span>'+esc(r[0])+'</span><b style="word-break:break-all">'+esc(r[1])+'</b></div>' }).join("")+
     (warn ? '<div class="sgwarn"><b>'+esc(warn)+'</b></div>' : '')+
     '<div class="sgb"><button class="btnw" id="wcSNo">'+esc(t("wcRejectBtn"))+'</button><button class="btn" id="wcSOk">'+esc(t("wcSignBtn"))+'</button></div>', true);
   $("wcSNo").onclick = function(){ closeSheet(); onNo() };

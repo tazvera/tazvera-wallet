@@ -16,7 +16,7 @@ test("Copy sits inside the sticky wrapper on the Receive screen (Share removed)"
 });
 
 test("the wrapper is sticky at the bottom with the page background", () => {
-  assert.match(css, /\.recvact\{position:sticky;bottom:0;z-index:2;background:var\(--bg\);padding:10px 0 14px\}/);
+  assert.match(css, /\.recvact\{position:sticky;bottom:0;z-index:2;background:var\(--bg\);padding:12px 0 14px\}/);
   assert.match(css, /\.recvact \.two\{margin:0 20px\}/);
 });
 
