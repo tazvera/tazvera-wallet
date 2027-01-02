@@ -4,7 +4,7 @@
 
 /* Colour tokens for this screen only */
 .scr.tab-brw .tz-dapps-shell{
-  --dz-surface:#FFFFFF;--dz-page:#F5F5F7;--dz-border:#E8ECF2;--dz-text:#111114;--dz-muted:#4A515C;--dz-faint:#7A8290;
+  --dz-surface:#FFFFFF;--dz-page:#E8F3FF;--dz-border:#D5E6F6;--dz-text:#111114;--dz-muted:#4A515C;--dz-faint:#7A8290;
   --dz-accent:#F06D0D;--dz-accent-fill:#F06D0D;--dz-on-fill:#111114;--dz-wash:#FFF1E8;--dz-line:rgba(240,109,13,.16);--dz-edge:#FBD3B5;
   box-sizing:border-box;width:100%;max-width:560px;margin:0 auto;padding:6px 20px 40px;color:var(--dz-text);background:transparent;
   font-family:"General Sans", "Mukta",sans-serif;display:flex;flex-direction:column;gap:12px
