@@ -19,6 +19,6 @@ html[data-theme=dark]{
   --tz-r-sm:12px;--tz-r-md:16px;--tz-r-lg:20px;--tz-r-pill:999px;
   --tz-bw:1px;
   --tz-font:"General Sans","Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --tz-fs-sm:13px;--tz-fs-md:15px;--tz-fs-lg:17px;--tz-fs-xl:24px;
+  --tz-fs-xs:11px;--tz-fs-sm:14px;--tz-fs-md:16px;--tz-fs-lg:18px;--tz-fs-xl:22px;--tz-fs-display:28px;--tz-fs-hero:36px;
   --tz-h-btn:52px;--tz-h-field:56px;--tz-h-icon:44px;
 }

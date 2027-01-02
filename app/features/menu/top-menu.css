@@ -10,7 +10,7 @@
 .mrow{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:0 16px;border:0;background:transparent;color:var(--tx);font:500 16px "General Sans", "Mukta",system-ui,sans-serif;text-align:left;cursor:pointer}
 .mrow+.mrow{border-top:1px solid var(--line)}
 .mrow b{flex:1;font-weight:500}
-.mrow em{font-style:normal;color:var(--mu);font-size:13px}
+.mrow em{font-style:normal;color:var(--mu);font-size:14px}
 .mi{display:inline-flex;width:24px;justify-content:center;color:var(--tx)}
 .mch{color:var(--mu);display:inline-flex}
 .mlock{margin-top:14px;margin-bottom:24px}

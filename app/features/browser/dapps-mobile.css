@@ -58,7 +58,7 @@ html[data-theme="dark"] .scr.tab-brw .tz-dapps-shell{
 .scr.tab-brw .tz-dapp-mark .tz-dapp-logo{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain;opacity:0;transition:opacity .2s ease;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .scr.tab-brw .tz-dapp-mark.has-logo .tz-dapp-logo{opacity:1}
 .scr.tab-brw .tz-dapp-mark.has-logo .tz-dapp-fallback{display:none}
-.scr.tab-brw .tz-dapp-mark.hero{width:72px;height:72px;min-width:72px;font-size:26px}
+.scr.tab-brw .tz-dapp-mark.hero{width:72px;height:72px;min-width:72px;font-size:28px}
 
 /* Featured */
 .scr.tab-brw .tz-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:6px 0 4px}

@@ -28,7 +28,7 @@ function wbkWhy(p,q,pin){p=String(p||"");if(p.length<10)return t("wbkShort");if(
 /* ---- make the file ---- */
 function wbkMake(){askPin(t("pinT"),t("wbkPinS"),async function(pin,fail){try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}try{wSyncActive()}catch(e){}wbkPwSheet(pin)})}
 function wbkPwSheet(pin){
- sheet('<div class="grab"></div><div class="sht">'+esc(t("wbkT"))+'</div><div class="sc warn">'+ic("warn",22)+'<div><small style="font-size:13px;font-weight:600">'+esc(t("wbkW"))+'</small></div></div>'+
+ sheet('<div class="grab"></div><div class="sht">'+esc(t("wbkT"))+'</div><div class="sc warn">'+ic("warn",22)+'<div><small style="font-size:14px;font-weight:600">'+esc(t("wbkW"))+'</small></div></div>'+
  '<div class="lbl2" style="margin:14px 2px 6px">'+esc(t("wbkP1"))+'</div><div class="box inp" style="margin:0"><input id="wbP1" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>'+
  '<div class="wbbar"><i id="wbBar"></i></div><div class="wbmsg" id="wbMsg"></div>'+
  '<div class="lbl2" style="margin:10px 2px 6px">'+esc(t("wbkP2"))+'</div><div class="box inp" style="margin:0"><input id="wbP2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>'+
@@ -65,7 +65,7 @@ function wbkPwAsk(o){
   if(S.addr&&S.mode==="inapp"){askPin(t("pinT"),t("samePin"),async function(pin,fail){try{await CPW.unlock(pin)}catch(e){return fail(t("pinBad"))}await wbkSave(ws,pin,false)})}
   else newPinFlow(function(pin){wbkSave(ws,pin,true)})}}
 async function wbkSave(ws,pin,fresh){
- var busy='<div class="wel"><h1 style="font-size:20px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
+ var busy='<div class="wel"><h1 style="font-size:22px">'+esc(t("making"))+'</h1></div>';if(fresh)$("app").innerHTML=busy;else sheet('<div class="grab"></div><div class="pinw"><div class="pt">'+esc(t("making"))+'</div></div>',true);
  try{try{wSyncActive()}catch(e){}var l=fresh?[]:wList(),have={},added=0,first=null;l.forEach(function(x){have[String(x.addr).toLowerCase()]=1});
   for(var i=0;i<ws.length;i++){var a=ws[i].w.address;if(have[a.toLowerCase()])continue;var id="w"+Date.now()+"_"+i;l.push({id:id,name:ws[i].name||wNextName(l),ks:await dkSealAs(ws[i].w,pin),addr:a});have[a.toLowerCase()]=1;added++;if(!first)first=l[l.length-1]}
   if(!added){if(!fresh)closeSheet();toast(t("wbkNone"));if(fresh)render();return}

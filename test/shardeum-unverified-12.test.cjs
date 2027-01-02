@@ -46,7 +46,7 @@ test("the list is merged by customs() on one line, verified entries first, dupli
 
 test("unverified tokens: no verified mark, no letter, no logo file", () => {
   assert.match(core, /noLetter:!!c\.unv/);
-  assert.match(core, /\(k\.sol\|\|k\.noLetter\?'':'<b style="font-size:13px">'/);
+  assert.match(core, /\(k\.sol\|\|k\.noLetter\?'':'<b style="font-size:14px">'/);
   const v = fs.readFileSync(path.join(root, "app/js/26-v8-trust.js"), "utf8");
   assert.match(v, /function tvState\(k\)/);
   assert.match(v, /return TV\[key\]\?'ok':'no'/);

@@ -87,7 +87,7 @@ function tronSendSheet(id){
 
 function tronSendReview(d){
   sheet('<div class="grab"></div><div class="sht">'+esc(t("trConfirmT"))+'</div>'+
-    '<div class="sol btca" style="word-break:break-all;margin-top:10px;font-size:13px">'+esc(d.to)+'</div>'+
+    '<div class="sol btca" style="word-break:break-all;margin-top:10px;font-size:14px">'+esc(d.to)+'</div>'+
     '<div class="rowk" style="display:flex;justify-content:space-between;margin-top:14px"><small>'+esc(t("trAmt"))+'</small><b>'+esc(d.amountTxt)+' '+esc(d.sym)+'</b></div>'+
     '<div class="rowk" style="display:flex;justify-content:space-between;margin-top:8px"><small>'+esc(t("trFee"))+'</small><b>'+esc(t(d.native?"trFeeNative":"trFeeCap"))+'</b></div>'+
     '<small class="soln" style="display:block;margin-top:12px">'+esc(t("trWarn"))+'</small>'+

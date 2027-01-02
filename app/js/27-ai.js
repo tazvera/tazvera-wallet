@@ -78,7 +78,7 @@ function aiRegen(d){if(AI.busy)return;var log=document.getElementById("aiLog");i
  if(!q)return;aiStop();var u=mine.previousSibling;log.removeChild(mine);if(u&&u.parentNode===log)log.removeChild(u);aiAsk(q)}
 function aiBtn(d,text){if(!d)return;
  var row=document.createElement("div");row.setAttribute("data-airow","1");row.style.cssText="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px";
- var base="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 9px;border-radius:12px;background:var(--soft);color:var(--tx);font-size:12.5px;font-weight:600;border:0;cursor:pointer";
+ var base="display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 9px;border-radius:12px;background:var(--soft);color:var(--tx);font-size:12px;font-weight:600;border:0;cursor:pointer";
  function mk(name,label){var b=document.createElement("button");b.type="button";b.setAttribute("aria-label",label);b.title=label;b.style.cssText=base;b.innerHTML=aiIcon(name);return b}
  if(AI.tts||window.speechSynthesis){var l=document.createElement("button");l.type="button";l.setAttribute("data-aispk","1");l.textContent=AI_T.listen;l.style.cssText=base;l.onclick=function(){aiSpeak(l,text)};row.appendChild(l)}
  var c=mk("copy",AI_T.copy);c.onclick=function(){aiCopy(text,function(ok){if(!ok)return;c.textContent=AI_T.copied;c.style.color="var(--green)";setTimeout(function(){c.innerHTML=aiIcon("copy");c.style.color="var(--tx)"},1600)})};row.appendChild(c);

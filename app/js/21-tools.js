@@ -33,7 +33,7 @@ function tBook(){AB.pending=null;var cs=contacts();
  if($("abAdd"))$("abAdd").onclick=function(){abAdd()};
  if($("abQ")){$("abQ").oninput=function(){AB.q=this.value;abDraw()};abDraw()}}
 function abOpen(i){var cs=contacts(),c=cs[i];if(!c)return;AB.pending=null;
- sheet('<div class="grab"></div><div class="abtop">'+abAv(c.n,48)+'<div style="min-width:0"><div class="abnm" style="font-size:17px">'+esc(c.n)+'</div></div></div><div class="abfull">'+esc(c.a)+'</div><div class="abrow2"><button class="btnw" id="abCp">'+esc(t("abCopy"))+'</button><button class="btn" id="abSn" style="background:#F06D0D;color:#06120E">'+esc(t("sendTo"))+'</button></div><div class="abline" id="abRn">'+esc(t("abRename"))+'</div><div class="abline abdel" id="abDl">'+esc(t("del"))+'</div><div class="abnote" id="abMsg"></div>');
+ sheet('<div class="grab"></div><div class="abtop">'+abAv(c.n,48)+'<div style="min-width:0"><div class="abnm" style="font-size:18px">'+esc(c.n)+'</div></div></div><div class="abfull">'+esc(c.a)+'</div><div class="abrow2"><button class="btnw" id="abCp">'+esc(t("abCopy"))+'</button><button class="btn" id="abSn" style="background:#F06D0D;color:#06120E">'+esc(t("sendTo"))+'</button></div><div class="abline" id="abRn">'+esc(t("abRename"))+'</div><div class="abline abdel" id="abDl">'+esc(t("del"))+'</div><div class="abnote" id="abMsg"></div>');
  $("sheet").classList.add("smallsh");
  $("abCp").onclick=function(){copyText(c.a)};
  $("abSn").onclick=function(){closeSheet();S.snd.to=c.a;S.tab="send";render();estFee()};
